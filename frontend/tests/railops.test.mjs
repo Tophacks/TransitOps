@@ -44,3 +44,19 @@ test("all six vehicles resolve to pinned local models", () => {
     assert.ok(pivotSpacing > 0 && wheelRadius > 0);
   }
 });
+
+test("R1 joins the exported T1 alignment and places the marker beside the platform", () => {
+  const { files } = JSON.parse(read("terminal-pin.json"));
+  for (const { local, sha256 } of Object.values(files)) {
+    const bytes = readFileSync(new URL("../" + local, import.meta.url));
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), sha256);
+  }
+  const { routes } = JSON.parse(read("throat.n6.json"));
+  const route = routes.find(r => r.id === "R1");
+  assert.equal(route.to_track, "T1");
+  assert.ok(route.elements.every(e => e.k0 === 0 && e.k1 === 0 && e.h0 === 0));
+  const layout = JSON.parse(read("layout.n6.json"));
+  const face = layout.faces.find(f => f.id === "T1L");
+  const position = 1000 - route.platform_track_chainage_offset;
+  assert.ok(position >= face.s0 && position <= face.s1);
+});

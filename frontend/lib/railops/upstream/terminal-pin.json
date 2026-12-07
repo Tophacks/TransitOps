@@ -1,0 +1,25 @@
+{
+  "commit": "4bb8787a059f55b8238a4f4fdabed39457bd4f47",
+  "files": {
+    "assets/stations/terminal.generic-union-style/throat.n6.json": {
+      "local": "lib/railops/upstream/throat.n6.json",
+      "sha256": "165a4778621dcbcb34644bc390776bced55ffcae0a91e457d0936990f7f91a08"
+    },
+    "assets/stations/terminal.generic-union-style/layout.n6.json": {
+      "local": "lib/railops/upstream/layout.n6.json",
+      "sha256": "615fe3e29c7923f138adb0d3a2c2c42eb3c2db01d4ff52abfa033f1f27154096"
+    },
+    "assets/infrastructure/track.standard-ballasted/metadata.json": {
+      "local": "lib/railops/upstream/ballasted-track.json",
+      "sha256": "a0c2397c1f5bc8569374a2e160efaaf2a94c5f9f563540c53bcb973eb7ccb941"
+    },
+    "exports/glb/track/track.standard-ballasted.straight-50m.glb": {
+      "local": "public/railops/track.standard-ballasted.straight-50m.glb",
+      "sha256": "0b33189230b88cca7b2266ae6387107136a163ea6959f475ac453248ea6c76f0"
+    },
+    "exports/glb/stations/terminal.generic-union-style.n6.glb": {
+      "local": "public/railops/terminal.generic-union-style.n6.glb",
+      "sha256": "9d74f4297b489f038512e5ea9113c42dfc83d0c16e8618f3254134c233a7619d"
+    }
+  }
+}

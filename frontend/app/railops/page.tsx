@@ -7,7 +7,7 @@ export default function RailOps() {
   return <main className="envShell">
     <header className="envHeader"><a href="/">← Environments</a><strong>RailOps</strong></header>
     <h1>Venture driving desk</h1>
-    <p>Drive the six-car train to the 1,000 m marker. This exercise uses level, straight track and dry rail.</p>
+    <p>Follow approach A into platform track T1 of the generic six-track terminal. Aim to stop at the 1,000 m marker on route R1.</p>
     <DrivingDesk />
     <RailCredit />
   </main>;

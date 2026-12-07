@@ -5,12 +5,14 @@ import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import consist from "../../lib/railops/upstream/via-rail.venture-standard-6.json";
 import pin from "../../lib/railops/upstream/pin.json";
-import tracks from "../../lib/railops/upstream/tracks.json";
+import layout from "../../lib/railops/upstream/layout.n6.json";
+import tile from "../../lib/railops/upstream/ballasted-track.json";
+import { route } from "../../lib/railops/terminalRoute";
 import { Track, vehiclePose } from "../../lib/railops/upstream/track";
 
-const track = new Track(tracks.tracks.straight);
+const track = new Track(route);
 const models = Object.entries(pin.models);
-const railLength = 600;
+const originX = route.elements[0].x0;
 
 function box(width: number, height: number, depth: number, colour: number) {
   return new T.Mesh(new T.BoxGeometry(width, height, depth), new T.MeshStandardMaterial({ color: colour }));
@@ -60,37 +62,17 @@ export default function TrainView({ metres }: { metres: number }) {
     sun.position.set(45, 65, 32);
     scene.add(sun);
 
-    const terrain = new T.Group();
-    scene.add(terrain);
-    const ground = box(railLength, 1, 800, 0x78876a);
-    ground.position.y = -1.1;
-    const ballast = box(railLength, 0.45, 5.2, 0x6c6865);
-    ballast.position.y = -0.45;
-    terrain.add(ground, ballast);
-    for (const side of [-1, 1]) {
-      const rail = box(railLength, 0.17, 0.07, 0xb3b6b9);
-      rail.position.set(0, -0.085, side * 0.7175);
-      terrain.add(rail);
-    }
-    const ties = new T.InstancedMesh(new T.BoxGeometry(0.23, 0.12, 2.6),
-      new T.MeshStandardMaterial({ color: 0x574b41 }), 1000);
-    const translation = new T.Matrix4();
-    for (let i = 0; i < ties.count; i++) ties.setMatrixAt(i, translation.makeTranslation(i * 0.6 - 300, -0.2, 0));
-    terrain.add(ties);
-    for (let x = -300; x < 300; x += 30) {
-      const post = box(0.22, 2.2, 0.22, 0xdfdbbc);
-      post.position.set(x, 0.55, -4);
-      terrain.add(post);
-    }
+    const ground = box(route.length + 900, 1, 800, 0x78876a);
+    ground.position.set(originX + route.length / 2, -1.25, 0);
+    scene.add(ground);
     const marker = box(0.7, 3.4, 0.7, 0xe2a42e);
-    marker.position.set(1000, 1.1, -3);
+    marker.position.set(originX + 1000, 1.1, -3);
     scene.add(marker);
 
     const vehicles: Array<(distance: number) => void> = [];
     draw.current = distance => {
       // A fixed trackside view at departure, then pan with the locomotive.
-      const pan = Math.max(0, distance - 25);
-      terrain.position.x = Math.round(pan / 30) * 30;
+      const pan = originX + Math.max(0, distance - 25);
       camera.position.set(pan + 30, 14, 33);
       camera.lookAt(pan - 21, 2, 0);
       for (const place of vehicles) place(distance);
@@ -110,12 +92,44 @@ export default function TrainView({ metres }: { metres: number }) {
     const loader = new GLTFLoader();
     const templates = new Map<string, T.Group>();
     async function load() {
-      await Promise.all(models.map(async ([id, model]) => {
-        const { scene: template } = await loader.loadAsync("/railops/" + model.file);
+      const infrastructure = [
+        ["track", tile.glb.file.split("/").pop()!],
+        ["terminal", "terminal.generic-union-style.n6.glb"],
+      ];
+      await Promise.all([...models.map(([id, model]) => [id, model.file]), ...infrastructure].map(async ([id, file]) => {
+        const { scene: template } = await loader.loadAsync("/railops/" + file);
         if (disposed) disposeScene(template);
         else templates.set(id, template);
       }));
       if (disposed) return;
+      scene.add(templates.get("terminal")!);
+      const segment = templates.get("track")!;
+      // Tile the upstream GLB on the straight approach and each platform alignment.
+      // Clip end tiles to the exported stub end without changing sleeper pitch.
+      renderer.localClippingEnabled = true;
+      for (const platform of layout.tracks) {
+        const start = platform.id === route.to_track ? originX - 200 : 0;
+        const end = platform.stub_end_chainage;
+        const tiles = new T.Group();
+        const clip = [new T.Plane(new T.Vector3(-1, 0, 0), end)];
+        for (let x = start; x < end; x += tile.length) {
+          const copy = segment.clone(true);
+          copy.position.set(x, 0, -platform.y);
+          if (x + tile.length > end) {
+            copy.traverse(node => {
+              if (!(node instanceof T.Mesh)) return;
+              const clipped = (original: T.Material) => {
+                const material = original.clone();
+                material.clippingPlanes = clip;
+                return material;
+              };
+              node.material = Array.isArray(node.material) ? node.material.map(clipped) : clipped(node.material);
+            });
+          }
+          tiles.add(copy);
+        }
+        scene.add(tiles);
+      }
       for (const car of consist.vehicles) {
         const model = pin.models[car.spec as keyof typeof pin.models];
         const body = templates.get(car.spec)!.clone(true);

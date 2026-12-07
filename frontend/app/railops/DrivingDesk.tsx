@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { TrainL1JS } from "../../lib/railops/upstream/physics_l1";
 import consist from "../../lib/railops/upstream/via-rail.venture-standard-6.json";
 
+import { route } from "../../lib/railops/terminalRoute";
 import dynamic from "next/dynamic";
 
 const TrainView = dynamic(() => import("./TrainView"), { ssr: false });
@@ -34,6 +35,10 @@ export default function DrivingDesk() {
     // Fixed physics steps. Delay in a background tab slows the exercise.
     const timer = window.setInterval(() => {
       model.step();
+      if (model.position >= route.length) {
+        window.clearInterval(timer);
+        setRunning(false);
+      }
       setState(read(model));
     }, stepSeconds * 1000);
     return () => window.clearInterval(timer);
@@ -77,8 +82,9 @@ export default function DrivingDesk() {
         train.current!.setBrake(value / 100);
         setBrake(value);
       }} /></label>
-      <div className="railActions"><button onClick={() => setRunning(!running)}>{running ? "Pause" : state.seconds ? "Resume" : "Start"}</button>
+      <div className="railActions"><button disabled={state.metres >= route.length} onClick={() => setRunning(!running)}>{running ? "Pause" : state.seconds ? "Resume" : "Start"}</button>
         <button onClick={reset}>Reset exercise</button></div>
+      {state.metres >= route.length && <p role="status">End of platform track reached. Reset to drive again.</p>}
     </div>
   </section>;
 }

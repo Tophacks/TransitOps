@@ -1,0 +1,23 @@
+{
+  "id": "track.standard-ballasted",
+  "status": "GENERATED",
+  "spec": "specifications/track/standard_track_section.json",
+  "frame": "Blender: +X along the track, +Y left, +Z up, origin on the track centreline at top of rail (z = 0). glTF: (x, z, -y).",
+  "length": 50.02,
+  "ties": 82,
+  "node": "track_standard",
+  "tiling": "place copies end to end at x = k * length; ties stay at 0.61 m pitch across joints",
+  "glb": {
+    "file": "exports/glb/track/track.standard-ballasted.straight-50m.glb",
+    "bytes": 600020,
+    "triangles": 11120,
+    "content_digest": "209bc3b1e84ea0ca0a01a81d11511d45b13a64b75e99fa935fac8addebb39322"
+  },
+  "validation": "software validated (dimension tests against the section spec); not empirically validated",
+  "not_modelled": [
+    "fasteners and clips",
+    "rail joints or welds",
+    "subgrade and drainage",
+    "curves (use build_track with an alignment)"
+  ]
+}

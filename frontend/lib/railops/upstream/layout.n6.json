@@ -1,0 +1,649 @@
+{
+ "schema": "railwayassets.terminal-layout/1.0.0",
+ "id": "terminal.generic-union-style.n6",
+ "spec": "specifications/stations/terminal.generic-union-style.json",
+ "status": "GENERATED",
+ "n_tracks": 6,
+ "frame": "world x east (along the tracks), y north, z up, top of rail z = 0; heading CCW from +x. Same as viewer/data/tracks.json. glTF node positions: (x, z, -y).",
+ "chainage": "s = 0 at the throat end of every track; increases towards the stub end",
+ "tracks": [
+  {
+   "id": "T1",
+   "number": 1,
+   "name": "Platform track 1",
+   "length": 455.0,
+   "closed": false,
+   "y": 0.0,
+   "stub_end_chainage": 455.0,
+   "elements": [
+    {
+     "kind": "straight",
+     "s0": 0.0,
+     "length": 455.0,
+     "k0": 0.0,
+     "k1": 0.0,
+     "x0": 0.0,
+     "y0": 0.0,
+     "h0": 0.0
+    }
+   ]
+  },
+  {
+   "id": "T2",
+   "number": 2,
+   "name": "Platform track 2",
+   "length": 455.0,
+   "closed": false,
+   "y": -11.064,
+   "stub_end_chainage": 455.0,
+   "elements": [
+    {
+     "kind": "straight",
+     "s0": 0.0,
+     "length": 455.0,
+     "k0": 0.0,
+     "k1": 0.0,
+     "x0": 0.0,
+     "y0": -11.064,
+     "h0": 0.0
+    }
+   ]
+  },
+  {
+   "id": "T3",
+   "number": 3,
+   "name": "Platform track 3",
+   "length": 455.0,
+   "closed": false,
+   "y": -22.128,
+   "stub_end_chainage": 455.0,
+   "elements": [
+    {
+     "kind": "straight",
+     "s0": 0.0,
+     "length": 455.0,
+     "k0": 0.0,
+     "k1": 0.0,
+     "x0": 0.0,
+     "y0": -22.128,
+     "h0": 0.0
+    }
+   ]
+  },
+  {
+   "id": "T4",
+   "number": 4,
+   "name": "Platform track 4",
+   "length": 455.0,
+   "closed": false,
+   "y": -33.192,
+   "stub_end_chainage": 455.0,
+   "elements": [
+    {
+     "kind": "straight",
+     "s0": 0.0,
+     "length": 455.0,
+     "k0": 0.0,
+     "k1": 0.0,
+     "x0": 0.0,
+     "y0": -33.192,
+     "h0": 0.0
+    }
+   ]
+  },
+  {
+   "id": "T5",
+   "number": 5,
+   "name": "Platform track 5",
+   "length": 455.0,
+   "closed": false,
+   "y": -44.256,
+   "stub_end_chainage": 455.0,
+   "elements": [
+    {
+     "kind": "straight",
+     "s0": 0.0,
+     "length": 455.0,
+     "k0": 0.0,
+     "k1": 0.0,
+     "x0": 0.0,
+     "y0": -44.256,
+     "h0": 0.0
+    }
+   ]
+  },
+  {
+   "id": "T6",
+   "number": 6,
+   "name": "Platform track 6",
+   "length": 455.0,
+   "closed": false,
+   "y": -55.32,
+   "stub_end_chainage": 455.0,
+   "elements": [
+    {
+     "kind": "straight",
+     "s0": 0.0,
+     "length": 455.0,
+     "k0": 0.0,
+     "k1": 0.0,
+     "x0": 0.0,
+     "y0": -55.32,
+     "h0": 0.0
+    }
+   ]
+  }
+ ],
+ "platforms": [
+  {
+   "id": "S1",
+   "kind": "side",
+   "width": 4.9,
+   "faces": [
+    "T1L"
+   ],
+   "canopy": {
+    "node": "canopy_S1",
+    "status": "assumed (placeholder flat canopy, not a train shed)",
+    "kind": "side",
+    "underside_above_rail": 3.61,
+    "depth": 3.2,
+    "column_line_offset_from_edge": 2.44
+   }
+  },
+  {
+   "id": "I1",
+   "kind": "island",
+   "width": 7.8,
+   "faces": [
+    "T1R",
+    "T2L"
+   ],
+   "between_tracks": [
+    1,
+    2
+   ],
+   "canopy": {
+    "node": "canopy_I1",
+    "status": "assumed (placeholder flat canopy, not a train shed)",
+    "kind": "island_centre",
+    "underside_above_rail": 3.61,
+    "depth": 6.8,
+    "column_line_y": -5.532
+   }
+  },
+  {
+   "id": "I2",
+   "kind": "island",
+   "width": 7.8,
+   "faces": [
+    "T2R",
+    "T3L"
+   ],
+   "between_tracks": [
+    2,
+    3
+   ],
+   "canopy": {
+    "node": "canopy_I2",
+    "status": "assumed (placeholder flat canopy, not a train shed)",
+    "kind": "island_centre",
+    "underside_above_rail": 3.61,
+    "depth": 6.8,
+    "column_line_y": -16.596
+   }
+  },
+  {
+   "id": "I3",
+   "kind": "island",
+   "width": 7.8,
+   "faces": [
+    "T3R",
+    "T4L"
+   ],
+   "between_tracks": [
+    3,
+    4
+   ],
+   "canopy": {
+    "node": "canopy_I3",
+    "status": "assumed (placeholder flat canopy, not a train shed)",
+    "kind": "island_centre",
+    "underside_above_rail": 3.61,
+    "depth": 6.8,
+    "column_line_y": -27.66
+   }
+  },
+  {
+   "id": "I4",
+   "kind": "island",
+   "width": 7.8,
+   "faces": [
+    "T4R",
+    "T5L"
+   ],
+   "between_tracks": [
+    4,
+    5
+   ],
+   "canopy": {
+    "node": "canopy_I4",
+    "status": "assumed (placeholder flat canopy, not a train shed)",
+    "kind": "island_centre",
+    "underside_above_rail": 3.61,
+    "depth": 6.8,
+    "column_line_y": -38.724
+   }
+  },
+  {
+   "id": "I5",
+   "kind": "island",
+   "width": 7.8,
+   "faces": [
+    "T5R",
+    "T6L"
+   ],
+   "between_tracks": [
+    5,
+    6
+   ],
+   "canopy": {
+    "node": "canopy_I5",
+    "status": "assumed (placeholder flat canopy, not a train shed)",
+    "kind": "island_centre",
+    "underside_above_rail": 3.61,
+    "depth": 6.8,
+    "column_line_y": -49.788
+   }
+  },
+  {
+   "id": "S6",
+   "kind": "side",
+   "width": 4.9,
+   "faces": [
+    "T6R"
+   ],
+   "canopy": {
+    "node": "canopy_S6",
+    "status": "assumed (placeholder flat canopy, not a train shed)",
+    "kind": "side",
+    "underside_above_rail": 3.61,
+    "depth": 3.2,
+    "column_line_offset_from_edge": 2.44
+   }
+  }
+ ],
+ "faces": [
+  {
+   "id": "T1L",
+   "platform": "S1",
+   "track": 1,
+   "side": "L",
+   "s0": 120.0,
+   "s1": 435.0,
+   "height_above_rail": 0.127,
+   "edge_offset": 1.632,
+   "edge_strip_width": 0.61,
+   "category": "mixed_use",
+   "edge_lateral": 1.632,
+   "evidence": {
+    "height_above_rail": "sourced",
+    "edge_offset": "sourced"
+   },
+   "berths": [
+    {
+     "s0": 122.5,
+     "s1": 272.5
+    },
+    {
+     "s0": 282.5,
+     "s1": 432.5
+    }
+   ]
+  },
+  {
+   "id": "T1R",
+   "platform": "I1",
+   "track": 1,
+   "side": "R",
+   "s0": 120.0,
+   "s1": 435.0,
+   "height_above_rail": 0.127,
+   "edge_offset": 1.632,
+   "edge_strip_width": 0.61,
+   "category": "mixed_use",
+   "edge_lateral": -1.632,
+   "evidence": {
+    "height_above_rail": "sourced",
+    "edge_offset": "sourced"
+   },
+   "berths": [
+    {
+     "s0": 122.5,
+     "s1": 272.5
+    },
+    {
+     "s0": 282.5,
+     "s1": 432.5
+    }
+   ]
+  },
+  {
+   "id": "T2L",
+   "platform": "I1",
+   "track": 2,
+   "side": "L",
+   "s0": 120.0,
+   "s1": 435.0,
+   "height_above_rail": 0.127,
+   "edge_offset": 1.632,
+   "edge_strip_width": 0.61,
+   "category": "mixed_use",
+   "edge_lateral": 1.632,
+   "evidence": {
+    "height_above_rail": "sourced",
+    "edge_offset": "sourced"
+   },
+   "berths": [
+    {
+     "s0": 122.5,
+     "s1": 272.5
+    },
+    {
+     "s0": 282.5,
+     "s1": 432.5
+    }
+   ]
+  },
+  {
+   "id": "T2R",
+   "platform": "I2",
+   "track": 2,
+   "side": "R",
+   "s0": 120.0,
+   "s1": 435.0,
+   "height_above_rail": 0.127,
+   "edge_offset": 1.632,
+   "edge_strip_width": 0.61,
+   "category": "mixed_use",
+   "edge_lateral": -1.632,
+   "evidence": {
+    "height_above_rail": "sourced",
+    "edge_offset": "sourced"
+   },
+   "berths": [
+    {
+     "s0": 122.5,
+     "s1": 272.5
+    },
+    {
+     "s0": 282.5,
+     "s1": 432.5
+    }
+   ]
+  },
+  {
+   "id": "T3L",
+   "platform": "I2",
+   "track": 3,
+   "side": "L",
+   "s0": 120.0,
+   "s1": 435.0,
+   "height_above_rail": 0.127,
+   "edge_offset": 1.632,
+   "edge_strip_width": 0.61,
+   "category": "mixed_use",
+   "edge_lateral": 1.632,
+   "evidence": {
+    "height_above_rail": "sourced",
+    "edge_offset": "sourced"
+   },
+   "berths": [
+    {
+     "s0": 122.5,
+     "s1": 272.5
+    },
+    {
+     "s0": 282.5,
+     "s1": 432.5
+    }
+   ]
+  },
+  {
+   "id": "T3R",
+   "platform": "I3",
+   "track": 3,
+   "side": "R",
+   "s0": 120.0,
+   "s1": 435.0,
+   "height_above_rail": 0.127,
+   "edge_offset": 1.632,
+   "edge_strip_width": 0.61,
+   "category": "mixed_use",
+   "edge_lateral": -1.632,
+   "evidence": {
+    "height_above_rail": "sourced",
+    "edge_offset": "sourced"
+   },
+   "berths": [
+    {
+     "s0": 122.5,
+     "s1": 272.5
+    },
+    {
+     "s0": 282.5,
+     "s1": 432.5
+    }
+   ]
+  },
+  {
+   "id": "T4L",
+   "platform": "I3",
+   "track": 4,
+   "side": "L",
+   "s0": 120.0,
+   "s1": 435.0,
+   "height_above_rail": 0.127,
+   "edge_offset": 1.632,
+   "edge_strip_width": 0.61,
+   "category": "mixed_use",
+   "edge_lateral": 1.632,
+   "evidence": {
+    "height_above_rail": "sourced",
+    "edge_offset": "sourced"
+   },
+   "berths": [
+    {
+     "s0": 122.5,
+     "s1": 272.5
+    },
+    {
+     "s0": 282.5,
+     "s1": 432.5
+    }
+   ]
+  },
+  {
+   "id": "T4R",
+   "platform": "I4",
+   "track": 4,
+   "side": "R",
+   "s0": 120.0,
+   "s1": 435.0,
+   "height_above_rail": 0.127,
+   "edge_offset": 1.632,
+   "edge_strip_width": 0.61,
+   "category": "mixed_use",
+   "edge_lateral": -1.632,
+   "evidence": {
+    "height_above_rail": "sourced",
+    "edge_offset": "sourced"
+   },
+   "berths": [
+    {
+     "s0": 122.5,
+     "s1": 272.5
+    },
+    {
+     "s0": 282.5,
+     "s1": 432.5
+    }
+   ]
+  },
+  {
+   "id": "T5L",
+   "platform": "I4",
+   "track": 5,
+   "side": "L",
+   "s0": 120.0,
+   "s1": 435.0,
+   "height_above_rail": 0.127,
+   "edge_offset": 1.632,
+   "edge_strip_width": 0.61,
+   "category": "mixed_use",
+   "edge_lateral": 1.632,
+   "evidence": {
+    "height_above_rail": "sourced",
+    "edge_offset": "sourced"
+   },
+   "berths": [
+    {
+     "s0": 122.5,
+     "s1": 272.5
+    },
+    {
+     "s0": 282.5,
+     "s1": 432.5
+    }
+   ]
+  },
+  {
+   "id": "T5R",
+   "platform": "I5",
+   "track": 5,
+   "side": "R",
+   "s0": 120.0,
+   "s1": 435.0,
+   "height_above_rail": 0.127,
+   "edge_offset": 1.632,
+   "edge_strip_width": 0.61,
+   "category": "mixed_use",
+   "edge_lateral": -1.632,
+   "evidence": {
+    "height_above_rail": "sourced",
+    "edge_offset": "sourced"
+   },
+   "berths": [
+    {
+     "s0": 122.5,
+     "s1": 272.5
+    },
+    {
+     "s0": 282.5,
+     "s1": 432.5
+    }
+   ]
+  },
+  {
+   "id": "T6L",
+   "platform": "I5",
+   "track": 6,
+   "side": "L",
+   "s0": 120.0,
+   "s1": 435.0,
+   "height_above_rail": 0.127,
+   "edge_offset": 1.632,
+   "edge_strip_width": 0.61,
+   "category": "mixed_use",
+   "edge_lateral": 1.632,
+   "evidence": {
+    "height_above_rail": "sourced",
+    "edge_offset": "sourced"
+   },
+   "berths": [
+    {
+     "s0": 122.5,
+     "s1": 272.5
+    },
+    {
+     "s0": 282.5,
+     "s1": 432.5
+    }
+   ]
+  },
+  {
+   "id": "T6R",
+   "platform": "S6",
+   "track": 6,
+   "side": "R",
+   "s0": 120.0,
+   "s1": 435.0,
+   "height_above_rail": 0.127,
+   "edge_offset": 1.632,
+   "edge_strip_width": 0.61,
+   "category": "mixed_use",
+   "edge_lateral": -1.632,
+   "evidence": {
+    "height_above_rail": "sourced",
+    "edge_offset": "sourced"
+   },
+   "berths": [
+    {
+     "s0": 122.5,
+     "s1": 272.5
+    },
+    {
+     "s0": 282.5,
+     "s1": 432.5
+    }
+   ]
+  }
+ ],
+ "not_modelled": [
+  "throat and turnouts (see item 3)",
+  "buffer stops",
+  "train shed",
+  "concourses",
+  "cant and curvature at platforms (all straight)"
+ ],
+ "glb": {
+  "file": "exports/glb/stations/terminal.generic-union-style.n6.glb",
+  "bytes": 607592,
+  "triangles": 16808,
+  "content_digest": "0712477ada4817e7fd7b0869ecfa619f7be14f9289c3e466003773f5231d9338",
+  "nodes": [
+   "canopy_I1",
+   "canopy_I2",
+   "canopy_I3",
+   "canopy_I4",
+   "canopy_I5",
+   "canopy_S1",
+   "canopy_S6",
+   "platform_T1L",
+   "platform_T1R",
+   "platform_T2L",
+   "platform_T2R",
+   "platform_T3L",
+   "platform_T3R",
+   "platform_T4L",
+   "platform_T4R",
+   "platform_T5L",
+   "platform_T5R",
+   "platform_T6L",
+   "platform_T6R",
+   "tactile_T1L",
+   "tactile_T1R",
+   "tactile_T2L",
+   "tactile_T2R",
+   "tactile_T3L",
+   "tactile_T3R",
+   "tactile_T4L",
+   "tactile_T4R",
+   "tactile_T5L",
+   "tactile_T5R",
+   "tactile_T6L",
+   "tactile_T6R"
+  ]
+ },
+ "validation": "software validated (layout and dimension tests); not empirically validated"
+}
