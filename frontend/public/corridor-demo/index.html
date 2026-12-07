@@ -1,0 +1,59 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: CC-BY-NC-SA-4.0
+     Copyright (c) 2026 Tophacks - see NOTICE (attribution required; commercial use needs a licence) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smiths Falls – Ottawa autonomous corridor demo (RailwayAssets)</title>
+<meta name="description" content="Autonomous multi-train simulation of the Smiths Falls to Ottawa corridor: 3D playback, network schematic and event timeline. Software-simulated; assumptions labelled.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the demo</a>
+<header><a href="../index.html">← NP / Projects</a><nav aria-label="Page"><a href="#demo">Demo</a><a href="#status">What is real</a></nav></header>
+<main id="main">
+<p class="eyebrow">Transit simulation / Rolling stock &amp; signalling / 2026</p>
+<h1>Smiths Falls – Ottawa,<br>run by itself.</h1>
+<p class="lead">Venture trainsets meet at loops, stop at Fallowfield and reverse at Ottawa, with every movement authorised by an interlocking. This page replays a recorded software simulation in 3D.</p>
+<p class="intro-note">Geometry is estimated from NRWN centre-lines. Loops, speeds, track counts and signal blocks are assumed, and this is not an operating timetable. Details are listed below the demo.</p>
+<section id="demo" class="stage" aria-label="Corridor simulation playback">
+  <div class="view">
+    <div id="scene"></div>
+    <canvas id="schematic" width="1200" height="150" aria-label="Network schematic with train positions"></canvas>
+  </div>
+  <aside id="panel">
+    <div class="row"><label for="scenario">Scenario</label><select id="scenario"></select></div>
+    <div class="row"><button id="play">Pause</button>
+      <label for="speed">Speed</label>
+      <select id="speed"><option>1</option><option>5</option><option selected>30</option><option>120</option><option>600</option></select>×</div>
+    <div class="row"><input id="time" type="range" min="0" max="1" step="1" value="0" aria-label="Time"><span id="clock">0:00</span></div>
+    <div class="row"><label for="camera">Camera</label>
+      <select id="camera"><option value="free">Free (orbit)</option><option value="follow">Follow train</option><option value="trackside">Trackside (station)</option><option value="overhead">Overhead (station)</option></select></div>
+    <div class="row"><label for="train">Train</label><select id="train"></select></div>
+    <div class="row"><label for="station">Station</label><select id="station"></select></div>
+    <div class="row"><label for="evfilter">Events</label>
+      <select id="evfilter"><option value="ops">operations</option><option value="all">all</option></select></div>
+    <div id="events" aria-label="Event timeline (click to jump)"></div>
+    <details><summary>Diagnostics</summary><pre id="diag"></pre></details>
+  </aside>
+</section>
+<section id="status" class="panel-note">
+  <p class="label">What is real, and what is not</p>
+  <ul>
+    <li><b>Sourced:</b> track centre-lines (NRWN Ontario v2.0, ±10 m).</li>
+    <li><b>Estimated:</b> station positions and platform lengths (Ottawa 500 m is a visual estimate; the platform next to the building is level-boarding, the other three are low-level).</li>
+    <li><b>Assumed:</b> loops, line speed, signal blocks and aspects. <b>Unknown:</b> elevation, real speed limits, the timetable.</li>
+  </ul>
+  <p class="small">RailwayAssets by Tophacks, CC BY-NC-SA 4.0; commercial use needs a separate licence. three.js (MIT).</p>
+</section>
+</main>
+<div id="fail" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

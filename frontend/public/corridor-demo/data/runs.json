@@ -1,0 +1,42 @@
+{
+ "meet": {
+  "file": "run-meet.json",
+  "description": "Two sets leave opposite ends together on the single track and must meet at a loop or Fallowfield.",
+  "end_time_s": 3464.0,
+  "trains": [
+   "U1",
+   "D1"
+  ]
+ },
+ "service-4": {
+  "file": "run-service-4.json",
+  "description": "Two sets each way, staggered; exercises repeated meets, Fallowfield stops and terminal reversals.",
+  "end_time_s": 6928.0,
+  "trains": [
+   "U1",
+   "D1",
+   "U2",
+   "D2"
+  ]
+ },
+ "ottawa-staging": {
+  "file": "run-ottawa-staging.json",
+  "description": "Ottawa tracks 1-3 hold stabled sets; two arrivals must take free platform tracks (fleet staging).",
+  "end_time_s": 4673.0,
+  "trains": [
+   "S1",
+   "S2",
+   "S3",
+   "U1",
+   "U2"
+  ]
+ },
+ "single-train": {
+  "file": "run-single-train.json",
+  "description": "One set Smiths Falls - Fallowfield - Ottawa and back; no opposing traffic.",
+  "end_time_s": 6737.0,
+  "trains": [
+   "U1"
+  ]
+ }
+}
