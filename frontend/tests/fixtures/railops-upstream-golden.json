@@ -1,0 +1,20 @@
+{
+  "upstream_commit": "80bbbd8d35ce2451eba8473c5aeaa89217d75cae",
+  "note": "Recorded output of the pinned RailwayAssets browser physics via the RailOps adapter. Regenerate deliberately: UPDATE_GOLDEN=1 npm run test:railops",
+  "scenarios": {
+    "accelerate_120s": {
+      "s": 2404.2301101297603,
+      "v": 32.639634909285625,
+      "fuelKg": 19.50687960020413,
+      "tractionMJ": 246.37035388169556
+    },
+    "service_stop_from_30": {
+      "s": 453.9182333654271,
+      "t": 27.70000000000026
+    },
+    "coast_uphill_60s": {
+      "s": 1006.238578037295,
+      "v": 13.605839933457208
+    }
+  }
+}

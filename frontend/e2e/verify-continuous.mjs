@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
-const url = new URL(process.argv[2] || "http://localhost:3000");
+const url = new URL(process.argv[2] || "http://localhost:3000/grt");
 url.searchParams.set("fixed", "1");
 url.searchParams.set("e2e", "1");
 const browser = await chromium.launch({

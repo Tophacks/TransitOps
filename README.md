@@ -4,6 +4,10 @@ TransitOps is a transit-operations control simulator that compares fixed operati
 
 The current MVP intentionally uses a **small Waterloo-inspired corridor** rather than a city-scale digital twin. This keeps the simulation fast, deterministic, and easy to run locally while preserving the same architecture that can later scale to GTFS and larger SUMO networks.
 
+## TransitOps platform
+
+`/` is the landing page. `/grt?mode=live` (GRT Live), `/grt?mode=sim` (GRT Simulator) and `/railops` (RailOps, experimental intercity rail on Toronto–Kitchener using the pinned RailwayAssets physics and rolling stock). The GRT app moved from `/` to `/grt`; the e2e scripts default to `http://localhost:3000/grt`. See `ROADMAP.md` and `docs/railops/`.
+
 ## Current scenario
 
 ```text

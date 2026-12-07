@@ -1,0 +1,453 @@
+{
+  "schema_version": "0.1.0",
+  "asset_id": "via-rail.siemens-venture-cab-car",
+  "name": "Siemens Venture cab car (VIA Rail) - procedural, unbranded",
+  "category": "passenger-cab-car",
+  "prototype_manufacturer": "Siemens Mobility",
+  "operator": "VIA Rail Canada",
+  "model_version": "0.1.0",
+  "status": "FOUNDER APPROVED",
+  "status_note": "Founder approved 2026-12-06 (approval.json).",
+  "dimensions": {
+    "length": 25.908,
+    "width": 3.273,
+    "height": 4.29
+  },
+  "track_gauge": 1.435,
+  "coordinate_system": {
+    "units": "m",
+    "forward": "+X (Blender) = No. 1 end (cab); glTF +X",
+    "up": "+Z (Blender); glTF +Y",
+    "origin": "top of rail, vehicle centre (midway between bogie centres)",
+    "reference": "docs/COORDINATES.md"
+  },
+  "lods": [
+    {
+      "level": 0,
+      "triangles": 143162,
+      "objects": 11,
+      "per_object_triangles": {
+        "VCAB_body": 91846,
+        "VCAB_bogie_A_frame": 11328,
+        "VCAB_bogie_A_wheelset1": 3980,
+        "VCAB_bogie_A_wheelset2": 3980,
+        "VCAB_bogie_B_frame": 11328,
+        "VCAB_bogie_B_wheelset1": 3980,
+        "VCAB_bogie_B_wheelset2": 3980,
+        "VCAB_cab_interior": 4556,
+        "VCAB_details": 4488,
+        "VCAB_interior": 252,
+        "VCAB_underframe": 3444
+      },
+      "materials": [
+        "accent",
+        "accent_line",
+        "axle",
+        "bogie_frame",
+        "brake",
+        "chrome",
+        "coupler",
+        "damper",
+        "glass",
+        "grille",
+        "handrail",
+        "hose",
+        "interior",
+        "lamp_housing",
+        "lamp_red",
+        "lamp_white",
+        "mask",
+        "paint_primary",
+        "paint_secondary",
+        "pilot",
+        "plastic",
+        "rear_end",
+        "roof",
+        "roof_equipment",
+        "rubber",
+        "seam",
+        "skirt",
+        "spring",
+        "underframe",
+        "wheel",
+        "wheel_tread"
+      ],
+      "bbox_min": [
+        -12.954,
+        -1.6365,
+        -0.028
+      ],
+      "bbox_max": [
+        12.954,
+        1.6365,
+        4.29
+      ],
+      "file": "exports/glb/via-rail.siemens-venture-cab-car.lod0.glb",
+      "bytes": 3214908,
+      "sha256": "51ce75ca59cdbee8f3bbcae5acd7fd016d4f5d49110f0935fe0e1f2dea80085a",
+      "content_digest": "74d8ed6ed4516acdbb24f3a8b4d11f8565c5c655a3289244779c1e8cecf326c4"
+    },
+    {
+      "level": 1,
+      "triangles": 51100,
+      "objects": 11,
+      "per_object_triangles": {
+        "VCAB_body": 28020,
+        "VCAB_bogie_A_frame": 5096,
+        "VCAB_bogie_A_wheelset1": 1790,
+        "VCAB_bogie_A_wheelset2": 1790,
+        "VCAB_bogie_B_frame": 5096,
+        "VCAB_bogie_B_wheelset1": 1790,
+        "VCAB_bogie_B_wheelset2": 1790,
+        "VCAB_cab_interior": 2050,
+        "VCAB_details": 2018,
+        "VCAB_interior": 112,
+        "VCAB_underframe": 1548
+      },
+      "materials": [
+        "accent",
+        "accent_line",
+        "axle",
+        "bogie_frame",
+        "brake",
+        "chrome",
+        "coupler",
+        "damper",
+        "glass",
+        "grille",
+        "handrail",
+        "hose",
+        "interior",
+        "lamp_housing",
+        "lamp_red",
+        "lamp_white",
+        "mask",
+        "paint_primary",
+        "paint_secondary",
+        "pilot",
+        "plastic",
+        "rear_end",
+        "roof",
+        "roof_equipment",
+        "rubber",
+        "seam",
+        "skirt",
+        "spring",
+        "underframe",
+        "wheel",
+        "wheel_tread"
+      ],
+      "bbox_min": [
+        -12.954,
+        -1.6315,
+        -0.0278
+      ],
+      "bbox_max": [
+        12.954,
+        1.6315,
+        4.29
+      ],
+      "file": "exports/glb/via-rail.siemens-venture-cab-car.lod1.glb",
+      "bytes": 1263324,
+      "sha256": "4ac54847c6fa8b846fc7a3bb517f4322591862bf3c3e27a97465584fa67fc75c",
+      "content_digest": "e7d4050917b1a217affaff9b42625b2979f67c318af3a9c2931fdc50c5864e6a"
+    },
+    {
+      "level": 2,
+      "triangles": 13859,
+      "objects": 9,
+      "per_object_triangles": {
+        "VCAB_body": 8052,
+        "VCAB_bogie_A_frame": 1358,
+        "VCAB_bogie_A_wheelset1": 476,
+        "VCAB_bogie_A_wheelset2": 476,
+        "VCAB_bogie_B_frame": 1358,
+        "VCAB_bogie_B_wheelset1": 476,
+        "VCAB_bogie_B_wheelset2": 476,
+        "VCAB_details": 775,
+        "VCAB_underframe": 412
+      },
+      "materials": [
+        "accent",
+        "accent_line",
+        "axle",
+        "bogie_frame",
+        "brake",
+        "chrome",
+        "coupler",
+        "damper",
+        "glass",
+        "grille",
+        "handrail",
+        "hose",
+        "lamp_housing",
+        "lamp_red",
+        "lamp_white",
+        "mask",
+        "paint_primary",
+        "paint_secondary",
+        "pilot",
+        "plastic",
+        "rear_end",
+        "roof",
+        "roof_equipment",
+        "rubber",
+        "seam",
+        "skirt",
+        "spring",
+        "underframe",
+        "wheel",
+        "wheel_tread"
+      ],
+      "bbox_min": [
+        -12.9476,
+        -1.6187,
+        -0.0304
+      ],
+      "bbox_max": [
+        12.9476,
+        1.6187,
+        4.29
+      ],
+      "file": "exports/glb/via-rail.siemens-venture-cab-car.lod2.glb",
+      "bytes": 336324,
+      "sha256": "474247ebf9f8f81dd6859cb4233ae87dbfbe9357452a9b05c12304f68a26ec48",
+      "content_digest": "2822412d7e845a7c101c4eef76383c5ce7c1ecef40668928ae39086d952dee91"
+    }
+  ],
+  "materials": [
+    "accent",
+    "accent_line",
+    "axle",
+    "bogie_frame",
+    "brake",
+    "chrome",
+    "coupler",
+    "damper",
+    "glass",
+    "grille",
+    "handrail",
+    "hose",
+    "interior",
+    "lamp_housing",
+    "lamp_red",
+    "lamp_white",
+    "mask",
+    "paint_primary",
+    "paint_secondary",
+    "pilot",
+    "plastic",
+    "rear_end",
+    "roof",
+    "roof_equipment",
+    "rubber",
+    "seam",
+    "skirt",
+    "spring",
+    "underframe",
+    "wheel",
+    "wheel_tread"
+  ],
+  "liveries": [
+    "via-rail-venture-2022-inspired",
+    "generic-unbranded"
+  ],
+  "components": [
+    {
+      "id": "VCAB_body",
+      "kind": "carbody"
+    },
+    {
+      "id": "VCAB_details",
+      "kind": "body_details"
+    },
+    {
+      "id": "VCAB_underframe",
+      "kind": "underframe_couplers_gangways"
+    },
+    {
+      "id": "VCAB_interior",
+      "kind": "interior_proxy",
+      "lods": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "VCAB_cab_interior",
+      "kind": "interior_proxy",
+      "lods": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "VCAB_bogie_A",
+      "kind": "bogie_pivot",
+      "rotation_axis": "Blender Z / glTF Y"
+    },
+    {
+      "id": "VCAB_bogie_B",
+      "kind": "bogie_pivot",
+      "rotation_axis": "Blender Z / glTF Y"
+    },
+    {
+      "id": "VCAB_bogie_A_axle1",
+      "kind": "wheelset_pivot",
+      "rotation_axis": "Blender Y / glTF -Z",
+      "rolling_radius": 0.457
+    },
+    {
+      "id": "VCAB_bogie_A_axle2",
+      "kind": "wheelset_pivot",
+      "rotation_axis": "Blender Y / glTF -Z",
+      "rolling_radius": 0.457
+    },
+    {
+      "id": "VCAB_bogie_B_axle1",
+      "kind": "wheelset_pivot",
+      "rotation_axis": "Blender Y / glTF -Z",
+      "rolling_radius": 0.457
+    },
+    {
+      "id": "VCAB_bogie_B_axle2",
+      "kind": "wheelset_pivot",
+      "rotation_axis": "Blender Y / glTF -Z",
+      "rolling_radius": 0.457
+    }
+  ],
+  "sockets": [
+    {
+      "id": "coupler_front",
+      "position": [
+        12.954,
+        0.0,
+        0.876
+      ]
+    },
+    {
+      "id": "coupler_rear",
+      "position": [
+        -12.954,
+        0.0,
+        0.876
+      ]
+    },
+    {
+      "id": "bogie_A_pivot",
+      "position": [
+        9.068,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "bogie_B_pivot",
+      "position": [
+        -9.068,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "door_left",
+      "position": [
+        -11.452,
+        1.6,
+        1.296
+      ]
+    },
+    {
+      "id": "door_right",
+      "position": [
+        -11.452,
+        -1.6,
+        1.296
+      ]
+    },
+    {
+      "id": "driver_eye_estimated",
+      "position": [
+        10.6575,
+        0.55,
+        3.45
+      ]
+    }
+  ],
+  "physical_spec": "specifications/vehicles/via-rail.siemens-venture-cab-car.json",
+  "generator": "generators/vehicles/venture.py",
+  "build_script": "scripts/build_venture.py",
+  "dimension_checks": [
+    {
+      "name": "length_over_couplers",
+      "spec": 25.908,
+      "model": 25.908,
+      "tolerance": 0.02,
+      "passed": true
+    },
+    {
+      "name": "width_envelope",
+      "spec": 3.201,
+      "model": 3.273,
+      "tolerance": 0.1,
+      "note": "handrails, door steps and (cab car) mirror boxes included; must not exceed spec width + 0.10 m",
+      "passed": true
+    },
+    {
+      "name": "body_width",
+      "spec": 3.201,
+      "model": 3.113,
+      "tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "name": "height_above_rail",
+      "spec": 4.268,
+      "model": 4.29,
+      "tolerance": 0.05,
+      "passed": true
+    },
+    {
+      "name": "truck_centres",
+      "spec": 18.136,
+      "model": 18.136,
+      "tolerance": 0.001,
+      "passed": true
+    },
+    {
+      "name": "body_side_bottom_below_floor",
+      "spec": 1.296,
+      "model": 1.1,
+      "tolerance": 0.0,
+      "note": "painted body side must start below the data-sheet floor height",
+      "passed": true
+    }
+  ],
+  "sources": [
+    "siemens-via-venture-datasheet-2024",
+    "wikipedia-siemens-venture",
+    "commons-scv42-category"
+  ],
+  "licence": "CC-BY-NC-SA-4.0",
+  "copyright": "(c) 2026 Tophacks",
+  "attribution": "RailwayAssets by Tophacks - https://github.com/Tophacks/railwayassets (CC BY-NC-SA 4.0)",
+  "commercial_use": "Not permitted without a separate written licence from Tophacks (COMMERCIAL-LICENSING.md).",
+  "branding": "No trademarks, wordmarks or logos reproduced; operator colours only (livery file).",
+  "validation": {
+    "visual": "FOUNDER APPROVED",
+    "geometric": "GENERATED",
+    "physical": "NOT STARTED"
+  },
+  "known_limitations": [
+    "Cab section reuses the founder-approved SCV-42 nose (secondary source: identical nose), widened to this car's data-sheet width; its own fit is not separately verified.",
+    "Window count, size and pitch, door position and livery boundaries are estimated from photographs (no drawings).",
+    "One door per side at the No. 2 end is inferred from photographs of coupled cars; not confirmed by a drawing.",
+    "Interior is a dark proxy volume with seat-back silhouettes only.",
+    "Bogie type unconfirmed: generic air-spring passenger bogie with disc brakes; wheelbase and wheel diameter are estimates.",
+    "Underframe equipment layout and skirts are generic approximations.",
+    "Gangway diaphragm is a simplified bellows block.",
+    "Livery colours are visual estimates, not operator paint codes; wordmarks, maple leaf and class lettering omitted."
+  ],
+  "generated_utc": "2026-12-06T22:53:06+00:00",
+  "blender": "5.3.0"
+}

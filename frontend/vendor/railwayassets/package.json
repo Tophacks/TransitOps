@@ -1,0 +1,6 @@
+{
+  "name": "railwayassets-vendored",
+  "private": true,
+  "type": "module",
+  "description": "TransitOps-owned marker so Node treats the verbatim RailwayAssets browser modules as ES modules. Not part of the upstream import; see upstream/railwayassets.lock.json."
+}

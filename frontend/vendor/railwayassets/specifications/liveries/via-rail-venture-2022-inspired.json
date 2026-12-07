@@ -1,0 +1,17 @@
+{
+  "schema_version": "0.1.0",
+  "id": "via-rail-venture-2022-inspired",
+  "name": "VIA Rail Venture-era colour scheme (unbranded geometry, operator colours)",
+  "status": "estimated",
+  "notes": "Colour regions reconstructed from Wikimedia Commons photographs (see references/scv-42/photos.json). Colour values are visual estimates, not operator paint specifications. VIA wordmark, maple leaf and 'X' graphic are trademarks/branding and are intentionally NOT reproduced.",
+  "roles": {
+    "paint_primary": "paint_silver",
+    "paint_secondary": "paint_dark_grey",
+    "accent": "paint_yellow",
+    "accent_line": "paint_light_grey",
+    "mask": "paint_charcoal",
+    "roof": "paint_silver",
+    "skirt": "paint_charcoal",
+    "rear_end": "paint_silver"
+  }
+}

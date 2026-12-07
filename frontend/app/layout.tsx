@@ -1,6 +1,7 @@
 import "leaflet/dist/leaflet.css";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
+import "./platform.css";
 
 import type { Metadata } from "next";
 import type { ReactNode } from "react";

@@ -1,0 +1,19 @@
+{
+  "asset_id": "via-rail.siemens-scv42",
+  "status": "FOUNDER APPROVED",
+  "approved_by": "founder",
+  "date": "2026-12-06",
+  "scope": "Visual baseline for fleet expansion (renders/charger, generator v0.1). Known differences listed in renders/charger/REVIEW.md were presented with the request and accepted as-is.",
+  "approved_commit": "5848a34d337b579d884313458cbe4bd19c7c2eff",
+  "approved_glb_sha256": {
+    "0": "48ef4dff7a0dd7d5138111e69246345051bf1284fa011b7fb32a52f0ccd43888",
+    "1": "bf0965ef7513a3d5ee58e88b56b2816844a000f4c8b35db0919190b76597801b",
+    "2": "73e4a43a998d351b8bdc3b428e586d44174716e5dee62a2d43e31b3827157aea"
+  },
+  "rule": "scripts/build_charger.py reports FOUNDER APPROVED only while every exported LOD has the approved content digest (railwayassets.glb.content_digest: glTF JSON without the 'asset' block + binary buffer), i.e. identical geometry, materials and hierarchy. The digests were computed from the GLB files of approved_commit and can be re-derived from git history. approved_glb_sha256 records the original file bytes (before the copyright string was embedded). Any geometry/material change reverts the asset to AWAITING VISUAL REVIEW until re-approved.",
+  "approved_content_digest": {
+    "0": "5b99d40cc009db858ca2358d7c83be96b146e31d755e1c7fcfac34f45645ec29",
+    "1": "e5c9555f4a733b9e5a812b7bdbfde659e245271c4262b72663e568f4db89ea25",
+    "2": "cd8128a29f918ef3efb36b7a57f26965e5565ff9049bad34eafe1165c603f61d"
+  }
+}

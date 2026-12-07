@@ -1,0 +1,42 @@
+name: RailOps checks
+
+# RailOps (railway simulator) software validation and RailwayAssets compatibility.
+# The vendored RailwayAssets import is verified against its lock file; RailwayAssets itself is never modified here.
+on:
+  pull_request:
+    paths:
+      - "frontend/lib/railops/**"
+      - "frontend/vendor/railwayassets/**"
+      - "frontend/public/railwayassets/**"
+      - "frontend/tests/railops-*.mjs"
+      - "frontend/tests/helpers/**"
+      - "tools/railwayassets/**"
+      - "docs/railops/**"
+      - ".github/workflows/railops-checks.yml"
+  push:
+    branches: [main]
+    paths:
+      - "frontend/lib/railops/**"
+      - "frontend/vendor/railwayassets/**"
+      - "frontend/public/railwayassets/**"
+      - "frontend/tests/railops-*.mjs"
+      - "frontend/tests/helpers/**"
+      - "tools/railwayassets/**"
+      - "docs/railops/**"
+      - ".github/workflows/railops-checks.yml"
+permissions:
+  contents: read
+jobs:
+  railops:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Vendored RailwayAssets files match the pinned commit
+        run: node tools/railwayassets/sync.mjs verify
+      - name: RailOps tests (upstream compatibility, engine, timetable)
+        run: node --test tests/railops-upstream-compat.test.mjs tests/railops-engine.test.mjs tests/railops-timetable.test.mjs
+        working-directory: frontend

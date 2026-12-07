@@ -1,0 +1,19 @@
+{
+  "asset_id": "via-rail.siemens-venture-coach",
+  "status": "FOUNDER APPROVED",
+  "approved_by": "founder",
+  "date": "2026-12-06",
+  "scope": "Venture coach visual model (renders/venture-coach, renders/consist, generator v0.1). Known differences listed in renders/venture-coach/REVIEW.md were presented with the request and accepted as-is.",
+  "approved_commit": "284035f925f065435480f0a8ab8aff11d45aeb12",
+  "approved_glb_sha256": {
+    "0": "f8d19ad751306c11e3c94acafe6edd38b027da1023bc1f52fba5b5bbb74390d5",
+    "1": "7595b5ab87d29766948166f3abc49c5f22bc0a6536a6cf4e93a08543a9af59df",
+    "2": "5c4afd56942afd733b6483bf85af5bdc0555de21939ee5ed229846f954dac06f"
+  },
+  "rule": "scripts/build_venture.py reports FOUNDER APPROVED only while every exported LOD has the approved content digest (railwayassets.glb.content_digest: glTF JSON without the 'asset' block + binary buffer). Any geometry/material change reverts the asset to AWAITING VISUAL REVIEW until re-approved.",
+  "approved_content_digest": {
+    "0": "bf40e3782f10d550fc9b22297e01cc5ec442e2496468e686d9607a31b9edce63",
+    "1": "386e02faab6734e0b72a7e97255888e4fb9d4ef744227978050eeea71cc5b7b5",
+    "2": "a7ec77a67214d2140229f57775f451fde402b759a09bc1a1cfc3cdb07426d69c"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": "0.1.0",
+  "id": "via-rail.venture-standard-6-cab-leading",
+  "name": "VIA Rail Venture standard trainset, push-pull with cab car controlling",
+  "status": "independently_documented",
+  "sources": ["siemens-via-venture-datasheet-2024"],
+  "notes": "Same set as via-rail.venture-standard-6; the cab car (last vehicle) controls the train and brake propagation originates there. Run with reverser = -1 to move cab-car first.",
+  "controlling_vehicle": "last",
+  "vehicles": [
+    {"spec": "via-rail.siemens-scv42", "label": "SCV-42"},
+    {"spec": "via-rail.siemens-venture-coach", "label": "coach", "count": 4},
+    {"spec": "via-rail.siemens-venture-cab-car", "label": "cab-car", "reversed": true}
+  ]
+}

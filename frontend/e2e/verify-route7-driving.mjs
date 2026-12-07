@@ -15,7 +15,7 @@ try {
 } catch {
   playwright = require(process.env.PLAYWRIGHT_MODULE ?? "/opt/node-tools/node_modules/playwright");
 }
-const base = new URL(process.argv[2] ?? "http://localhost:3000");
+const base = new URL(process.argv[2] ?? "http://localhost:3000/grt");
 base.searchParams.set("e2e", "1");
 base.searchParams.set("fixed", "1");
 const outDir = path.resolve(process.argv[3] ?? "e2e-output");

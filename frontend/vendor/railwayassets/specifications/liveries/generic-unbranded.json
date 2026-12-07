@@ -1,0 +1,17 @@
+{
+  "schema_version": "0.1.0",
+  "id": "generic-unbranded",
+  "name": "Generic unbranded (neutral white / blue)",
+  "status": "fictional_demonstration",
+  "notes": "Neutral livery for redistribution-safe use; same role partition as operator liveries.",
+  "roles": {
+    "paint_primary": "paint_neutral_white",
+    "paint_secondary": "paint_neutral_blue",
+    "accent": "paint_light_grey",
+    "accent_line": "paint_neutral_white",
+    "mask": "paint_charcoal",
+    "roof": "paint_light_grey",
+    "skirt": "paint_charcoal",
+    "rear_end": "paint_neutral_white"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": "0.1.0",
+  "id": "via-rail.venture-standard-6",
+  "name": "VIA Rail Siemens Venture standard trainset (locomotive + 4 coaches + cab car)",
+  "status": "independently_documented",
+  "sources": ["siemens-via-venture-datasheet-2024"],
+  "notes": "Composition per Siemens data sheet footnote ('four coaches, one cab car and one locomotive'). Order of business/economy cars within the set is NOT verified; coaches here are generic Venture coaches. Locomotive at the A end (highest chainage), cab car at the B end.",
+  "controlling_vehicle": 0,
+  "vehicles": [
+    {"spec": "via-rail.siemens-scv42", "label": "SCV-42"},
+    {"spec": "via-rail.siemens-venture-coach", "label": "coach", "count": 4},
+    {"spec": "via-rail.siemens-venture-cab-car", "label": "cab-car", "reversed": true}
+  ]
+}

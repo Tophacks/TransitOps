@@ -1,0 +1,19 @@
+{
+  "asset_id": "via-rail.siemens-venture-cab-car",
+  "status": "FOUNDER APPROVED",
+  "approved_by": "founder",
+  "date": "2026-12-06",
+  "scope": "Venture cab car visual model (renders/venture-cab-car, renders/consist, generator v0.1). Known differences listed in renders/venture-cab-car/REVIEW.md were presented with the request and accepted as-is. Does not cover the Venture coach.",
+  "approved_commit": "cacda5298a16a4f09e0ef784e8fa4b912e05a0c0",
+  "approved_glb_sha256": {
+    "0": "51ce75ca59cdbee8f3bbcae5acd7fd016d4f5d49110f0935fe0e1f2dea80085a",
+    "1": "4ac54847c6fa8b846fc7a3bb517f4322591862bf3c3e27a97465584fa67fc75c",
+    "2": "474247ebf9f8f81dd6859cb4233ae87dbfbe9357452a9b05c12304f68a26ec48"
+  },
+  "rule": "scripts/build_venture.py reports FOUNDER APPROVED only while every exported LOD has the approved content digest (railwayassets.glb.content_digest: glTF JSON without the 'asset' block + binary buffer). Any geometry/material change reverts the asset to AWAITING VISUAL REVIEW until re-approved.",
+  "approved_content_digest": {
+    "0": "74d8ed6ed4516acdbb24f3a8b4d11f8565c5c655a3289244779c1e8cecf326c4",
+    "1": "e7d4050917b1a217affaff9b42625b2979f67c318af3a9c2931fdc50c5864e6a",
+    "2": "2822412d7e845a7c101c4eef76383c5ce7c1ecef40668928ae39086d952dee91"
+  }
+}

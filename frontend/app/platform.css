@@ -1,0 +1,30 @@
+/* Shared TransitOps platform chrome: nav, landing page. Uses the tokens from globals.css. */
+.platformNav { display:flex; align-items:center; justify-content:space-between; gap:24px; width:100%; flex-wrap:wrap; }
+.brandLink { text-decoration:none; color:inherit; }
+.platformLinks { display:flex; gap:4px; }
+.platformLinks a { color:var(--muted); text-decoration:none; padding:7px 12px; border-radius:6px; font-size:.86rem; border:1px solid transparent; }
+.platformLinks a:hover { color:var(--text); background:var(--surface-2); }
+.platformLinks a[aria-current="page"] { color:var(--accent); background:var(--accent-soft); border-color:rgba(117,224,189,.25); }
+
+.landing { padding-bottom:40px; }
+.landingHero { padding:64px 0 36px; max-width:860px; }
+.landingHero h1 { font-size:clamp(2rem,4.4vw,3.2rem); line-height:1.08; margin:10px 0 16px; letter-spacing:-.02em; }
+.landingHero .lede { color:var(--muted); font-size:1.08rem; line-height:1.6; max-width:680px; margin:0; }
+.eyebrow { color:var(--accent); font-size:.72rem; letter-spacing:.14em; font-weight:600; margin:0; }
+.envGrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; margin:12px 0 36px; }
+.envCard { display:flex; flex-direction:column; gap:10px; padding:22px; border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--text); text-decoration:none; transition:border-color .15s, transform .15s, background .15s; }
+.envCard:hover { border-color:var(--accent); background:var(--surface-2); transform:translateY(-2px); }
+.envCard:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+.envCard h2 { margin:0; font-size:1.4rem; }
+.envCard p { margin:0; color:var(--muted); line-height:1.55; font-size:.93rem; }
+.envCard ul { margin:4px 0 8px; padding-left:18px; color:var(--muted); font-size:.86rem; line-height:1.7; }
+.envTag { align-self:flex-start; font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; padding:3px 8px; border-radius:99px; border:1px solid var(--line-strong); color:var(--muted); }
+.env-rail .envTag { color:var(--warning); border-color:rgba(232,194,116,.45); }
+.env-live .envTag { color:var(--accent); border-color:rgba(117,224,189,.4); }
+.envCta { margin-top:auto; color:var(--accent); font-weight:600; font-size:.9rem; }
+.landingNotes { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:24px; border-top:1px solid var(--line); padding-top:24px; }
+.landingNotes h3 { margin:0 0 6px; font-size:.95rem; }
+.landingNotes p { margin:0; color:var(--muted); font-size:.88rem; line-height:1.6; }
+.landingNotes a { color:var(--accent); }
+.landingFoot { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-top:36px; padding-top:16px; border-top:1px solid var(--line); color:var(--muted); font-size:.78rem; }
+@media (prefers-reduced-motion: reduce) { .envCard { transition:none; } .envCard:hover { transform:none; } }

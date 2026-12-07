@@ -27,7 +27,7 @@ try {
 
 const out = path.resolve(process.argv[2]);
 const options = JSON.parse(process.argv[3] ?? "{}");
-const base = new URL(process.env.BASE_URL ?? "http://localhost:3000");
+const base = new URL(process.env.BASE_URL ?? "http://localhost:3000/grt");
 base.searchParams.set("e2e", "1");
 base.searchParams.set("fixed", "1");
 for (const [key, value] of Object.entries(options.query ?? {})) base.searchParams.set(key, value);

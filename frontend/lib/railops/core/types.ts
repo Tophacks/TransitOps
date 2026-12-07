@@ -1,0 +1,101 @@
+// Operator-agnostic RailOps domain types. Nothing in this file mentions VIA Rail: operators, fleets and
+// scenarios are data (see ../operators and ../scenarios) so GO Transit, Ontario Northland or freight can be added
+// without touching the engine.
+
+/** +1 = increasing chainage (outbound), -1 = decreasing (inbound). */
+export type Dir = 1 | -1;
+
+/** Where a number came from. Every assumed operating parameter must carry one. */
+export type Provenance = "UPSTREAM" | "ASSUMED" | "DERIVED" | "APPROXIMATE_GEO";
+
+export interface Assumed<T> { value: T; provenance: Provenance; note: string }
+
+export interface PlatformDef { id: string; name: string; lengthM: number }
+
+export interface StationDef {
+  id: string; name: string; code: string;
+  chainageM: number;          // centre of the platform area
+  lat: number; lon: number;   // map marker (APPROXIMATE_GEO)
+  terminal: boolean;
+  platforms: PlatformDef[];
+  /** Passengers arriving per hour per direction of travel (ASSUMED, see scenario assumptions). */
+  demandPerHour: { out: number; in: number };
+}
+
+export type BlockKind = "plain" | "station" | "loop";
+export interface BlockDef {
+  id: string; s0: number; s1: number;
+  /** 1 = single track (bidirectional, exclusive); 2 = one track per direction. */
+  tracks: 1 | 2;
+  kind: BlockKind;
+  /** Blocks of one single-track section may only be used by one direction at a time. */
+  sectionId: string | null;
+  stationId?: string;
+}
+
+export interface SpeedZone { id: string; s0: number; s1: number; limitMps: number; label: string; provenance: Provenance }
+
+export interface WaypointDef { id: string; name: string; lat: number; lon: number }
+
+export interface NetworkDef {
+  id: string; name: string;
+  waypoints: WaypointDef[];
+  stations: StationDef[];
+  blocks: BlockDef[];
+  zones: SpeedZone[];
+}
+
+export interface TrainsetDef { id: string; name: string; consistId: string; seatsPerPassengerCar: number; passengerCars: number }
+
+export interface StopTime {
+  stationId: string;
+  /** Scheduled arrival / departure, seconds after scenario start. First stop has no arrival, last no departure. */
+  arr: number | null; dep: number | null;
+  /** Platform planned by the timetable (the dispatcher may override). */
+  platformId?: string;
+}
+
+export interface ServiceDef {
+  id: string; label: string; trainsetId: string; dir: Dir; priority: number;
+  stops: StopTime[];
+}
+
+export type ScenarioEvent =
+  | { at: number; kind: "tsr"; id: string; s0: number; s1: number; limitMps: number; until: number | null; label: string }
+  | { at: number; kind: "delay"; serviceId: string; seconds: number; label: string }
+  | { at: number; kind: "failure"; serviceId: string; holdSeconds: number; label: string }
+  | { at: number; kind: "closure"; blockId: string; until: number | null; label: string };
+
+export interface Scenario {
+  id: string; title: string; description: string;
+  operatorId: string; network: NetworkDef;
+  trainsets: TrainsetDef[]; services: ServiceDef[];
+  events: ScenarioEvent[];
+  /** Wall-clock label for t = 0, seconds after midnight. */
+  clockStart: number;
+  durationS: number;
+  /** All assumed operating parameters (also surfaced in the UI and docs). */
+  assumptions: Record<string, Assumed<number | string>>;
+}
+
+export type DispatchCommand =
+  | { type: "hold"; trainId: string }
+  | { type: "release"; trainId: string }
+  | { type: "platform"; trainId: string; platformId: string }
+  | { type: "priority"; trainId: string; priority: number }
+  | { type: "delay"; trainId: string; seconds: number }
+  | { type: "tsr"; s0: number; s1: number; limitMps: number; label: string }
+  | { type: "clear_tsr"; id: string };
+
+export type TrainState =
+  | "scheduled"   // not yet staged
+  | "boarding"    // at origin, passengers boarding
+  | "waiting"     // holding for departure conditions
+  | "running"
+  | "braking_for_stop"
+  | "waiting_authority"
+  | "dwelling"
+  | "failed"
+  | "arrived";
+
+export interface EventLogEntry { t: number; kind: string; trainId?: string; stationId?: string; blockId?: string; message: string }

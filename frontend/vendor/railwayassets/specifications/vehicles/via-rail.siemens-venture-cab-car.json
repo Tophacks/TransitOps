@@ -1,0 +1,450 @@
+{
+  "schema_version": "0.1.0",
+  "id": "via-rail.siemens-venture-cab-car",
+  "name": "Siemens Venture cab-control car (VIA Rail Canada)",
+  "category": "passenger-cab-car",
+  "manufacturer": "Siemens Mobility",
+  "operator": "VIA Rail Canada",
+  "prototype": {
+    "designation": "Venture cab car",
+    "family": "Siemens Venture",
+    "has_cab": true,
+    "cab_ends": 1,
+    "fleet": "Cab cars 23xx (e.g. 2301, 2311, 2330 on Commons). Cab section identical to locomotive nose; no separate crew doors (secondary source).",
+    "sources": [
+      "siemens-via-venture-datasheet-2024",
+      "wikipedia-siemens-venture"
+    ]
+  },
+  "geometry": {
+    "length_over_couplers": {
+      "value": 25.908,
+      "unit": "m",
+      "status": "manufacturer_verified",
+      "sources": [
+        "siemens-via-venture-datasheet-2024"
+      ],
+      "source_value": "85 ft / 25908 mm",
+      "notes": "Assumed over coupler faces."
+    },
+    "width": {
+      "value": 3.201,
+      "unit": "m",
+      "status": "manufacturer_verified",
+      "sources": [
+        "siemens-via-venture-datasheet-2024"
+      ],
+      "source_value": "10.5 ft / 3201 mm"
+    },
+    "height": {
+      "value": 4.268,
+      "unit": "m",
+      "status": "manufacturer_verified",
+      "sources": [
+        "siemens-via-venture-datasheet-2024"
+      ],
+      "source_value": "14 ft / 4268 mm"
+    },
+    "floor_height": {
+      "value": 1.296,
+      "unit": "m",
+      "status": "manufacturer_verified",
+      "sources": [
+        "siemens-via-venture-datasheet-2024"
+      ],
+      "source_value": "51 in / 1296 mm",
+      "applicability": "above top of rail"
+    },
+    "side_door_width": {
+      "value": 0.864,
+      "unit": "m",
+      "status": "manufacturer_verified",
+      "sources": [
+        "siemens-via-venture-datasheet-2024"
+      ],
+      "source_value": "34 in / 864 mm"
+    },
+    "aisle_width": {
+      "value": 0.696,
+      "unit": "m",
+      "status": "manufacturer_verified",
+      "sources": [
+        "siemens-via-venture-datasheet-2024"
+      ],
+      "source_value": "27.4 in / 696 mm"
+    },
+    "truck_centres": {
+      "value": 18.136,
+      "unit": "m",
+      "status": "manufacturer_verified",
+      "sources": [
+        "siemens-via-venture-datasheet-2024"
+      ],
+      "source_value": "59.5 ft / 18136 mm"
+    },
+    "bogie_wheelbase": {
+      "value": 2.6,
+      "unit": "m",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 2.4,
+        "high": 2.8
+      },
+      "notes": "Bogie type for VIA Venture unconfirmed; to be measured from photographs."
+    },
+    "wheel_diameter_new": {
+      "value": 0.914,
+      "unit": "m",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.84,
+        "high": 0.92
+      },
+      "notes": "36 in assumed (common NA passenger wheel)."
+    },
+    "track_gauge": {
+      "value": 1.435,
+      "unit": "m",
+      "status": "literature_derived",
+      "sources": [
+        "standard-gauge"
+      ]
+    },
+    "frontal_area": {
+      "value": 11.6,
+      "unit": "m^2",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 10.5,
+        "high": 12.5
+      }
+    },
+    "minimum_curve_radius": {
+      "value": null,
+      "unit": "m",
+      "status": "unknown",
+      "sources": []
+    }
+  },
+  "mass": {
+    "reference": {
+      "value": 50802.0,
+      "unit": "kg",
+      "status": "independently_documented",
+      "sources": [
+        "founder-2026-12-06-cab-car-mass",
+        "wikipedia-siemens-venture"
+      ],
+      "source_value": "50802 kg",
+      "applicability": "empty",
+      "notes": "Founder-supplied 2026-12-06 (matches the Wikipedia per-car figure). The Siemens trainset weight 524,903 kg would imply ~81 t per passenger car; that discrepancy (VALIDATION.md D-1) remains open for the coaches."
+    },
+    "rotary_allowance": {
+      "value": 0.05,
+      "unit": "1",
+      "status": "literature_derived",
+      "sources": [
+        "wende-2003-fahrdynamik"
+      ],
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.03,
+        "high": 0.08
+      }
+    },
+    "passenger_mass": {
+      "value": 90.0,
+      "unit": "kg",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 75.0,
+        "high": 100.0
+      },
+      "applicability": "per passenger incl. hand luggage"
+    },
+    "centre_of_gravity_height": {
+      "value": null,
+      "unit": "m",
+      "status": "unknown",
+      "sources": []
+    },
+    "bogie_mass": {
+      "value": null,
+      "unit": "kg",
+      "status": "unknown",
+      "sources": []
+    }
+  },
+  "braking": {
+    "service_brake_rate": {
+      "value": 0.9,
+      "unit": "m/s^2",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.8,
+        "high": 1.0
+      },
+      "applicability": "full-service friction brake force per unit vehicle mass, before adhesion limit",
+      "notes": "Typical North American passenger full-service deceleration ~2 mph/s; prototype value unpublished."
+    },
+    "emergency_brake_rate": {
+      "value": 1.25,
+      "unit": "m/s^2",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 1.1,
+        "high": 1.4
+      },
+      "applicability": "emergency friction brake force per unit vehicle mass, before adhesion limit"
+    },
+    "propagation_speed": {
+      "value": 250.0,
+      "unit": "m/s",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 150,
+        "high": 300
+      },
+      "applicability": "pneumatic brake-pipe signal propagation; EP control would be effectively instantaneous",
+      "notes": "Whether Venture trainsets use electro-pneumatic train-line control is unverified."
+    },
+    "initial_delay": {
+      "value": 0.5,
+      "unit": "s",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.2,
+        "high": 1.5
+      }
+    },
+    "application_time_constant": {
+      "value": 2.0,
+      "unit": "s",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 1.0,
+        "high": 4.0
+      }
+    },
+    "release_time_constant": {
+      "value": 4.0,
+      "unit": "s",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 2.0,
+        "high": 10.0
+      }
+    },
+    "holding_brake_rate": {
+      "value": 1.0,
+      "unit": "m/s^2",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.5,
+        "high": 1.5
+      },
+      "applicability": "parking/holding brake static capacity per unit mass"
+    },
+    "brake_thermal_capacity": {
+      "value": null,
+      "unit": "J",
+      "status": "unknown",
+      "sources": []
+    }
+  },
+  "resistance": {
+    "davis_a": {
+      "value": 505.3,
+      "unit": "N",
+      "status": "literature_derived",
+      "sources": [
+        "hay-1982-railroad-engineering",
+        "davis-1926"
+      ],
+      "uncertainty": {
+        "kind": "relative",
+        "value": 0.5
+      },
+      "applicability": "at reference mass"
+    },
+    "davis_a_per_kg": {
+      "value": 0.002942,
+      "unit": "N/kg",
+      "status": "literature_derived",
+      "sources": [
+        "hay-1982-railroad-engineering",
+        "davis-1926"
+      ],
+      "applicability": "N per kg"
+    },
+    "davis_b": {
+      "value": 5.57,
+      "unit": "N/(m/s)",
+      "status": "literature_derived",
+      "sources": [
+        "hay-1982-railroad-engineering",
+        "davis-1926"
+      ],
+      "uncertainty": {
+        "kind": "relative",
+        "value": 0.5
+      }
+    },
+    "davis_c_lead": {
+      "value": 6.411,
+      "unit": "N/(m/s)^2",
+      "status": "literature_derived",
+      "sources": [
+        "davis-1926"
+      ],
+      "uncertainty": {
+        "kind": "relative",
+        "value": 0.4
+      },
+      "applicability": "only meaningful for cab car leading"
+    },
+    "davis_c_trailing": {
+      "value": 0.945,
+      "unit": "N/(m/s)^2",
+      "status": "literature_derived",
+      "sources": [
+        "davis-1926"
+      ],
+      "uncertainty": {
+        "kind": "relative",
+        "value": 0.5
+      },
+      "applicability": "0.00034 x 125 ft^2"
+    }
+  },
+  "adhesion": {
+    "driven_axle_fraction": {
+      "value": 0.0,
+      "unit": "1",
+      "status": "manufacturer_verified",
+      "sources": [
+        "siemens-via-venture-datasheet-2024"
+      ]
+    },
+    "braked_axle_fraction": {
+      "value": 1.0,
+      "unit": "1",
+      "status": "estimated",
+      "sources": []
+    }
+  },
+  "couplers": {
+    "stiffness": {
+      "value": 15000000.0,
+      "unit": "N/m",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 5000000.0,
+        "high": 50000000.0
+      },
+      "applicability": "draft gear linear stiffness, per vehicle end"
+    },
+    "damping": {
+      "value": 30000.0,
+      "unit": "N*s/m",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 10000.0,
+        "high": 100000.0
+      }
+    },
+    "slack": {
+      "value": 0.006,
+      "unit": "m",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.0,
+        "high": 0.02
+      },
+      "applicability": "free play per coupler end (tightlock/semi-permanent couplers have minimal slack)"
+    },
+    "draft_gear_travel": {
+      "value": 0.085,
+      "unit": "m",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.06,
+        "high": 0.11
+      }
+    },
+    "force_limit": {
+      "value": 3560000.0,
+      "unit": "N",
+      "status": "manufacturer_verified",
+      "sources": [
+        "siemens-alc42-datasheet-2024",
+        "siemens-marc-charger-datasheet-2024"
+      ],
+      "source_value": "800,000 lbs buff strength",
+      "applicability": "reporting threshold only",
+      "notes": "800,000 lbf carbody buff strength (Charger data sheets); used as a force-limit indicator, not a coupler failure model."
+    },
+    "height_above_rail": {
+      "value": 0.876,
+      "unit": "m",
+      "status": "literature_derived",
+      "sources": [
+        "aar-coupler-height"
+      ],
+      "source_value": "34.5 in",
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.826,
+        "high": 0.876
+      },
+      "applicability": "coupler centreline above top of rail, new wheels"
+    }
+  },
+  "suspension": {
+    "secondary_type_air_spring": {
+      "value": 1.0,
+      "unit": "1",
+      "status": "manufacturer_verified",
+      "sources": [
+        "siemens-via-venture-datasheet-2024"
+      ],
+      "applicability": "flag",
+      "notes": "Air-spring secondary suspension (data sheet)."
+    }
+  },
+  "limitations": [
+    "Cab-car mass founder-supplied (50,802 kg); coach mass discrepancy D-1 still open.",
+    "Bogie geometry unverified.",
+    "Resistance and braking parameters literature-derived/estimated, uncalibrated."
+  ]
+}

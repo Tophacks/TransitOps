@@ -1,0 +1,42 @@
+# Upstream integration requirements (RailwayAssets)
+
+RailwayAssets is a **read-only upstream dependency** of TransitOps. This session did not modify, branch or open pull
+requests against it. Where RailOps needs something upstream does not yet provide, the need is recorded here, a clearly
+labelled temporary abstraction is used in TransitOps (see `frontend/lib/railops/upstream/capabilities.ts`), and the
+requirement names the trigger on which the abstraction is replaced.
+
+These are requests for the upstream maintainers to consider, not commitments. Numbering is stable; UR-07 is unused.
+A compatibility test fails if a non-integrated capability cites a requirement that has no heading here.
+
+## UR-01
+**Gradient and curve resistance as functions of chainage (browser physics).** `TrainL1JS` accepts one constant gradient and models tangent track. RailOps sets the gradient each step from an optional profile (default flat) and ignores curve resistance. *Replace when:* the browser port supports chainage-dependent gradient and curve resistance.
+
+## UR-02
+**Browser lab-data export for the cab-car-leading consist.** The consist spec exists but no browser lab JSON does. Return (push-pull) runs reuse the locomotive-leading data; orientation is not modelled in the physics. *Replace when:* `via-rail.venture-standard-6-cab-leading` lab data is exported.
+
+## UR-03
+**Georeferenced corridor alignment.** Upstream alignments are local metric `x/y`. RailOps uses a TransitOps-owned lat/lon polyline (`core/geo.ts`, approximate waypoints) with no curvature, cant or elevation. *Replace when:* upstream provides a geodetic alignment with curvature and elevation for a corridor, and polyline/curve fitting.
+
+## UR-04
+**Standard ballasted track as an asset.** Only a generator and registry entry exist; no mesh or cross-section specification. The 3D inspector sweeps a placeholder rail/tie/ballast section. *Replace when:* a track GLB or a published cross-section specification exists.
+
+## UR-05
+**Packaged Python physics / trace-export CLI.** The verified Python L1/L2 reference is not consumed at runtime. Planned use is offline golden-trace cross-checks against the browser port. *Replace when:* a versioned distribution or trace-export CLI is published. L2 coupler dynamics are likewise unused until in-train force studies need them.
+
+## UR-06
+**Station and platform assets.** None upstream (upstream roadmap lists terminal/platform infrastructure). Platforms are data records in the scenario and a placeholder box in the inspector. *Replace when:* platform assets with edge-offset and height specifications are published.
+
+## UR-08
+**Signalling, block and interlocking infrastructure.** None upstream. RailOps implements simplified fixed blocks, reservations and single-track exclusion in `model/signalling.ts`. This is not a signalling-system model. *Replace when:* upstream publishes signalling/block infrastructure.
+
+## UR-09
+**Turnout and junction geometry.** Not implemented upstream. Passing loops are abstract two-track blocks with no switch geometry or diverging-speed limit. *Replace when:* turnout geometry is implemented upstream.
+
+## UR-10
+**Passenger payload mass.** Vehicle mass is fixed in the browser port. Passenger counts drive dwell and analytics but do not change train mass. *Replace when:* the browser port accepts a payload mass per vehicle.
+
+## UR-11
+**Other operators' rolling stock** (GO Transit, Ontario Northland, freight). Operator records exist as planned placeholders only; just the VIA Venture consist is real. *Replace when:* upstream commits those vehicle specifications and assets.
+
+## UR-12
+**Line speed limits along the alignment in the browser port.** Python has `Alignment.speed_limit(s)`; the browser port does not. Speed zones and temporary restrictions are scenario data enforced by the RailOps driver model. *Replace when:* the browser port exposes alignment speed limits.
