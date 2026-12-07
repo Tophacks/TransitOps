@@ -135,26 +135,28 @@ const m = (min: number) => Math.round(min * 60);
 /** RO-2 leaves Kitchener this many minutes after RO-1 leaves Toronto, so the two meet in the Acton passing loop (planned meet). */
 const RO2_OFFSET_MIN = 6;
 
-function stops(origin: string, via: string, dest: string, dep0: number, dirOut: boolean): StopTime[] {
+interface Plats { origin?: string; via?: string; dest?: string }
+function stops(origin: string, via: string, dest: string, dep0: number, dirOut: boolean, pl: Plats = {}): StopTime[] {
   const a = dirOut ? PLAN.toGuelphMin : PLAN.guelphToKitchenerMin;
   const b = dirOut ? PLAN.guelphToKitchenerMin : PLAN.toGuelphMin;
   const t1 = dep0 + a;
   const t2 = t1 + PLAN.dwellGuelphMin + b;
   return [
-    { stationId: origin, arr: null, dep: m(dep0), platformId: "1" },
-    { stationId: via, arr: m(t1), dep: m(t1 + PLAN.dwellGuelphMin), platformId: dirOut ? "1" : "2" },
-    { stationId: dest, arr: m(t2), dep: null, platformId: "1" },
+    { stationId: origin, arr: null, dep: m(dep0), platformId: pl.origin ?? "1" },
+    { stationId: via, arr: m(t1), dep: m(t1 + PLAN.dwellGuelphMin), platformId: pl.via ?? (dirOut ? "1" : "2") },
+    { stationId: dest, arr: m(t2), dep: null, platformId: pl.dest ?? "1" },
   ];
 }
 
-function svc(id: string, label: string, set: string, out: boolean, dep0: number, priority = 5): ServiceDef {
-  return { id, label, trainsetId: set, dir: out ? 1 : -1, priority, stops: out ? stops("union", "guelph", "kitchener", dep0, true) : stops("kitchener", "guelph", "union", dep0, false) };
+function svc(id: string, label: string, set: string, out: boolean, dep0: number, priority = 5, pl: Plats = {}): ServiceDef {
+  return { id, label, trainsetId: set, dir: out ? 1 : -1, priority, stops: out ? stops("union", "guelph", "kitchener", dep0, true, pl) : stops("kitchener", "guelph", "union", dep0, false, pl) };
 }
 
 const TRAINSETS = [
   { id: "SET-A", name: "Set A", consistId: "via-rail.venture-standard-6", seatsPerPassengerCar: 60, passengerCars: 5 },
   { id: "SET-B", name: "Set B", consistId: "via-rail.venture-standard-6", seatsPerPassengerCar: 60, passengerCars: 5 },
 ];
+const SET_C = { id: "SET-C", name: "Set C", consistId: "via-rail.venture-standard-6", seatsPerPassengerCar: 60, passengerCars: 5 };
 
 export function buildScenario(id: ScenarioId): Scenario {
   const network = buildNetwork();
@@ -178,6 +180,22 @@ export function buildScenario(id: ScenarioId): Scenario {
     svc("RO-3", "RO-3 Toronto → Kitchener", "SET-B", true, RO4_DEP - RO2_OFFSET_MIN),
     svc("RO-4", "RO-4 Kitchener → Toronto", "SET-A", false, RO4_DEP),
   ];
+  if (id === "union-terminal") {
+    // ILLUSTRATIVE morning peak at Union: two inbound sets arrive 6 min apart and both are planned for platform 1, which
+    // is occupied until RO-13 leaves. The dispatcher can re-assign a platform until the route is set (PLATFORM_ROUTE_LOCK_M).
+    const union: ServiceDef[] = [
+      svc("RO-11", "RO-11 Toronto → Kitchener", "SET-A", true, 78, 5, { origin: "2" }),
+      svc("RO-10", "RO-10 Kitchener → Toronto", "SET-B", false, 0, 5, { origin: "1", dest: "1" }),
+      svc("RO-13", "RO-13 Toronto → Kitchener", "SET-B", true, 125, 5, { origin: "1" }),
+      svc("RO-12", "RO-12 Kitchener → Toronto", "SET-C", false, 6, 5, { origin: "2", dest: "1" }),
+      svc("RO-14", "RO-14 Toronto → Kitchener", "SET-C", true, 140, 5, { origin: "1" }),
+    ];
+    return {
+      ...base, id, title: "Union Station: back-to-back arrivals and platform changes",
+      description: "Two inbound sets reach Toronto Union six minutes apart, planned for the same platform. Watch platform assignment, doors during dwell and departures through the throat, and re-assign platforms as dispatcher before the route is set. Platform layout and times are assumed, not VIA's.",
+      trainsets: [...TRAINSETS, SET_C], services: union, events: [], durationS: 4.5 * 3600, startAtS: 66 * 60,
+    };
+  }
   if (id === "two-train-meet") {
     return { ...base, id, title: "Two trains: meet and pass", description: "Opposing services share the single-track sections and meet at a passing loop. Dispatch, block reservations, platform assignment and turnaround.", trainsets: TRAINSETS, services, events: [], durationS: 5 * 3600 };
   }
@@ -189,9 +207,10 @@ export function buildScenario(id: ScenarioId): Scenario {
   return { ...base, id, title: "Disrupted day: restriction, late crew, failure", description: "The two-train scenario plus a speed restriction on the single-track section, a late departure and a brief train failure: watch delay propagate through meets and turnarounds.", trainsets: TRAINSETS, services, events, durationS: 5 * 3600 };
 }
 
-export type ScenarioId = "single-train" | "two-train-meet" | "disrupted";
+export type ScenarioId = "single-train" | "two-train-meet" | "disrupted" | "union-terminal";
 export const SCENARIOS: { id: ScenarioId; title: string; blurb: string }[] = [
   { id: "single-train", title: "Single train", blurb: "One consist, Toronto → Kitchener" },
   { id: "two-train-meet", title: "Two-train meet", blurb: "Opposing trains, passing loop, turnaround" },
   { id: "disrupted", title: "Disrupted day", blurb: "Speed restriction, late crew, failure" },
+  { id: "union-terminal", title: "Union Station", blurb: "Back-to-back arrivals, platform changes, doors" },
 ];

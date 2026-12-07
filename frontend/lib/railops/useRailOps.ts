@@ -27,7 +27,9 @@ export function useRailOps(initial: ScenarioId) {
 
   const build = useCallback((id: ScenarioId) => {
     try {
-      engineRef.current = new RailOpsEngine(buildScenario(id), getUpstreamBundle(), { calibration: cal() });
+      const sc = buildScenario(id);
+      engineRef.current = new RailOpsEngine(sc, getUpstreamBundle(), { calibration: cal() });
+      if (sc.startAtS) engineRef.current.advanceTo(sc.startAtS);
       setSnap(engineRef.current.snapshot()); setError(null); setTick((n) => n + 1);
     } catch (e) { setError(e instanceof Error ? e.message : String(e)); }
   }, []);

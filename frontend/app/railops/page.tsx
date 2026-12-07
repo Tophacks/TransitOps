@@ -11,10 +11,11 @@ import { OPERATORS } from "../../lib/railops/operators/index.ts";
 
 // maplibre-gl and three.js touch the DOM/WebGL: load client-side only.
 const RailMap = dynamic(() => import("../components/railops/RailMap"), { ssr: false, loading: () => <div className="roMapWrap roLoading">Loading map…</div> });
+const UnionScene = dynamic(() => import("../components/railops/UnionScene"), { ssr: false, loading: () => <div className="roLoading">Loading Union Station…</div> });
 const Inspector3D = dynamic(() => import("../components/railops/Inspector3D"), { ssr: false, loading: () => <div className="roLoading">Loading 3D inspector…</div> });
 
 type SideTab = "train" | "dispatch" | "metrics";
-type BottomTab = "chart" | "schedule" | "events" | "inspector" | "upstream";
+type BottomTab = "chart" | "schedule" | "events" | "union" | "inspector" | "upstream";
 
 export default function RailOpsPage() {
   const ro = useRailOps("two-train-meet");
@@ -24,7 +25,12 @@ export default function RailOpsPage() {
   const [side, setSide] = useState<SideTab>("train");
   const [bottom, setBottom] = useState<BottomTab>("chart");
 
-  useEffect(() => { if (new URLSearchParams(window.location.search).get("panel") === "upstream") setBottom("upstream"); }, []);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    if (q.get("panel") === "upstream") setBottom("upstream");
+    if (q.get("scenario") === "union-terminal") { ro.setScenarioId("union-terminal"); ro.setSpeed(5); setBottom("union"); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const trainId = selTrain ?? snap?.trains[0]?.id ?? null;
   const train = useMemo(() => snap?.trains.find((t) => t.id === trainId) ?? null, [snap, trainId]);
   const via = OPERATORS[0];
@@ -72,8 +78,8 @@ export default function RailOpsPage() {
 
       <section className="roBottom">
         <div className="roTabs" role="tablist" aria-label="Detail views">
-          {(["chart", "schedule", "events", "inspector", "upstream"] as BottomTab[]).map((k) => (
-            <button key={k} role="tab" aria-selected={bottom === k} onClick={() => setBottom(k)}>{{ chart: "Time–distance", schedule: "Schedule board", events: "Event log", inspector: "3D inspector", upstream: "Upstream & assumptions" }[k]}</button>
+          {(["chart", "schedule", "events", "union", "inspector", "upstream"] as BottomTab[]).map((k) => (
+            <button key={k} role="tab" aria-selected={bottom === k} onClick={() => setBottom(k)}>{{ chart: "Time–distance", schedule: "Schedule board", events: "Event log", union: "Union Station", inspector: "3D inspector", upstream: "Upstream & assumptions" }[k]}</button>
           ))}
           {bottom === "schedule" && selStation && <button type="button" className="linkBtn" onClick={() => setSelStation(null)}>Showing {engine?.network.stations.get(selStation)?.name} · show all</button>}
         </div>
@@ -81,6 +87,7 @@ export default function RailOpsPage() {
           {bottom === "chart" && (<><TimeDistance engine={engine} tick={tick} /><p className="roMuted small">Dashed: timetable. Solid: actual. Horizontal bands: stations; shaded band: active speed restriction.</p></>)}
           {bottom === "schedule" && <ScheduleBoard engine={engine} snap={snap} station={selStation} tick={tick} />}
           {bottom === "events" && <EventLog engine={engine} tick={tick} />}
+          {bottom === "union" && <UnionScene engine={engine} onCommand={ro.command} playing={ro.playing} speed={ro.speed} />}
           {bottom === "inspector" && <Inspector3D speedMps={train?.speedMps ?? 0} label={train?.label ?? null} />}
           {bottom === "upstream" && <UpstreamPanel engine={engine} />}
         </div>

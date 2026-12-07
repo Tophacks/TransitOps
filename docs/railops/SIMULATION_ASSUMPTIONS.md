@@ -15,3 +15,10 @@ carries a provenance label in `scenarios/via-toronto-kitchener.ts`: `UPSTREAM` (
 - **Physics:** upstream browser L1 on level track, dry rail by default; passenger mass not added (UR-10).
 - **Fuel:** upstream fuel mass converted to litres with upstream's diesel density, 835 kg/m³.
 - **Determinism:** fixed 0.1 s step, no randomness, no wall-clock; identical scenario and commands give identical runs.
+
+## Union Station scenario (`union-terminal`)
+- Illustrative morning peak: two inbound sets (RO-10, RO-12) reach Union six minutes apart, both planned for platform 1; one set (RO-11) departs; turnarounds follow. Times and platform numbers are assumed.
+- Platform layout in the 3D scene (three tracks at 10.4 m pitch, two island platforms, 250 m long, 0.95 m high, an S-curve throat with R = 400 m, a canopy and a concourse block) is a TransitOps placeholder, not Union's real layout (UR-06, UR-09).
+- **Route lock (ASSUMED):** a dispatcher platform change is refused once the nose is within 450 m of the stopping mark, because a route cannot be switched while the train is in the throat.
+- **Doors (ASSUMED):** open 8 s after boarding/alighting starts, closed 30 s before the earliest departure time, and closed whenever the train moves. At a terminal the doors open for alighting for at least 60 s. Door panels are placeholders (UR-13).
+- Platform assignment itself (planned, automatic re-assignment when busy, dispatcher override) is the real RailOps engine logic. Two back-to-back arrivals use different platform tracks; two sets standing on one platform track are not modelled yet.

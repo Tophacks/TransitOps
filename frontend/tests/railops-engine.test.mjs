@@ -196,3 +196,53 @@ test("[software] analytics: fuel in run records equals the physics energy and pe
   assert.ok(a.fuelPerKm > 1 && a.fuelPerKm < 15, `L/km ${a.fuelPerKm}`);
   assert.ok(a.onTimePct !== null);
 });
+
+test("[software] Union terminal: back-to-back arrivals use different platforms; a dispatcher platform change is accepted until the route is set, then refused", () => {
+  const e = make("union-terminal");
+  e.advanceTo(66 * 60);                                       // same state the UI opens in (scenario.startAtS)
+  assert.equal(e.command({ type: "platform", trainId: "SET-C", platformId: "3" }), "ok", "far from Union: change accepted");
+  let locked = null;
+  for (let t = 66 * 60; t < 100 * 60 && !locked; t += 5) {
+    e.advanceTo(t);
+    const c = e.snapshot().trains.find((x) => x.id === "SET-C");
+    if (c.platformLocked && c.nextStationId === "union") locked = c;
+  }
+  assert.ok(locked, "route locks as SET-C approaches Union");
+  assert.equal(locked.platformNext, "3");
+  assert.match(e.command({ type: "platform", trainId: "SET-C", platformId: "2" }), /already set/);
+  e.advanceTo(4.5 * 3600);
+  const arr = (svc) => e.stopRecords.find((r) => r.serviceId === svc && r.stationId === "union");
+  assert.equal(arr("RO-12").platformId, "3", "dispatcher choice used");
+  assert.notEqual(arr("RO-10").platformId, arr("RO-12").platformId, "back-to-back arrivals on different platforms");
+  for (const b of e.network.blocks) {
+    if (b.kind === "station") assert.ok(e.blocks.holdersOf(b.id).length <= e.network.stations.get(b.stationId).platforms.length);
+  }
+});
+
+test("[software] doors: open only while stopped at the platform during boarding/dwell, closed before departure and whenever moving", () => {
+  const e = make("union-terminal");
+  let sawOpen = false;
+  for (let t = 0; t < 2.5 * 3600; t += 2) {
+    e.advanceTo(t);
+    for (const tr of e.snapshot().trains) {
+      if (tr.doorsOpen) {
+        sawOpen = true;
+        assert.ok(tr.speedMps < 0.05, `${tr.id} doors open while moving @${t}`);
+        assert.ok(["boarding", "dwelling", "arrived"].includes(tr.state), `${tr.id} doors open in state ${tr.state}`);
+      }
+    }
+  }
+  assert.ok(sawOpen, "doors open at some stop");
+  const e2 = make("union-terminal"); e2.advanceTo(66 * 60);
+  const a = e2.snapshot().trains.find((x) => x.id === "SET-A");
+  e2.advanceTo(78 * 60 - 20);                                  // within the 30 s close lead of the 78:00 departure
+  assert.equal(e2.snapshot().trains.find((x) => x.id === "SET-A").doorsOpen, false, "doors closed before departure");
+  assert.ok(a);
+  const e3 = make("union-terminal");
+  e3.advanceTo(3 * 3600);
+  const arr = e3.stopRecords.find((r) => r.serviceId === "RO-10" && r.stationId === "union");
+  const e4 = make("union-terminal"); e4.advanceTo(arr.actArr + 3);
+  assert.equal(e4.snapshot().trains.find((x) => x.id === "SET-B").doorsOpen, false, "doors still closed just after stopping");
+  e4.advanceTo(arr.actArr + 20);
+  assert.equal(e4.snapshot().trains.find((x) => x.id === "SET-B").doorsOpen, true, "doors open for alighting at the terminal");
+});

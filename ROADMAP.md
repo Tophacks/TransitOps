@@ -11,4 +11,6 @@
 | 7 | Adopt newer RailwayAssets releases | Tooling ready (`sync.mjs evaluate/sync`); only one version evaluated |
 | 8 | Public demo, performance, validation | Not done: deployment untested, no empirical validation |
 
+| 6b | Union Station terminal scene: platform board, dispatcher platform changes with route lock, doors during dwell, driven by the engine | Done (placeholders: UR-06, UR-09, UR-13); same-track back-to-back sets not yet |
+
 Updated after each milestone. Details: `docs/railops/`.

@@ -40,3 +40,6 @@ A compatibility test fails if a non-integrated capability cites a requirement th
 
 ## UR-12
 **Line speed limits along the alignment in the browser port.** Python has `Alignment.speed_limit(s)`; the browser port does not. Speed zones and temporary restrictions are scenario data enforced by the RailOps driver model. *Replace when:* the browser port exposes alignment speed limits.
+
+## UR-13
+**Passenger doors on rolling stock.** The Venture coach and cab car GLBs have no door parts: metadata lists only carbody, bogies, wheelsets, couplers/gangways and one body-detail group. The Union scene overlays TransitOps-owned door panels at guessed positions (two per side near each end of passenger vehicles) and slides them while the engine reports doors open. *Replace when:* upstream exports separate door meshes or pivots with stable node names, door positions/width/sill height and a nominal open/close duration in the asset metadata, plus the door side(s) per vehicle.

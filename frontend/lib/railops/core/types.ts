@@ -74,6 +74,8 @@ export interface Scenario {
   /** Wall-clock label for t = 0, seconds after midnight. */
   clockStart: number;
   durationS: number;
+  /** Optional: run the scenario forward this many seconds when it is loaded, so the view opens at the interesting part. */
+  startAtS?: number;
   /** All assumed operating parameters (also surfaced in the UI and docs). */
   assumptions: Record<string, Assumed<number | string>>;
 }

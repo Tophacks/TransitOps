@@ -62,3 +62,10 @@
 .railops code { background:var(--surface-3); padding:1px 5px; border-radius:4px; font-size:.82em; }
 .roInspectorCanvas { position:absolute; inset:0; }
 .roInspectorCanvas canvas { display:block; }
+
+.roUnionGrid { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:12px; align-items:start; }
+.roUnionGrid .roInspectorView { height:min(62vh,600px); }
+.roUnionSide { display:grid; gap:8px; align-content:start; font-size:.85rem; }
+.roUnionSide h4 { margin:4px 0 0; }
+.roUnionTrain { border:1px solid var(--line); border-radius:8px; padding:8px; display:grid; gap:6px; }
+@media (max-width: 900px) { .roUnionGrid { grid-template-columns:1fr; } }

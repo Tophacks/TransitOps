@@ -52,6 +52,8 @@ interface Train {
   originS: number;                   // chainage of the front coupler face at the start of this run
   state: TrainState;
   stopIdx: number;                   // index in svc.stops of the station we are at (or last served)
+  /** Terminal arrival: doors stay open for alighting until this time (the next service is already staged). */
+  alightEndsAt: number; alightStationId: string | null;
   availAt: number;                   // earliest time the train may start boarding at the origin (turnaround)
   boardedAt: number | null;
   dwellNeededS: number;
@@ -75,6 +77,12 @@ export interface TrainSnapshot {
   noseS: number; tailS: number; speedMps: number; accelMps2: number;
   lat: number; lon: number; bearing: number;
   stopIdx: number; nextStationId: string | null; atStationId: string | null; platformId: string | null;
+  /** Platform this train is routed to at its next station: held platform if reserved, else dispatcher override, else the timetable plan. */
+  platformNext: string | null;
+  /** True when the platform for the next station can no longer be changed (route set). */
+  platformLocked: boolean;
+  /** Passenger doors open: stopped at the platform mark with boarding/alighting in progress (ASSUMED open/close lead times). */
+  doorsOpen: boolean;
   delayS: number | null; priority: number; holdReason: string | null; manualHold: boolean;
   onboard: number; seats: number;
   vEnvelopeMps: number | null; binding: string | null; throttle: number; brake: number;
@@ -87,6 +95,10 @@ export interface EngineSnapshot {
   tsrs: { id: string; s0: number; s1: number; limitMps: number; label: string }[];
 }
 
+/** ASSUMED: within this distance of its stopping mark the route into a platform is set and cannot be changed (a train cannot be switched while in the throat). */
+export const PLATFORM_ROUTE_LOCK_M = 450;
+/** ASSUMED door timing: open this long after boarding/alighting starts, close this long before the earliest departure time. */
+export const DOOR_OPEN_DELAY_S = 8, DOOR_CLOSE_LEAD_S = 30;
 const SERVICE_STOP_TOL_M = 10;       // arrival accepted when the train is stopped within this distance short of its mark (any overrun accepted and logged)
 
 export class RailOpsEngine {
@@ -156,7 +168,7 @@ export class RailOpsEngine {
       const noseMark = this.network.stopMark(origin.stationId, svc.dir, physics.lengthM);
       const tr: Train = {
         id: set.id, set, services, runIdx: 0, svc, dir: svc.dir, physics, originS: noseMark,
-        state: "boarding", stopIdx: 0, availAt: 0, boardedAt: null, dwellNeededS: 0, arrivedAt: 0,
+        state: "boarding", stopIdx: 0, alightEndsAt: 0, alightStationId: null, availAt: 0, boardedAt: null, dwellNeededS: 0, arrivedAt: 0,
         manualHold: false, delayInjectedS: this.pendingServiceDelay.get(svc.id) ?? 0, failedUntil: 0, priority: svc.priority,
         onboard: new Map(), platformOverride: new Map(), authorityEnd: null, waitReason: null, waitSince: null, waitLogKey: null,
         lastDrive: null, runFuelL0: 0,
@@ -206,6 +218,7 @@ export class RailOpsEngine {
         const nextId = this.nextStop(tr)?.stationId ?? tr.svc.stops[tr.stopIdx].stationId;
         const st = this.network.stations.get(nextId);
         if (!st?.platforms.some((p) => p.id === cmd.platformId)) return `no platform ${cmd.platformId} at ${nextId}`;
+        if (this.platformLocked(tr, nextId)) return `route into ${st.name} is already set for ${tr.svc.label}; platform can no longer be changed`;
         tr.platformOverride.set(nextId, cmd.platformId);
         const blk = this.network.blocks.find((b) => b.stationId === nextId);
         if (blk && this.blocks.holds(blk.id, tr.id)) {
@@ -310,6 +323,20 @@ export class RailOpsEngine {
     let best = parts[0];
     for (const p of parts) if (p[0] > best[0]) best = p;
     return { t: best[0], limiter: best[1] };
+  }
+
+  private doorsOpen(tr: Train): boolean {
+    if (tr.alightEndsAt > this.t && tr.alightStationId && this.isStopped(tr) && tr.arrivedAt !== null) {
+      // terminal arrival: passengers alight before the consist is made ready for its next service
+      const mark = this.network.stopMark(tr.alightStationId, tr.dir, tr.physics.lengthM);
+      if (Math.abs(this.noseS(tr) - mark) <= 15) return this.t >= tr.arrivedAt + DOOR_OPEN_DELAY_S;
+    }
+    if (!this.isStopped(tr) || !(tr.state === "boarding" || tr.state === "dwelling") || tr.boardedAt === null) return false;
+    const st = tr.svc.stops[tr.stopIdx];
+    if (!st) return false;
+    const mark = this.network.stopMark(st.stationId, tr.dir, tr.physics.lengthM);
+    if (Math.abs(this.noseS(tr) - mark) > 15) return false;
+    return this.t >= tr.boardedAt + DOOR_OPEN_DELAY_S && this.t < this.readyAt(tr).t - DOOR_CLOSE_LEAD_S;
   }
 
   private isStopped(tr: Train) { return tr.physics.velocityMps < 0.02; }
@@ -418,6 +445,19 @@ export class RailOpsEngine {
       }
     }
     this.trackWait(tr, blockedBy);
+  }
+
+  /** Route is set once the nose is within PLATFORM_ROUTE_LOCK_M of the stopping mark (or the train is already at the station). */
+  private platformNextFor(tr: Train, stationId: string | null): string | null {
+    if (!stationId) return null;
+    const blk = this.network.blocks.find((b) => b.stationId === stationId);
+    return (blk ? this.blocks.holds(blk.id, tr.id)?.platformId : null) ?? this.preferredPlatform(tr, stationId);
+  }
+
+  private platformLocked(tr: Train, stationId: string): boolean {
+    const mark = this.network.stopMark(stationId, tr.dir, tr.physics.lengthM);
+    const toGo = (mark - this.noseS(tr)) * tr.dir;           // >0: still approaching
+    return toGo <= PLATFORM_ROUTE_LOCK_M && toGo > -60;
   }
 
   private preferredPlatform(tr: Train, stationId?: string): string | null {
@@ -551,7 +591,7 @@ export class RailOpsEngine {
     tr.dwellNeededS = r.dwellNeededS; tr.boardedAt = this.t;
     this.log("boarding", `${this.stationName(ns.stationId)}: ${r.alight} alight, ${r.board} board ${tr.svc.label}`, { trainId: tr.id, stationId: ns.stationId });
 
-    if (last) this.finishRun(tr);
+    if (last) { tr.alightEndsAt = this.t + Math.max(60, r.dwellNeededS); tr.alightStationId = ns.stationId; this.finishRun(tr); }
     else tr.state = "dwelling";
   }
 
@@ -628,6 +668,7 @@ export class RailOpsEngine {
         noseS: nose, tailS: tail, speedMps: tr.physics.velocityMps, accelMps2: tr.physics.accelerationMps2,
         lat: pos.lat, lon: pos.lon, bearing: heading,
         stopIdx: tr.stopIdx, nextStationId: ns?.stationId ?? null, atStationId: here, platformId: lastRec?.platformId ?? null,
+        platformNext: this.platformNextFor(tr, ns?.stationId ?? null), platformLocked: ns ? this.platformLocked(tr, ns.stationId) : false, doorsOpen: this.doorsOpen(tr),
         delayS: delay, priority: tr.priority, holdReason: tr.waitReason, manualHold: tr.manualHold,
         onboard: onboardTotal(tr.onboard), seats: this.pax.seatsPerCar * this.pax.passengerCars,
         vEnvelopeMps: tr.lastDrive?.vEnvelope ?? null, binding: tr.lastDrive?.binding ?? null,

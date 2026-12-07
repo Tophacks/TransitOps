@@ -3,7 +3,7 @@
 Branch `claude/cool-faraday-ei15aa`. Upstream pinned: RailwayAssets `80bbbd8d35ce` (read-only; verified clean, nothing written there).
 
 ## Latest regression results
-- `npm run test:railops`: 28/28 pass (compat 12, engine 15, timetable 1)
+- `npm run test:railops`: 30/30 pass (compat 12, engine 17, timetable 1)
 - `npm run test:motion` (GRT): 31/31 pass
 - `sync.mjs verify`: 30 files match the lock. `sync.mjs evaluate` against the pinned upstream: COMPATIBLE
 - `tsc --noEmit` clean; `next build` OK (routes `/`, `/grt`, `/railops`, `/feeds/grt*`)
@@ -13,3 +13,6 @@ Branch `claude/cool-faraday-ei15aa`. Upstream pinned: RailwayAssets `80bbbd8d35c
 
 ## Milestones
 See `ROADMAP.md` for phase status.
+
+## Union Station scene
+`/railops?scenario=union-terminal` opens the Union Station tab at T+66 min. Verified in headless Chromium: sets standing on platforms, a departure through the throat, an inbound set re-assigned to platform 3 by the dispatcher UI and arriving there, doors opening on the platform side only while stopped. No page errors.
