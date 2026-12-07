@@ -4,6 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { TrainL1JS } from "../../lib/railops/upstream/physics_l1";
 import consist from "../../lib/railops/upstream/via-rail.venture-standard-6.json";
 
+import dynamic from "next/dynamic";
+
+const TrainView = dynamic(() => import("./TrainView"), { ssr: false });
+
 const stepSeconds = 0.1;
 const target = 1000;
 const visibleMetres = 1500;
@@ -48,7 +52,7 @@ export default function DrivingDesk() {
   const viewStart = Math.max(-200, state.metres - visibleMetres * 0.8);
   const percent = (metres: number) => (metres - viewStart) / visibleMetres * 100;
   return <section className="railDesk" aria-label="Driving controls">
-    <img src="/environments/venture.webp" alt="SCV-42 locomotive, four coaches and a cab car" />
+    <TrainView metres={state.metres} />
     <div className="railInstruments">
       <dl>{[
         ["Speed", state.kmh.toFixed(1) + " km/h"],

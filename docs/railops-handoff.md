@@ -33,7 +33,12 @@ another session's changes.
 `frontend/app/railops/DrivingDesk.tsx` owns one upstream TrainL1JS instance per
 mounted desk. Each tick advances 0.1 simulated seconds. Background throttling
 slows the exercise. The view converts m/s to km/h and uses each car's centre
-offset and length for its diagram. The image is an upstream consist render.
+offset and length for its diagram. The main view renders all six vehicles from the three local approved LOD2
+GLBs. The landing card retains the still render. TrainView receives only the
+front coupler position from DrivingDesk. Upstream vehiclePose maps the stored
+centre offsets onto the straight track, the cab car faces backwards and axle
+rotation uses the source rolling radii. The trackside camera holds at departure
+and follows beyond 25 m. The track diagram stays available without WebGL2.
 There is no real corridor timetable or station stop in this exercise.
 
 ## Dependency and integration contract
@@ -65,7 +70,7 @@ There is no real corridor timetable or station stop in this exercise.
 | --- | --- |
 | Environment selection and GRT compatibility | Implemented. Keep live, simulation, legacy query links and the return path accessible at phone widths. |
 | First RailOps driving exercise | Implemented. Local fixed-step runtime with upstream physics, a stopping target and dependency-integrity regression. |
-| Moving 3D consist | Next. Load digest-bound approved models at one pinned revision. Use upstream track/vehicle pose and coordinate conventions. Compare vehicle spacing, bogie yaw and scale with the upstream viewer. |
+| Moving 3D consist | Implemented on the straight practice track. Each GLB passed the upstream approval content-digest check. Three.js 0.170.0 matches the upstream viewer. Browser regression compares actual rendered frames during motion, pause and reset. Curved routes will also need individual bogie yaw. |
 | First route and station | Pending. Select a sourced alignment with chainage, gradients and stopping positions. Carry station provenance, approval and provisional geometry into the UI. |
 | Signalling and dispatch | Pending. Pin a reviewed topology and interlocking interface, define occupancy and movement authority ownership, then exercise conflicting routes and stop indications in the simulator. |
 | Validation | Pending. Compare representative runs with reference traces and eventually measured data before reporting corridor performance. |

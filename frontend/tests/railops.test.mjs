@@ -33,3 +33,14 @@ test("the pinned six-car consist accelerates, brakes to rest and holds position"
   train.step();
   assert.equal(train.position, stopped);
 });
+
+test("all six vehicles resolve to pinned local models", () => {
+  const { models } = JSON.parse(read("pin.json"));
+  const { vehicles } = JSON.parse(read("via-rail.venture-standard-6.json"));
+  for (const { spec } of vehicles) {
+    const { file, sha256, pivotSpacing, wheelRadius } = models[spec];
+    const glb = readFileSync(new URL("../public/railops/" + file, import.meta.url));
+    assert.equal(createHash("sha256").update(glb).digest("hex"), sha256);
+    assert.ok(pivotSpacing > 0 && wheelRadius > 0);
+  }
+});

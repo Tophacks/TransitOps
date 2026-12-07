@@ -5,6 +5,31 @@
     "viewer/js/physics_l1.js": "4283d89a6c7a9b650e25e544220f5878e9531b07ebefe3b54e7dfc99c3148ac9",
     "viewer/data/via-rail.venture-standard-6.json": "8dd07eaf1bc34ff18281fcb669320ca5ccefd67185c98b2b26829243919ce50b",
     "NOTICE": "625fe4819fccb28b0c2d38f5c8db2e7af1d9926ece1f51840335d818fd2d1345",
-    "LICENSE": "600ca4e25fe11762b75a97e714707fab48bb778374e92d24c6ca068791661c11"
+    "LICENSE": "600ca4e25fe11762b75a97e714707fab48bb778374e92d24c6ca068791661c11",
+    "viewer/js/track.js": "d835ef7af831dccded21bb7b1c885245ac135d788a6d1ed3d0ddbbad7bf79c98",
+    "viewer/data/tracks.json": "24d5f08fb8d99b7fa0e8c99b57bd6dda917763a6a7b69a2e8dd2c58e4d3bfbac"
+  },
+  "models": {
+    "via-rail.siemens-scv42": {
+      "file": "via-rail.siemens-scv42.lod2.glb",
+      "sha256": "0eeaf4e773898e2a663d7d66f088bce38966f713876a2311e969f931dc6d6bba",
+      "approvedContentDigest": "cd8128a29f918ef3efb36b7a57f26965e5565ff9049bad34eafe1165c603f61d",
+      "pivotSpacing": 12.44,
+      "wheelRadius": 0.5585
+    },
+    "via-rail.siemens-venture-coach": {
+      "file": "via-rail.siemens-venture-coach.lod2.glb",
+      "sha256": "5c4afd56942afd733b6483bf85af5bdc0555de21939ee5ed229846f954dac06f",
+      "approvedContentDigest": "a7ec77a67214d2140229f57775f451fde402b759a09bc1a1cfc3cdb07426d69c",
+      "pivotSpacing": 18.136,
+      "wheelRadius": 0.457
+    },
+    "via-rail.siemens-venture-cab-car": {
+      "file": "via-rail.siemens-venture-cab-car.lod2.glb",
+      "sha256": "474247ebf9f8f81dd6859cb4233ae87dbfbe9357452a9b05c12304f68a26ec48",
+      "approvedContentDigest": "2822412d7e845a7c101c4eef76383c5ce7c1ecef40668928ae39086d952dee91",
+      "pivotSpacing": 18.136,
+      "wheelRadius": 0.457
+    }
   }
 }
