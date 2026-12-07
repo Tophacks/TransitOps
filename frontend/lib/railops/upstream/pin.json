@@ -1,0 +1,10 @@
+{
+  "repository": "https://github.com/Tophacks/RailwayAssets",
+  "commit": "80bbbd8d35ce2451eba8473c5aeaa89217d75cae",
+  "sha256": {
+    "viewer/js/physics_l1.js": "4283d89a6c7a9b650e25e544220f5878e9531b07ebefe3b54e7dfc99c3148ac9",
+    "viewer/data/via-rail.venture-standard-6.json": "8dd07eaf1bc34ff18281fcb669320ca5ccefd67185c98b2b26829243919ce50b",
+    "NOTICE": "625fe4819fccb28b0c2d38f5c8db2e7af1d9926ece1f51840335d818fd2d1345",
+    "LICENSE": "600ca4e25fe11762b75a97e714707fab48bb778374e92d24c6ca068791661c11"
+  }
+}

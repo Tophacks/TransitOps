@@ -7,7 +7,7 @@ class MapLayerStaticTests(unittest.TestCase):
   text=(ROOT/'app/components/GeospatialMap.tsx').read_text()
   self.assertIn('AttributionControl',text)
   self.assertIn('Python simulated bus positions',text)
-  self.assertIn('Simulated · not live vehicles',text)
+  self.assertIn(' · not live GPS',text)
   self.assertNotIn('illustrative timetable',text)
   self.assertIn('ION trains from the same Python simulator',text)
   self.assertIn('Background cars and ION crossing gates are simulated',text)
@@ -22,7 +22,7 @@ class MapLayerStaticTests(unittest.TestCase):
   self.assertIn('Live GPS ·',text)
   self.assertIn('"live-bodies"',text)
  def test_toggle_and_fallback(self):
-  text=(ROOT/'app/page.tsx').read_text()
+  text=(ROOT/'app/GrtEnvironment.tsx').read_text()
   self.assertIn('<GeospatialMap',text)
   self.assertIn('<RegionalMap',text)
   self.assertIn('Geographic map',text)

@@ -1793,3 +1793,32 @@ footer {
 .incidentList { margin:10px 0 0; padding-left:18px; display:grid; gap:3px; color:var(--muted); }
 .incidentList strong { color:var(--text); font-weight:600; }
 .incidentList li.notApplied { opacity:.6; }
+
+.envShell { max-width: 1120px; margin: auto; padding: 0 clamp(16px, 4vw, 48px) 48px; }
+.envHeader { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--line); }
+.envHeader span, .envShell p, .railCredit, .railInstruments dt { color: #aebec9; }
+.envShell h1 { margin: clamp(32px, 6vw, 72px) 0 20px; font-size: clamp(2rem, 5vw, 3.75rem); line-height: 1.08; }
+.envShell a, .envLink { color: var(--accent); text-underline-offset: .22em; }
+.envShell a:focus-visible, .envLink:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.envGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px; }
+.envCard, .railDesk { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.envCard img, .railDesk img { display: block; width: 100%; }
+.envCard img { aspect-ratio: 1.95; object-fit: cover; }
+.envCard > div, .railInstruments { padding: clamp(18px, 3vw, 32px); }
+.envCard h2 { margin: 0; }
+.envCard p { line-height: 1.55; }
+.envCard nav, .railActions { display: flex; gap: 16px; flex-wrap: wrap; }
+.railDesk { display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
+.railInstruments dl { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 0; }
+.railInstruments dd { margin: 0; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.railInstruments label, .railInstruments input { display: block; width: 100%; margin: 12px 0; accent-color: var(--accent); }
+.railActions button { cursor: pointer; padding: 8px 16px; color: var(--text); background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: 6px; }
+.railActions button:first-child { background: var(--accent); color: var(--bg); }
+.railCredit { margin-top: 22px; font-size: .8rem; }
+@media (max-width: 700px) { .railDesk { grid-template-columns: 1fr; } }
+
+.railTrack { position: relative; height: 52px; margin: 8px 0; overflow: hidden; background: linear-gradient(to bottom, transparent 72%, var(--line-strong) 72% 77%, transparent 77%); }
+.railCar { position: absolute; top: 52%; height: 10px; background: #d7e3ed; border-right: 1px solid var(--surface); }
+.railCar:last-child { border-radius: 4px 0 0 2px; }
+.railMarker { position: absolute; top: 8%; height: 74%; white-space: nowrap; border-left: 2px solid var(--warning); padding-left: 5px; color: var(--warning); font-size: .8rem; }
+.topbar > .envLink { margin-left: auto; }

@@ -8,6 +8,7 @@
     "prebuild": "node scripts/copy-maplibre-worker.mjs && node scripts/copy-worker-runtimes.mjs",
     "build": "next build",
     "start": "next start",
+    "test:railops": "node --test tests/railops.test.mjs",
     "test:motion": "node --test tests/motion.test.mjs tests/live.test.mjs tests/grt-feed.test.mjs tests/atmosphere.test.mjs"
   },
   "dependencies": {

@@ -35,3 +35,9 @@ D: predictive optimization and multi-agent coordination, out-of-sample scenarios
 E: OCC integration, accessibility and API compatibility; document results and limitations.
 F: regional expansion only after corridor validation, calibration data availability and runtime benchmarking.
 One integration branch; research, contracts, data, dispatch, UI and validation workstreams own separate paths; contract changes reviewed first. No main merge or deployment without approval. No live commands. This document is a planning artifact, not implemented functionality.
+
+## Environment integration
+
+The GRT live and simulated entry points share the existing Waterloo environment.
+The intercity RailOps workstream has a separate model and release sequence.
+Track its milestones and pinned dependency in [the RailOps handoff](railops-handoff.md).

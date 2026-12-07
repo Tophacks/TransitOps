@@ -41,3 +41,5 @@ jobs:
         run: npm install && npm run build
       - name: Motion core tests (parity with the Python simulator)
         run: npm run test:motion
+      - name: RailOps dependency integrity and driving regression
+        run: npm run test:railops

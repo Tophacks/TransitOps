@@ -4,6 +4,14 @@ TransitOps is a transit-operations control simulator that compares fixed operati
 
 The current MVP intentionally uses a **small Waterloo-inspired corridor** rather than a city-scale digital twin. This keeps the simulation fast, deterministic, and easy to run locally while preserving the same architecture that can later scale to GTFS and larger SUMO networks.
 
+## Environments
+
+Open `/` to choose the GRT live GPS map (`/grt/live`), the GRT simulator
+(`/grt/simulation`), or the RailOps Venture driving desk (`/railops`).
+RailOps runs in the browser with a commit-pinned RailwayAssets model. See the
+[roadmap and development handoff](docs/railops-handoff.md) for the dependency
+contract, verification commands and next integration steps.
+
 ## Current scenario
 
 ```text
@@ -38,8 +46,7 @@ every frame, so playback is smooth and still matches the simulator at each minut
 
 In the geographic map, **Simulation** opens a close-up of campus. Buses and
 articulated ION trains are drawn as 3D bodies that buildings can hide. The ION
-trains run on the real track but follow an illustrative timetable, because the
-Python model does not simulate light rail.
+trains follow mapped tracks using the Python simulator’s service and vehicle state.
 
 ## Architecture
 

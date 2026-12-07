@@ -1,0 +1,87 @@
+# RailOps development handoff
+
+## Resume point
+
+Use `feat/railops-environments` in Tophacks/TransitOps. Run `git log -1` and
+`git status --short --branch` before resuming. RailOps is a Next.js subsystem
+in this repository. RailwayAssets is a read-only upstream dependency.
+
+The branch starts at `d292c17a44b283db004a3515b8d9bbb1579964aa` (operations
+intelligence planning), one documentation commit beyond main
+`e30439c723293579e6116850f54941c7b0b96c6a`. PR #24 had merged. The earlier
+`handoff` branch at `1593899` describes the state before those repairs. At
+inspection there were no open TransitOps PRs or published RailOps-specific
+commits. The live feed, Route 7, ION operations, fleet and continuous worker
+were already implemented. The bus controller's `feat/bus-physics` checkpoint
+`ad69f5a` remains independent and untested here.
+
+Two accessible older GRT worktrees had pending changes at commits `0d8493b`
+(15 status entries) and `d13e6ba` (5 entries, depot checkout). Five other
+accessible older GRT worktrees were clean. Private Claude session buffers
+were unavailable. Reconcile any later published branch before adopting
+another session's changes.
+
+## Implemented
+
+| Entry | Behaviour and ownership |
+| --- | --- |
+| `/` | Server-rendered environment selector. GRT preview is a still from the project's Fairway replay. |
+| `/grt/live` | Starts the existing Waterloo workspace in live mode. |
+| `/grt/simulation` | Starts the same workspace in simulation mode. Existing map, schematic, dispatch, playback and worker own GRT state. Mode buttons still switch in place. Legacy root URLs carrying `fixed` or `e2e` redirect with their query intact. |
+| `/railops` | Browser driving desk. Throttle and service brake control a six-car Venture consist on dry, level tangent track. A 1 km marker, scaled consist diagram, speed, chainage and elapsed time show the result. Pause retains model state. Reset constructs a fresh train. |
+
+`frontend/app/railops/DrivingDesk.tsx` owns one upstream TrainL1JS instance per
+mounted desk. Each tick advances 0.1 simulated seconds. Background throttling
+slows the exercise. The view converts m/s to km/h and uses each car's centre
+offset and length for its diagram. The image is an upstream consist render.
+There is no real corridor timetable or station stop in this exercise.
+
+## Dependency and integration contract
+
+- Foundation SHA `80bbbd8d35ce2451eba8473c5aeaa89217d75cae`.
+  The source URL, commit and SHA-256 for each byte-identical file are in
+  `frontend/lib/railops/upstream/pin.json`. Copies build offline.
+- Inputs are upstream `viewer/js/physics_l1.js` and
+  `viewer/data/via-rail.venture-standard-6.json` (lab-consist schema 0.1.0).
+  The latter specifies one SCV-42, four coaches and one cab car.
+  The adjacent TypeScript declaration describes the consumed API.
+- `frontend/public/environments/venture.webp` is a resized conversion of
+  `renders/consist/09_consist.png` from the same SHA. Preserve upstream
+  NOTICE, LICENSE, attribution links and modification disclosure when updating.
+- To update, read the upstream files with `git show <full-sha>:<path>` from
+  a read-only clone. Compare schema, units, source paths, brake semantics and
+  asset approval digests. Copy the reviewed files into TransitOps, regenerate
+  the lock digests and compare representative acceleration/braking traces.
+  Keep the browser module and generated consist data on the same revision.
+- Upstream state observed during audit: GO stock at `477e168`, turnout and
+  signalling at `3b99e46`, and GTA stations at `749310c`. These are research
+  inputs for future pins. On the station branch, H-001 requests registry
+  integration for Brampton, H-002 concerns independently moving bogies, and
+  H-003 concerns Venture skirt height. Brampton remains provisional.
+
+## Roadmap
+
+| Milestone | Status and acceptance criteria |
+| --- | --- |
+| Environment selection and GRT compatibility | Implemented. Keep live, simulation, legacy query links and the return path accessible at phone widths. |
+| First RailOps driving exercise | Implemented. Local fixed-step runtime with upstream physics, a stopping target and dependency-integrity regression. |
+| Moving 3D consist | Next. Load digest-bound approved models at one pinned revision. Use upstream track/vehicle pose and coordinate conventions. Compare vehicle spacing, bogie yaw and scale with the upstream viewer. |
+| First route and station | Pending. Select a sourced alignment with chainage, gradients and stopping positions. Carry station provenance, approval and provisional geometry into the UI. |
+| Signalling and dispatch | Pending. Pin a reviewed topology and interlocking interface, define occupancy and movement authority ownership, then exercise conflicting routes and stop indications in the simulator. |
+| Validation | Pending. Compare representative runs with reference traces and eventually measured data before reporting corridor performance. |
+
+## Reproduction
+
+From `frontend/` install the declared dependencies with npm, run
+`npm run test:motion`, `npm run test:railops`, and `npm run build`. For local
+GRT API calls start FastAPI on port 8000 and run `npm run dev` in the frontend.
+RailOps does not need the Python service or a live feed. Run
+`python -m unittest discover -s frontend/tests` from the repository root and
+`python -m unittest discover -s tests` from `backend/` with its dependencies.
+
+For a browser smoke check at phone width, visit the selector and open each
+entry. On RailOps, raise throttle, start, pause, return throttle to zero,
+apply full service brake, resume to a stop and reset. Check position and
+elapsed time freeze during pause. On GRT, verify the pressed map mode, switch
+to schematic, run a scenario and return using Environments. Check
+`/?fixed=1&e2e=1` still reaches GRT with both query parameters.
