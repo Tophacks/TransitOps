@@ -74,6 +74,8 @@ export interface Scenario {
   /** Wall-clock label for t = 0, seconds after midnight. */
   clockStart: number;
   durationS: number;
+  /** Optional: platform service vehicles (baggage, catering) dispatched to a car door when a service starts boarding here. */
+  platformServices?: PlatformServiceDef[];
   /** Optional: run the scenario forward this many seconds when it is loaded, so the view opens at the interesting part. */
   startAtS?: number;
   /** All assumed operating parameters (also surfaced in the UI and docs). */
@@ -101,3 +103,14 @@ export type TrainState =
   | "arrived";
 
 export interface EventLogEntry { t: number; kind: string; trainId?: string; stationId?: string; blockId?: string; message: string }
+
+/** A platform service vehicle task (ASSUMED parameters). The vehicle leaves a depot at one platform end, drives to the
+ *  door of the given car, loads for loadS, then returns; the train may not depart until loading is done. */
+export interface PlatformServiceDef {
+  stationId: string; kind: "catering" | "baggage"; label: string;
+  /** index into the consist's vehicles (0 = locomotive) */
+  vehicleIndex: number;
+  loadS: number; speedMps: number;
+  /** depot at the platform end with lower (-1) or higher (+1) chainage */
+  depotEnd: -1 | 1;
+}

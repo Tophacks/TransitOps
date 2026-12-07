@@ -6,7 +6,7 @@
 //
 // Determinism: no wall-clock, no Math.random, fixed dt, trains processed in a stable order. The same scenario,
 // upstream version and command sequence always reproduce the same run (tested).
-import type {
+import type { PlatformServiceDef,
   DispatchCommand, Dir, EventLogEntry, Scenario, ScenarioEvent, ServiceDef, TrainState, TrainsetDef,
 } from "./core/types.ts";
 import type { PhysicsOptions, TrainPhysics, UpstreamBundle } from "./upstream/adapter.ts";
@@ -81,6 +81,8 @@ export interface TrainSnapshot {
   platformNext: string | null;
   /** True when the platform for the next station can no longer be changed (route set). */
   platformLocked: boolean;
+  /** Which end leads: the consist reverses at each terminal turnaround, so after an odd number of runs the cab car leads (push-pull). */
+  locoLeading: boolean;
   /** Passenger doors open: stopped at the platform mark with boarding/alighting in progress (ASSUMED open/close lead times). */
   doorsOpen: boolean;
   delayS: number | null; priority: number; holdReason: string | null; manualHold: boolean;
@@ -90,8 +92,19 @@ export interface TrainSnapshot {
   fuelL: number; distanceKm: number; lengthM: number; massT: number;
 }
 export interface BlockSnapshot { id: string; s0: number; s1: number; state: "closed" | "occupied" | "reserved" | "free"; trainIds: string[]; kind: string; tracks: 1 | 2; platforms: { id: string; trainId: string }[] }
+export interface ServiceTask {
+  id: string; trainId: string; serviceId: string; stationId: string; platformId: string | null;
+  kind: PlatformServiceDef["kind"]; label: string; vehicleLabel: string;
+  depotS: number; doorS: number; t0: number; t1: number; t2: number; t3: number;
+}
+export interface ServiceSnapshot {
+  id: string; trainId: string; kind: PlatformServiceDef["kind"]; label: string; platformId: string | null; stationId: string;
+  /** chainage of the vehicle now, and of the door it serves */
+  s: number; doorS: number; phase: "to_train" | "loading" | "returning";
+}
 export interface EngineSnapshot {
   t: number; clockS: number; trains: TrainSnapshot[]; blocks: BlockSnapshot[]; events: number;
+  services: ServiceSnapshot[];
   tsrs: { id: string; s0: number; s1: number; limitMps: number; label: string }[];
 }
 
@@ -99,6 +112,8 @@ export interface EngineSnapshot {
 export const PLATFORM_ROUTE_LOCK_M = 450;
 /** ASSUMED door timing: open this long after boarding/alighting starts, close this long before the earliest departure time. */
 export const DOOR_OPEN_DELAY_S = 8, DOOR_CLOSE_LEAD_S = 30;
+/** ASSUMED: a service vehicle must have pulled clear of the door this long before the train may depart. */
+export const SERVICE_CLEAR_S = 15;
 const SERVICE_STOP_TOL_M = 10;       // arrival accepted when the train is stopped within this distance short of its mark (any overrun accepted and logged)
 
 export class RailOpsEngine {
@@ -123,6 +138,7 @@ export class RailOpsEngine {
   private trains: Train[] = [];
   private pendingEvents: ScenarioEvent[] = [];
   private pendingUntil: { at: number; fn: () => void }[] = [];
+  readonly serviceTasks: ServiceTask[] = [];
   private pendingServiceDelay = new Map<string, number>();
   private openHolds = new Map<string, HoldRecord>();
   private tsrCounter = 0;
@@ -320,6 +336,7 @@ export class RailOpsEngine {
       [tr.availAt, "turnaround"],
       [tr.failedUntil, "failure"],
     ];
+    for (const k of this.serviceTasks) if (k.trainId === tr.id && k.serviceId === tr.svc.id) parts.push([k.t2 + SERVICE_CLEAR_S, `${k.kind} loading`]);
     let best = parts[0];
     for (const p of parts) if (p[0] > best[0]) best = p;
     return { t: best[0], limiter: best[1] };
@@ -337,6 +354,41 @@ export class RailOpsEngine {
     const mark = this.network.stopMark(st.stationId, tr.dir, tr.physics.lengthM);
     if (Math.abs(this.noseS(tr) - mark) > 15) return false;
     return this.t >= tr.boardedAt + DOOR_OPEN_DELAY_S && this.t < this.readyAt(tr).t - DOOR_CLOSE_LEAD_S;
+  }
+
+  /** Chainage of a vehicle's passenger door while the train stands where it is (upstream door socket, consist orientation). */
+  doorChainage(tr: Train, vehicleIndex: number): number {
+    const v = tr.physics.vehicles[vehicleIndex];
+    const locoLeading = tr.runIdx % 2 === 0;
+    const face = locoLeading ? tr.dir : -tr.dir;              // +1: locomotive faces increasing chainage
+    const front = locoLeading ? this.noseS(tr) : this.tailS(tr);
+    const centre = front + face * v.centreM;                   // centreM is negative, measured from the locomotive's front
+    const sock = (this.bundle.metadata[v.spec]?.sockets as { id: string; position: number[] }[] | undefined)?.find((k) => k.id === "door_left");
+    const doorX = sock ? sock.position[0] : 0;
+    return centre + face * (v.reversed ? -1 : 1) * doorX;
+  }
+
+  private dispatchServices(tr: Train, stationId: string) {
+    const defs = (this.scenario.platformServices ?? []).filter((d) => d.stationId === stationId);
+    if (!defs.length) return;
+    const st = this.network.stations.get(stationId)!;
+    const blk = this.network.blocks.find((b) => b.stationId === stationId);
+    const platformId = blk ? this.blocks.holds(blk.id, tr.id)?.platformId ?? null : null;
+    const plat = st.platforms.find((p) => p.id === platformId) ?? st.platforms[0];
+    for (const d of defs) {
+      if (d.vehicleIndex >= tr.physics.vehicles.length) continue;
+      const depotS = st.chainageM + d.depotEnd * plat.lengthM / 2;
+      const doorS = this.doorChainage(tr, d.vehicleIndex);
+      const travel = Math.abs(doorS - depotS) / d.speedMps;
+      const k: ServiceTask = {
+        id: `${tr.svc.id}-${d.kind}`, trainId: tr.id, serviceId: tr.svc.id, stationId, platformId, kind: d.kind, label: d.label,
+        vehicleLabel: tr.physics.vehicles[d.vehicleIndex].label,
+        depotS, doorS, t0: this.t, t1: this.t + travel, t2: this.t + travel + d.loadS, t3: this.t + 2 * travel + d.loadS,
+      };
+      this.serviceTasks.push(k);
+      this.log("service", `${d.label} dispatched to ${k.vehicleLabel} of ${tr.svc.label} (platform ${platformId ?? "?"})`, { trainId: tr.id, stationId });
+      this.pendingUntil.push({ at: k.t2, fn: () => this.log("service", `${d.label} finished loading ${k.vehicleLabel} of ${tr.svc.label}`, { trainId: tr.id, stationId }) });
+    }
   }
 
   private isStopped(tr: Train) { return tr.physics.velocityMps < 0.02; }
@@ -360,6 +412,7 @@ export class RailOpsEngine {
         const r = boardAndAlight(stId, downstream, tr.onboard, waiting, this.pax);
         this.demand.take(stId, out, r.board);
         tr.boardedAt = this.t; tr.dwellNeededS = r.dwellNeededS;
+        this.dispatchServices(tr, stId);
         const rec = this.currentStopRecord(tr);
         rec.board = r.board; rec.alight = r.alight;
         this.log("boarding", `${tr.svc.label} boarding at ${this.stationName(stId)}: ${r.board} passengers`, { trainId: tr.id, stationId: stId });
@@ -668,7 +721,7 @@ export class RailOpsEngine {
         noseS: nose, tailS: tail, speedMps: tr.physics.velocityMps, accelMps2: tr.physics.accelerationMps2,
         lat: pos.lat, lon: pos.lon, bearing: heading,
         stopIdx: tr.stopIdx, nextStationId: ns?.stationId ?? null, atStationId: here, platformId: lastRec?.platformId ?? null,
-        platformNext: this.platformNextFor(tr, ns?.stationId ?? null), platformLocked: ns ? this.platformLocked(tr, ns.stationId) : false, doorsOpen: this.doorsOpen(tr),
+        platformNext: this.platformNextFor(tr, ns?.stationId ?? null), platformLocked: ns ? this.platformLocked(tr, ns.stationId) : false, locoLeading: tr.runIdx % 2 === 0, doorsOpen: this.doorsOpen(tr),
         delayS: delay, priority: tr.priority, holdReason: tr.waitReason, manualHold: tr.manualHold,
         onboard: onboardTotal(tr.onboard), seats: this.pax.seatsPerCar * this.pax.passengerCars,
         vEnvelopeMps: tr.lastDrive?.vEnvelope ?? null, binding: tr.lastDrive?.binding ?? null,
@@ -686,6 +739,12 @@ export class RailOpsEngine {
     return {
       t: this.t, clockS: this.scenario.clockStart + this.t, trains, blocks, events: this.events.length,
       tsrs: this.network.activeTsrs().map((z) => ({ id: z.id, s0: z.s0, s1: z.s1, limitMps: z.limitMps, label: z.label })),
+      services: this.serviceTasks.filter((k) => this.t >= k.t0 && this.t < k.t3).map((k) => {
+        const f = (a: number, b: number) => Math.min(1, Math.max(0, (this.t - a) / Math.max(1e-6, b - a)));
+        const phase: ServiceSnapshot["phase"] = this.t < k.t1 ? "to_train" : this.t < k.t2 ? "loading" : "returning";
+        const s = phase === "to_train" ? k.depotS + (k.doorS - k.depotS) * f(k.t0, k.t1) : phase === "loading" ? k.doorS : k.doorS + (k.depotS - k.doorS) * f(k.t2, k.t3);
+        return { id: k.id, trainId: k.trainId, kind: k.kind, label: k.label, platformId: k.platformId, stationId: k.stationId, s, doorS: k.doorS, phase };
+      }),
     };
   }
 

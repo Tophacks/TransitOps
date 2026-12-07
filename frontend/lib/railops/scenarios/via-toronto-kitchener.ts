@@ -194,6 +194,8 @@ export function buildScenario(id: ScenarioId): Scenario {
       ...base, id, title: "Union Station: back-to-back arrivals and platform changes",
       description: "Two inbound sets reach Toronto Union six minutes apart, planned for the same platform. Watch platform assignment, doors during dwell and departures through the throat, and re-assign platforms as dispatcher before the route is set. Platform layout and times are assumed, not VIA's.",
       trainsets: [...TRAINSETS, SET_C], services: union, events: [], durationS: 4.5 * 3600, startAtS: 66 * 60,
+      // No platform service vehicles: VIA Corridor trains carry no checked baggage (no baggage cars), and how Venture
+      // catering is restocked at Union is not documented. See docs/railops/SIMULATION_ASSUMPTIONS.md.
     };
   }
   if (id === "two-train-meet") {
