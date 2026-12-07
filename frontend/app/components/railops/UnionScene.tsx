@@ -20,11 +20,11 @@ const Y_LEAD = -PITCH;                      // single approach lead
 const R_THROAT = 400, T0 = 175;             // S-curve radius and its start (assumed)
 const THETA = Math.acos(1 - PITCH / (2 * R_THROAT));
 const ARC = R_THROAT * THETA;
-const PLAT_TOP = 0.95;                      // platform height above rail head (assumed)
+const PLAT_TOP = 1.25;                      // platform height above rail head: ASSUMED level boarding with the upstream door floor (1.296 m)
 // Door position comes from the upstream asset metadata (sockets door_left / door_right: one door per side at the
 // No. 2 end, floor height 1.296 m) and width from the upstream vehicle spec (geometry.side_door_width = 0.864 m,
 // manufacturer verified). Door height and the opening animation are ASSUMED: upstream has no door parts (UR-13).
-const DOOR_W = 0.864, DOOR_H = 1.95, DOOR_OPEN_S = 2.5;
+const DOOR_W = 0.864, DOOR_H = 1.95, DOOR_OPEN_S = 3.0;
 const PLATFORM_IDS = ["1", "2", "3"];
 
 interface Seg { kind: "straight" | "arc"; s0: number; length: number; k0: number; k1: number; x0: number; y0: number; h0: number }
@@ -57,7 +57,7 @@ export default function UnionScene({ engine, onCommand, playing, speed }: UnionS
   const [rows, setRows] = useState<InfoRow[]>([]);
   const [occupancy, setOccupancy] = useState<Record<string, string | null>>({});
   const [msg, setMsg] = useState("");
-  const viewRef = useRef<(v: "overview" | "platforms" | "throat" | "level") => void>(() => {});
+  const viewRef = useRef<(v: "overview" | "platforms" | "throat" | "level" | "door") => void>(() => {});
   const lastJson = useRef("");
 
   useEffect(() => {
@@ -93,7 +93,7 @@ export default function UnionScene({ engine, onCommand, playing, speed }: UnionS
         const V = { overview: [[300, 70, 120], [90, 0, 0]], platforms: [[-80, 7, 42], [30, 2, 8]], throat: [[520, 60, 120], [330, 0, 8]], level: [[-45, 2.6, 4.6], [-5, 2.0, 1.2]] }[v];
         camera.position.set(...(V[0] as [number, number, number])); controls.target.set(...(V[1] as [number, number, number]));
       };
-      viewRef.current = setView; setView("overview");
+      setView("overview");
 
       const ground = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), new THREE.MeshStandardMaterial({ color: 0x59634a, roughness: 1 }));
       ground.rotation.x = -Math.PI / 2; ground.position.y = -0.82; ground.receiveShadow = true; scene.add(ground);
@@ -129,7 +129,7 @@ export default function UnionScene({ engine, onCommand, playing, speed }: UnionS
       const edgeMat = new THREE.MeshStandardMaterial({ color: 0xd9c44a, roughness: 0.8 });
       const canopyMat = new THREE.MeshStandardMaterial({ color: 0x66707a, roughness: 0.7, metalness: 0.3 });
       for (const yc of [-PITCH / 2, -1.5 * PITCH]) {
-        const w = PITCH - 4.0;                                   // platform edge 2.0 m from each track centre line
+        const w = PITCH - 3.5;                                   // platform edge 1.75 m from each track centre line (assumed; car body half-width 1.63 m)
         const pf = new THREE.Mesh(new THREE.BoxGeometry(2 * PLATFORM_X, PLAT_TOP + 0.82, w), platMat);
         pf.position.copy(W3(0, yc, (PLAT_TOP - 0.82) / 2)); pf.castShadow = true; pf.receiveShadow = true; scene.add(pf);
         for (const sgn of [1, -1]) { const e = new THREE.Mesh(new THREE.BoxGeometry(2 * PLATFORM_X, 0.02, 0.5), edgeMat); e.position.copy(W3(0, yc + sgn * (w / 2 - 0.3), PLAT_TOP + 0.01)); scene.add(e); }
@@ -167,7 +167,7 @@ export default function UnionScene({ engine, onCommand, playing, speed }: UnionS
       setStatus("");
 
       // ---- consists, one per trainset, built on first sight
-      interface Door { leaf: Object3D; hole: Object3D; z: number; x0: number; veh: Object3D }
+      interface Door { leaf: Object3D; hole: Object3D; plate: Object3D; z: number; x0: number; veh: Object3D }
       interface Consist {
         group: Group; platform: string; prevNose: number | null; door: number;
         veh: { v: (typeof data.vehicles)[number]; obj: Object3D; tc: number; bogies: Record<string, { node: Object3D; y0: number }> }[];
@@ -176,6 +176,25 @@ export default function UnionScene({ engine, onCommand, playing, speed }: UnionS
       const consists = new Map<string, Consist>();
       const doorLeafMat = new THREE.MeshStandardMaterial({ color: 0xb6bcc2, roughness: 0.45, metalness: 0.2 });
       const doorHoleMat = new THREE.MeshStandardMaterial({ color: 0x14181d, roughness: 1 });
+      const canvasTex = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) => {
+        const cv = document.createElement("canvas"); cv.width = w; cv.height = h; draw(cv.getContext("2d")!);
+        const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+      };
+      // Vestibule seen through the open doorway (painted: the body mesh is closed, so it cannot be cut open).
+      const vestibuleMat = new THREE.MeshStandardMaterial({ roughness: 0.9, emissive: 0xffffff, emissiveIntensity: 0.06, map: canvasTex(256, 576, (g) => {
+        g.fillStyle = "#16191c"; g.fillRect(0, 0, 256, 576);                                  // back wall
+        g.fillStyle = "#2c3136"; g.beginPath(); g.moveTo(0, 0); g.lineTo(256, 0); g.lineTo(210, 70); g.lineTo(46, 70); g.fill();   // ceiling
+        g.fillStyle = "#eef3f6"; g.fillRect(70, 22, 116, 22);                                  // ceiling light
+        g.fillStyle = "#2a2f35"; g.beginPath(); g.moveTo(256, 0); g.lineTo(256, 576); g.lineTo(210, 520); g.lineTo(210, 70); g.fill(); // side wall
+        g.fillStyle = "#23272c"; g.fillRect(70, 110, 120, 400);                                // inner door
+        g.fillStyle = "#8fa2ad"; g.fillRect(100, 160, 60, 80);                                 // its window
+        g.fillStyle = "#9aa1a7"; g.fillRect(225, 200, 8, 260);                                 // grab rail
+        g.fillStyle = "#101214"; g.beginPath(); g.moveTo(0, 576); g.lineTo(256, 576); g.lineTo(210, 520); g.lineTo(46, 520); g.fill(); // floor
+      }) });
+      const plateMat = new THREE.MeshStandardMaterial({ roughness: 0.7, map: canvasTex(256, 64, (g) => {
+        g.fillStyle = "#151515"; g.fillRect(0, 0, 256, 64); g.fillStyle = "#f2c230";
+        for (let x = -64; x < 320; x += 32) { g.beginPath(); g.moveTo(x, 64); g.lineTo(x + 16, 64); g.lineTo(x + 48, 0); g.lineTo(x + 32, 0); g.fill(); }
+      }) });
       const makeConsist = (id: string): Consist => {
         const group = new THREE.Group(); scene.add(group);
         const c: Consist = { group, platform: "2", prevNose: null, door: 0, veh: [], wheels: [], doors: [] };
@@ -188,17 +207,32 @@ export default function UnionScene({ engine, onCommand, playing, speed }: UnionS
           const r = (md.components as { kind: string; rolling_radius: number }[]).find((k) => k.kind === "wheelset_pivot")!.rolling_radius;
           obj.traverse((o) => { const m = o as Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } if (/_axle\d$/.test(o.name)) c.wheels.push({ node: o, r, rev: v.reversed }); });
           // Doors at the upstream sockets. Closed: nothing is drawn, so the model's own painted door shows.
-          // Opening: a dark doorway appears and a body-coloured leaf slides back along the side (placeholder, UR-13).
-          let paint: Material | null = null;
-          obj.traverse((o) => { const m = o as Mesh; if (!paint && m.isMesh) for (const mm of Array.isArray(m.material) ? m.material : [m.material]) if (mm.name === "paint_primary") paint = mm; });
+          // Opening (placeholder, UR-13, modelled on a photo of a Venture door): a plug door — the leaf, in the body's
+          // livery bands with a window, steps out and slides toward the car centre, revealing a vestibule with a
+          // lit ceiling, inner door and a yellow/black threshold plate.
+          const mats = new Map<string, Material>();
+          obj.traverse((o) => { const m = o as Mesh; if (m.isMesh) for (const mm of Array.isArray(m.material) ? m.material : [m.material]) if (!mats.has(mm.name)) mats.set(mm.name, mm); });
           for (const sock of md.sockets as { id: string; position: number[] }[]) {
             if (sock.id !== "door_left" && sock.id !== "door_right") continue;
             const [bx, by, bz] = sock.position;              // Blender frame: x forward, y left, z up
             const x0 = bx, z = -by, yMid = bz + DOOR_H / 2;   // glTF/three frame: x forward, y up, z = -Blender y
             const out = Math.sign(z);
-            const hole = new THREE.Mesh(new THREE.BoxGeometry(DOOR_W, DOOR_H, 0.04), doorHoleMat); hole.position.set(x0, yMid, z + out * 0.03); hole.visible = false; obj.add(hole);
-            const leaf = new THREE.Mesh(new THREE.BoxGeometry(DOOR_W, DOOR_H, 0.03), paint ?? doorLeafMat); leaf.position.set(x0, yMid, z + out * 0.07); leaf.visible = false; leaf.castShadow = true; obj.add(leaf);
-            c.doors.push({ leaf, hole, z, x0, veh: obj });
+            const hole = new THREE.Mesh(new THREE.PlaneGeometry(DOOR_W, DOOR_H), vestibuleMat);
+            hole.position.set(x0, yMid, z + out * 0.035); if (out < 0) hole.rotation.y = Math.PI; hole.visible = false; obj.add(hole);
+            const plate = new THREE.Mesh(new THREE.BoxGeometry(DOOR_W, 0.03, 0.28), plateMat);
+            plate.position.set(x0, bz + 0.015, z + out * 0.14); plate.visible = false; obj.add(plate);
+            const leaf = new THREE.Group();
+            let yTop = DOOR_H / 2;
+            for (const [frac, role] of [[0.19, "accent"], [0.48, "paint_secondary"], [0.03, "accent"], [0.30, "paint_primary"]] as [number, string][]) {
+              const h = frac * DOOR_H;
+              const band = new THREE.Mesh(new THREE.BoxGeometry(DOOR_W, h, 0.03), mats.get(role) ?? doorLeafMat); band.position.y = yTop - h / 2; band.castShadow = true; leaf.add(band); yTop -= h;
+            }
+            for (const [t0, t1] of [[0.12, 0.40], [0.42, 0.57]]) {
+              const h = (t1 - t0) * DOOR_H;
+              const pane = new THREE.Mesh(new THREE.BoxGeometry(DOOR_W * 0.47, h, 0.035), mats.get("glass") ?? doorHoleMat); pane.position.y = DOOR_H / 2 - (t0 * DOOR_H + h / 2); leaf.add(pane);
+            }
+            leaf.position.set(x0, yMid, z + out * 0.05); leaf.visible = false; obj.add(leaf);
+            c.doors.push({ leaf, hole, plate, z, x0, veh: obj });
           }
           group.add(obj);
           c.veh.push({ v, obj, tc: sk.bogie_A_pivot[0] - sk.bogie_B_pivot[0], bogies });
@@ -206,6 +240,20 @@ export default function UnionScene({ engine, onCommand, playing, speed }: UnionS
         consists.set(id, c); return c;
       };
 
+      // "Open door" view: stand on the platform a few metres from the first open doorway in view
+      viewRef.current = (v) => {
+        if (v !== "door") { setView(v); return; }
+        for (const c of consists.values()) {
+          if (!c.group.visible) continue;
+          const d = c.doors.find((x) => x.hole.visible); if (!d) continue;
+          const p = new THREE.Vector3(); d.hole.getWorldPosition(p);
+          const n = new THREE.Vector3(0, 0, Math.sign(d.z)).applyQuaternion(d.veh.quaternion);
+          const along = new THREE.Vector3().crossVectors(n, new THREE.Vector3(0, 1, 0));
+          camera.position.copy(p).addScaledVector(n, 6.5).addScaledVector(along, 2.2).add(new THREE.Vector3(0, 0.4, 0));
+          controls.target.copy(p); return;
+        }
+        setView("level");
+      };
       const resize = () => { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); };
       const ro = new ResizeObserver(resize); ro.observe(el); resize();
 
@@ -272,8 +320,12 @@ export default function UnionScene({ engine, onCommand, playing, speed }: UnionS
                 const a = d.veh.rotation.y, northOfPlusZ = -Math.cos(a) > 0;
                 const onPlatformSide = (d.z > 0) === (wantNorth === northOfPlusZ);
                 const amt = onPlatformSide ? c.door : 0;
-                d.hole.visible = d.leaf.visible = amt > 0.001;
-                d.leaf.position.x = d.x0 + Math.sign(-d.x0 || 1) * amt * DOOR_W * 0.95;   // slides toward the car centre
+                d.hole.visible = d.leaf.visible = d.plate.visible = amt > 0.001;
+                // plug door: first 15 % of the motion steps the leaf out, the rest slides it toward the car centre
+                const outStep = Math.min(1, amt / 0.15), slide = Math.max(0, (amt - 0.15) / 0.85);
+                d.leaf.position.z = d.z + Math.sign(d.z) * (0.05 + 0.07 * outStep);
+                d.leaf.position.x = d.x0 + Math.sign(-d.x0 || 1) * slide * DOOR_W * 0.98;
+                d.plate.position.z = d.z + Math.sign(d.z) * (0.02 + 0.12 * slide);
               }
               rowsOut.push({ id: tr.id, label: tr.label, state: tr.state, kmh: Math.round(tr.speedMps * 3.6), platform: c.platform, locked: tr.platformLocked || Boolean(hold) || tr.dir > 0, doors: c.door > 0.5, inbound: tr.dir < 0 && tr.nextStationId === "union", onboard: tr.onboard, distM: tr.dir < 0 && tr.nextStationId === "union" ? Math.max(0, x - tr.dir * tr.lengthM / 2) : null });
             }
@@ -308,6 +360,7 @@ export default function UnionScene({ engine, onCommand, playing, speed }: UnionS
         <button type="button" onClick={() => viewRef.current("platforms")}>Platforms</button>
         <button type="button" onClick={() => viewRef.current("throat")}>Throat</button>
         <button type="button" onClick={() => viewRef.current("level")}>Platform 1 level</button>
+        <button type="button" onClick={() => viewRef.current("door")} title="Jump to an open door (when a train is boarding)">Open door</button>
         <span className="roMuted small">{playing ? `Running at ${speed}× — use 1× or 5× to watch movements naturally.` : "Paused — press play."}</span>
       </div>
       <div className="roUnionGrid">
