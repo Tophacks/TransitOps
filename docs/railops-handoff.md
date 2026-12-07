@@ -85,3 +85,26 @@ apply full service brake, resume to a stop and reset. Check position and
 elapsed time freeze during pause. On GRT, verify the pressed map mode, switch
 to schematic, run a scenario and return using Environments. Check
 `/?fixed=1&e2e=1` still reaches GRT with both query parameters.
+
+## Verification at the integration checkpoint
+
+- The production Next build passed. The 31 motion/feed checks, two RailOps
+  checks, three frontend map checks, five geometry fixtures, 65 archived-GTFS
+  checks and the ION terminal rebuild passed.
+- Chromium at 390 × 844 verified start, acceleration, pause, braking to rest,
+  reset, all three navigation paths, both legacy query flags and the GRT
+  schematic. A scenario POST reached the real local FastAPI backend and
+  returned HTTP 200. The mobile return link is outside the hidden status panel.
+  Re-run the UI checks with `node e2e/verify-environments.mjs <frontend-url>`
+  from `frontend/` using Playwright. External live vehicle availability was
+  outside this offline smoke check.
+- GRT source pin: `56a9c2aefecdc7e71d36317fe02df5268ab5dec1` in
+  `jason897/grt-gtfs-history`. It reproduces both shipped Route 7 JSON files
+  byte-for-byte. Later archive head `804ee83` changes block assignments.
+  Geometry CI now checks the immutable source and rebuilds Route 7 as well.
+  For the existing optional source-backed backend tests, expose the pinned
+  archive's bus and lrt directories beneath `/home/user/gtfs/`.
+- All 192 backend tests passed across two runs. Initial discovery passed 189,
+  skipped two source-dependent tests and failed the Route 7 rebuild using the
+  later archive. Rerunning all three source-backed cases with the pinned
+  archive passed, including the Route 31 integration and OSM deadhead check.

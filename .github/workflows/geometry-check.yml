@@ -6,6 +6,8 @@ on:
   pull_request:
     paths:
       - "tools/waterloo_geometry/**"
+      - "backend/lines.json"
+      - "frontend/lib/geo/lines.json"
       - "backend/waterloo_corridor.json"
       - "frontend/lib/geo/waterloo-corridor.json"
       - "backend/ion_terminals.json"
@@ -15,6 +17,8 @@ on:
     branches: [main]
     paths:
       - "tools/waterloo_geometry/**"
+      - "backend/lines.json"
+      - "frontend/lib/geo/lines.json"
       - "backend/waterloo_corridor.json"
       - "frontend/lib/geo/waterloo-corridor.json"
       - "backend/ion_terminals.json"
@@ -34,8 +38,15 @@ jobs:
       - name: Checker tests (fixtures)
         run: python -m unittest discover -s tools/waterloo_geometry/tests -p "test_*.py" -v
       - name: Fetch the GRT GTFS snapshot the geometry was built from
-        run: git clone --depth 1 --branch 2026-07-05_2028-07-03 https://github.com/jason897/grt-gtfs-history "$RUNNER_TEMP/gtfs"
+        uses: actions/checkout@v4
+        with:
+          repository: jason897/grt-gtfs-history
+          ref: 56a9c2aefecdc7e71d36317fe02df5268ab5dec1
+          path: gtfs
+          persist-credentials: false
       - name: Verify the shipped geometry against GTFS
-        run: python -I tools/waterloo_geometry/verify_gtfs.py "$RUNNER_TEMP/gtfs" backend/waterloo_corridor.json --frontend-copy frontend/lib/geo/waterloo-corridor.json
+        run: python -I tools/waterloo_geometry/verify_gtfs.py "gtfs" backend/waterloo_corridor.json --frontend-copy frontend/lib/geo/waterloo-corridor.json
+      - name: Rebuild Route 7 and compare the published schedule copies
+        run: python -I tools/waterloo_geometry/build_lines.py --check --gtfs gtfs/bus --lrt gtfs/lrt
       - name: Rebuild the ION terminal layouts and compare with the shipped copies
         run: python -I tools/waterloo_geometry/build_terminals.py --check

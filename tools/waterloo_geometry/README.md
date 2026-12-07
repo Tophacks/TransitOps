@@ -8,7 +8,7 @@ map read it, so a bus is in the same place in the API response and on screen.
 
 | Data | Source | Used for |
 | --- | --- | --- |
-| GRT bus and ION GTFS (`bus/` and `lrt/` feeds, service from 2026-11-16) | Region of Waterloo Open Data, via the snapshot branch `2026-07-05_2028-07-03` of [jason897/grt-gtfs-history](https://github.com/jason897/grt-gtfs-history) | Street paths, curb stops, ION track and stations, context routes |
+| GRT bus and ION GTFS (`bus/` and `lrt/` feeds, service from 2026-11-16) | Region of Waterloo Open Data, via the pinned revision `56a9c2aefecdc7e71d36317fe02df5268ab5dec1` of [jason897/grt-gtfs-history](https://github.com/jason897/grt-gtfs-history) | Street paths, curb stops, ION track and stations, context routes |
 | Lanelet2 lane map of the roads around campus (`geoscenarioserver/scenarios/maps/experimental_maps/lanelet2_roads_around_campus.osm`) | University of Waterloo WISE Lab, [GeoScenario Server](https://github.com/rodrigoqueiroz/geoscenarioserver) (MIT) | Independent check of the campus parts of the paths only; nothing from it is shipped |
 
 Contains information provided by the Regional Municipality of Waterloo under
@@ -69,7 +69,9 @@ the Region's Open Data Licence.
 ## Regenerate
 
 ```bash
-git clone --depth 1 --branch 2026-07-05_2028-07-03 https://github.com/jason897/grt-gtfs-history /tmp/gtfs
+git init /tmp/gtfs
+git -C /tmp/gtfs fetch --depth 1 https://github.com/jason897/grt-gtfs-history 56a9c2aefecdc7e71d36317fe02df5268ab5dec1
+git -C /tmp/gtfs checkout --detach FETCH_HEAD
 git clone --depth 1 https://github.com/rodrigoqueiroz/geoscenarioserver /tmp/gss
 python3 -I tools/waterloo_geometry/build_corridor.py /tmp/gtfs \
   --lanelets /tmp/gss/geoscenarioserver/scenarios/maps/experimental_maps/lanelet2_roads_around_campus.osm
