@@ -8,103 +8,118 @@ import consist from "../../../lib/railops/upstream/via-rail.venture-standard-6.j
 import pin from "../../../lib/railops/upstream/pin.json";
 import tile from "../../../lib/railops/upstream/ballasted-track.json";
 
-const trackY=[-14.02,-9.52,0,9.52,19.04];
-const DT=0.1;
-type Unit={track:number; origin:number; model:TrainL1JS; power:number; brake:number; ended:boolean};
-function unit(track:number,arriving=false):Unit{
- return {track,origin:arriving?-90:75.5,model:new TrainL1JS(consist,{dt:DT}),power:0,brake:0,ended:false};
+const tracks=[-14.02,-9.52,0,9.52,19.04];
+const dt=0.1;
+const jobs=[
+ {track:0,start:-100,delay:0,target:76,kind:"Arrival"},
+ {track:1,start:76,delay:7,target:365,kind:"Departure"},
+ {track:2,start:76,delay:Infinity,target:76,kind:"Layover"},
+ {track:3,start:-145,delay:22,target:76,kind:"Arrival"},
+ {track:4,start:76,delay:Infinity,target:76,kind:"Staged"},
+];
+function makeFleet(){return jobs.map(j=>({...j,model:new TrainL1JS(consist,{dt}),power:0,brake:0,stopped:false}));}
+type Fleet=ReturnType<typeof makeFleet>;
+type Snapshot={track:number,x:number,speed:number,phase:string}[];
+const initial=jobs.map(j=>({track:j.track,x:j.start,speed:0,phase:Number.isFinite(j.delay)?"Waiting":j.kind}));
+function advance(fleet:Fleet,clock:number){
+ for(const u of fleet){
+ if(clock<u.delay||u.stopped)continue;
+ const x=u.start+u.model.position,v=Math.max(0,u.model.velocity),remaining=u.target-x;
+ const stopping= v*v/(2*0.55)+v*4+2;
+ // Conservative illustrative automatic approach, not a validated train controller.
+ const braking=remaining<=stopping;
+ const power=braking?0: v<5.5?0.50:v>7?0:0.18;
+ const brake=braking?(remaining<3?1:0.65):0;
+ u.model.setThrottle(power);u.model.setBrake(brake);u.model.step();
+ if(braking&&u.model.velocity<0.05&&remaining<12){u.stopped=true;u.model.setThrottle(0);u.model.setBrake(1);}
+ }
 }
+function snapshot(fleet:Fleet,clock:number):Snapshot{return fleet.map(u=>({track:u.track,x:u.start+u.model.position,speed:u.model.velocity*3.6,phase:!Number.isFinite(u.delay)?u.kind:clock<u.delay?"Waiting":u.stopped?u.kind==="Arrival"?"Berthed":"Stopped":u.kind}));}
 export default function OttawaScene(){
  const host=useRef<HTMLDivElement>(null);
- const units=useRef<Unit[]>([]);
- if(!units.current.length)units.current=[unit(0,true),unit(2)];
- const [selected,setSelected]=useState(0);
- const [running,setRunning]=useState(false);
- const [version,refresh]=useState(0);
- const [status,setStatus]=useState("Loading station and rolling stock…");
- const [camera,setCamera]=useState<"overview"|"top"|"follow">("overview");
- const cameraRef=useRef(camera); const selectedRef=useRef(selected);
- useEffect(()=>{cameraRef.current=camera;selectedRef.current=selected},[camera,selected]);
+ const fleet=useRef<Fleet|null>(null);
+ const clock=useRef(0);
+ const [state,setState]=useState<Snapshot>(initial);
+ const [elapsed,setElapsed]=useState(0);
+ const [status,setStatus]=useState("Loading 3D assets…");
+ const [available,setAvailable]=useState(false);
+ const [mode,setMode]=useState<"overview"|"top"|"trackside">("overview");
+ const modeRef=useRef(mode);
+ const resetRef=useRef(()=>{});
+ useEffect(()=>{modeRef.current=mode},[mode]);
  useEffect(()=>{
- if(!running)return;
- const interval=window.setInterval(()=>{
- for(const u of units.current){
- if(u.ended || (u.power===0&&u.model.velocity===0))continue;
- u.model.step();
- if(u.origin+u.model.position>=220){u.ended=true;u.model.setThrottle(0);u.power=0;}
+ fleet.current=makeFleet();clock.current=0;
+ let prev=performance.now(),acc=0,frame=0,last=0;
+ function tick(now:number){
+ acc+=Math.min((now-prev)/1000,0.25)*3;prev=now;
+ while(acc>=dt){clock.current+=dt;advance(fleet.current!,clock.current);acc-=dt;}
+ if(clock.current-last>=0.5){last=clock.current;setElapsed(clock.current);setState(snapshot(fleet.current!,clock.current));}
+ frame=requestAnimationFrame(tick);
  }
- refresh(n=>n+1);
- },DT*1000);
- return ()=>window.clearInterval(interval);
- },[running]);
+ resetRef.current=()=>{fleet.current=makeFleet();clock.current=0;last=0;setElapsed(0);setState(initial);};
+ frame=requestAnimationFrame(tick);
+ return()=>cancelAnimationFrame(frame);
+ },[]);
  useEffect(()=>{
  const container=host.current!;
  let renderer:T.WebGLRenderer;
- try{renderer=new T.WebGLRenderer({antialias:true})}catch{setStatus("WebGL unavailable.");return;}
- let disposed=false;let frame=0;
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));container.appendChild(renderer.domElement);
+ try{renderer=new T.WebGLRenderer({antialias:true,powerPreference:"high-performance"});}catch(e){setStatus("3D unavailable: "+String(e));return;}
+ let disposed=false,failed=false,frame=0,loaded=false;
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+ renderer.domElement.style.cssText="display:block;width:100%;height:100%;";
+ container.appendChild(renderer.domElement);
  const scene=new T.Scene();scene.background=new T.Color(0xb7ced7);
- const cam=new T.PerspectiveCamera(48,1,0.2,1500);
- cam.position.set(170,150,150);
- const controls=new OrbitControls(cam,renderer.domElement);
- controls.target.set(0,0,30);controls.enableDamping=true;controls.maxDistance=650;controls.minDistance=8;controls.update();
- scene.add(new T.HemisphereLight(0xffffff,0x7c867a,2.3));
- const sun=new T.DirectionalLight(0xffedcf,2.5);sun.position.set(50,90,40);scene.add(sun);
- const loader=new GLTFLoader();
- const templates=new Map<string,T.Group>();
- const groups=new Map<Unit,T.Group>();
- const resize=new ResizeObserver(()=>{if(disposed)return;const w=container.clientWidth,h=container.clientHeight;if(w&&h){renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}});
- resize.observe(container);
+ const camera=new T.PerspectiveCamera(45,1,0.5,1800);
+ camera.position.set(210,165,180);
+ const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,30);controls.maxDistance=900;controls.minDistance=12;controls.enableDamping=true;controls.update();
+ scene.add(new T.HemisphereLight(0xffffff,0x78806f,2.5));const sun=new T.DirectionalLight(0xffefdb,2.5);sun.position.set(80,100,40);scene.add(sun);
+ // Ground below the exposed lower station structures, leaving the original mesh unchanged.
+ const ground=new T.Mesh(new T.PlaneGeometry(1200,550),new T.MeshStandardMaterial({color:0x829079}));ground.rotation.x=-Math.PI/2;ground.position.set(0,-5.5,0);scene.add(ground);
+ const templates=new Map<string,T.Group>();const groups:T.Group[]=[];
+ function resize(){if(disposed)return;const w=container.clientWidth,h=container.clientHeight;if(w>0&&h>0){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}}
+ resize();const observer=new ResizeObserver(resize);observer.observe(container);
+ const fail=(message:string)=>{if(disposed||failed)return;failed=true;setAvailable(false);setStatus(message);cancelAnimationFrame(frame);};
+ const lost=(e:Event)=>{e.preventDefault();fail("WebGL context lost. Live schematic remains available; reload to retry 3D.");};
+ renderer.domElement.addEventListener("webglcontextlost",lost);
  let previous="";
- function draw(){
- if(disposed)return;
- frame=requestAnimationFrame(draw);
- const mode=cameraRef.current;
- const u=units.current[selectedRef.current];
- if(mode!==previous){
- if(mode==="top"){cam.position.set(0,270,30.01);controls.target.set(0,0,30);}
- if(mode==="overview"){cam.position.set(170,150,150);controls.target.set(0,0,30);}
- if(mode==="follow"&&u){const x=u.origin+u.model.position;cam.position.set(x+25,12,-trackY[u.track]+30);controls.target.set(x-35,2,-trackY[u.track]);}
- previous=mode;
+ function render(){
+ if(disposed||failed)return;
+ try{
+ const view=modeRef.current;
+ if(view!==previous){if(view==="top"){camera.position.set(0,320,30.01);controls.target.set(0,0,30);}
+ else if(view==="trackside"){camera.position.set(95,12,48);controls.target.set(0,2,0);}
+ else{camera.position.set(210,165,180);controls.target.set(0,0,30);}previous=view;controls.update();}
+ if(loaded&&fleet.current){for(let i=0;i<groups.length;i++){const u=fleet.current[i];groups[i].position.set(u.start+u.model.position,0,-tracks[u.track]);}}
+ controls.update();renderer.render(scene,camera);
+ if(loaded){setAvailable(true);}
+ frame=requestAnimationFrame(render);
+ }catch(e){fail("3D render error: "+String(e));}
  }
- if(mode==="follow"&&u){const x=u.origin+u.model.position;const desired=new T.Vector3(x-35,2,-trackY[u.track]);cam.position.add(desired.clone().sub(controls.target));controls.target.copy(desired);}
- if(templates.size===Object.keys(pin.models).length+2){
- for(const [old,group] of groups){if(!units.current.includes(old)){scene.remove(group);groups.delete(old);}}
- for(const train of units.current){
- let group=groups.get(train);
- if(!group){
- group=new T.Group();
- for(const car of consist.vehicles){const body=templates.get(car.spec)!.clone(true);body.position.x=car.centre;body.rotation.y=car.reversed?Math.PI:0;group.add(body);}
- scene.add(group);groups.set(train,group);
- }
- group.position.set(Math.min(220,train.origin+train.model.position),0,-trackY[train.track]);
- }
- }
- controls.update();renderer.render(scene,cam);
- }
- draw();
+ render();
+ const loader=new GLTFLoader();
  const files=[...Object.entries(pin.models).map(([id,m])=>[id,m.file]),["track",tile.glb.file.split("/").pop()!],["station","via-rail.ottawa-station-generic.lod0.glb"]];
- Promise.all(files.map(async ([id,file])=>{const gltf=await loader.loadAsync("/railops/"+file);if(!disposed)templates.set(id,gltf.scene)})).then(()=>{
- if(disposed)return;
+ Promise.all(files.map(async ([id,file])=>{try{const gltf=await loader.loadAsync("/railops/"+file);if(!disposed)templates.set(id,gltf.scene);}catch(e){throw new Error(file+": "+String(e));}})).then(()=>{
+ if(disposed||failed)return;
  scene.add(templates.get("station")!);
  const track=templates.get("track")!;
- for(const y of trackY)for(let i=-5;i<5;i++){const copy=track.clone(true);copy.position.set(i*tile.length,0,-y);scene.add(copy);}
- setStatus("");
- }).catch(()=>{if(!disposed)setStatus("One or more models could not load. Reload to retry.")});
- return ()=>{disposed=true;cancelAnimationFrame(frame);resize.disconnect();controls.dispose();const geo=new Set<T.BufferGeometry>(),mat=new Set<T.Material>();for(const root of [scene,...templates.values()])root.traverse(node=>{if(node instanceof T.Mesh){geo.add(node.geometry);for(const m of [node.material].flat())mat.add(m)}});geo.forEach(g=>g.dispose());mat.forEach(m=>m.dispose());renderer.dispose();renderer.domElement.remove()};
+ for(const y of tracks)for(let i=-8;i<9;i++){const copy=track.clone(true);copy.position.set(i*tile.length,0,-y);scene.add(copy);}
+ for(const j of jobs){const group=new T.Group();for(const car of consist.vehicles){const body=templates.get(car.spec)!.clone(true);body.position.x=car.centre;body.rotation.y=car.reversed?Math.PI:0;group.add(body);}group.position.set(j.start,0,-tracks[j.track]);scene.add(group);groups.push(group);}
+ loaded=true;setStatus("");
+ }).catch(e=>fail("Asset load failed: "+String(e)));
+ return()=>{disposed=true;cancelAnimationFrame(frame);observer.disconnect();controls.dispose();renderer.domElement.removeEventListener("webglcontextlost",lost);const geo=new Set<T.BufferGeometry>(),mat=new Set<T.Material>();for(const root of [scene,...templates.values()])root.traverse(n=>{if(n instanceof T.Mesh){geo.add(n.geometry);for(const m of [n.material].flat())mat.add(m)}});geo.forEach(g=>g.dispose());mat.forEach(m=>m.dispose());renderer.dispose();renderer.domElement.remove();};
  },[]);
- const u=units.current[selected] || units.current[0];
- const free=trackY.findIndex((_,i)=>!units.current.some(t=>t.track===i));
- const reset=()=>{setRunning(false);units.current=[unit(0,true),unit(2)];setSelected(0);refresh(n=>n+1)};
- return <section className="railDesk">
- <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:8}}>{(["overview","top","follow"] as const).map(mode=><button key={mode} aria-pressed={camera===mode} onClick={()=>setCamera(mode)}>{mode==="top"?"Top-down":mode==="follow"?"Follow train":"Overview"}</button>)}</div>
- <div style={{height:"min(68vh,640px)",minHeight:320,position:"relative"}}><div ref={host} style={{width:"100%",height:"100%"}}/>{status&&<p role="status" style={{position:"absolute",top:0,left:10}}>{status}</p>}</div>
- <p>Drag to orbit, scroll to zoom, right-drag to pan. The station includes an exposed underground walkway; tracks are separate and no switches are connected.</p>
- <div className="railInstruments"><div className="railActions"><button onClick={()=>setRunning(v=>!v)}>{running?"Pause":"Start simulation"}</button><button disabled={free<0} onClick={()=>{units.current.push(unit(free));setSelected(units.current.length-1);refresh(n=>n+1)}}>Spawn Venture on free track</button><button onClick={reset}>Reset</button></div>
- <label>Selected train <select value={selected} onChange={e=>setSelected(Number(e.target.value))}>{units.current.map((t,i)=><option value={i} key={t.track}>Venture {i+1} · Track {t.track+1}</option>)}</select></label>
- <dl>{[["Trainsets",units.current.length],["Speed",u.ended?"Stopped at demo boundary":(u.model.velocity*3.6).toFixed(1)+" km/h"],["Front position",Math.min(220,u.origin+u.model.position).toFixed(1)+" m"],["Elapsed",u.model.t.toFixed(1)+" s"]].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
- <label>Throttle · {u.power}%<input type="range" min="0" max="100" disabled={u.ended} value={u.power} onChange={e=>{u.power=Number(e.target.value);u.model.setThrottle(u.power/100);refresh(n=>n+1)}}/></label>
- <label>Service brake · {u.brake}%<input type="range" min="0" max="100" disabled={u.ended} value={u.brake} onChange={e=>{u.brake=Number(e.target.value);u.model.setBrake(u.brake/100);refresh(n=>n+1)}}/></label>
- {u.ended&&<p>Train reached the end of the exercise. Reset to continue; this is a simulation boundary, not an automatic braking system.</p>}
- <p>One train per track, maximum five. Independent upstream L1 physics; no interlocking, passenger simulation or real timetable yet.</p><span hidden>{version}</span></div></section>;
+ return <section className="railDesk" style={{display:"block",padding:12}}>
+ <div className="railActions" style={{marginBottom:10}}>{(["overview","top","trackside"] as const).map(v=><button key={v} onClick={()=>setMode(v)} aria-pressed={v===mode}>{v==="top"?"Top-down":v==="trackside"?"Trackside":"Overview"}</button>)}<button onClick={()=>resetRef.current()}>Replay scene</button></div>
+ <div style={{position:"relative",width:"100%",height:"clamp(350px,60vh,680px)",background:"#b7ced7",overflow:"hidden"}}>
+ <div ref={host} className="railCanvas" style={{position:"absolute",inset:0,visibility:available?"visible":"hidden"}}/>
+ {!available&&<div style={{position:"absolute",inset:0,display:"grid",placeItems:"center",background:"#23343e",padding:16}}>
+ <div style={{width:"100%",color:"white"}}><p style={{color:"white"}}>{status||"Preparing 3D scene…"}</p><svg viewBox="0 0 680 220" style={{width:"100%",display:"block"}} aria-label="Live schematic fallback">
+ <rect x="240" y="12" width="160" height="32" rx="4" fill="#718391"/><text x="320" y="32" textAnchor="middle" fill="white" fontSize="12">Ottawa station</text>
+ {tracks.map((_,i)=><g key={i}><line x1="12" x2="668" y1={64+i*31} y2={64+i*31} stroke="#8c9ca6" strokeWidth="3"/><text x="15" y={59+i*31} fill="white" fontSize="11">T{i+1}</text></g>)}
+ {state.map(s=><g key={s.track}>{consist.vehicles.map(car=><rect key={car.label} x={340+s.x*0.9+car.centre*0.9-car.length*0.45} y={56+s.track*31} width={car.length*0.9-1} height="15" rx="2" fill={car.spec.includes("scv42")?"#e9b338":"#aebdcc"}/>)}</g>)}
+ </svg><small>Live schematic — 3D asset rendering not yet available.</small></div></div>}
+ </div>
+ <p>Automatic illustrative arrivals, departure and layovers · 3× simulated time · {elapsed.toFixed(0)} s. Drag to orbit; scroll to zoom; right-drag to pan.</p>
+ <div style={{display:"flex",flexWrap:"wrap",gap:10}}>{state.map(s=><div key={s.track} style={{flex:"1 1 125px",border:"1px solid #53616b",borderRadius:6,padding:8}}><strong>Track {s.track+1}</strong><p style={{margin:"4px 0"}}>{s.phase} · {Math.abs(s.speed).toFixed(1)} km/h</p></div>)}</div>
+ <p>Five independent tracks; no switch routing or real timetable. Automatic motion uses the existing longitudinal physics model; geometry and operating scenario are illustrative.</p></section>;
 }

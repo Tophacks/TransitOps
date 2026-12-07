@@ -1,9 +1,5 @@
 "use client";
 import dynamic from "next/dynamic";
 import RailCredit from "../RailCredit";
-const OttawaScene = dynamic(() => import("./OttawaScene"), {ssr:false});
-export default function OttawaPage(){
- return <main className="envShell"><header className="envHeader"><a href="/">← Environments</a><a href="/railops">Driving desk</a></header>
- <h1>Ottawa operations demo</h1><p>Illustrative five-track station reconstruction. Separate parallel tracks only; not an as-built or dispatch-validated model.</p>
- <OttawaScene/><RailCredit/><p><a href="https://github.com/Tophacks/RailwayAssets/blob/claude/stations-ottawa/docs/STATIONS_OTTAWA.md">Ottawa asset provenance and limitations</a> · RailwayAssets station model by Tophacks, CC BY-NC-SA 4.0. Reused unchanged; scene placement and controls added.</p></main>;
-}
+const OttawaScene=dynamic(()=>import("./OttawaScene"),{ssr:false,loading:()=> <p>Preparing autonomous Ottawa operations scene…</p>});
+export default function OttawaPage(){return <main className="envShell"><header className="envHeader"><a href="/">← Environments</a><a href="/railops">Driving desk</a></header><h1>Ottawa operations demo</h1><p>Autonomous railway scene: observe arrivals, departure and staged Venture trainsets. Illustrative station reconstruction, not an as-built or dispatch-validated model.</p><OttawaScene/><RailCredit/><p><a href="https://github.com/Tophacks/RailwayAssets/blob/claude/stations-ottawa/docs/STATIONS_OTTAWA.md">Ottawa asset provenance and limitations</a> · RailwayAssets station model by Tophacks, CC BY-NC-SA 4.0. Original asset reused unchanged.</p></main>}
