@@ -1,4 +1,5 @@
 "use client";
+import { corridorLock } from "../../../lib/railops/upstream/corridorBundle.ts";
 import { useMemo, useState } from "react";
 import { fmtClock, type EngineSnapshot, type RailOpsEngine, type TrainSnapshot } from "../../../lib/railops/engine.ts";
 import { computeAnalytics } from "../../../lib/railops/analytics.ts";
@@ -59,7 +60,7 @@ export function TrainPanel({ engine, train, onCommand }: { engine: RailOpsEngine
       <dl className="roDl">
         <div><dt>State</dt><dd>{STATE_LABEL[train.state] ?? train.state}{train.manualHold ? " (dispatcher hold)" : ""}</dd></div>
         <div><dt>Speed</dt><dd>{kmh(train.speedMps)} km/h <span className="roMuted">allowed {train.vEnvelopeMps !== null ? kmh(train.vEnvelopeMps) : "—"} · {train.binding ?? "—"}</span></dd></div>
-        <div><dt>Direction</dt><dd>{train.dir > 0 ? "Outbound (towards Kitchener)" : "Inbound (towards Toronto)"}</dd></div>
+        <div><dt>Direction</dt><dd>{dirLabel(engine, train.dir)}</dd></div>
         <div><dt>Next stop</dt><dd>{next ? next.name : "—"}{train.platformId ? ` · platform ${train.platformId}` : ""}</dd></div>
         <div><dt>Delay</dt><dd><DelayBadge s={train.delayS} /></dd></div>
         <div><dt>Position</dt><dd>km {(train.noseS / 1000).toFixed(2)} · {train.distanceKm.toFixed(1)} km this run</dd></div>
@@ -158,6 +159,12 @@ export function MetricsPanel({ engine, tick }: { engine: RailOpsEngine | null; t
   );
 }
 
+function dirLabel(engine: RailOpsEngine | null, dir: number): string {
+  const l = engine?.scenario.dirLabels;
+  if (l) return dir > 0 ? l.out : l.in;
+  return dir > 0 ? "Outbound (towards Kitchener)" : "Inbound (towards Toronto)";
+}
+
 export function UpstreamPanel({ engine }: { engine: RailOpsEngine | null }) {
   const b = getUpstreamBundle();
   const sum = capabilitySummary();
@@ -167,6 +174,10 @@ export function UpstreamPanel({ engine }: { engine: RailOpsEngine | null }) {
         <div><dt>RailwayAssets</dt><dd>{b.lock.upstream.version ?? "?"} @ <code>{b.lock.upstream.commit.slice(0, 12)}</code></dd></div>
         <div><dt>Pinned commit</dt><dd className="roMuted">{b.lock.upstream.subject} ({b.lock.upstream.commit_date.slice(0, 10)})</dd></div>
         <div><dt>Imported</dt><dd>{b.lock.files.length} files, verified by SHA-256 (CI)</dd></div>
+        {engine?.scenario.id.startsWith("corridor-") && (<>
+          <div><dt>Corridor data</dt><dd>RailwayAssets @ <code>{corridorLock.upstream.commit.slice(0, 12)}</code>, {corridorLock.files.length} files (separate pin)</dd></div>
+          <div><dt>Corridor branch</dt><dd className="roMuted">{corridorLock.upstream.branch_note ?? ""} · {corridorLock.upstream.subject.slice(0, 80)}</dd></div>
+        </>)}
         <div><dt>Physics</dt><dd>Upstream browser L1 port, unmodified · dt {engine?.dt ?? 0.1} s</dd></div>
         <div><dt>Braking (measured)</dt><dd>{engine ? `${engine.cal.aServiceMax.toFixed(2)} m/s² service, ${engine.cal.tLag.toFixed(1)} s lag` : "—"}</dd></div>
       </dl>

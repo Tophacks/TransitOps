@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { RailOpsEngine, type EngineSnapshot } from "./engine.ts";
-import { buildScenario, type ScenarioId } from "./scenarios/via-toronto-kitchener.ts";
+import { buildAnyScenario as buildScenario, type AnyScenarioId as ScenarioId } from "./scenarios/index.ts";
 import { getUpstreamBundle } from "./upstream/browserBundle.ts";
 import { calibrateBraking, type BrakingCalibration } from "./model/driver.ts";
 import type { DispatchCommand } from "./core/types.ts";

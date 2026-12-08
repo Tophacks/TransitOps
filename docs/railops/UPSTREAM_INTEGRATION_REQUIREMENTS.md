@@ -21,6 +21,8 @@ A compatibility test fails if a non-integrated capability cites a requirement th
 ## UR-03
 **Georeferenced corridor alignment.** Upstream alignments are local metric `x/y`. RailOps uses a TransitOps-owned lat/lon polyline (`core/geo.ts`, approximate waypoints) with no curvature, cant or elevation. *Replace when:* upstream provides a geodetic alignment with curvature and elevation for a corridor, and polyline/curve fitting.
 
+*Upstream status at `5ac95d6` (unmerged branch `claude/corridor-ottawa`):* addressed for Brockville – Smiths Falls – Ottawa only (NRWN-fitted, estimated, no elevation). Used through the corridor channel. Toronto – Kitchener still uses the TransitOps polyline.
+
 ## UR-04
 **Standard ballasted track as an asset.** Only a generator and registry entry exist; no mesh or cross-section specification. The 3D inspector sweeps a placeholder rail/tie/ballast section. *Replace when:* a track GLB or a published cross-section specification exists.
 

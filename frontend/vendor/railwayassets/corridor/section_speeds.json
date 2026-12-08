@@ -1,0 +1,44 @@
+{
+ "status": "estimated",
+ "source": "via-rail-gtfs-2026-11",
+ "method": "Cap per stretch fitted by bisection so a single simulated Venture set, stop to stop, matches the shortest scheduled time for that stretch over the committed timetable days. Includes schedule padding and all unmodelled restrictions; NOT a speed limit.",
+ "timetables": [
+  "via_2026-12-09.json",
+  "via_2026-12-12.json",
+  "via_2026-12-13.json"
+ ],
+ "section_kmh": {
+  "FF-OTT": 63.5,
+  "SF-FF": 135.1,
+  "BRK-SF": 94.3
+ },
+ "fit": {
+  "FF-OTT": {
+   "cap_kmh": 63.5,
+   "scheduled_s": 960.0,
+   "simulated_s": 960.0,
+   "uncapped_simulated_s": 613.0,
+   "from_train": "643",
+   "direction": "OTT->FF",
+   "service_date": "20261209"
+  },
+  "SF-FF": {
+   "cap_kmh": 135.1,
+   "scheduled_s": 1500.0,
+   "simulated_s": 1500.0,
+   "uncapped_simulated_s": 1372.0,
+   "from_train": "54",
+   "direction": "SF->FF",
+   "service_date": "20261209"
+  },
+  "BRK-SF": {
+   "cap_kmh": 94.3,
+   "scheduled_s": 1740.0,
+   "simulated_s": 1740.0,
+   "uncapped_simulated_s": 1168.0,
+   "from_train": "643",
+   "direction": "SF->BRK",
+   "service_date": "20261209"
+  }
+ }
+}

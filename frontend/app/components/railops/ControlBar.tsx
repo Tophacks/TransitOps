@@ -1,7 +1,7 @@
 "use client";
 import { fmtClock } from "../../../lib/railops/engine.ts";
 import { RAILOPS_SPEEDS } from "../../../lib/railops/useRailOps.ts";
-import { SCENARIOS, type ScenarioId } from "../../../lib/railops/scenarios/via-toronto-kitchener.ts";
+import { SCENARIO_GROUPS, type AnyScenarioId as ScenarioId } from "../../../lib/railops/scenarios/index.ts";
 
 interface Props {
   clockS: number; t: number; playing: boolean; speed: number; achieved: number; scenarioId: ScenarioId; finished: boolean;
@@ -31,7 +31,7 @@ export default function ControlBar(p: Props) {
       </div>
       <label className="roScenario">Scenario
         <select value={p.scenarioId} onChange={(e) => p.onScenario(e.target.value as ScenarioId)}>
-          {SCENARIOS.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
+          {SCENARIO_GROUPS.map((g) => (<optgroup key={g.line} label={g.line}>{g.items.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}</optgroup>))}
         </select>
       </label>
     </section>

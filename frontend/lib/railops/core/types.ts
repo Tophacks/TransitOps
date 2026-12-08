@@ -45,7 +45,13 @@ export interface NetworkDef {
   zones: SpeedZone[];
 }
 
-export interface TrainsetDef { id: string; name: string; consistId: string; seatsPerPassengerCar: number; passengerCars: number }
+export interface TrainsetDef {
+  id: string; name: string; consistId: string; seatsPerPassengerCar: number; passengerCars: number;
+  /** Optional: the set enters the model at its first stop at this time instead of being staged at t = 0 (it waits if the platform is taken). */
+  enterAtS?: number;
+  /** Optional: after its last service the set leaves the model (blocks released) once alighting ends, instead of standing there. */
+  leavesAtEnd?: boolean;
+}
 
 export interface StopTime {
   stationId: string;
@@ -78,6 +84,10 @@ export interface Scenario {
   platformServices?: PlatformServiceDef[];
   /** Optional: run the scenario forward this many seconds when it is loaded, so the view opens at the interesting part. */
   startAtS?: number;
+  /** Optional provenance banner shown above the simulation (defaults to the Toronto - Kitchener notice). */
+  notice?: string;
+  /** Optional names for the two directions of travel (dir +1 / -1). */
+  dirLabels?: { out: string; in: string };
   /** All assumed operating parameters (also surfaced in the UI and docs). */
   assumptions: Record<string, Assumed<number | string>>;
 }

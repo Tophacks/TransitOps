@@ -138,6 +138,10 @@ export class RailOpsEngine {
   readonly commandLog: { t: number; cmd: DispatchCommand }[] = [];
 
   private trains: Train[] = [];
+  private readonly pendingSets: TrainsetDef[] = [];
+  private readonly entryWaitLogged = new Set<string>();
+  /** Trainsets that have left the model (leavesAtEnd). */
+  retiredCount = 0;
   private pendingEvents: ScenarioEvent[] = [];
   private pendingUntil: { at: number; fn: () => void }[] = [];
   readonly serviceTasks: ServiceTask[] = [];
@@ -178,31 +182,72 @@ export class RailOpsEngine {
   // ------------------------------------------------------------------------------------------------ setup
   private initTrains() {
     for (const set of this.scenario.trainsets) {
-      const services = this.scenario.services.filter((s) => s.trainsetId === set.id).sort((a, b) => (a.stops[0].dep ?? 0) - (b.stops[0].dep ?? 0));
-      if (!services.length) continue;
-      const svc = services[0];
-      const physics = this.bundle.createPhysics(this.physOpts);
-      const origin = svc.stops[0];
-      const noseMark = this.network.stopMark(origin.stationId, svc.dir, physics.lengthM);
-      const tr: Train = {
-        id: set.id, set, services, runIdx: 0, svc, dir: svc.dir, physics, originS: noseMark,
-        state: "boarding", stopIdx: 0, alightEndsAt: 0, alightStationId: null, availAt: 0, boardedAt: null, dwellNeededS: 0, arrivedAt: 0,
-        manualHold: false, delayInjectedS: this.pendingServiceDelay.get(svc.id) ?? 0, failedUntil: 0, priority: svc.priority,
-        onboard: new Map(), platformOverride: new Map(), authorityEnd: null, waitReason: null, waitSince: null, waitLogKey: null,
-        lastDrive: null, runFuelL0: 0,
-      };
-      this.trains.push(tr);
-      this.trace.set(tr.id, []);
-      // The train starts the day standing at its origin platform: reserve the station block.
-      const blk = this.network.blocks[this.network.blockIndexAt(this.noseS(tr))];
-      const denial = this.blocks.canReserve(blk, tr.id, tr.dir, origin.platformId ?? null);
-      if (denial) throw new Error(`scenario setup: ${tr.id} cannot occupy ${blk.id} at t=0 (${denial.reason})`);
-      this.blocks.reserve(blk, tr.id, tr.dir, origin.platformId ?? null);
-      this.runRecords.push(this.newRunRecord(tr));
-      this.log("staged", `${svc.label} (${set.name}) staged at ${this.stationName(origin.stationId)}`, { trainId: tr.id, stationId: origin.stationId });
+      if (!this.scenario.services.some((s) => s.trainsetId === set.id)) continue;
+      if ((set.enterAtS ?? 0) > 0) { this.pendingSets.push(set); continue; }
+      const denial = this.spawn(set);
+      if (denial) throw new Error(`scenario setup: ${set.id} cannot occupy its origin at t=0 (${denial})`);
     }
+    this.pendingSets.sort((a, b) => (a.enterAtS ?? 0) - (b.enterAtS ?? 0) || (a.id < b.id ? -1 : 1));
     this.trains.sort((a, b) => (a.id < b.id ? -1 : 1));
     this.updateOccupancy();
+  }
+
+  /** Put a trainset at the origin platform of its first service. Returns a denial reason if the platform is not available. */
+  private spawn(set: TrainsetDef): string | null {
+    const services = this.scenario.services.filter((s) => s.trainsetId === set.id).sort((a, b) => (a.stops[0].dep ?? 0) - (b.stops[0].dep ?? 0));
+    const svc = services[0];
+    const physics = this.bundle.createPhysics(this.physOpts);
+    const origin = svc.stops[0];
+    const noseMark = this.network.stopMark(origin.stationId, svc.dir, physics.lengthM);
+    const tr: Train = {
+      id: set.id, set, services, runIdx: 0, svc, dir: svc.dir, physics, originS: noseMark,
+      state: "boarding", stopIdx: 0, alightEndsAt: 0, alightStationId: null, availAt: this.t, boardedAt: null, dwellNeededS: 0, arrivedAt: 0,
+      manualHold: false, delayInjectedS: this.pendingServiceDelay.get(svc.id) ?? 0, failedUntil: 0, priority: svc.priority,
+      onboard: new Map(), platformOverride: new Map(), authorityEnd: null, waitReason: null, waitSince: null, waitLogKey: null,
+      lastDrive: null, runFuelL0: 0,
+    };
+    // The train stands at its origin platform: reserve the station block (and any block it overlaps).
+    const lo = Math.min(noseMark, noseMark - svc.dir * physics.lengthM), hi = Math.max(noseMark, noseMark - svc.dir * physics.lengthM);
+    const under = this.network.blocks.filter((b) => b.s1 > lo && b.s0 < hi);
+    for (const b of under) {
+      const denial = this.blocks.canReserve(b, tr.id, tr.dir, b.stationId ? origin.platformId ?? null : null);
+      if (denial) return `${b.id}: ${denial.reason}${denial.by ? ` (${denial.by})` : ""}`;
+    }
+    for (const b of under) this.blocks.reserve(b, tr.id, tr.dir, b.stationId ? origin.platformId ?? null : null);
+    this.trains.push(tr);
+    if (!this.trace.has(tr.id)) this.trace.set(tr.id, []);
+    this.runRecords.push(this.newRunRecord(tr));
+    const verb = this.t > 0 ? "enters the model" : "staged";
+    this.log("staged", `${svc.label} (${set.name}) ${verb} at ${this.stationName(origin.stationId)}`, { trainId: tr.id, stationId: origin.stationId });
+    return null;
+  }
+
+  /** Scheduled entries (enterAtS) whose time has come; a set whose platform is taken waits and retries every control step. */
+  private admitPending() {
+    let added = false;
+    for (let i = 0; i < this.pendingSets.length; ) {
+      const set = this.pendingSets[i];
+      if ((set.enterAtS ?? 0) > this.t + 1e-9) break;
+      const denial = this.spawn(set);
+      if (denial) {
+        if (!this.entryWaitLogged.has(set.id)) { this.entryWaitLogged.add(set.id); this.log("waiting", `${set.name} cannot enter yet: ${denial}`, { trainId: set.id }); }
+        i++; continue;
+      }
+      this.pendingSets.splice(i, 1); added = true;
+    }
+    if (added) this.trains.sort((a, b) => (a.id < b.id ? -1 : 1));
+  }
+
+  /** Sets with leavesAtEnd leave the model once alighting at their last stop has finished. */
+  private retireFinished() {
+    for (let i = this.trains.length - 1; i >= 0; i--) {
+      const tr = this.trains[i];
+      if (!tr.set.leavesAtEnd || tr.state !== "arrived" || this.t < tr.alightEndsAt) continue;
+      for (const id of this.blocks.heldBlockIds(tr.id)) this.blocks.release(id, tr.id);
+      this.trains.splice(i, 1);
+      this.retiredCount++;
+      this.log("terminated", `${tr.svc.label} leaves the model at ${this.stationName(tr.svc.stops[tr.svc.stops.length - 1].stationId)}`, { trainId: tr.id });
+    }
   }
 
   private newRunRecord(tr: Train): RunRecord {
@@ -276,8 +321,12 @@ export class RailOpsEngine {
   step() {
     this.applyScheduled();
     // stable processing order: higher priority first, then id
-    const order = [...this.trains].sort((a, b) => b.priority - a.priority || (a.id < b.id ? -1 : 1));
     // Station and signalling logic runs once per control interval (1 s), motion every physics step.
+    if (this.stepCount % this.controlEvery === 0 && (this.pendingSets.length || this.trains.some((x) => x.set.leavesAtEnd))) {
+      this.retireFinished();
+      this.admitPending();
+    }
+    const order = [...this.trains].sort((a, b) => b.priority - a.priority || (a.id < b.id ? -1 : 1));
     if (this.stepCount % this.controlEvery === 0) {
       for (const tr of order) this.stationLogic(tr);
       for (const tr of order) this.updateAuthority(tr);
@@ -764,7 +813,7 @@ export class RailOpsEngine {
 
   /** Whether every service has terminated or the scenario horizon has been reached. */
   get finished(): boolean {
-    return this.t >= this.scenario.durationS || this.trains.every((t) => t.state === "arrived");
+    return this.t >= this.scenario.durationS || (this.pendingSets.length === 0 && this.trains.every((t) => t.state === "arrived"));
   }
 
   /** Scheduled position of each service at time t is analytics-side; here expose the active service per trainset. */

@@ -1,0 +1,102 @@
+{
+  "$comment": "Machine-written by tools/railwayassets/sync.mjs. Do not edit by hand. Vendored files are verbatim copies of committed RailwayAssets objects at this commit.",
+  "upstream": {
+    "repository": "https://github.com/Tophacks/RailwayAssets",
+    "version": "0.1.0.dev0",
+    "commit": "5ac95d6433901009cf3969f1b9075e1f150f9eb8",
+    "commit_date": "2026-12-08T16:13:09+00:00",
+    "subject": "Corridor demo: clearer overall view - train graph, track diagram, labels, status overlay, follow camera, illustrative sky and fields; refresh site bundle",
+    "licence": "CC-BY-NC-SA-4.0",
+    "licence_notice": "frontend/vendor/railwayassets/NOTICE",
+    "channel": "corridor",
+    "branch_note": "unmerged upstream feature branch claude/corridor-ottawa; re-pin to the main channel once merged"
+  },
+  "synced_at": "2026-12-08T17:00:50.087Z",
+  "files": [
+    {
+      "src": "LICENSE",
+      "dest": "frontend/vendor/railwayassets/corridor/LICENSE",
+      "role": "licence",
+      "sha256": "600ca4e25fe11762b75a97e714707fab48bb778374e92d24c6ca068791661c11",
+      "bytes": 19018
+    },
+    {
+      "src": "NOTICE",
+      "dest": "frontend/vendor/railwayassets/corridor/NOTICE",
+      "role": "licence",
+      "sha256": "625fe4819fccb28b0c2d38f5c8db2e7af1d9926ece1f51840335d818fd2d1345",
+      "bytes": 1849
+    },
+    {
+      "src": "corridor_demo/data/geometry.json",
+      "dest": "frontend/vendor/railwayassets/corridor/geometry.json",
+      "role": "corridor.geometry",
+      "sha256": "6681534046fa37085d93b6af60a4c14c55bf36c08d6cdd28a918de370887e6d4",
+      "bytes": 258528
+    },
+    {
+      "src": "corridor/data/section_speeds.json",
+      "dest": "frontend/vendor/railwayassets/corridor/section_speeds.json",
+      "role": "corridor.section-speeds",
+      "sha256": "fe9cc7af72e09d5210b5b85e20ce770efbf82ad75cc47bb50f971340e6388f9b",
+      "bytes": 1127
+    },
+    {
+      "src": "corridor/data/timetables/via_2026-12-09.json",
+      "dest": "frontend/vendor/railwayassets/corridor/timetables/via_2026-12-09.json",
+      "role": "corridor.timetable",
+      "sha256": "2a7c9fe11452de26767658360ea091e35a2b82e3f2104cef4936ce8b44097861",
+      "bytes": 5599
+    },
+    {
+      "src": "corridor/data/timetables/via_2026-12-12.json",
+      "dest": "frontend/vendor/railwayassets/corridor/timetables/via_2026-12-12.json",
+      "role": "corridor.timetable",
+      "sha256": "2b45e0144986b058538f46b1775a44e577f23e60de93e6d2df3adb780a673ff5",
+      "bytes": 4716
+    },
+    {
+      "src": "corridor/data/timetables/via_2026-12-13.json",
+      "dest": "frontend/vendor/railwayassets/corridor/timetables/via_2026-12-13.json",
+      "role": "corridor.timetable",
+      "sha256": "3daa5ae2c2ee5cccc0f8cc1fd894dd381d817b9c4fd3d6cd29652425524a26aa",
+      "bytes": 5246
+    },
+    {
+      "src": "docs/CORRIDOR_DATA.md",
+      "dest": "frontend/vendor/railwayassets/corridor/docs/CORRIDOR_DATA.md",
+      "role": "corridor.docs",
+      "sha256": "5f1a5060697a519a6128f6c4d2532e80f6c6c2b2e91bcd751fb8d6011157392b",
+      "bytes": 5096
+    },
+    {
+      "src": "docs/CORRIDOR_INTEGRATION.md",
+      "dest": "frontend/vendor/railwayassets/corridor/docs/CORRIDOR_INTEGRATION.md",
+      "role": "corridor.docs",
+      "sha256": "4ec0a0ba967e65720d8c2569d86379220eca73d12161653d58a325f9588c2435",
+      "bytes": 2887
+    },
+    {
+      "src": "assets/stations/via-rail.ottawa-station-generic-rev2/metadata.json",
+      "dest": "frontend/vendor/railwayassets/corridor/stations/via-rail.ottawa-station-generic-rev2.metadata.json",
+      "role": "corridor.station-metadata",
+      "sha256": "b7d08ca38a4945375be03a062b56b54c41a0a6ad862b2939a1491600450ec16e",
+      "bytes": 9647
+    },
+    {
+      "src": "assets/stations/via-rail.smiths-falls-station-generic/metadata.json",
+      "dest": "frontend/vendor/railwayassets/corridor/stations/via-rail.smiths-falls-station-generic.metadata.json",
+      "role": "corridor.station-metadata",
+      "sha256": "ecbaeaae576ecffec860f8ebc45cd695f4e3b53248abac96672e8e59cada5e0b",
+      "bytes": 6779
+    },
+    {
+      "src": "assets/stations/via-rail.fallowfield-station-generic/metadata.json",
+      "dest": "frontend/vendor/railwayassets/corridor/stations/via-rail.fallowfield-station-generic.metadata.json",
+      "role": "corridor.station-metadata",
+      "sha256": "0d90d7a49b0120022e51ed69ba3b280661968cd380f850d4b97c95a965d5871e",
+      "bytes": 6953
+    }
+  ],
+  "not_imported": []
+}

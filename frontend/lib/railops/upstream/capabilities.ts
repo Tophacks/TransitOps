@@ -50,7 +50,7 @@ export const CAPABILITIES: Capability[] = [
     requirement: "UR-03", replaceWhen: "upstream adds georeferencing and polyline/curve fitting" },
   { id: "geometry.geodetic-alignment", title: "Georeferenced corridor alignment", status: "PLACEHOLDER",
     upstream: "None (alignments are local x/y metres)", transitops: "core/geo.ts Polyline: lat/lon polyline with cumulative chainage; no curves, no cant, no elevation",
-    requirement: "UR-03", replaceWhen: "upstream provides a geodetic alignment + elevation/curvature export for a corridor" },
+    requirement: "UR-03", replaceWhen: "PARTLY AVAILABLE: Brockville - Ottawa geometry (NRWN-fitted, estimated) is used via the corridor channel @ 5ac95d6 (unmerged branch); Toronto - Kitchener still placeholder; was: upstream provides a geodetic alignment + elevation/curvature export for a corridor" },
   { id: "infra.stations", title: "Station and platform assets", status: "PLACEHOLDER",
     upstream: "None (ROADMAP v0.4: terminal/platform infrastructure, Experiment F)", transitops: "Platform = placeholder box in the inspector; platforms are data records in the scenario",
     requirement: "UR-06", replaceWhen: "AVAILABLE at d63dfc4 (terminal layout n6 + platform spec vendored; Union scene not yet switched); was: upstream publishes platform/station assets with edge-offset and height specifications" },

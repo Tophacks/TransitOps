@@ -1,0 +1,18 @@
+{
+  "$comment": "Corridor channel allow-list (Brockville - Smiths Falls - Ottawa). Pinned separately from imports.json because the data exists only on the UNMERGED RailwayAssets branch claude/corridor-ottawa. Read-only use; never edit upstream. Re-pin through the main channel once the branch is merged.",
+  "upstream": "https://github.com/Tophacks/RailwayAssets",
+  "files": [
+    { "src": "LICENSE", "dest": "frontend/vendor/railwayassets/corridor/LICENSE", "role": "licence" },
+    { "src": "NOTICE", "dest": "frontend/vendor/railwayassets/corridor/NOTICE", "role": "licence" },
+    { "src": "corridor_demo/data/geometry.json", "dest": "frontend/vendor/railwayassets/corridor/geometry.json", "role": "corridor.geometry" },
+    { "src": "corridor/data/section_speeds.json", "dest": "frontend/vendor/railwayassets/corridor/section_speeds.json", "role": "corridor.section-speeds" },
+    { "src": "corridor/data/timetables/via_2026-12-09.json", "dest": "frontend/vendor/railwayassets/corridor/timetables/via_2026-12-09.json", "role": "corridor.timetable" },
+    { "src": "corridor/data/timetables/via_2026-12-12.json", "dest": "frontend/vendor/railwayassets/corridor/timetables/via_2026-12-12.json", "role": "corridor.timetable" },
+    { "src": "corridor/data/timetables/via_2026-12-13.json", "dest": "frontend/vendor/railwayassets/corridor/timetables/via_2026-12-13.json", "role": "corridor.timetable" },
+    { "src": "docs/CORRIDOR_DATA.md", "dest": "frontend/vendor/railwayassets/corridor/docs/CORRIDOR_DATA.md", "role": "corridor.docs" },
+    { "src": "docs/CORRIDOR_INTEGRATION.md", "dest": "frontend/vendor/railwayassets/corridor/docs/CORRIDOR_INTEGRATION.md", "role": "corridor.docs" },
+    { "src": "assets/stations/via-rail.ottawa-station-generic-rev2/metadata.json", "dest": "frontend/vendor/railwayassets/corridor/stations/via-rail.ottawa-station-generic-rev2.metadata.json", "role": "corridor.station-metadata" },
+    { "src": "assets/stations/via-rail.smiths-falls-station-generic/metadata.json", "dest": "frontend/vendor/railwayassets/corridor/stations/via-rail.smiths-falls-station-generic.metadata.json", "role": "corridor.station-metadata" },
+    { "src": "assets/stations/via-rail.fallowfield-station-generic/metadata.json", "dest": "frontend/vendor/railwayassets/corridor/stations/via-rail.fallowfield-station-generic.metadata.json", "role": "corridor.station-metadata" }
+  ]
+}

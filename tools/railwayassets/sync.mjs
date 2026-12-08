@@ -5,6 +5,7 @@
 //   node tools/railwayassets/sync.mjs verify
 //   node tools/railwayassets/sync.mjs evaluate --source <RailwayAssets clone> [--commit <ref>]
 //   node tools/railwayassets/sync.mjs sync     --source <RailwayAssets clone> [--commit <ref>]
+//   add --channel corridor to any command to work on the second, separately pinned import (see below)
 //
 // OWNERSHIP RULE: RailwayAssets is read-only for TransitOps. This tool only ever *reads* the upstream
 // clone, and only through `git show <commit>:<path>` (committed objects: no working-tree state, no writes,
@@ -26,8 +27,20 @@ import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const LOCK = join(ROOT, "frontend/vendor/railwayassets/upstream.lock.json");
-const IMPORTS = join(ROOT, "tools/railwayassets/imports.json");
+// Channels. "main" pins the RailwayAssets integration branch. "corridor" pins a SEPARATE commit for the
+// Brockville - Smiths Falls - Ottawa corridor data, which (2026-12-08) exists only on the unmerged upstream branch
+// claude/corridor-ottawa. Each channel has its own allow-list and lock; files never overlap.
+const CHANNELS = {
+  main: { imports: "tools/railwayassets/imports.json", lock: "frontend/vendor/railwayassets/upstream.lock.json",
+          compat: "tests/railops-upstream-compat.test.mjs", envVar: "RAILOPS_UPSTREAM_DIR" },
+  corridor: { imports: "tools/railwayassets/imports.corridor.json", lock: "frontend/vendor/railwayassets/corridor/upstream.lock.json",
+              compat: "tests/railops-corridor.test.mjs", envVar: "RAILOPS_CORRIDOR_DIR" },
+};
+const CHANNEL_ARG = (() => { const i = process.argv.indexOf("--channel"); return i > 0 ? process.argv[i + 1] : "main"; })();
+if (!CHANNELS[CHANNEL_ARG]) { console.error(`unknown channel ${CHANNEL_ARG} (main | corridor)`); process.exit(2); }
+const CH = CHANNELS[CHANNEL_ARG];
+const LOCK = join(ROOT, CH.lock);
+const IMPORTS = join(ROOT, CH.imports);
 const sha256 = (buf) => createHash("sha256").update(buf).digest("hex");
 
 function args(argv) {
@@ -81,6 +94,7 @@ function stage(source, sha, dir) {
 // -- adapter contract: what the TransitOps adapter relies on --------------------------------------------
 // Static checks on the *staged* candidate (the behavioural checks are the compatibility tests).
 function contractChecks(dir) {
+  if (CHANNEL_ARG === "corridor") return corridorChecks(dir);
   const problems = [];
   const read = (p) => readFileSync(join(dir, p), "utf8");
   try {
@@ -110,12 +124,34 @@ function contractChecks(dir) {
   return problems;
 }
 
+// Corridor channel: the data contract TransitOps' corridor builder (frontend/lib/railops/scenarios/via-brockville-ottawa.ts) relies on.
+function corridorChecks(dir) {
+  const problems = [];
+  const read = (p) => JSON.parse(readFileSync(join(dir, "frontend/vendor/railwayassets/corridor", p), "utf8"));
+  try {
+    const g = read("geometry.json");
+    if (!String(g.schema).startsWith("railwayassets.corridor-geometry/0.")) problems.push(`geometry schema is ${g.schema}`);
+    for (const k of ["origin_lonlat", "order", "cps", "edges", "length_m"]) if (!(k in g)) problems.push(`geometry lost key ${k}`);
+    for (const id of g.order ?? []) for (const k of ["name", "kind", "s0", "length", "tracks"]) if (!(k in (g.cps?.[id] ?? {}))) problems.push(`cp ${id} lost ${k}`);
+  } catch (e) { problems.push(`geometry.json unreadable: ${e.message}`); }
+  for (const d of ["2026-12-09", "2026-12-12", "2026-12-13"]) {
+    try {
+      const t = read(`timetables/via_${d}.json`);
+      if (!String(t.schema).startsWith("corridor-timetable/0.")) problems.push(`timetable ${d} schema is ${t.schema}`);
+      if (!Array.isArray(t.trains) || !t.trains.length) problems.push(`timetable ${d} has no trains`);
+    } catch (e) { problems.push(`timetable ${d} unreadable: ${e.message}`); }
+  }
+  try { const s = read("section_speeds.json"); if (!s.section_kmh) problems.push("section_speeds lost section_kmh"); }
+  catch (e) { problems.push(`section_speeds.json unreadable: ${e.message}`); }
+  return problems;
+}
+
 // tooling-owned files that live next to the vendored ones (never overwritten by sync)
 const TOOLING_OWNED = ["frontend/vendor/railwayassets/package.json", "frontend/vendor/railwayassets/physics_l1.d.ts", "frontend/vendor/railwayassets/track.d.ts"];
 
 function runCompat(upstreamDir) {
-  const env = { ...process.env, RAILOPS_UPSTREAM_DIR: join(upstreamDir, "frontend") };
-  const r = spawnSync(process.execPath, ["--test", "tests/railops-upstream-compat.test.mjs"], { cwd: join(ROOT, "frontend"), env, encoding: "utf8" });
+  const env = { ...process.env, [CH.envVar]: join(upstreamDir, "frontend") };
+  const r = spawnSync(process.execPath, ["--test", CH.compat], { cwd: join(ROOT, "frontend"), env, encoding: "utf8" });
   return { status: r.status, out: (r.stdout || "") + (r.stderr || "") };
 }
 
@@ -203,7 +239,8 @@ if (cmd === "status") {
       $comment: "Machine-written by tools/railwayassets/sync.mjs. Do not edit by hand. Vendored files are verbatim copies of committed RailwayAssets objects at this commit.",
       upstream: {
         repository: loadImports().upstream, version, commit: cand.sha, commit_date: cand.date, subject: cand.subject,
-        licence: "CC-BY-NC-SA-4.0", licence_notice: "frontend/vendor/railwayassets/NOTICE",
+        licence: "CC-BY-NC-SA-4.0", licence_notice: "frontend/vendor/railwayassets/NOTICE", channel: CHANNEL_ARG,
+        ...(CHANNEL_ARG === "corridor" ? { branch_note: "unmerged upstream feature branch claude/corridor-ottawa; re-pin to the main channel once merged" } : {}),
       },
       synced_at: new Date().toISOString(),
       files: entries.filter((e) => !e.missing).map((e) => ({ src: e.src, dest: e.dest, role: e.role, sha256: e.sha256, bytes: e.bytes })),
@@ -211,10 +248,10 @@ if (cmd === "status") {
     };
     mkdirSync(dirname(LOCK), { recursive: true });
     writeFileSync(LOCK, JSON.stringify(next, null, 2) + "\n");
-    console.log(`\nSynced ${next.files.length} files. Lock written: frontend/vendor/railwayassets/upstream.lock.json`);
+    console.log(`\nSynced ${next.files.length} files (channel ${CHANNEL_ARG}). Lock written: ${CH.lock}`);
     console.log("Next: npm --prefix frontend run test:railops, update docs/railops/UPSTREAM_DEPENDENCIES.md, commit.");
   } finally { rmSync(dir, { recursive: true, force: true }); }
 } else {
-  console.log("usage: sync.mjs status | verify | evaluate --source <clone> [--commit ref] | sync --source <clone> [--commit ref] [--force]");
+  console.log("usage: sync.mjs status | verify | evaluate --source <clone> [--commit ref] | sync --source <clone> [--commit ref] [--force]   [--channel main|corridor]");
   process.exit(cmd ? 2 : 0);
 }

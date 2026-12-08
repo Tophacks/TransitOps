@@ -1,0 +1,245 @@
+{
+  "schema_version": "0.1.0",
+  "asset_id": "via-rail.fallowfield-station-generic",
+  "name": "Fallowfield station (VIA Rail) - generic parametric model, unbranded",
+  "category": "station",
+  "prototype_manufacturer": "n/a (infrastructure)",
+  "operator": "VIA Rail Canada",
+  "model_version": "0.1.0",
+  "status": "AWAITING VISUAL REVIEW",
+  "status_note": "Generated from the kit using platform/track counts and stated features only; not founder approved.",
+  "dimensions": {
+    "length": 320.0,
+    "width": 75.28,
+    "height": 7.127
+  },
+  "track_gauge": 1.435,
+  "coordinate_system": {
+    "units": "m",
+    "forward": "+X (Blender, along the tracks); glTF +X",
+    "up": "+Z (Blender); glTF +Y",
+    "origin": "x = 0 at the middle of the platforms; y = 0 at the northernmost element's north edge/centre; top of rail z = 0",
+    "reference": "docs/COORDINATES.md; docs/STATIONS.md"
+  },
+  "lods": [
+    {
+      "level": 0,
+      "triangles": 6268,
+      "objects": 3,
+      "per_object_triangles": {
+        "station_furniture": 5284,
+        "station_ground": 12,
+        "station_platforms": 972
+      },
+      "materials": [
+        "stn_glass",
+        "stn_ground_grass",
+        "stn_lamp_white_off",
+        "stn_paint_white",
+        "stn_platform_concrete",
+        "stn_pole_black",
+        "stn_roof_metal",
+        "stn_steel_dark",
+        "stn_tactile_yellow"
+      ],
+      "bbox_min": [
+        -160.0,
+        -45.28,
+        -0.77
+      ],
+      "bbox_max": [
+        160.0,
+        30.0,
+        7.127
+      ],
+      "file": "exports/glb/stations/via-rail.fallowfield-station-generic.lod0.glb",
+      "bytes": 284552,
+      "content_digest": "226cce88afe7c0054e2b69b8059865623dee99d3efb91d1b0a3f48c0165ba221"
+    },
+    {
+      "level": 1,
+      "triangles": 5084,
+      "objects": 3,
+      "per_object_triangles": {
+        "station_furniture": 4580,
+        "station_ground": 12,
+        "station_platforms": 492
+      },
+      "materials": [
+        "stn_glass",
+        "stn_ground_grass",
+        "stn_lamp_white_off",
+        "stn_paint_white",
+        "stn_platform_concrete",
+        "stn_pole_black",
+        "stn_roof_metal",
+        "stn_steel_dark",
+        "stn_tactile_yellow"
+      ],
+      "bbox_min": [
+        -160.0,
+        -45.28,
+        -0.77
+      ],
+      "bbox_max": [
+        160.0,
+        30.0,
+        7.127
+      ],
+      "file": "exports/glb/stations/via-rail.fallowfield-station-generic.lod1.glb",
+      "bytes": 237664,
+      "content_digest": "8a012d17852d6762fcb9a72d750f7e3ff7f9357e6aeb1f678577237d333436ed"
+    },
+    {
+      "level": 2,
+      "triangles": 2832,
+      "objects": 3,
+      "per_object_triangles": {
+        "station_furniture": 2688,
+        "station_ground": 12,
+        "station_platforms": 132
+      },
+      "materials": [
+        "stn_glass",
+        "stn_ground_grass",
+        "stn_paint_white",
+        "stn_platform_concrete",
+        "stn_pole_black",
+        "stn_roof_metal",
+        "stn_steel_dark",
+        "stn_tactile_yellow"
+      ],
+      "bbox_min": [
+        -160.0,
+        -45.28,
+        -0.77
+      ],
+      "bbox_max": [
+        160.0,
+        30.0,
+        2.977
+      ],
+      "file": "exports/glb/stations/via-rail.fallowfield-station-generic.lod2.glb",
+      "bytes": 126444,
+      "content_digest": "d1b5caa7e300e49105ea2affbfe093a860a1a8de6d947c4ac9082529d6bb019f"
+    }
+  ],
+  "materials": [
+    "stn_glass",
+    "stn_ground_grass",
+    "stn_lamp_white_off",
+    "stn_paint_white",
+    "stn_platform_concrete",
+    "stn_pole_black",
+    "stn_roof_metal",
+    "stn_steel_dark",
+    "stn_tactile_yellow"
+  ],
+  "liveries": [
+    "generic-unbranded"
+  ],
+  "signage_option": "neutral",
+  "components": [
+    {
+      "id": "station_platforms",
+      "kind": "platforms"
+    },
+    {
+      "id": "station_furniture",
+      "kind": "shelters_canopies_poles_fences"
+    },
+    {
+      "id": "station_access",
+      "kind": "entrances_elevators"
+    },
+    {
+      "id": "station_tunnels",
+      "kind": "tunnels_lod0_1"
+    },
+    {
+      "id": "station_ground",
+      "kind": "ground"
+    }
+  ],
+  "sockets": [
+    {
+      "id": "origin",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "note": "see coordinate_system"
+    }
+  ],
+  "physical_spec": "specifications/stations/via-rail.fallowfield-station-generic.json",
+  "generator": "generators/infrastructure/station_generic.py (kit: station_kit.py)",
+  "build_script": "scripts/build_station_corridor.py",
+  "dimension_checks": [
+    {
+      "name": "platform_deck_height_atr",
+      "spec": 0.127,
+      "model": 0.127,
+      "tolerance": 0.02,
+      "passed": true,
+      "note": "most common deck-surface height on the built platform mesh"
+    },
+    {
+      "name": "side_platform_count",
+      "spec": 1,
+      "model": 1,
+      "tolerance": 0,
+      "passed": true,
+      "source": "wikipedia-fallowfield-station"
+    },
+    {
+      "name": "island_platform_count",
+      "spec": 1,
+      "model": 1,
+      "tolerance": 0,
+      "passed": true,
+      "source": "wikipedia-fallowfield-station"
+    },
+    {
+      "name": "track_count",
+      "spec": 2,
+      "model": 2,
+      "tolerance": 0,
+      "passed": true,
+      "source": "wikipedia-fallowfield-station"
+    },
+    {
+      "name": "platform_length",
+      "spec": 160.0,
+      "model": 160.0,
+      "tolerance": 0.01,
+      "passed": true,
+      "note": "ESTIMATED generic length (one six-unit set), not the real length"
+    }
+  ],
+  "sources": [
+    "wikipedia-fallowfield-station",
+    "siemens-via-venture-datasheet-2024",
+    "siemens-marc-charger-datasheet-2024",
+    "nrcan-nrwn-ontario-2.0"
+  ],
+  "licence": "CC-BY-NC-SA-4.0",
+  "copyright": "(c) 2026 Tophacks",
+  "attribution": "RailwayAssets by Tophacks - https://github.com/Tophacks/railwayassets (CC BY-NC-SA 4.0)",
+  "commercial_use": "Not permitted without a separate written licence from Tophacks (COMMERCIAL-LICENSING.md).",
+  "branding": "No trademarks, wordmarks or logos reproduced; blank signage only.",
+  "validation": {
+    "visual": "AWAITING VISUAL REVIEW",
+    "geometric": "GENERATED",
+    "physical": "NOT STARTED"
+  },
+  "known_limitations": [
+    "Only platform and track COUNTS come from the cited article; plan order, spacing, platform length (160 m = one six-unit set) and widths are ESTIMATED/ASSUMED (the spec says which). Real length and height are BLOCKED.",
+    "Platform height 0.127 m is a generic low-level placeholder; no Metrolinx/GO standard value is claimed for VIA stations.",
+    "Station buildings, level crossings, sidings, signals and wires are not modelled.",
+    "No photograph or map of this station was used; do not treat the geometry as a depiction. Straight track only; no logos or lettering.",
+    "Position comes from the NRWN station point (about 10 m accuracy), see corridor/data/smiths_falls_ottawa.alignment.json."
+  ],
+  "generated_utc": "2026-12-07T19:21:52+00:00",
+  "blender": "5.3.0"
+}

@@ -8,6 +8,7 @@ import TimeDistance from "../components/railops/TimeDistance";
 import { EventLog, MetricsPanel, RestrictionPanel, ScheduleBoard, TrainPanel, UpstreamPanel } from "../components/railops/Panels";
 import { useRailOps } from "../../lib/railops/useRailOps";
 import { OPERATORS } from "../../lib/railops/operators/index.ts";
+import { ALL_SCENARIO_IDS, type AnyScenarioId } from "../../lib/railops/scenarios/index.ts";
 
 // maplibre-gl and three.js touch the DOM/WebGL: load client-side only.
 const RailMap = dynamic(() => import("../components/railops/RailMap"), { ssr: false, loading: () => <div className="roMapWrap roLoading">Loading map…</div> });
@@ -28,19 +29,25 @@ export default function RailOpsPage() {
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     if (q.get("panel") === "upstream") setBottom("upstream");
-    if (q.get("scenario") === "union-terminal") { ro.setScenarioId("union-terminal"); ro.setSpeed(5); setBottom("union"); }
+    const sc = q.get("scenario");
+    if (sc === "union-terminal") { ro.setScenarioId("union-terminal"); ro.setSpeed(5); setBottom("union"); }
+    else if (sc === "brockville-ottawa") ro.setScenarioId("corridor-2026-12-09");
+    else if (sc && (ALL_SCENARIO_IDS as string[]).includes(sc)) ro.setScenarioId(sc as AnyScenarioId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const trainId = selTrain ?? snap?.trains[0]?.id ?? null;
   const train = useMemo(() => snap?.trains.find((t) => t.id === trainId) ?? null, [snap, trainId]);
   const via = OPERATORS[0];
+  const hasUnion = Boolean(engine?.network.stations.has("union"));
+  useEffect(() => { if (!hasUnion && bottom === "union") setBottom("chart"); }, [hasUnion, bottom]);
 
   return (
     <main className="shell railops">
       <header className="topbar"><PlatformNav current="railops" context="RailOps · railway operations" /></header>
       <div className="roBanner" role="note">
-        <strong>Experimental.</strong> {via.name}: Toronto Union – Guelph – Kitchener with <em>assumed</em> track layout, speeds, timetable and demand.
-        Not VIA Rail operations. Train physics and rolling stock come from the pinned RailwayAssets import.
+        <strong>Experimental.</strong>{" "}
+        {engine?.scenario.notice ?? <>{via.name}: Toronto Union – Guelph – Kitchener with <em>assumed</em> track layout, speeds, timetable and demand.
+        Not VIA Rail operations.</>} Train physics and rolling stock come from the pinned RailwayAssets import.
         <button type="button" className="linkBtn" onClick={() => setBottom("upstream")}>Assumptions and upstream versions</button>
       </div>
       {ro.error && <p className="roError" role="alert">Simulation could not start: {ro.error}</p>}
@@ -78,7 +85,7 @@ export default function RailOpsPage() {
 
       <section className="roBottom">
         <div className="roTabs" role="tablist" aria-label="Detail views">
-          {(["chart", "schedule", "events", "union", "inspector", "upstream"] as BottomTab[]).map((k) => (
+          {(["chart", "schedule", "events", "union", "inspector", "upstream"] as BottomTab[]).filter((k) => k !== "union" || hasUnion).map((k) => (
             <button key={k} role="tab" aria-selected={bottom === k} onClick={() => setBottom(k)}>{{ chart: "Time–distance", schedule: "Schedule board", events: "Event log", union: "Union Station", inspector: "3D inspector", upstream: "Upstream & assumptions" }[k]}</button>
           ))}
           {bottom === "schedule" && selStation && <button type="button" className="linkBtn" onClick={() => setSelStation(null)}>Showing {engine?.network.stations.get(selStation)?.name} · show all</button>}

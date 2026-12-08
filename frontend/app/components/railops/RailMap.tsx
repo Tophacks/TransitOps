@@ -114,7 +114,7 @@ export default function RailMap({ engine, snap, selectedTrain, selectedStation, 
 
   return (
     <div className="roMapWrap">
-      <div ref={host} className="roMap" role="application" aria-label="Railway map: Toronto to Kitchener corridor" />
+      <div ref={host} className="roMap" role="application" aria-label="Railway map" />
       <div className="roLegend" aria-label="Block state legend">
         {Object.entries(STATE_COLOR).map(([k, c]) => <span key={k}><i style={{ background: c }} />{k}</span>)}
         <span><i style={{ background: "#f0a77a", opacity: 0.6 }} />restriction</span>
