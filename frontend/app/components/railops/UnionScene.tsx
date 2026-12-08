@@ -412,7 +412,7 @@ export default function UnionScene({ engine, onCommand, playing, speed }: UnionS
           ))}
           {msg && <p className="small" role="status">{msg}</p>}
           <p className="roMuted small">
-            Switch platform before the route is set (about 450 m out). Placeholders: platforms, canopy and throat (UR-06, UR-09) and the door panels (UR-13); the rolling stock and track positioning are upstream RailwayAssets. Layout and times are assumed, not VIA&apos;s.
+            Switch platform before the route is set (about 450 m out). Placeholders: platforms, canopy and throat (UR-06, UR-09); the rolling stock, doors and track positioning are upstream RailwayAssets. Layout and times are assumed, not VIA&apos;s.
           </p>
         </aside>
       </div>
