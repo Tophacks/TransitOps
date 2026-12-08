@@ -1,0 +1,169 @@
+{
+  "schema": "railwayassets.track-section-spec/1.0.0",
+  "id": "track.standard-ballasted",
+  "description": "Cross-section of the generic standard-gauge ballasted track used by generators/infrastructure/track.py (build_track) and exported as exports/glb/track/track.standard-ballasted.straight-50m.glb. Values are the builder's constants, published here unchanged; they are generic North American main-line defaults, not a specific railway's standard.",
+  "frame": "Blender: +X along the track, +Y left, +Z up, origin on the track centreline at top of rail (z = 0). glTF: (x, z, -y).",
+  "gauge": {
+    "value": 1.435,
+    "unit": "m",
+    "status": "standard",
+    "sources": []
+  },
+  "rail_centre_offset": {
+    "value": 0.7524,
+    "unit": "m",
+    "status": "derived",
+    "sources": [],
+    "note": "gauge/2 + 0.0349 (half head width): lateral position of each rail's centreline"
+  },
+  "rail_section": {
+    "value": [
+      [
+        -0.06985,
+        -0.1683
+      ],
+      [
+        0.06985,
+        -0.1683
+      ],
+      [
+        0.06985,
+        -0.158
+      ],
+      [
+        0.017,
+        -0.142
+      ],
+      [
+        0.0085,
+        -0.125
+      ],
+      [
+        0.0085,
+        -0.048
+      ],
+      [
+        0.0349,
+        -0.038
+      ],
+      [
+        0.0349,
+        -0.006
+      ],
+      [
+        0.03,
+        0.0
+      ],
+      [
+        -0.03,
+        0.0
+      ],
+      [
+        -0.0349,
+        -0.006
+      ],
+      [
+        -0.0349,
+        -0.038
+      ],
+      [
+        -0.0085,
+        -0.048
+      ],
+      [
+        -0.0085,
+        -0.125
+      ],
+      [
+        -0.017,
+        -0.142
+      ],
+      [
+        -0.06985,
+        -0.158
+      ]
+    ],
+    "unit": "m",
+    "status": "estimated",
+    "sources": [],
+    "note": "simplified 115RE-class outline (y, z) about the rail centreline: head 69.85 mm wide, height 168.3 mm, base 139.7 mm (AREMA 115RE nominal values as stated in the builder; the outline itself is simplified)"
+  },
+  "rail_height": {
+    "value": 0.1683,
+    "unit": "m",
+    "status": "estimated",
+    "sources": []
+  },
+  "tie": {
+    "value": {
+      "length": 2.59,
+      "width": 0.28,
+      "depth": 0.23,
+      "spacing": 0.61,
+      "top_z": -0.1883,
+      "bottom_z": -0.4183,
+      "first_tie_centre_x": 0.305
+    },
+    "unit": "m",
+    "status": "assumed",
+    "sources": [],
+    "note": "concrete tie 8 ft 6 in at 24 in centres (typical values per the builder); ties sit at (i + 0.5) x spacing, so a segment of n x 0.61 m tiles seamlessly"
+  },
+  "tie_plate": {
+    "value": {
+      "length": 0.18,
+      "width": 0.36,
+      "thickness": 0.02
+    },
+    "unit": "m",
+    "status": "assumed",
+    "sources": []
+  },
+  "ballast_profile": {
+    "value": [
+      [
+        -2.9,
+        -0.75
+      ],
+      [
+        -1.75,
+        -0.3
+      ],
+      [
+        -1.45,
+        -0.25
+      ],
+      [
+        1.45,
+        -0.25
+      ],
+      [
+        1.75,
+        -0.3
+      ],
+      [
+        2.9,
+        -0.75
+      ]
+    ],
+    "unit": "m",
+    "status": "assumed",
+    "sources": [],
+    "note": "(y, z) open profile: crest 2.9 m wide at 0.25 m below top of rail, shoulders to 5.8 m at the model ground (z = -0.75)"
+  },
+  "ground_z": {
+    "value": -0.75,
+    "unit": "m",
+    "status": "assumed",
+    "sources": []
+  },
+  "tile": {
+    "value": {
+      "length": 50.02,
+      "ties": 82
+    },
+    "unit": "m",
+    "status": "derived",
+    "note": "the exported straight segment: 82 tie pitches"
+  }
+}

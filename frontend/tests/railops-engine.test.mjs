@@ -267,3 +267,28 @@ test("[software] door markers: predicted door positions for an inbound train mat
     assert.ok(Math.abs(a.s - st.chainageM) <= half, `car ${d.car} door is on the platform`);
   }
 });
+
+// Upstream train position system (RailwayAssets 7): the engine's door chainages must agree with the upstream
+// doorPositions() for the same consist, front and orientation, in both directions and both push-pull orientations.
+test("door chainages agree with upstream train_position.doorPositions", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { Track } = await import("../vendor/railwayassets/track.js");
+  const { doorPositions } = await import("../vendor/railwayassets/train_position.js");
+  const pos = JSON.parse(await readFile(new URL("../vendor/railwayassets/data/via-rail.venture-standard-6.positioning.json", import.meta.url)));
+  const K = 5000, track = new Track({ name: "straight", length: 1e5, closed: false,
+    elements: [{ kind: "straight", s0: 0, length: 1e5, k0: 0, k1: 0, x0: 0, y0: 0, h0: 0 }] });
+  const e = run("union-terminal", 66 * 60 + 600);
+  let checked = 0;
+  for (const tr of e["trains"]) {
+    const nose = e.noseS(tr), locoLeading = tr.runIdx % 2 === 0;
+    const face = locoLeading ? tr.dir : -tr.dir;
+    const front = locoLeading ? nose : nose - tr.dir * tr.physics.lengthM;
+    const doors = doorPositions(track, pos, front - Math.floor(front / 1000) * 1000 + K, [], face);
+    for (const d of doors) {
+      const mine = e.doorChainage(tr, d.vehicle) - Math.floor(front / 1000) * 1000 + K;
+      assert.ok(Math.abs(mine - d.s_mid) < 1e-6, `${tr.id} car ${d.vehicle}: engine ${mine} vs upstream ${d.s_mid}`);
+      checked++;
+    }
+  }
+  assert.ok(checked >= 20, `only ${checked} doors checked`);
+});

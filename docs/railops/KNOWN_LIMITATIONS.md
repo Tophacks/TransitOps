@@ -11,5 +11,5 @@
 - The basemap needs network access to a public tile style; offline it falls back to a blank map.
 - The Vercel deployment of the new routes has not been tested. Phase 7 (adopting newer upstream releases) has only the tooling, not a second evaluated version. Phase 8 optimisation and a public demo are not done.
 - The TransitOps licence versus the CC BY-NC-SA vendored files is an open owner decision.
-- Union Station: two sets coupled/standing back-to-back on one platform track are not modelled (each platform holds one set); throat conflicts are resolved by block reservation, not by a switch-level interlocking; doors and platforms are placeholders (UR-13, UR-06, UR-09).
+- Union Station: two sets coupled/standing back-to-back on one platform track are not modelled (each platform holds one set); throat conflicts are resolved by block reservation, not by a switch-level interlocking; platforms and throat are still placeholders (UR-06, UR-09; upstream layout now available, ROADMAP 6d). Doors are upstream. The vestibule behind an open door is a painted placeholder. In headless renders the open door leaf looks a little lighter than the body side; this was not investigated.
 - Union has six platform tracks (the real station has more) and only a west approach; there is no through running to the east, and the two leads are not connected by crossovers.

@@ -3,13 +3,13 @@
   "upstream": {
     "repository": "https://github.com/Tophacks/RailwayAssets",
     "version": "0.1.0.dev0",
-    "commit": "80bbbd8d35ce2451eba8473c5aeaa89217d75cae",
-    "commit_date": "2026-12-06T23:59:50+00:00",
-    "subject": "Exact brake-command timing and Strang splitting: L1 position error at dt 0.05 s 0.81 m -> 1.1 mm",
+    "commit": "d63dfc4905719ffc9f59c55c415a9c8497234606",
+    "commit_date": "2026-12-08T15:24:55+00:00",
+    "subject": "Train position system: vehicles, bogies and doors on the track and against platform faces",
     "licence": "CC-BY-NC-SA-4.0",
     "licence_notice": "frontend/vendor/railwayassets/NOTICE"
   },
-  "synced_at": "2026-12-07T01:49:50.382Z",
+  "synced_at": "2026-12-08T16:00:49.069Z",
   "files": [
     {
       "src": "LICENSE",
@@ -29,8 +29,8 @@
       "src": "viewer/js/physics_l1.js",
       "dest": "frontend/vendor/railwayassets/physics_l1.js",
       "role": "physics.l1.browser",
-      "sha256": "4283d89a6c7a9b650e25e544220f5878e9531b07ebefe3b54e7dfc99c3148ac9",
-      "bytes": 9946
+      "sha256": "24c2376ce67a5f4fa10c09a67827298a69220a4b15c5e903dc6fac73880324e6",
+      "bytes": 13387
     },
     {
       "src": "viewer/js/track.js",
@@ -43,8 +43,8 @@
       "src": "viewer/data/via-rail.venture-standard-6.json",
       "dest": "frontend/vendor/railwayassets/data/via-rail.venture-standard-6.json",
       "role": "physics.lab-consist",
-      "sha256": "8dd07eaf1bc34ff18281fcb669320ca5ccefd67185c98b2b26829243919ce50b",
-      "bytes": 3549
+      "sha256": "77fe3e737a899a33e47afaf4add77b59dab1636e9bc62366dfd95853382c6168",
+      "bytes": 3849
     },
     {
       "src": "viewer/data/tracks.json",
@@ -85,15 +85,15 @@
       "src": "specifications/vehicles/via-rail.siemens-venture-coach.json",
       "dest": "frontend/vendor/railwayassets/specifications/vehicles/via-rail.siemens-venture-coach.json",
       "role": "vehicle.spec",
-      "sha256": "95687a3c50b411bbfe9bd876c3a224eeced36d12b2dab997a79ac37395a3435d",
-      "bytes": 11388
+      "sha256": "5cf1525f1eba09c8cf9d96339c6af477e7cb6c1bfe79c08fd941461cbe5897ae",
+      "bytes": 14088
     },
     {
       "src": "specifications/vehicles/via-rail.siemens-venture-cab-car.json",
       "dest": "frontend/vendor/railwayassets/specifications/vehicles/via-rail.siemens-venture-cab-car.json",
       "role": "vehicle.spec",
-      "sha256": "f544aecbe5de9fbbbe50a6f3d0523472c898d92bc935a67707d93efd11e69364",
-      "bytes": 11324
+      "sha256": "c3c0b6775deb16097b521cb8c9f2be9e0d8e5c40e11fb325408a4c0628f340ad",
+      "bytes": 14024
     },
     {
       "src": "specifications/liveries/via-rail-venture-2022-inspired.json",
@@ -113,8 +113,8 @@
       "src": "assets/manifest.json",
       "dest": "frontend/vendor/railwayassets/assets/manifest.json",
       "role": "asset.manifest",
-      "sha256": "76c66a53154173c82d9e9ea09ce6735bdf7577caf7c099e322d5edb83692427c",
-      "bytes": 1829
+      "sha256": "46f001ab8395297b5725b8f80d9a972d87edfae26be4b483c98463cd4daee534",
+      "bytes": 7340
     },
     {
       "src": "assets/vehicles/via-rail.siemens-scv42/metadata.json",
@@ -127,15 +127,15 @@
       "src": "assets/vehicles/via-rail.siemens-venture-coach/metadata.json",
       "dest": "frontend/vendor/railwayassets/assets/via-rail.siemens-venture-coach.metadata.json",
       "role": "asset.metadata",
-      "sha256": "4a19c0dcb8734014b13457a0464596bb9fab68550233399bd2f84eff9a317daf",
-      "bytes": 10256
+      "sha256": "7b12f3a8b81d47696068943cf0965ad59dfe9137b8dc517ea4ac0429f89b68cf",
+      "bytes": 14796
     },
     {
       "src": "assets/vehicles/via-rail.siemens-venture-cab-car/metadata.json",
       "dest": "frontend/vendor/railwayassets/assets/via-rail.siemens-venture-cab-car.metadata.json",
       "role": "asset.metadata",
-      "sha256": "abd22231285aa91f63fe3729493cf8949a33a98bd855a71bbb5168ff00e9a10b",
-      "bytes": 10914
+      "sha256": "d6304bd63c537c122d787d226ceacce69733d251e823ea7296c524342e1255f9",
+      "bytes": 15460
     },
     {
       "src": "assets/vehicles/via-rail.siemens-scv42/approval.json",
@@ -220,6 +220,118 @@
       "role": "asset.glb",
       "sha256": "474247ebf9f8f81dd6859cb4233ae87dbfbe9357452a9b05c12304f68a26ec48",
       "bytes": 336324
+    },
+    {
+      "src": "viewer/js/doors.js",
+      "dest": "frontend/vendor/railwayassets/doors.js",
+      "role": "asset.doors.contract",
+      "sha256": "e4af218e854ad6e28956caaac2063a543ae5d0e5a73300eba9e73f98280473d4",
+      "bytes": 1229
+    },
+    {
+      "src": "viewer/js/platform.js",
+      "dest": "frontend/vendor/railwayassets/platform.js",
+      "role": "geometry.platform.browser",
+      "sha256": "0ffa7d5b0c0aaf8eedd5ef343be694bde34d3856f3c8bb3ea912e38eca2ecb26",
+      "bytes": 2457
+    },
+    {
+      "src": "viewer/js/train_position.js",
+      "dest": "frontend/vendor/railwayassets/train_position.js",
+      "role": "geometry.train-position.browser",
+      "sha256": "e90b49da6e131fa678d6782cdfaecac7c2aa587bacd7c0f7c0f590bf33e5dd5a",
+      "bytes": 5525
+    },
+    {
+      "src": "viewer/js/profile.js",
+      "dest": "frontend/vendor/railwayassets/profile.js",
+      "role": "physics.profile.browser",
+      "sha256": "5b584b3e449d7e5113325962e0d76ab15a76b86bdcf44807d738bbe3a4adabe5",
+      "bytes": 1463
+    },
+    {
+      "src": "viewer/data/via-rail.venture-standard-6-cab-leading.json",
+      "dest": "frontend/vendor/railwayassets/data/via-rail.venture-standard-6-cab-leading.json",
+      "role": "physics.lab-consist",
+      "sha256": "c0c9e5cce1c4ea8606612ca835df600e4b75d70be070ea1d8910b4dc89dc6ee2",
+      "bytes": 3874
+    },
+    {
+      "src": "viewer/data/via-rail.venture-standard-6.positioning.json",
+      "dest": "frontend/vendor/railwayassets/data/via-rail.venture-standard-6.positioning.json",
+      "role": "geometry.train-positioning",
+      "sha256": "8ce0d1bc62994857a4a2e47cb6d28c1ab97e012eb888363e51e676809c2d8037",
+      "bytes": 4192
+    },
+    {
+      "src": "viewer/data/via-rail.venture-standard-6-cab-leading.positioning.json",
+      "dest": "frontend/vendor/railwayassets/data/via-rail.venture-standard-6-cab-leading.positioning.json",
+      "role": "geometry.train-positioning",
+      "sha256": "11afb0ef990619be769d5f6598ed00252158b63f97f9c67b29a387b9580b719f",
+      "bytes": 4197
+    },
+    {
+      "src": "assets/stations/terminal.generic-union-style/layout.n6.json",
+      "dest": "frontend/vendor/railwayassets/stations/terminal.generic-union-style.layout.n6.json",
+      "role": "infra.terminal-layout",
+      "sha256": "615fe3e29c7923f138adb0d3a2c2c42eb3c2db01d4ff52abfa033f1f27154096",
+      "bytes": 11468
+    },
+    {
+      "src": "assets/stations/terminal.generic-union-style/throat.n6.json",
+      "dest": "frontend/vendor/railwayassets/stations/terminal.generic-union-style.throat.n6.json",
+      "role": "infra.track-routes",
+      "sha256": "165a4778621dcbcb34644bc390776bced55ffcae0a91e457d0936990f7f91a08",
+      "bytes": 28024
+    },
+    {
+      "src": "assets/stations/terminal.generic-union-style/stops.n6.json",
+      "dest": "frontend/vendor/railwayassets/stations/terminal.generic-union-style.stops.n6.json",
+      "role": "infra.train-stops-example",
+      "sha256": "579a5b223812b9e3c060300dbf150183f09ad5e2d9c037e4df46cefb4184137c",
+      "bytes": 34652
+    },
+    {
+      "src": "specifications/stations/terminal.generic-union-style.json",
+      "dest": "frontend/vendor/railwayassets/specifications/stations/terminal.generic-union-style.json",
+      "role": "infra.terminal-spec",
+      "sha256": "c8bb915d55497dcd49461789abac030364109fd07f678c1042d8e2fac2176e5d",
+      "bytes": 2556
+    },
+    {
+      "src": "assets/track/turnout_alignments.json",
+      "dest": "frontend/vendor/railwayassets/track/turnout_alignments.json",
+      "role": "infra.turnout-alignments",
+      "sha256": "11da39c3903683e07e2adf8f3d1d0b04efb7612cbdd05108c50652fd127cc37f",
+      "bytes": 9460
+    },
+    {
+      "src": "specifications/track/diverging_speed.json",
+      "dest": "frontend/vendor/railwayassets/specifications/track/diverging_speed.json",
+      "role": "infra.diverging-speed",
+      "sha256": "1c2147ef8cc74e97e3dab8bd61ffe03d85831f4acb4f9849c85ff56241c45163",
+      "bytes": 1257
+    },
+    {
+      "src": "specifications/track/standard_track_section.json",
+      "dest": "frontend/vendor/railwayassets/specifications/track/standard_track_section.json",
+      "role": "infra.track-section",
+      "sha256": "705c6c57f22ab6a948ce864c68894ce35b94867c7afdb64c674eca011d93cec9",
+      "bytes": 3497
+    },
+    {
+      "src": "exports/glb/via-rail.siemens-venture-coach.doors.lod1.glb",
+      "dest": "frontend/public/railwayassets/glb/via-rail.siemens-venture-coach.doors.lod1.glb",
+      "role": "asset.glb.doors",
+      "sha256": "df939d2c0adecdd17323eff09e8c144e0bfb4a1d5f667e99bed30390cb24004f",
+      "bytes": 1019212
+    },
+    {
+      "src": "exports/glb/via-rail.siemens-venture-cab-car.doors.lod1.glb",
+      "dest": "frontend/public/railwayassets/glb/via-rail.siemens-venture-cab-car.doors.lod1.glb",
+      "role": "asset.glb.doors",
+      "sha256": "c0f00b5a8473be6325472f8104af2615611064f5d69acfdac5804a2dae085d99",
+      "bytes": 1315684
     }
   ],
   "not_imported": []

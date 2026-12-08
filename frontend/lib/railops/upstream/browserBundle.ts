@@ -34,3 +34,8 @@ export function getUpstreamBundle(): UpstreamBundle {
 export function glbUrl(specId: string, lod: 0 | 1 | 2): string {
   return `/railwayassets/glb/${specId}.lod${lod}.glb`;
 }
+
+/** Public URL of a vendored doors-variant GLB (door leaves as separate nodes, RailwayAssets doors contract). */
+export function doorsGlbUrl(specId: string, lod: 0 | 1 | 2): string {
+  return `/railwayassets/glb/${specId}.doors.lod${lod}.glb`;
+}

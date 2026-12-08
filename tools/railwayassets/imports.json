@@ -2,35 +2,235 @@
   "$comment": "Allow-list of RailwayAssets files TransitOps consumes. `src` is a path inside the upstream repository, `dest` is relative to the TransitOps repository root. Anything not listed here is NOT imported. Edit this file (in TransitOps) to import more; never edit upstream.",
   "upstream": "https://github.com/Tophacks/RailwayAssets",
   "files": [
-    { "src": "LICENSE", "dest": "frontend/vendor/railwayassets/LICENSE", "role": "licence" },
-    { "src": "NOTICE", "dest": "frontend/vendor/railwayassets/NOTICE", "role": "licence" },
-    { "src": "viewer/js/physics_l1.js", "dest": "frontend/vendor/railwayassets/physics_l1.js", "role": "physics.l1.browser" },
-    { "src": "viewer/js/track.js", "dest": "frontend/vendor/railwayassets/track.js", "role": "geometry.alignment.browser" },
-    { "src": "viewer/data/via-rail.venture-standard-6.json", "dest": "frontend/vendor/railwayassets/data/via-rail.venture-standard-6.json", "role": "physics.lab-consist" },
-    { "src": "viewer/data/tracks.json", "dest": "frontend/vendor/railwayassets/data/tracks.json", "role": "geometry.sample-tracks" },
-    { "src": "viewer/data/finishes.json", "dest": "frontend/vendor/railwayassets/data/finishes.json", "role": "visual.finishes" },
-    { "src": "specifications/consists/via-rail.venture-standard-6.json", "dest": "frontend/vendor/railwayassets/specifications/consists/via-rail.venture-standard-6.json", "role": "consist.spec" },
-    { "src": "specifications/consists/via-rail.venture-standard-6-cab-leading.json", "dest": "frontend/vendor/railwayassets/specifications/consists/via-rail.venture-standard-6-cab-leading.json", "role": "consist.spec" },
-    { "src": "specifications/vehicles/via-rail.siemens-scv42.json", "dest": "frontend/vendor/railwayassets/specifications/vehicles/via-rail.siemens-scv42.json", "role": "vehicle.spec" },
-    { "src": "specifications/vehicles/via-rail.siemens-venture-coach.json", "dest": "frontend/vendor/railwayassets/specifications/vehicles/via-rail.siemens-venture-coach.json", "role": "vehicle.spec" },
-    { "src": "specifications/vehicles/via-rail.siemens-venture-cab-car.json", "dest": "frontend/vendor/railwayassets/specifications/vehicles/via-rail.siemens-venture-cab-car.json", "role": "vehicle.spec" },
-    { "src": "specifications/liveries/via-rail-venture-2022-inspired.json", "dest": "frontend/vendor/railwayassets/specifications/liveries/via-rail-venture-2022-inspired.json", "role": "visual.livery" },
-    { "src": "specifications/liveries/generic-unbranded.json", "dest": "frontend/vendor/railwayassets/specifications/liveries/generic-unbranded.json", "role": "visual.livery" },
-    { "src": "assets/manifest.json", "dest": "frontend/vendor/railwayassets/assets/manifest.json", "role": "asset.manifest" },
-    { "src": "assets/vehicles/via-rail.siemens-scv42/metadata.json", "dest": "frontend/vendor/railwayassets/assets/via-rail.siemens-scv42.metadata.json", "role": "asset.metadata" },
-    { "src": "assets/vehicles/via-rail.siemens-venture-coach/metadata.json", "dest": "frontend/vendor/railwayassets/assets/via-rail.siemens-venture-coach.metadata.json", "role": "asset.metadata" },
-    { "src": "assets/vehicles/via-rail.siemens-venture-cab-car/metadata.json", "dest": "frontend/vendor/railwayassets/assets/via-rail.siemens-venture-cab-car.metadata.json", "role": "asset.metadata" },
-    { "src": "assets/vehicles/via-rail.siemens-scv42/approval.json", "dest": "frontend/vendor/railwayassets/assets/via-rail.siemens-scv42.approval.json", "role": "asset.approval" },
-    { "src": "assets/vehicles/via-rail.siemens-venture-coach/approval.json", "dest": "frontend/vendor/railwayassets/assets/via-rail.siemens-venture-coach.approval.json", "role": "asset.approval" },
-    { "src": "assets/vehicles/via-rail.siemens-venture-cab-car/approval.json", "dest": "frontend/vendor/railwayassets/assets/via-rail.siemens-venture-cab-car.approval.json", "role": "asset.approval" },
-    { "src": "exports/glb/via-rail.siemens-scv42.lod0.glb", "dest": "frontend/public/railwayassets/glb/via-rail.siemens-scv42.lod0.glb", "role": "asset.glb" },
-    { "src": "exports/glb/via-rail.siemens-scv42.lod1.glb", "dest": "frontend/public/railwayassets/glb/via-rail.siemens-scv42.lod1.glb", "role": "asset.glb" },
-    { "src": "exports/glb/via-rail.siemens-scv42.lod2.glb", "dest": "frontend/public/railwayassets/glb/via-rail.siemens-scv42.lod2.glb", "role": "asset.glb" },
-    { "src": "exports/glb/via-rail.siemens-venture-coach.lod0.glb", "dest": "frontend/public/railwayassets/glb/via-rail.siemens-venture-coach.lod0.glb", "role": "asset.glb" },
-    { "src": "exports/glb/via-rail.siemens-venture-coach.lod1.glb", "dest": "frontend/public/railwayassets/glb/via-rail.siemens-venture-coach.lod1.glb", "role": "asset.glb" },
-    { "src": "exports/glb/via-rail.siemens-venture-coach.lod2.glb", "dest": "frontend/public/railwayassets/glb/via-rail.siemens-venture-coach.lod2.glb", "role": "asset.glb" },
-    { "src": "exports/glb/via-rail.siemens-venture-cab-car.lod0.glb", "dest": "frontend/public/railwayassets/glb/via-rail.siemens-venture-cab-car.lod0.glb", "role": "asset.glb" },
-    { "src": "exports/glb/via-rail.siemens-venture-cab-car.lod1.glb", "dest": "frontend/public/railwayassets/glb/via-rail.siemens-venture-cab-car.lod1.glb", "role": "asset.glb" },
-    { "src": "exports/glb/via-rail.siemens-venture-cab-car.lod2.glb", "dest": "frontend/public/railwayassets/glb/via-rail.siemens-venture-cab-car.lod2.glb", "role": "asset.glb" }
+    {
+      "src": "LICENSE",
+      "dest": "frontend/vendor/railwayassets/LICENSE",
+      "role": "licence"
+    },
+    {
+      "src": "NOTICE",
+      "dest": "frontend/vendor/railwayassets/NOTICE",
+      "role": "licence"
+    },
+    {
+      "src": "viewer/js/physics_l1.js",
+      "dest": "frontend/vendor/railwayassets/physics_l1.js",
+      "role": "physics.l1.browser"
+    },
+    {
+      "src": "viewer/js/track.js",
+      "dest": "frontend/vendor/railwayassets/track.js",
+      "role": "geometry.alignment.browser"
+    },
+    {
+      "src": "viewer/data/via-rail.venture-standard-6.json",
+      "dest": "frontend/vendor/railwayassets/data/via-rail.venture-standard-6.json",
+      "role": "physics.lab-consist"
+    },
+    {
+      "src": "viewer/data/tracks.json",
+      "dest": "frontend/vendor/railwayassets/data/tracks.json",
+      "role": "geometry.sample-tracks"
+    },
+    {
+      "src": "viewer/data/finishes.json",
+      "dest": "frontend/vendor/railwayassets/data/finishes.json",
+      "role": "visual.finishes"
+    },
+    {
+      "src": "specifications/consists/via-rail.venture-standard-6.json",
+      "dest": "frontend/vendor/railwayassets/specifications/consists/via-rail.venture-standard-6.json",
+      "role": "consist.spec"
+    },
+    {
+      "src": "specifications/consists/via-rail.venture-standard-6-cab-leading.json",
+      "dest": "frontend/vendor/railwayassets/specifications/consists/via-rail.venture-standard-6-cab-leading.json",
+      "role": "consist.spec"
+    },
+    {
+      "src": "specifications/vehicles/via-rail.siemens-scv42.json",
+      "dest": "frontend/vendor/railwayassets/specifications/vehicles/via-rail.siemens-scv42.json",
+      "role": "vehicle.spec"
+    },
+    {
+      "src": "specifications/vehicles/via-rail.siemens-venture-coach.json",
+      "dest": "frontend/vendor/railwayassets/specifications/vehicles/via-rail.siemens-venture-coach.json",
+      "role": "vehicle.spec"
+    },
+    {
+      "src": "specifications/vehicles/via-rail.siemens-venture-cab-car.json",
+      "dest": "frontend/vendor/railwayassets/specifications/vehicles/via-rail.siemens-venture-cab-car.json",
+      "role": "vehicle.spec"
+    },
+    {
+      "src": "specifications/liveries/via-rail-venture-2022-inspired.json",
+      "dest": "frontend/vendor/railwayassets/specifications/liveries/via-rail-venture-2022-inspired.json",
+      "role": "visual.livery"
+    },
+    {
+      "src": "specifications/liveries/generic-unbranded.json",
+      "dest": "frontend/vendor/railwayassets/specifications/liveries/generic-unbranded.json",
+      "role": "visual.livery"
+    },
+    {
+      "src": "assets/manifest.json",
+      "dest": "frontend/vendor/railwayassets/assets/manifest.json",
+      "role": "asset.manifest"
+    },
+    {
+      "src": "assets/vehicles/via-rail.siemens-scv42/metadata.json",
+      "dest": "frontend/vendor/railwayassets/assets/via-rail.siemens-scv42.metadata.json",
+      "role": "asset.metadata"
+    },
+    {
+      "src": "assets/vehicles/via-rail.siemens-venture-coach/metadata.json",
+      "dest": "frontend/vendor/railwayassets/assets/via-rail.siemens-venture-coach.metadata.json",
+      "role": "asset.metadata"
+    },
+    {
+      "src": "assets/vehicles/via-rail.siemens-venture-cab-car/metadata.json",
+      "dest": "frontend/vendor/railwayassets/assets/via-rail.siemens-venture-cab-car.metadata.json",
+      "role": "asset.metadata"
+    },
+    {
+      "src": "assets/vehicles/via-rail.siemens-scv42/approval.json",
+      "dest": "frontend/vendor/railwayassets/assets/via-rail.siemens-scv42.approval.json",
+      "role": "asset.approval"
+    },
+    {
+      "src": "assets/vehicles/via-rail.siemens-venture-coach/approval.json",
+      "dest": "frontend/vendor/railwayassets/assets/via-rail.siemens-venture-coach.approval.json",
+      "role": "asset.approval"
+    },
+    {
+      "src": "assets/vehicles/via-rail.siemens-venture-cab-car/approval.json",
+      "dest": "frontend/vendor/railwayassets/assets/via-rail.siemens-venture-cab-car.approval.json",
+      "role": "asset.approval"
+    },
+    {
+      "src": "exports/glb/via-rail.siemens-scv42.lod0.glb",
+      "dest": "frontend/public/railwayassets/glb/via-rail.siemens-scv42.lod0.glb",
+      "role": "asset.glb"
+    },
+    {
+      "src": "exports/glb/via-rail.siemens-scv42.lod1.glb",
+      "dest": "frontend/public/railwayassets/glb/via-rail.siemens-scv42.lod1.glb",
+      "role": "asset.glb"
+    },
+    {
+      "src": "exports/glb/via-rail.siemens-scv42.lod2.glb",
+      "dest": "frontend/public/railwayassets/glb/via-rail.siemens-scv42.lod2.glb",
+      "role": "asset.glb"
+    },
+    {
+      "src": "exports/glb/via-rail.siemens-venture-coach.lod0.glb",
+      "dest": "frontend/public/railwayassets/glb/via-rail.siemens-venture-coach.lod0.glb",
+      "role": "asset.glb"
+    },
+    {
+      "src": "exports/glb/via-rail.siemens-venture-coach.lod1.glb",
+      "dest": "frontend/public/railwayassets/glb/via-rail.siemens-venture-coach.lod1.glb",
+      "role": "asset.glb"
+    },
+    {
+      "src": "exports/glb/via-rail.siemens-venture-coach.lod2.glb",
+      "dest": "frontend/public/railwayassets/glb/via-rail.siemens-venture-coach.lod2.glb",
+      "role": "asset.glb"
+    },
+    {
+      "src": "exports/glb/via-rail.siemens-venture-cab-car.lod0.glb",
+      "dest": "frontend/public/railwayassets/glb/via-rail.siemens-venture-cab-car.lod0.glb",
+      "role": "asset.glb"
+    },
+    {
+      "src": "exports/glb/via-rail.siemens-venture-cab-car.lod1.glb",
+      "dest": "frontend/public/railwayassets/glb/via-rail.siemens-venture-cab-car.lod1.glb",
+      "role": "asset.glb"
+    },
+    {
+      "src": "exports/glb/via-rail.siemens-venture-cab-car.lod2.glb",
+      "dest": "frontend/public/railwayassets/glb/via-rail.siemens-venture-cab-car.lod2.glb",
+      "role": "asset.glb"
+    },
+    {
+      "src": "viewer/js/doors.js",
+      "dest": "frontend/vendor/railwayassets/doors.js",
+      "role": "asset.doors.contract"
+    },
+    {
+      "src": "viewer/js/platform.js",
+      "dest": "frontend/vendor/railwayassets/platform.js",
+      "role": "geometry.platform.browser"
+    },
+    {
+      "src": "viewer/js/train_position.js",
+      "dest": "frontend/vendor/railwayassets/train_position.js",
+      "role": "geometry.train-position.browser"
+    },
+    {
+      "src": "viewer/js/profile.js",
+      "dest": "frontend/vendor/railwayassets/profile.js",
+      "role": "physics.profile.browser"
+    },
+    {
+      "src": "viewer/data/via-rail.venture-standard-6-cab-leading.json",
+      "dest": "frontend/vendor/railwayassets/data/via-rail.venture-standard-6-cab-leading.json",
+      "role": "physics.lab-consist"
+    },
+    {
+      "src": "viewer/data/via-rail.venture-standard-6.positioning.json",
+      "dest": "frontend/vendor/railwayassets/data/via-rail.venture-standard-6.positioning.json",
+      "role": "geometry.train-positioning"
+    },
+    {
+      "src": "viewer/data/via-rail.venture-standard-6-cab-leading.positioning.json",
+      "dest": "frontend/vendor/railwayassets/data/via-rail.venture-standard-6-cab-leading.positioning.json",
+      "role": "geometry.train-positioning"
+    },
+    {
+      "src": "assets/stations/terminal.generic-union-style/layout.n6.json",
+      "dest": "frontend/vendor/railwayassets/stations/terminal.generic-union-style.layout.n6.json",
+      "role": "infra.terminal-layout"
+    },
+    {
+      "src": "assets/stations/terminal.generic-union-style/throat.n6.json",
+      "dest": "frontend/vendor/railwayassets/stations/terminal.generic-union-style.throat.n6.json",
+      "role": "infra.track-routes"
+    },
+    {
+      "src": "assets/stations/terminal.generic-union-style/stops.n6.json",
+      "dest": "frontend/vendor/railwayassets/stations/terminal.generic-union-style.stops.n6.json",
+      "role": "infra.train-stops-example"
+    },
+    {
+      "src": "specifications/stations/terminal.generic-union-style.json",
+      "dest": "frontend/vendor/railwayassets/specifications/stations/terminal.generic-union-style.json",
+      "role": "infra.terminal-spec"
+    },
+    {
+      "src": "assets/track/turnout_alignments.json",
+      "dest": "frontend/vendor/railwayassets/track/turnout_alignments.json",
+      "role": "infra.turnout-alignments"
+    },
+    {
+      "src": "specifications/track/diverging_speed.json",
+      "dest": "frontend/vendor/railwayassets/specifications/track/diverging_speed.json",
+      "role": "infra.diverging-speed"
+    },
+    {
+      "src": "specifications/track/standard_track_section.json",
+      "dest": "frontend/vendor/railwayassets/specifications/track/standard_track_section.json",
+      "role": "infra.track-section"
+    },
+    {
+      "src": "exports/glb/via-rail.siemens-venture-coach.doors.lod1.glb",
+      "dest": "frontend/public/railwayassets/glb/via-rail.siemens-venture-coach.doors.lod1.glb",
+      "role": "asset.glb.doors"
+    },
+    {
+      "src": "exports/glb/via-rail.siemens-venture-cab-car.doors.lod1.glb",
+      "dest": "frontend/public/railwayassets/glb/via-rail.siemens-venture-cab-car.doors.lod1.glb",
+      "role": "asset.glb.doors"
+    }
   ]
 }

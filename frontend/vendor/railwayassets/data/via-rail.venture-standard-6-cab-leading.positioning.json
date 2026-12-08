@@ -1,0 +1,205 @@
+{
+ "schema": "railwayassets.train-positioning/1.0.0",
+ "consist_id": "via-rail.venture-standard-6-cab-leading",
+ "name": "VIA Rail Venture standard trainset, push-pull with cab car controlling",
+ "length": 151.333,
+ "vehicles": [
+  {
+   "index": 0,
+   "label": "SCV-42",
+   "spec": "via-rail.siemens-scv42",
+   "length": 21.793,
+   "truck_centres": 12.44,
+   "reversed": false,
+   "front_offset": 0.0,
+   "centre_offset": -10.8965,
+   "doors": null
+  },
+  {
+   "index": 1,
+   "label": "coach-1",
+   "spec": "via-rail.siemens-venture-coach",
+   "length": 25.908,
+   "truck_centres": 18.136,
+   "reversed": false,
+   "front_offset": -21.793,
+   "centre_offset": -34.747,
+   "doors": {
+    "contract_version": "1.0.0",
+    "sill_height_above_rail": 1.296,
+    "clear_width": 0.864,
+    "leaves": [
+     {
+      "node": "VCOACH_door_L_1",
+      "side": "L",
+      "index": 1,
+      "x_range": [
+       -11.884,
+       -11.02
+      ],
+      "y_surface": 1.5549
+     },
+     {
+      "node": "VCOACH_door_R_1",
+      "side": "R",
+      "index": 1,
+      "x_range": [
+       -11.884,
+       -11.02
+      ],
+      "y_surface": -1.5549
+     }
+    ]
+   }
+  },
+  {
+   "index": 2,
+   "label": "coach-2",
+   "spec": "via-rail.siemens-venture-coach",
+   "length": 25.908,
+   "truck_centres": 18.136,
+   "reversed": false,
+   "front_offset": -47.701,
+   "centre_offset": -60.655,
+   "doors": {
+    "contract_version": "1.0.0",
+    "sill_height_above_rail": 1.296,
+    "clear_width": 0.864,
+    "leaves": [
+     {
+      "node": "VCOACH_door_L_1",
+      "side": "L",
+      "index": 1,
+      "x_range": [
+       -11.884,
+       -11.02
+      ],
+      "y_surface": 1.5549
+     },
+     {
+      "node": "VCOACH_door_R_1",
+      "side": "R",
+      "index": 1,
+      "x_range": [
+       -11.884,
+       -11.02
+      ],
+      "y_surface": -1.5549
+     }
+    ]
+   }
+  },
+  {
+   "index": 3,
+   "label": "coach-3",
+   "spec": "via-rail.siemens-venture-coach",
+   "length": 25.908,
+   "truck_centres": 18.136,
+   "reversed": false,
+   "front_offset": -73.60900000000001,
+   "centre_offset": -86.56300000000002,
+   "doors": {
+    "contract_version": "1.0.0",
+    "sill_height_above_rail": 1.296,
+    "clear_width": 0.864,
+    "leaves": [
+     {
+      "node": "VCOACH_door_L_1",
+      "side": "L",
+      "index": 1,
+      "x_range": [
+       -11.884,
+       -11.02
+      ],
+      "y_surface": 1.5549
+     },
+     {
+      "node": "VCOACH_door_R_1",
+      "side": "R",
+      "index": 1,
+      "x_range": [
+       -11.884,
+       -11.02
+      ],
+      "y_surface": -1.5549
+     }
+    ]
+   }
+  },
+  {
+   "index": 4,
+   "label": "coach-4",
+   "spec": "via-rail.siemens-venture-coach",
+   "length": 25.908,
+   "truck_centres": 18.136,
+   "reversed": false,
+   "front_offset": -99.51700000000001,
+   "centre_offset": -112.471,
+   "doors": {
+    "contract_version": "1.0.0",
+    "sill_height_above_rail": 1.296,
+    "clear_width": 0.864,
+    "leaves": [
+     {
+      "node": "VCOACH_door_L_1",
+      "side": "L",
+      "index": 1,
+      "x_range": [
+       -11.884,
+       -11.02
+      ],
+      "y_surface": 1.5549
+     },
+     {
+      "node": "VCOACH_door_R_1",
+      "side": "R",
+      "index": 1,
+      "x_range": [
+       -11.884,
+       -11.02
+      ],
+      "y_surface": -1.5549
+     }
+    ]
+   }
+  },
+  {
+   "index": 5,
+   "label": "cab-car",
+   "spec": "via-rail.siemens-venture-cab-car",
+   "length": 25.908,
+   "truck_centres": 18.136,
+   "reversed": true,
+   "front_offset": -125.42500000000001,
+   "centre_offset": -138.37900000000002,
+   "doors": {
+    "contract_version": "1.0.0",
+    "sill_height_above_rail": 1.296,
+    "clear_width": 0.864,
+    "leaves": [
+     {
+      "node": "VCAB_door_L_1",
+      "side": "L",
+      "index": 1,
+      "x_range": [
+       -11.884,
+       -11.02
+      ],
+      "y_surface": 1.5549
+     },
+     {
+      "node": "VCAB_door_R_1",
+      "side": "R",
+      "index": 1,
+      "x_range": [
+       -11.884,
+       -11.02
+      ],
+      "y_surface": -1.5549
+     }
+    ]
+   }
+  }
+ ],
+ "convention": "s_front = chainage of vehicle 0's outer coupler face (= TrainL1.position). orientation +1: vehicle 0 at the high-chainage end (physics); -1: the consist turned round. Vehicle +X = No. 1 end."
+}

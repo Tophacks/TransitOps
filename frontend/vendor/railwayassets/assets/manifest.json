@@ -26,7 +26,18 @@
         "exports/glb/via-rail.siemens-venture-coach.lod2.glb"
       ],
       "review": "renders/venture-coach/REVIEW.md",
-      "approval": "assets/vehicles/via-rail.siemens-venture-coach/approval.json"
+      "approval": "assets/vehicles/via-rail.siemens-venture-coach/approval.json",
+      "variants": {
+        "doors": {
+          "glb": [
+            "exports/glb/via-rail.siemens-venture-coach.doors.lod0.glb",
+            "exports/glb/via-rail.siemens-venture-coach.doors.lod1.glb",
+            "exports/glb/via-rail.siemens-venture-coach.doors.lod2.glb"
+          ],
+          "status": "AWAITING VISUAL REVIEW",
+          "review": "renders/venture-doors/"
+        }
+      }
     },
     {
       "id": "via-rail.siemens-venture-cab-car",
@@ -40,7 +51,129 @@
         "exports/glb/via-rail.siemens-venture-cab-car.lod2.glb"
       ],
       "review": "renders/venture-cab-car/REVIEW.md",
-      "approval": "assets/vehicles/via-rail.siemens-venture-cab-car/approval.json"
+      "approval": "assets/vehicles/via-rail.siemens-venture-cab-car/approval.json",
+      "variants": {
+        "doors": {
+          "glb": [
+            "exports/glb/via-rail.siemens-venture-cab-car.doors.lod0.glb",
+            "exports/glb/via-rail.siemens-venture-cab-car.doors.lod1.glb",
+            "exports/glb/via-rail.siemens-venture-cab-car.doors.lod2.glb"
+          ],
+          "status": "AWAITING VISUAL REVIEW",
+          "review": "renders/venture-doors/"
+        }
+      }
+    },
+    {
+      "id": "go-transit.mp40ph-3c",
+      "kind": "locomotive",
+      "spec": "specifications/vehicles/go-transit.mp40ph-3c.json",
+      "status": "FOUNDER APPROVED",
+      "metadata": "assets/vehicles/go-transit.mp40ph-3c/metadata.json",
+      "glb": [
+        "exports/glb/go-transit.mp40ph-3c.lod0.glb",
+        "exports/glb/go-transit.mp40ph-3c.lod1.glb",
+        "exports/glb/go-transit.mp40ph-3c.lod2.glb"
+      ],
+      "review": "renders/go-mp40ph-3c/REVIEW.md",
+      "approval": "assets/vehicles/go-transit.mp40ph-3c/approval.json"
+    },
+    {
+      "id": "go-transit.bilevel-coach",
+      "kind": "coach",
+      "spec": "specifications/vehicles/go-transit.bilevel-coach.json",
+      "status": "AWAITING VISUAL REVIEW",
+      "metadata": "assets/vehicles/go-transit.bilevel-coach/metadata.json",
+      "glb": [
+        "exports/glb/go-transit.bilevel-coach.lod0.glb",
+        "exports/glb/go-transit.bilevel-coach.lod1.glb",
+        "exports/glb/go-transit.bilevel-coach.lod2.glb"
+      ],
+      "review": "renders/go-bilevel-coach/REVIEW.md"
+    },
+    {
+      "id": "track.turnout-up-no8-136lb-lh",
+      "kind": "turnout",
+      "metadata": "assets/track/track.turnout-up-no8-136lb-lh/metadata.json",
+      "spec": "specifications/track/turnouts.json#up.no8-136lb",
+      "glb": [
+        "exports/glb/track/track.turnout-up-no8-136lb-lh.lod0.glb",
+        "exports/glb/track/track.turnout-up-no8-136lb-lh.lod1.glb",
+        "exports/glb/track/track.turnout-up-no8-136lb-lh.lod2.glb"
+      ],
+      "status": "FOUNDER APPROVED",
+      "review": "renders/track/track.turnout-up-no8-136lb-lh/",
+      "approval": "assets/track/track.turnout-up-no8-136lb-lh/approval.json"
+    },
+    {
+      "id": "track.turnout-up-no15-136-141lb-lh",
+      "kind": "turnout",
+      "metadata": "assets/track/track.turnout-up-no15-136-141lb-lh/metadata.json",
+      "spec": "specifications/track/turnouts.json#up.no15-136-141lb",
+      "glb": [
+        "exports/glb/track/track.turnout-up-no15-136-141lb-lh.lod0.glb",
+        "exports/glb/track/track.turnout-up-no15-136-141lb-lh.lod1.glb",
+        "exports/glb/track/track.turnout-up-no15-136-141lb-lh.lod2.glb"
+      ],
+      "status": "FOUNDER APPROVED",
+      "review": "renders/track/track.turnout-up-no15-136-141lb-lh/",
+      "approval": "assets/track/track.turnout-up-no15-136-141lb-lh/approval.json"
+    },
+    {
+      "id": "track.turnout-up-no20-136-141lb-lh",
+      "kind": "turnout",
+      "metadata": "assets/track/track.turnout-up-no20-136-141lb-lh/metadata.json",
+      "spec": "specifications/track/turnouts.json#up.no20-136-141lb",
+      "glb": [
+        "exports/glb/track/track.turnout-up-no20-136-141lb-lh.lod0.glb",
+        "exports/glb/track/track.turnout-up-no20-136-141lb-lh.lod1.glb",
+        "exports/glb/track/track.turnout-up-no20-136-141lb-lh.lod2.glb"
+      ],
+      "status": "FOUNDER APPROVED",
+      "review": "renders/track/track.turnout-up-no20-136-141lb-lh/",
+      "approval": "assets/track/track.turnout-up-no20-136-141lb-lh/approval.json"
+    },
+    {
+      "id": "signal.generic-mast-3",
+      "kind": "signal",
+      "metadata": "assets/track/signal.generic-mast-3/metadata.json",
+      "spec": "signalling/ (aspects: signalling/aspects.py)",
+      "glb": [
+        "exports/glb/track/signal.generic-mast-3.lod0.glb",
+        "exports/glb/track/signal.generic-mast-3.lod1.glb",
+        "exports/glb/track/signal.generic-mast-3.lod2.glb"
+      ],
+      "status": "FOUNDER APPROVED",
+      "review": "renders/track/signal.generic-mast-3/",
+      "approval": "assets/track/signal.generic-mast-3/approval.json"
+    },
+    {
+      "id": "signal.generic-dwarf-2",
+      "kind": "signal",
+      "metadata": "assets/track/signal.generic-dwarf-2/metadata.json",
+      "spec": "signalling/ (aspects: signalling/aspects.py)",
+      "glb": [
+        "exports/glb/track/signal.generic-dwarf-2.lod0.glb",
+        "exports/glb/track/signal.generic-dwarf-2.lod1.glb",
+        "exports/glb/track/signal.generic-dwarf-2.lod2.glb"
+      ],
+      "status": "FOUNDER APPROVED",
+      "review": "renders/track/signal.generic-dwarf-2/",
+      "approval": "assets/track/signal.generic-dwarf-2/approval.json"
+    },
+    {
+      "id": "gta.brampton",
+      "kind": "station",
+      "metadata": "assets/stations/gta.brampton/metadata.json",
+      "spec": "specifications/stations/gta.brampton.json",
+      "glb": [
+        "exports/glb/stations/gta.brampton.lod0.glb",
+        "exports/glb/stations/gta.brampton.lod1.glb",
+        "exports/glb/stations/gta.brampton.lod2.glb"
+      ],
+      "status": "FOUNDER APPROVED",
+      "approval": "assets/stations/gta.brampton/approval.json",
+      "review": "renders/stations/gta.brampton/"
     }
   ]
 }

@@ -1,0 +1,96 @@
+{
+  "schema": "railwayassets.terminal-spec/1.0.0",
+  "id": "terminal.generic-union-style",
+  "description": "Generic stub-end terminal with N parallel platform tracks and island platforms between every adjacent pair (Union-style arrangement). A layout for consumers, NOT the as-built Toronto Union shed. Change n_tracks to get another size.",
+  "n_tracks": {
+    "value": 6,
+    "unit": "1",
+    "status": "assumed",
+    "sources": [],
+    "note": "set by the consumer; 2..14 tested"
+  },
+  "outer_side_platforms": {
+    "value": true,
+    "status": "assumed",
+    "note": "side platforms on the outside of track 1 and track N, so every track has two faces",
+    "sources": []
+  },
+  "platform_length": {
+    "value": 315.0,
+    "unit": "m",
+    "status": "estimated",
+    "sources": [
+      "metrolinx-ds04-v2-2025"
+    ]
+  },
+  "island_width": {
+    "value": 7.8,
+    "unit": "m",
+    "status": "sourced",
+    "sources": [
+      "metrolinx-ds04-v2-2025"
+    ],
+    "note": "DS-04 island planning width (baselines.json)"
+  },
+  "side_width": {
+    "value": 4.9,
+    "unit": "m",
+    "status": "sourced",
+    "sources": [
+      "metrolinx-ds04-v2-2025"
+    ]
+  },
+  "edge_strip_width": {
+    "value": 0.61,
+    "unit": "m",
+    "status": "sourced",
+    "sources": [
+      "metrolinx-ds04-v2-2025"
+    ]
+  },
+  "face_category": {
+    "value": "mixed_use",
+    "status": "assumed",
+    "note": "choice of baselines.json category for every face (the category's own height and edge offset are sourced there) unless face_overrides says otherwise",
+    "sources": []
+  },
+  "face_overrides": {
+    "value": {},
+    "status": "assumed",
+    "note": "{\"<track>:<L|R>\": \"<category>\"}",
+    "sources": []
+  },
+  "approach_length": {
+    "value": 120.0,
+    "unit": "m",
+    "status": "assumed",
+    "sources": [],
+    "note": "plain track from s = 0 to the platform start; the throat of item 3 attaches at s = 0"
+  },
+  "end_length": {
+    "value": 20.0,
+    "unit": "m",
+    "status": "assumed",
+    "sources": [],
+    "note": "track beyond the platform end to the stub end (buffer stops not modelled)"
+  },
+  "berth_train_length": {
+    "value": 150.0,
+    "unit": "m",
+    "status": "assumed",
+    "sources": [],
+    "note": "placeholder train length used only to mark berths"
+  },
+  "berth_gap": {
+    "value": 10.0,
+    "unit": "m",
+    "status": "assumed",
+    "sources": []
+  },
+  "canopy": {
+    "value": true,
+    "status": "assumed",
+    "note": "per-face canopy nodes in the GLB (placeholder flat canopies, not a train shed)",
+    "sources": []
+  }
+}

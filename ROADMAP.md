@@ -12,6 +12,10 @@
 | 8 | Public demo, performance, validation | Not done: deployment untested, no empirical validation |
 
 | 6b | Union Station terminal scene: platform board, dispatcher platform changes with route lock, doors during dwell, driven by the engine | Done (placeholders: UR-06, UR-09, UR-13); same-track back-to-back sets not yet |
+| 6c-u | RailwayAssets upgrade `80bbbd8` → `d63dfc4` (evaluated COMPATIBLE); doors from the upstream doors variant + doors contract; engine door chainages cross-checked against upstream train_position | Done (UR-13 retired) |
+| 6d | Union scene on the upstream terminal layout (N = 6), platform asset, throat routes and No. 8 turnouts (diverging speed ASSUMED upstream; TransitOps may override) | Next (UR-06, UR-09 available upstream) |
+| 6e | Adapter: cab-leading lab data for push-pull return runs, gradient as a function of chainage | Planned (UR-01, UR-02 available upstream) |
+| 6f | Adapter: passenger payload mass from onboard counts; upstream track section for the placeholder sweep | Planned (UR-10, UR-04 available upstream) |
 | 6c | Union build-out: six platform tracks, two approach leads, door-position markers, consist orientation kept through turnarounds | Done (placeholder layout); east approach, more tracks and same-track back-to-back sets not yet |
 
 Updated after each milestone. Details: `docs/railops/`.

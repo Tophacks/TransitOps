@@ -1,11 +1,11 @@
 # RailOps development progress
 
-Branch `claude/cool-faraday-ei15aa`. Upstream pinned: RailwayAssets `80bbbd8d35ce` (read-only; verified clean, nothing written there).
+Branch `claude/cool-faraday-ei15aa`. Upstream pinned: RailwayAssets `d63dfc490571` (upgraded from `80bbbd8d35ce` on 2026-12-08) (read-only; verified clean, nothing written there).
 
 ## Latest regression results
-- `npm run test:railops`: 31/31 pass (compat 12, engine 18, timetable 1)
+- `npm run test:railops`: 32/32 pass (compat 12, engine 19, timetable 1)
 - `npm run test:motion` (GRT): 31/31 pass
-- `sync.mjs verify`: 30 files match the lock. `sync.mjs evaluate` against the pinned upstream: COMPATIBLE
+- `sync.mjs verify`: 46 files match the lock. `sync.mjs evaluate --commit d63dfc4`: COMPATIBLE (compat tests PASS)
 - `tsc --noEmit` clean; `next build` OK (routes `/`, `/grt`, `/railops`, `/feeds/grt*`)
 - Python backend: untouched this session; baseline run 192 tests OK (3 skipped). Not re-run after the changes.
 - Browser checks (headless Chromium): landing page, GRT live/sim entry, RailOps map/trains/clock, 3D inspector with a moving consist, no page errors.

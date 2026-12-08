@@ -1,20 +1,69 @@
 // SPDX-License-Identifier: CC-BY-NC-SA-4.0
 // Copyright (c) 2026 Tophacks - see NOTICE (attribution required; commercial use needs a licence)
 // Browser port of railwayassets.physics.TrainL1 (Level 1, single DOF, per-vehicle forces).
-// Scope: tangent track with constant gradient, no wind, deterministic adhesion.
+// Scope: gradient (constant, or a function of chainage evaluated at each vehicle's centre, as the Python model), optional
+// horizontal curvature (curve resistance per vehicle), optional speed-limit lookup and per-vehicle payload; no wind,
+// deterministic adhesion. Profile helpers (Alignment semantics) are in viewer/js/profile.js.
 // Equations and update order mirror physics/longitudinal/models.py; parameters come from
 // viewer/data/<consist>.json written by scripts/export_lab_data.py. Cross-checked against
 // Python by tests/viewer/test_js_crosscheck.py.
 
 export const G = 9.80665;
 const V_FLOOR = 0.1;
+const FOOT = 0.3048, LBF = 4.4482216152605, SHORT_TON = 2000 * 0.45359237;
+
+/** Curve resistance magnitude [N]; mirrors physics/resistance/curve.py (models: rockl, arema, none). */
+export function curveResistance(mass, radius, model = "rockl") {
+  if (model === "none" || !(radius > 0) || !Number.isFinite(radius)) return 0;
+  if (model === "rockl") {
+    if (radius < 35) throw new Error("Rockl formula invalid below ~35 m radius");
+    const r = radius >= 300 ? 650 / (radius - 55) : 500 / (radius - 30);
+    return r * 1e-3 * mass * G;
+  }
+  if (model === "arema") {
+    const half = 50 * FOOT;
+    if (radius <= half) throw new Error("radius too small for chord definition");
+    const deg = (2 * Math.asin(half / radius)) * 180 / Math.PI;
+    return 0.8 * deg * (mass / SHORT_TON) * LBF;
+  }
+  throw new Error(`unknown curve resistance model ${model}`);
+}
+/** Copy of lab data with per-vehicle payload [kg] applied as physics/core/consist.py does: mass and equivalent mass
+ *  grow by the payload change; Davis A by davis_a_per_kg per kg; Davis B, braked and driven normal loads and the
+ *  emergency brake force scale with mass. Needs the optional keys payload / davis_a_per_kg (export_lab_data.py). */
+export function withPayload(data, payload) {
+  const d = JSON.parse(JSON.stringify(data));
+  d.vehicles.forEach((v, i) => {
+    const p = payload[i] ?? v.payload ?? 0;
+    if (v.payload === undefined || v.davis_a_per_kg === undefined) throw new Error("lab data has no payload keys; re-export");
+    const dm = p - v.payload, r = (v.mass + dm) / v.mass;
+    v.davis_a += v.davis_a_per_kg * dm; v.davis_b *= r; v.braked_N *= r; v.emergency_force *= r;
+    v.holding_force *= r;
+    for (const u of d.units) if (u.index === i) u.driven_N *= r;
+    v.mass += dm; v.meq += dm; v.payload = p;
+  });
+  d.mass = d.vehicles.reduce((a, v) => a + v.mass, 0);
+  return d;
+}
+
 const E = ["traction", "dynamic_brake", "friction_brake", "mechanical_resistance", "aero_resistance",
   "curve_resistance", "gravity", "external", "engine", "fuel_mass", "db_to_hotel", "db_to_grids", "hotel"];
 
 export class TrainL1JS {
-  constructor(data, { gradient = 0.0, rail = "dry", dt = 0.1, v0 = 0.0, s0 = 0.0 } = {}) {
+  // curvature: optional function s -> signed curvature [1/m] (Alignment semantics: 0 outside [0, length]).
+  // gradient: number, or function s -> grade (rise/run) evaluated at each vehicle's centre chainage.
+  // speedLimit: optional function s -> limit [m/s] (Infinity = none), read at the front (TrainL1.state()["speed_limit"]).
+  // payload: optional array of payload masses [kg] per vehicle (replaces the exported payload; see withPayload).
+  constructor(data, { gradient = 0.0, rail = "dry", dt = 0.1, v0 = 0.0, s0 = 0.0, curvature = null, curveModel = "rockl", curveScale = 1.0,
+                      speedLimit = null, payload = null } = {}) {
+    if (payload) data = withPayload(data, payload);
     this.d = data;
     this.gradient = gradient;
+    this.gradeAt = typeof gradient === "function" ? gradient : () => gradient;
+    this.speedLimitFn = speedLimit;
+    this.curvature = curvature;
+    this.curveModel = curveModel;
+    this.curveScale = curveScale;
     this.rail = rail;
     this.dt = dt;
     this.t = 0;
@@ -34,6 +83,8 @@ export class TrainL1JS {
   }
 
   get position() { return this.y[0]; }
+  /** Speed limit at the front of the train [m/s]; Infinity when no speedLimit function was given. */
+  get speedLimit() { return this.speedLimitFn ? this.speedLimitFn(this.y[0]) : Infinity; }
   get velocity() { return this.y[1]; }
   energy() { const o = {}; E.forEach((k, j) => (o[k] = this.y[2 + j])); return o; }
 
@@ -103,26 +154,31 @@ export class TrainL1JS {
   }
 
   // ---------------------------------------------------------------- forces (per vehicle, summed)
-  _forces(v, direction) {
+  _forces(v, direction, s = this.y[0]) {
     const d = this.d, c = this.controls;
-    const th = Math.atan(this.gradient);
+    const th = d.vehicles.map((veh) => Math.atan(this.gradeAt(s + veh.centre)));
     const f = { traction: 0, traction_demand: 0, adhesion_limit: 0, dynamic_brake: 0, friction_brake: 0, mechanical: 0, aero: 0,
       curve: 0, gravity: 0, engine_power: 0, fuel_rate: 0, db_to_hotel: 0, db_to_grids: 0, hotel: 0, slip: false, slide: false };
     const lead = (direction !== 0 ? direction : (c.reverser || 1)) >= 0 ? 0 : this.n - 1;
     const fbrake = d.vehicles.map((veh, i) => this.cyl[i] * veh.emergency_force);
     d.vehicles.forEach((veh, i) => {
-      f.gravity += -veh.mass * G * Math.sin(th);
+      f.gravity += -veh.mass * G * Math.sin(th[i]);
       const vi = Math.abs(v);
       const mech = veh.davis_a + veh.davis_b * vi;
       const cc = i === lead ? veh.c_lead : veh.c_trailing;
       let aero = cc * vi * vi;
       aero = vi > 0 ? Math.max(aero, 0) : 0;
-      f.mechanical += mech; f.aero += aero;
+      let cr = 0;
+      if (this.curvature) {
+        const k = this.curvature(s + veh.centre);
+        cr = this.curveScale * curveResistance(veh.mass, k ? 1 / Math.abs(k) : Infinity, this.curveModel);
+      }
+      f.mechanical += mech; f.aero += aero; f.curve += cr;
     });
     const powered = new Set();
     for (const u of this.units) {
       const i = u.p.index; powered.add(i);
-      const lim = this._mu(v) * u.p.driven_N * Math.cos(th);
+      const lim = this._mu(v) * u.p.driven_N * Math.cos(th[i]);
       const dem = this._teDemand(u, v);
       const te = Math.min(dem, lim);
       if (dem > lim + 1e-9) f.slip = true;
@@ -150,7 +206,7 @@ export class TrainL1JS {
   _deriv(direction) {
     return (y) => {
       const v = y[1], av = Math.abs(v);
-      const f = this._forces(v, direction);
+      const f = this._forces(v, direction, y[0]);
       const dy = new Float64Array(y.length);
       dy[0] = v; dy[1] = (f.active - direction * f.resistive) / this.meq;
       const e = [f.traction * v, f.dynamic_brake * av, f.friction_brake * av, f.mechanical * av, f.aero * av, f.curve * av,

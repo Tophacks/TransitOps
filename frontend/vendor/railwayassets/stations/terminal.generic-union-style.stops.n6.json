@@ -1,0 +1,1592 @@
+{
+ "schema": "railwayassets.train-stops-example/1.0.0",
+ "layout": "terminal.generic-union-style.n6",
+ "track": "T1",
+ "note": "Illustrative stopping rules (centred; leading end 5 m before the platform end). Not an operator's stopping marks.",
+ "cases": [
+  {
+   "consist": "via-rail.venture-standard-6",
+   "orientation": 1,
+   "rule": "centred",
+   "s_front": 353.1665,
+   "summary": {
+    "T1L": {
+     "face": "T1L",
+     "extent": [
+      201.8335,
+      353.1665
+     ],
+     "fits": true,
+     "overhang_low": 0.0,
+     "overhang_high": 0.0,
+     "doors_on_platform_side": 5,
+     "doors_at_platform": 5,
+     "doors_partly": 0,
+     "doors_off_platform": 0
+    },
+    "T1R": {
+     "face": "T1R",
+     "extent": [
+      201.8335,
+      353.1665
+     ],
+     "fits": true,
+     "overhang_low": 0.0,
+     "overhang_high": 0.0,
+     "doors_on_platform_side": 5,
+     "doors_at_platform": 5,
+     "doors_partly": 0,
+     "doors_off_platform": 0
+    }
+   },
+   "doors": [
+    {
+     "vehicle": 1,
+     "label": "coach-1",
+     "leaf": "VCOACH_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "L",
+     "s_mid": 306.9675,
+     "s_range": [
+      306.53549999999996,
+      307.3995
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 1,
+     "label": "coach-1",
+     "leaf": "VCOACH_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "R",
+     "s_mid": 306.9675,
+     "s_range": [
+      306.53549999999996,
+      307.3995
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 2,
+     "label": "coach-2",
+     "leaf": "VCOACH_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "L",
+     "s_mid": 281.05949999999996,
+     "s_range": [
+      280.62749999999994,
+      281.4915
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 2,
+     "label": "coach-2",
+     "leaf": "VCOACH_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "R",
+     "s_mid": 281.05949999999996,
+     "s_range": [
+      280.62749999999994,
+      281.4915
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 3,
+     "label": "coach-3",
+     "leaf": "VCOACH_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "L",
+     "s_mid": 255.15149999999994,
+     "s_range": [
+      254.71949999999993,
+      255.58349999999993
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 3,
+     "label": "coach-3",
+     "leaf": "VCOACH_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "R",
+     "s_mid": 255.15149999999994,
+     "s_range": [
+      254.71949999999993,
+      255.58349999999993
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 4,
+     "label": "coach-4",
+     "leaf": "VCOACH_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "L",
+     "s_mid": 229.24349999999998,
+     "s_range": [
+      228.81149999999997,
+      229.67549999999997
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 4,
+     "label": "coach-4",
+     "leaf": "VCOACH_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "R",
+     "s_mid": 229.24349999999998,
+     "s_range": [
+      228.81149999999997,
+      229.67549999999997
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 5,
+     "label": "cab-car",
+     "leaf": "VCAB_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "R",
+     "s_mid": 226.23949999999996,
+     "s_range": [
+      225.80749999999998,
+      226.67149999999998
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999861,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 5,
+     "label": "cab-car",
+     "leaf": "VCAB_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "L",
+     "s_mid": 226.23949999999996,
+     "s_range": [
+      225.80749999999998,
+      226.67149999999998
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07710000000000128,
+     "step_height": 1.169
+    }
+   ]
+  },
+  {
+   "consist": "via-rail.venture-standard-6",
+   "orientation": 1,
+   "rule": "lead_end_5m_before_platform_end",
+   "s_front": 430.0,
+   "summary": {
+    "T1L": {
+     "face": "T1L",
+     "extent": [
+      278.66700000000003,
+      430.0
+     ],
+     "fits": true,
+     "overhang_low": 0.0,
+     "overhang_high": 0.0,
+     "doors_on_platform_side": 5,
+     "doors_at_platform": 5,
+     "doors_partly": 0,
+     "doors_off_platform": 0
+    },
+    "T1R": {
+     "face": "T1R",
+     "extent": [
+      278.66700000000003,
+      430.0
+     ],
+     "fits": true,
+     "overhang_low": 0.0,
+     "overhang_high": 0.0,
+     "doors_on_platform_side": 5,
+     "doors_at_platform": 5,
+     "doors_partly": 0,
+     "doors_off_platform": 0
+    }
+   },
+   "doors": [
+    {
+     "vehicle": 1,
+     "label": "coach-1",
+     "leaf": "VCOACH_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "L",
+     "s_mid": 383.801,
+     "s_range": [
+      383.36899999999997,
+      384.233
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 1,
+     "label": "coach-1",
+     "leaf": "VCOACH_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "R",
+     "s_mid": 383.801,
+     "s_range": [
+      383.36899999999997,
+      384.233
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 2,
+     "label": "coach-2",
+     "leaf": "VCOACH_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "L",
+     "s_mid": 357.89300000000003,
+     "s_range": [
+      357.461,
+      358.32500000000005
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 2,
+     "label": "coach-2",
+     "leaf": "VCOACH_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "R",
+     "s_mid": 357.89300000000003,
+     "s_range": [
+      357.461,
+      358.32500000000005
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 3,
+     "label": "coach-3",
+     "leaf": "VCOACH_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "L",
+     "s_mid": 331.985,
+     "s_range": [
+      331.553,
+      332.41700000000003
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 3,
+     "label": "coach-3",
+     "leaf": "VCOACH_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "R",
+     "s_mid": 331.985,
+     "s_range": [
+      331.553,
+      332.41700000000003
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 4,
+     "label": "coach-4",
+     "leaf": "VCOACH_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "L",
+     "s_mid": 306.077,
+     "s_range": [
+      305.645,
+      306.509
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 4,
+     "label": "coach-4",
+     "leaf": "VCOACH_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "R",
+     "s_mid": 306.077,
+     "s_range": [
+      305.645,
+      306.509
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 5,
+     "label": "cab-car",
+     "leaf": "VCAB_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "R",
+     "s_mid": 303.073,
+     "s_range": [
+      302.64099999999996,
+      303.505
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999861,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 5,
+     "label": "cab-car",
+     "leaf": "VCAB_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "L",
+     "s_mid": 303.073,
+     "s_range": [
+      302.64099999999996,
+      303.505
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07710000000000128,
+     "step_height": 1.169
+    }
+   ]
+  },
+  {
+   "consist": "via-rail.venture-standard-6",
+   "orientation": -1,
+   "rule": "centred",
+   "s_front": 201.8335,
+   "summary": {
+    "T1L": {
+     "face": "T1L",
+     "extent": [
+      201.83350000000002,
+      353.16650000000004
+     ],
+     "fits": true,
+     "overhang_low": 0.0,
+     "overhang_high": 0.0,
+     "doors_on_platform_side": 5,
+     "doors_at_platform": 5,
+     "doors_partly": 0,
+     "doors_off_platform": 0
+    },
+    "T1R": {
+     "face": "T1R",
+     "extent": [
+      201.83350000000002,
+      353.16650000000004
+     ],
+     "fits": true,
+     "overhang_low": 0.0,
+     "overhang_high": 0.0,
+     "doors_on_platform_side": 5,
+     "doors_at_platform": 5,
+     "doors_partly": 0,
+     "doors_off_platform": 0
+    }
+   },
+   "doors": [
+    {
+     "vehicle": 1,
+     "label": "coach-1",
+     "leaf": "VCOACH_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "R",
+     "s_mid": 248.03250000000003,
+     "s_range": [
+      247.60050000000004,
+      248.46450000000004
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999861,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 1,
+     "label": "coach-1",
+     "leaf": "VCOACH_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "L",
+     "s_mid": 248.03250000000003,
+     "s_range": [
+      247.60050000000004,
+      248.46450000000004
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07710000000000128,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 2,
+     "label": "coach-2",
+     "leaf": "VCOACH_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "R",
+     "s_mid": 273.94050000000004,
+     "s_range": [
+      273.5085,
+      274.37250000000006
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999861,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 2,
+     "label": "coach-2",
+     "leaf": "VCOACH_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "L",
+     "s_mid": 273.94050000000004,
+     "s_range": [
+      273.5085,
+      274.37250000000006
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07710000000000128,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 3,
+     "label": "coach-3",
+     "leaf": "VCOACH_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "R",
+     "s_mid": 299.84850000000006,
+     "s_range": [
+      299.41650000000004,
+      300.2805000000001
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999861,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 3,
+     "label": "coach-3",
+     "leaf": "VCOACH_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "L",
+     "s_mid": 299.84850000000006,
+     "s_range": [
+      299.41650000000004,
+      300.2805000000001
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07710000000000128,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 4,
+     "label": "coach-4",
+     "leaf": "VCOACH_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "R",
+     "s_mid": 325.7565,
+     "s_range": [
+      325.3245,
+      326.18850000000003
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999861,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 4,
+     "label": "coach-4",
+     "leaf": "VCOACH_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "L",
+     "s_mid": 325.7565,
+     "s_range": [
+      325.3245,
+      326.18850000000003
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07710000000000128,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 5,
+     "label": "cab-car",
+     "leaf": "VCAB_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "L",
+     "s_mid": 328.76050000000004,
+     "s_range": [
+      328.3285,
+      329.19250000000005
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 5,
+     "label": "cab-car",
+     "leaf": "VCAB_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "R",
+     "s_mid": 328.76050000000004,
+     "s_range": [
+      328.3285,
+      329.19250000000005
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    }
+   ]
+  },
+  {
+   "consist": "via-rail.venture-standard-6",
+   "orientation": -1,
+   "rule": "lead_end_5m_before_platform_end",
+   "s_front": 278.667,
+   "summary": {
+    "T1L": {
+     "face": "T1L",
+     "extent": [
+      278.66700000000003,
+      430.0
+     ],
+     "fits": true,
+     "overhang_low": 0.0,
+     "overhang_high": 0.0,
+     "doors_on_platform_side": 5,
+     "doors_at_platform": 5,
+     "doors_partly": 0,
+     "doors_off_platform": 0
+    },
+    "T1R": {
+     "face": "T1R",
+     "extent": [
+      278.66700000000003,
+      430.0
+     ],
+     "fits": true,
+     "overhang_low": 0.0,
+     "overhang_high": 0.0,
+     "doors_on_platform_side": 5,
+     "doors_at_platform": 5,
+     "doors_partly": 0,
+     "doors_off_platform": 0
+    }
+   },
+   "doors": [
+    {
+     "vehicle": 1,
+     "label": "coach-1",
+     "leaf": "VCOACH_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "R",
+     "s_mid": 324.86600000000004,
+     "s_range": [
+      324.434,
+      325.29800000000006
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999861,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 1,
+     "label": "coach-1",
+     "leaf": "VCOACH_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "L",
+     "s_mid": 324.86600000000004,
+     "s_range": [
+      324.434,
+      325.29800000000006
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07710000000000128,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 2,
+     "label": "coach-2",
+     "leaf": "VCOACH_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "R",
+     "s_mid": 350.774,
+     "s_range": [
+      350.342,
+      351.206
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999861,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 2,
+     "label": "coach-2",
+     "leaf": "VCOACH_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "L",
+     "s_mid": 350.774,
+     "s_range": [
+      350.342,
+      351.206
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07710000000000128,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 3,
+     "label": "coach-3",
+     "leaf": "VCOACH_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "R",
+     "s_mid": 376.682,
+     "s_range": [
+      376.25,
+      377.11400000000003
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999861,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 3,
+     "label": "coach-3",
+     "leaf": "VCOACH_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "L",
+     "s_mid": 376.682,
+     "s_range": [
+      376.25,
+      377.11400000000003
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07710000000000128,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 4,
+     "label": "coach-4",
+     "leaf": "VCOACH_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "R",
+     "s_mid": 402.59000000000003,
+     "s_range": [
+      402.158,
+      403.02200000000005
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999861,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 4,
+     "label": "coach-4",
+     "leaf": "VCOACH_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "L",
+     "s_mid": 402.59000000000003,
+     "s_range": [
+      402.158,
+      403.02200000000005
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07710000000000128,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 5,
+     "label": "cab-car",
+     "leaf": "VCAB_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "L",
+     "s_mid": 405.59400000000005,
+     "s_range": [
+      405.16200000000003,
+      406.02600000000007
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 5,
+     "label": "cab-car",
+     "leaf": "VCAB_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "R",
+     "s_mid": 405.59400000000005,
+     "s_range": [
+      405.16200000000003,
+      406.02600000000007
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    }
+   ]
+  },
+  {
+   "consist": "via-rail.venture-standard-6-cab-leading",
+   "orientation": 1,
+   "rule": "centred",
+   "s_front": 353.1665,
+   "summary": {
+    "T1L": {
+     "face": "T1L",
+     "extent": [
+      201.8335,
+      353.1665
+     ],
+     "fits": true,
+     "overhang_low": 0.0,
+     "overhang_high": 0.0,
+     "doors_on_platform_side": 5,
+     "doors_at_platform": 5,
+     "doors_partly": 0,
+     "doors_off_platform": 0
+    },
+    "T1R": {
+     "face": "T1R",
+     "extent": [
+      201.8335,
+      353.1665
+     ],
+     "fits": true,
+     "overhang_low": 0.0,
+     "overhang_high": 0.0,
+     "doors_on_platform_side": 5,
+     "doors_at_platform": 5,
+     "doors_partly": 0,
+     "doors_off_platform": 0
+    }
+   },
+   "doors": [
+    {
+     "vehicle": 1,
+     "label": "coach-1",
+     "leaf": "VCOACH_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "L",
+     "s_mid": 306.9675,
+     "s_range": [
+      306.53549999999996,
+      307.3995
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 1,
+     "label": "coach-1",
+     "leaf": "VCOACH_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "R",
+     "s_mid": 306.9675,
+     "s_range": [
+      306.53549999999996,
+      307.3995
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 2,
+     "label": "coach-2",
+     "leaf": "VCOACH_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "L",
+     "s_mid": 281.05949999999996,
+     "s_range": [
+      280.62749999999994,
+      281.4915
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 2,
+     "label": "coach-2",
+     "leaf": "VCOACH_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "R",
+     "s_mid": 281.05949999999996,
+     "s_range": [
+      280.62749999999994,
+      281.4915
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 3,
+     "label": "coach-3",
+     "leaf": "VCOACH_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "L",
+     "s_mid": 255.15149999999994,
+     "s_range": [
+      254.71949999999993,
+      255.58349999999993
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 3,
+     "label": "coach-3",
+     "leaf": "VCOACH_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "R",
+     "s_mid": 255.15149999999994,
+     "s_range": [
+      254.71949999999993,
+      255.58349999999993
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 4,
+     "label": "coach-4",
+     "leaf": "VCOACH_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "L",
+     "s_mid": 229.24349999999998,
+     "s_range": [
+      228.81149999999997,
+      229.67549999999997
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 4,
+     "label": "coach-4",
+     "leaf": "VCOACH_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "R",
+     "s_mid": 229.24349999999998,
+     "s_range": [
+      228.81149999999997,
+      229.67549999999997
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 5,
+     "label": "cab-car",
+     "leaf": "VCAB_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "R",
+     "s_mid": 226.23949999999996,
+     "s_range": [
+      225.80749999999998,
+      226.67149999999998
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999861,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 5,
+     "label": "cab-car",
+     "leaf": "VCAB_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "L",
+     "s_mid": 226.23949999999996,
+     "s_range": [
+      225.80749999999998,
+      226.67149999999998
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07710000000000128,
+     "step_height": 1.169
+    }
+   ]
+  },
+  {
+   "consist": "via-rail.venture-standard-6-cab-leading",
+   "orientation": 1,
+   "rule": "lead_end_5m_before_platform_end",
+   "s_front": 430.0,
+   "summary": {
+    "T1L": {
+     "face": "T1L",
+     "extent": [
+      278.66700000000003,
+      430.0
+     ],
+     "fits": true,
+     "overhang_low": 0.0,
+     "overhang_high": 0.0,
+     "doors_on_platform_side": 5,
+     "doors_at_platform": 5,
+     "doors_partly": 0,
+     "doors_off_platform": 0
+    },
+    "T1R": {
+     "face": "T1R",
+     "extent": [
+      278.66700000000003,
+      430.0
+     ],
+     "fits": true,
+     "overhang_low": 0.0,
+     "overhang_high": 0.0,
+     "doors_on_platform_side": 5,
+     "doors_at_platform": 5,
+     "doors_partly": 0,
+     "doors_off_platform": 0
+    }
+   },
+   "doors": [
+    {
+     "vehicle": 1,
+     "label": "coach-1",
+     "leaf": "VCOACH_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "L",
+     "s_mid": 383.801,
+     "s_range": [
+      383.36899999999997,
+      384.233
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 1,
+     "label": "coach-1",
+     "leaf": "VCOACH_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "R",
+     "s_mid": 383.801,
+     "s_range": [
+      383.36899999999997,
+      384.233
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 2,
+     "label": "coach-2",
+     "leaf": "VCOACH_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "L",
+     "s_mid": 357.89300000000003,
+     "s_range": [
+      357.461,
+      358.32500000000005
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 2,
+     "label": "coach-2",
+     "leaf": "VCOACH_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "R",
+     "s_mid": 357.89300000000003,
+     "s_range": [
+      357.461,
+      358.32500000000005
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 3,
+     "label": "coach-3",
+     "leaf": "VCOACH_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "L",
+     "s_mid": 331.985,
+     "s_range": [
+      331.553,
+      332.41700000000003
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 3,
+     "label": "coach-3",
+     "leaf": "VCOACH_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "R",
+     "s_mid": 331.985,
+     "s_range": [
+      331.553,
+      332.41700000000003
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 4,
+     "label": "coach-4",
+     "leaf": "VCOACH_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "L",
+     "s_mid": 306.077,
+     "s_range": [
+      305.645,
+      306.509
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 4,
+     "label": "coach-4",
+     "leaf": "VCOACH_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "R",
+     "s_mid": 306.077,
+     "s_range": [
+      305.645,
+      306.509
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 5,
+     "label": "cab-car",
+     "leaf": "VCAB_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "R",
+     "s_mid": 303.073,
+     "s_range": [
+      302.64099999999996,
+      303.505
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999861,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 5,
+     "label": "cab-car",
+     "leaf": "VCAB_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "L",
+     "s_mid": 303.073,
+     "s_range": [
+      302.64099999999996,
+      303.505
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07710000000000128,
+     "step_height": 1.169
+    }
+   ]
+  },
+  {
+   "consist": "via-rail.venture-standard-6-cab-leading",
+   "orientation": -1,
+   "rule": "centred",
+   "s_front": 201.8335,
+   "summary": {
+    "T1L": {
+     "face": "T1L",
+     "extent": [
+      201.83350000000002,
+      353.16650000000004
+     ],
+     "fits": true,
+     "overhang_low": 0.0,
+     "overhang_high": 0.0,
+     "doors_on_platform_side": 5,
+     "doors_at_platform": 5,
+     "doors_partly": 0,
+     "doors_off_platform": 0
+    },
+    "T1R": {
+     "face": "T1R",
+     "extent": [
+      201.83350000000002,
+      353.16650000000004
+     ],
+     "fits": true,
+     "overhang_low": 0.0,
+     "overhang_high": 0.0,
+     "doors_on_platform_side": 5,
+     "doors_at_platform": 5,
+     "doors_partly": 0,
+     "doors_off_platform": 0
+    }
+   },
+   "doors": [
+    {
+     "vehicle": 1,
+     "label": "coach-1",
+     "leaf": "VCOACH_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "R",
+     "s_mid": 248.03250000000003,
+     "s_range": [
+      247.60050000000004,
+      248.46450000000004
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999861,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 1,
+     "label": "coach-1",
+     "leaf": "VCOACH_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "L",
+     "s_mid": 248.03250000000003,
+     "s_range": [
+      247.60050000000004,
+      248.46450000000004
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07710000000000128,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 2,
+     "label": "coach-2",
+     "leaf": "VCOACH_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "R",
+     "s_mid": 273.94050000000004,
+     "s_range": [
+      273.5085,
+      274.37250000000006
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999861,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 2,
+     "label": "coach-2",
+     "leaf": "VCOACH_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "L",
+     "s_mid": 273.94050000000004,
+     "s_range": [
+      273.5085,
+      274.37250000000006
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07710000000000128,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 3,
+     "label": "coach-3",
+     "leaf": "VCOACH_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "R",
+     "s_mid": 299.84850000000006,
+     "s_range": [
+      299.41650000000004,
+      300.2805000000001
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999861,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 3,
+     "label": "coach-3",
+     "leaf": "VCOACH_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "L",
+     "s_mid": 299.84850000000006,
+     "s_range": [
+      299.41650000000004,
+      300.2805000000001
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07710000000000128,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 4,
+     "label": "coach-4",
+     "leaf": "VCOACH_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "R",
+     "s_mid": 325.7565,
+     "s_range": [
+      325.3245,
+      326.18850000000003
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999861,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 4,
+     "label": "coach-4",
+     "leaf": "VCOACH_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "L",
+     "s_mid": 325.7565,
+     "s_range": [
+      325.3245,
+      326.18850000000003
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07710000000000128,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 5,
+     "label": "cab-car",
+     "leaf": "VCAB_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "L",
+     "s_mid": 328.76050000000004,
+     "s_range": [
+      328.3285,
+      329.19250000000005
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 5,
+     "label": "cab-car",
+     "leaf": "VCAB_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "R",
+     "s_mid": 328.76050000000004,
+     "s_range": [
+      328.3285,
+      329.19250000000005
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    }
+   ]
+  },
+  {
+   "consist": "via-rail.venture-standard-6-cab-leading",
+   "orientation": -1,
+   "rule": "lead_end_5m_before_platform_end",
+   "s_front": 278.667,
+   "summary": {
+    "T1L": {
+     "face": "T1L",
+     "extent": [
+      278.66700000000003,
+      430.0
+     ],
+     "fits": true,
+     "overhang_low": 0.0,
+     "overhang_high": 0.0,
+     "doors_on_platform_side": 5,
+     "doors_at_platform": 5,
+     "doors_partly": 0,
+     "doors_off_platform": 0
+    },
+    "T1R": {
+     "face": "T1R",
+     "extent": [
+      278.66700000000003,
+      430.0
+     ],
+     "fits": true,
+     "overhang_low": 0.0,
+     "overhang_high": 0.0,
+     "doors_on_platform_side": 5,
+     "doors_at_platform": 5,
+     "doors_partly": 0,
+     "doors_off_platform": 0
+    }
+   },
+   "doors": [
+    {
+     "vehicle": 1,
+     "label": "coach-1",
+     "leaf": "VCOACH_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "R",
+     "s_mid": 324.86600000000004,
+     "s_range": [
+      324.434,
+      325.29800000000006
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999861,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 1,
+     "label": "coach-1",
+     "leaf": "VCOACH_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "L",
+     "s_mid": 324.86600000000004,
+     "s_range": [
+      324.434,
+      325.29800000000006
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07710000000000128,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 2,
+     "label": "coach-2",
+     "leaf": "VCOACH_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "R",
+     "s_mid": 350.774,
+     "s_range": [
+      350.342,
+      351.206
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999861,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 2,
+     "label": "coach-2",
+     "leaf": "VCOACH_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "L",
+     "s_mid": 350.774,
+     "s_range": [
+      350.342,
+      351.206
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07710000000000128,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 3,
+     "label": "coach-3",
+     "leaf": "VCOACH_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "R",
+     "s_mid": 376.682,
+     "s_range": [
+      376.25,
+      377.11400000000003
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999861,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 3,
+     "label": "coach-3",
+     "leaf": "VCOACH_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "L",
+     "s_mid": 376.682,
+     "s_range": [
+      376.25,
+      377.11400000000003
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07710000000000128,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 4,
+     "label": "coach-4",
+     "leaf": "VCOACH_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "R",
+     "s_mid": 402.59000000000003,
+     "s_range": [
+      402.158,
+      403.02200000000005
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999861,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 4,
+     "label": "coach-4",
+     "leaf": "VCOACH_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "L",
+     "s_mid": 402.59000000000003,
+     "s_range": [
+      402.158,
+      403.02200000000005
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07710000000000128,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 5,
+     "label": "cab-car",
+     "leaf": "VCAB_door_L_1",
+     "vehicle_side": "L",
+     "track_side": "L",
+     "s_mid": 405.59400000000005,
+     "s_range": [
+      405.16200000000003,
+      406.02600000000007
+     ],
+     "face": "T1L",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    },
+    {
+     "vehicle": 5,
+     "label": "cab-car",
+     "leaf": "VCAB_door_R_1",
+     "vehicle_side": "R",
+     "track_side": "R",
+     "s_mid": 405.59400000000005,
+     "s_range": [
+      405.16200000000003,
+      406.02600000000007
+     ],
+     "face": "T1R",
+     "status": "at_platform",
+     "lateral_gap": 0.07709999999999995,
+     "step_height": 1.169
+    }
+   ]
+  }
+ ]
+}

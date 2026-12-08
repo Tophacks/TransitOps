@@ -292,6 +292,22 @@
       "rotation_axis": "Blender Z / glTF Y"
     },
     {
+      "id": "VCAB_door_L_1",
+      "kind": "door_leaf",
+      "variant": "doors",
+      "side": "L",
+      "index": 1,
+      "animation": "translation; see doors.leaves"
+    },
+    {
+      "id": "VCAB_door_R_1",
+      "kind": "door_leaf",
+      "variant": "doors",
+      "side": "R",
+      "index": 1,
+      "animation": "translation; see doors.leaves"
+    },
+    {
       "id": "VCAB_bogie_A_axle1",
       "kind": "wheelset_pivot",
       "rotation_axis": "Blender Y / glTF -Z",
@@ -448,6 +464,153 @@
     "Gangway diaphragm is a simplified bellows block.",
     "Livery colours are visual estimates, not operator paint codes; wordmarks, maple leaf and class lettering omitted."
   ],
-  "generated_utc": "2026-12-06T22:53:06+00:00",
+  "doors": {
+    "contract_version": "1.0.0",
+    "status": "AWAITING VISUAL REVIEW (doors variant); kinematics and timings ESTIMATED/ASSUMED (see spec doors group)",
+    "glb": [
+      "exports/glb/via-rail.siemens-venture-cab-car.doors.lod0.glb",
+      "exports/glb/via-rail.siemens-venture-cab-car.doors.lod1.glb",
+      "exports/glb/via-rail.siemens-venture-cab-car.doors.lod2.glb"
+    ],
+    "passenger_door_sides": [
+      "L",
+      "R"
+    ],
+    "side_convention": "L = +Y Blender / -Z glTF = left when facing the No. 1 (+X) end; R = the other side",
+    "parameter": "open fraction p in [0, 1]: 0 = closed (node at rest_translation), 1 = fully open",
+    "motion": "translation = rest + plug_delta * min(p / f, 1) + (open_delta - plug_delta) * max(0, (p - f) / (1 - f)), f = plug_phase_fraction: the leaf first moves straight out, then slides along +X",
+    "plug_phase_fraction": 0.2,
+    "nominal_open_time_s": 3.0,
+    "nominal_close_time_s": 3.5,
+    "timing_status": "ASSUMED (no published value)",
+    "clear_width": 0.864,
+    "sill_height_above_rail": 1.296,
+    "leaf_height": 2.0,
+    "spec": "specifications/vehicles/via-rail.siemens-venture-cab-car.json#doors",
+    "leaves": [
+      {
+        "node": "VCAB_door_L_1",
+        "side": "L",
+        "index": 1,
+        "socket": "door_left",
+        "x_range": [
+          -11.884,
+          -11.02
+        ],
+        "z_range": [
+          1.3,
+          3.3
+        ],
+        "rest_translation_blender": [
+          -11.452,
+          1.5549,
+          2.3
+        ],
+        "rest_translation_gltf": [
+          -11.452,
+          2.3,
+          -1.5549
+        ],
+        "plug_delta_blender": [
+          0.0,
+          0.05,
+          0.0
+        ],
+        "plug_delta_gltf": [
+          0.0,
+          0.0,
+          -0.05
+        ],
+        "open_delta_blender": [
+          0.864,
+          0.05,
+          0.0
+        ],
+        "open_delta_gltf": [
+          0.864,
+          0.0,
+          -0.05
+        ]
+      },
+      {
+        "node": "VCAB_door_R_1",
+        "side": "R",
+        "index": 1,
+        "socket": "door_right",
+        "x_range": [
+          -11.884,
+          -11.02
+        ],
+        "z_range": [
+          1.3,
+          3.3
+        ],
+        "rest_translation_blender": [
+          -11.452,
+          -1.5549,
+          2.3
+        ],
+        "rest_translation_gltf": [
+          -11.452,
+          2.3,
+          1.5549
+        ],
+        "plug_delta_blender": [
+          0.0,
+          -0.05,
+          0.0
+        ],
+        "plug_delta_gltf": [
+          0.0,
+          0.0,
+          0.05
+        ],
+        "open_delta_blender": [
+          0.864,
+          -0.05,
+          0.0
+        ],
+        "open_delta_gltf": [
+          0.864,
+          0.0,
+          0.05
+        ]
+      }
+    ]
+  },
+  "variants": [
+    {
+      "id": "doors",
+      "status": "AWAITING VISUAL REVIEW",
+      "description": "Same car with passenger door leaves as separate animatable nodes; closed pose matches the approved model except at the leaf edges.",
+      "lods": [
+        {
+          "level": 0,
+          "file": "exports/glb/via-rail.siemens-venture-cab-car.doors.lod0.glb",
+          "triangles": 148088,
+          "bytes": 3320960,
+          "sha256": "e274085b36c8f69d770bb4a76ec449028a56e89cc2b113d94c14bf0266ca61bd",
+          "content_digest": "9d583b03f808b83b88d2d4e0eb488c2d1b1ba606db583eb40dbeaedf5a94b747"
+        },
+        {
+          "level": 1,
+          "file": "exports/glb/via-rail.siemens-venture-cab-car.doors.lod1.glb",
+          "triangles": 53335,
+          "bytes": 1315684,
+          "sha256": "c0f00b5a8473be6325472f8104af2615611064f5d69acfdac5804a2dae085d99",
+          "content_digest": "2b2d1f8924b52f2a317d9da79d6941399c7524d15eed1fdec5748c750519765e"
+        },
+        {
+          "level": 2,
+          "file": "exports/glb/via-rail.siemens-venture-cab-car.doors.lod2.glb",
+          "triangles": 14909,
+          "bytes": 368312,
+          "sha256": "00622be2697c1831e8252e93871335ba8e968dfa648fd8c63f614d5c2119f41b",
+          "content_digest": "1f6d4cc91963e615d0b12ecb8b23ec3f99a427bf471217270cb3d43efa028657"
+        }
+      ]
+    }
+  ],
+  "generated_utc": "2026-12-07T14:41:52+00:00",
   "blender": "5.3.0"
 }

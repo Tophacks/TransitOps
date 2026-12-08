@@ -21,7 +21,9 @@
    "tau_apply": 2.0,
    "tau_release": 4.0,
    "holding_force": 120000.0,
-   "brake_distance": 0.0
+   "brake_distance": 0.0,
+   "payload": 0.0,
+   "davis_a_per_kg": 0.002942
   },
   {
    "label": "coach-1",
@@ -40,7 +42,9 @@
    "tau_apply": 2.0,
    "tau_release": 4.0,
    "holding_force": 50802.0,
-   "brake_distance": 23.8505
+   "brake_distance": 23.8505,
+   "payload": 0.0,
+   "davis_a_per_kg": 0.002942
   },
   {
    "label": "coach-2",
@@ -59,7 +63,9 @@
    "tau_apply": 2.0,
    "tau_release": 4.0,
    "holding_force": 50802.0,
-   "brake_distance": 49.7585
+   "brake_distance": 49.7585,
+   "payload": 0.0,
+   "davis_a_per_kg": 0.002942
   },
   {
    "label": "coach-3",
@@ -78,7 +84,9 @@
    "tau_apply": 2.0,
    "tau_release": 4.0,
    "holding_force": 50802.0,
-   "brake_distance": 75.66650000000001
+   "brake_distance": 75.66650000000001,
+   "payload": 0.0,
+   "davis_a_per_kg": 0.002942
   },
   {
    "label": "coach-4",
@@ -97,7 +105,9 @@
    "tau_apply": 2.0,
    "tau_release": 4.0,
    "holding_force": 50802.0,
-   "brake_distance": 101.5745
+   "brake_distance": 101.5745,
+   "payload": 0.0,
+   "davis_a_per_kg": 0.002942
   },
   {
    "label": "cab-car",
@@ -116,7 +126,9 @@
    "tau_apply": 2.0,
    "tau_release": 4.0,
    "holding_force": 50802.0,
-   "brake_distance": 127.48250000000002
+   "brake_distance": 127.48250000000002,
+   "payload": 0.0,
+   "davis_a_per_kg": 0.002942
   }
  ],
  "units": [

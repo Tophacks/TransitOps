@@ -1,0 +1,9 @@
+{
+  "schema": "railwayassets.diverging-speed-spec/1.0.0",
+  "description": "Diverging-route speed limit used by the exported turnout and throat alignments. No published diverging speed was found in the sources read (UP standard drawings 5008/5015A/5020A give geometry only), so the limit is COMPUTED from the turnout's smallest centre-line radius and an ASSUMED allowable cant deficiency with no superelevation in the turnout: v = sqrt(g * E_u * R_min / G_c). It is an upper bound from lateral acceleration only (switch-point entry, frog and timetable rules are not considered) and is not any operator's authorised speed; consumers should override it with a timetable value where one exists.",
+  "formula": "v = sqrt(g * E_u * R_min / G_c)",
+  "g": {"value": 9.80665, "unit": "m/s^2", "status": "standard"},
+  "cant_deficiency": {"value": 0.076, "unit": "m", "status": "assumed", "sources": [], "note": "3 in, a commonly used allowable unbalance for conventional equipment; not taken from a document read in this repository"},
+  "rail_centre_distance": {"value": 1.5, "unit": "m", "status": "assumed", "sources": [], "note": "distance between rail-head centres for standard gauge, rounded"},
+  "rounding": {"value": "down to 1 km/h", "status": "assumed"}
+}
