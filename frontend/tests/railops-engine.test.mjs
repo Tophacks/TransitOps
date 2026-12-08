@@ -246,3 +246,24 @@ test("[software] doors: open only while stopped at the platform during boarding/
   e4.advanceTo(arr.actArr + 20);
   assert.equal(e4.snapshot().trains.find((x) => x.id === "SET-B").doorsOpen, true, "doors open for alighting at the terminal");
 });
+
+test("[software] door markers: predicted door positions for an inbound train match where its doors stand after it stops", () => {
+  const e = make("union-terminal");
+  e.advanceTo(70 * 60);
+  const before = e.snapshot().trains.find((x) => x.id === "SET-B");
+  assert.equal(before.nextStationId, "union");
+  assert.ok(before.doorStops.length >= 5, "doors on the passenger cars");
+  const arr = () => e.stopRecords.find((r) => r.serviceId === "RO-10" && r.stationId === "union");
+  for (let t = 70 * 60; !arr() && t < 100 * 60; t += 5) e.advanceTo(t);
+  e.advanceTo(arr().actArr + 2);
+  const after = e.snapshot().trains.find((x) => x.id === "SET-B");
+  const st = e.network.stations.get("union"), half = st.platforms[0].lengthM / 2;
+  for (const d of before.doorStops) {
+    const a = after.doorStops.find((x) => x.car === d.car);
+    // the train stops within the engine's tolerance of its mark; every door is displaced by exactly that stopping error
+    const stopErr = after.noseS - e.network.stopMark("union", after.dir, after.lengthM);
+    assert.ok(Math.abs(stopErr) <= 10, `stopped ${stopErr.toFixed(2)} m from the mark`);
+    assert.ok(Math.abs(a.s - d.s - stopErr) < 0.01, `car ${d.car}: predicted ${d.s.toFixed(2)} + stop error ${stopErr.toFixed(2)} vs stood ${a.s.toFixed(2)}`);
+    assert.ok(Math.abs(a.s - st.chainageM) <= half, `car ${d.car} door is on the platform`);
+  }
+});

@@ -12,5 +12,6 @@
 | 8 | Public demo, performance, validation | Not done: deployment untested, no empirical validation |
 
 | 6b | Union Station terminal scene: platform board, dispatcher platform changes with route lock, doors during dwell, driven by the engine | Done (placeholders: UR-06, UR-09, UR-13); same-track back-to-back sets not yet |
+| 6c | Union build-out: six platform tracks, two approach leads, door-position markers, consist orientation kept through turnarounds | Done (placeholder layout); east approach, more tracks and same-track back-to-back sets not yet |
 
 Updated after each milestone. Details: `docs/railops/`.

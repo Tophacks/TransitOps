@@ -14,18 +14,24 @@ import { Track, vehiclePose } from "../../../vendor/railwayassets/track.js";
 const GAUGE = 1.435;
 const X0 = -250, X_END = 1250;              // route extent in the local frame (x east, metres)
 const PLATFORM_X = 125;                     // platforms span +-125 m about the station centre (assumed 250 m)
-const PITCH = 10.4;                         // track spacing (assumed)
-const TRACK_Y: Record<string, number> = { "1": 0, "2": -PITCH, "3": -2 * PITCH };
-const Y_LEAD = -PITCH;                      // single approach lead
+// PLACEHOLDER terminal layout (assumed, not Union's real track plan): six platform tracks in pairs around three island
+// platforms, fed by two approach leads. Odd tracks have their platform to the south, even tracks to the north.
+const PITCH = 10.4;                         // track centres either side of an island platform
+const PAIR_GAP = 4.6;                       // track centres between two pairs (no platform between)
+const PLATFORM_IDS = ["1", "2", "3", "4", "5", "6"];
+const TRACK_Y: Record<string, number> = {};
+PLATFORM_IDS.forEach((p, i) => { TRACK_Y[p] = -(Math.floor(i / 2) * (PITCH + PAIR_GAP) + (i % 2) * PITCH); });
+const ISLANDS = [0, 1, 2].map((k) => (TRACK_Y[String(2 * k + 1)] + TRACK_Y[String(2 * k + 2)]) / 2);
+const LEAD_Y = { north: (TRACK_Y["2"] + TRACK_Y["3"]) / 2, south: (TRACK_Y["4"] + TRACK_Y["5"]) / 2 };
+const leadFor = (p: string) => (Number(p) <= 3 ? LEAD_Y.north : LEAD_Y.south);
+const platformSouth = (p: string) => Number(p) % 2 === 1;
 const R_THROAT = 400, T0 = 175;             // S-curve radius and its start (assumed)
-const THETA = Math.acos(1 - PITCH / (2 * R_THROAT));
-const ARC = R_THROAT * THETA;
+const sCurve = (d: number) => { const th = Math.acos(1 - Math.abs(d) / (2 * R_THROAT)); return { arc: R_THROAT * th, dx: 2 * R_THROAT * Math.sin(th) }; };
 const PLAT_TOP = 1.25;                      // platform height above rail head: ASSUMED level boarding with the upstream door floor (1.296 m)
 // Door position comes from the upstream asset metadata (sockets door_left / door_right: one door per side at the
 // No. 2 end, floor height 1.296 m) and width from the upstream vehicle spec (geometry.side_door_width = 0.864 m,
 // manufacturer verified). Door height and the opening animation are ASSUMED: upstream has no door parts (UR-13).
 const DOOR_W = 0.864, DOOR_H = 1.95, DOOR_OPEN_S = 3.0;
-const PLATFORM_IDS = ["1", "2", "3"];
 
 interface Seg { kind: "straight" | "arc"; s0: number; length: number; k0: number; k1: number; x0: number; y0: number; h0: number }
 
@@ -40,9 +46,9 @@ function buildRoute(platform: string) {
     s += length;
   };
   add("straight", T0 - X0, 0);
-  const shift = Y_LEAD - y0;
-  if (Math.abs(shift) < 1e-9) add("straight", 2 * ARC, 0);
-  else { const k = (shift < 0 ? -1 : 1) / R_THROAT; add("arc", ARC, k); add("arc", ARC, -k); }
+  const shift = leadFor(platform) - y0;
+  const { arc } = sCurve(shift);
+  const k = (shift < 0 ? -1 : 1) / R_THROAT; add("arc", arc, k); add("arc", arc, -k);
   add("straight", X_END - X0 - s, 0);
   return new Track({ name: `Union route ${platform}`, length: s, closed: false, elements: els });
 }
@@ -90,7 +96,7 @@ export default function UnionScene({ engine, onCommand, playing, speed }: UnionS
       controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.49;
       const W3 = (x: number, y: number, h = 0) => new THREE.Vector3(x, h, -y);
       const setView = (v: "overview" | "platforms" | "throat" | "level") => {
-        const V = { overview: [[300, 70, 120], [90, 0, 0]], platforms: [[-80, 7, 42], [30, 2, 8]], throat: [[520, 60, 120], [330, 0, 8]], level: [[-45, 2.6, 4.6], [-5, 2.0, 1.2]] }[v];
+        const V = { overview: [[190, 55, 115], [20, 0, 20]], platforms: [[-85, 11, 30], [30, 1.5, 6]], throat: [[560, 80, 160], [330, 0, 20]], level: [[-45, 2.6, 4.6], [-5, 2.0, 1.2]] }[v];
         camera.position.set(...(V[0] as [number, number, number])); controls.target.set(...(V[1] as [number, number, number]));
       };
       setView("overview");
@@ -121,14 +127,16 @@ export default function UnionScene({ engine, onCommand, playing, speed }: UnionS
         for (let i = 0; i < n; i++) { const p = track.at(c0 + i * 0.61); ties.setMatrixAt(i, mtx.compose(W3(p.x, p.y, -0.3), q.setFromAxisAngle(up, p.heading), one)); }
         ties.receiveShadow = true; scene.add(ties);
       };
-      const sEnd = T0 - X0 + 2 * ARC;
-      addTrack(routes["2"], 0, X_END - X0);
-      addTrack(routes["1"], 0, sEnd); addTrack(routes["3"], 0, sEnd);
-      // island platforms (between tracks 1-2 and 2-3), canopy and labels: PLACEHOLDERS
+      for (const p of PLATFORM_IDS) addTrack(routes[p], 0, T0 - X0 + 2 * sCurve(leadFor(p) - TRACK_Y[p]).arc);
+      for (const ly of [LEAD_Y.north, LEAD_Y.south]) {
+        const x0 = T0 + Math.min(...PLATFORM_IDS.filter((p) => leadFor(p) === ly).map((p) => sCurve(ly - TRACK_Y[p]).dx));
+        addTrack(new Track({ name: "lead", length: X_END - x0, closed: false, elements: [{ kind: "straight", s0: 0, length: X_END - x0, k0: 0, k1: 0, x0, y0: ly, h0: 0 }] }), 0, X_END - x0);
+      }
+      // island platforms (tracks 1-2, 3-4, 5-6), canopy and labels: PLACEHOLDERS
       const platMat = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.9 });
       const edgeMat = new THREE.MeshStandardMaterial({ color: 0xd9c44a, roughness: 0.8 });
       const canopyMat = new THREE.MeshStandardMaterial({ color: 0x66707a, roughness: 0.7, metalness: 0.3 });
-      for (const yc of [-PITCH / 2, -1.5 * PITCH]) {
+      for (const yc of ISLANDS) {
         const w = PITCH - 3.5;                                   // platform edge 1.75 m from each track centre line (assumed; car body half-width 1.63 m)
         const pf = new THREE.Mesh(new THREE.BoxGeometry(2 * PLATFORM_X, PLAT_TOP + 0.82, w), platMat);
         pf.position.copy(W3(0, yc, (PLAT_TOP - 0.82) / 2)); pf.castShadow = true; pf.receiveShadow = true; scene.add(pf);
@@ -137,8 +145,9 @@ export default function UnionScene({ engine, onCommand, playing, speed }: UnionS
         for (const px of [-100, -50, 0, 50, 100]) { const post = new THREE.Mesh(new THREE.BoxGeometry(0.3, 4.3, 0.3), canopyMat); post.position.copy(W3(px, yc, PLAT_TOP + 2.15)); scene.add(post); }
       }
       { // concourse block at the west end (placeholder)
-        const b = new THREE.Mesh(new THREE.BoxGeometry(24, 9, 3 * PITCH + 10), new THREE.MeshStandardMaterial({ color: 0xa9a49a, roughness: 0.95 }));
-        b.position.copy(W3(-PLATFORM_X - 30, -PITCH, 3.7)); b.castShadow = true; b.receiveShadow = true; scene.add(b);
+        const span = TRACK_Y["1"] - TRACK_Y["6"];
+        const b = new THREE.Mesh(new THREE.BoxGeometry(24, 9, span + 14), new THREE.MeshStandardMaterial({ color: 0xa9a49a, roughness: 0.95 }));
+        b.position.copy(W3(-PLATFORM_X - 30, (TRACK_Y["1"] + TRACK_Y["6"]) / 2, 3.7)); b.castShadow = true; b.receiveShadow = true; scene.add(b);
         const buf = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.2, 2), new THREE.MeshStandardMaterial({ color: 0xaa3b2e }));
         for (const p of PLATFORM_IDS) { const b2 = buf.clone(); b2.position.copy(W3(-PLATFORM_X - 17, TRACK_Y[p], 0.5)); scene.add(b2); }
       }
@@ -147,7 +156,22 @@ export default function UnionScene({ engine, onCommand, playing, speed }: UnionS
         const g = cv.getContext("2d")!; g.fillStyle = "#12202b"; g.fillRect(0, 0, 256, 96); g.fillStyle = "#e8f1f7"; g.font = "bold 52px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 128, 50);
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv) })); sp.scale.set(10, 3.75, 1); sp.position.copy(W3(x, y, 8)); scene.add(sp);
       };
-      label("Track 1", -PLATFORM_X + 14, TRACK_Y["1"] + 1.5); label("Track 2", -PLATFORM_X + 14, TRACK_Y["2"]); label("Track 3", -PLATFORM_X + 14, TRACK_Y["3"] - 1.5);
+      for (const p of PLATFORM_IDS) label(`Track ${p}`, -PLATFORM_X + (platformSouth(p) ? 12 : 34), TRACK_Y[p]);
+      // Door-position markers: floor tiles at the platform edge where each passenger door will stop (from the engine's
+      // door chainages, which use the upstream door sockets). A pool of tiles is reused every frame.
+      const markerTex = new Map<string, import("three").Texture>();
+      const markerTexFor = (t: string) => {
+        let tx = markerTex.get(t); if (tx) return tx;
+        const cv = document.createElement("canvas"); cv.width = 128; cv.height = 64;
+        const g = cv.getContext("2d")!; g.fillStyle = "#f2c230"; g.fillRect(0, 0, 128, 64); g.fillStyle = "#151515"; g.font = "bold 40px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(t, 64, 34);
+        tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; markerTex.set(t, tx); return tx;
+      };
+      const markers: Mesh[] = [];
+      const markerGeo = new THREE.PlaneGeometry(1.2, 0.6); markerGeo.rotateX(-Math.PI / 2);
+      const markerAt = (i: number) => {
+        while (markers.length <= i) { const m = new THREE.Mesh(markerGeo, new THREE.MeshBasicMaterial({ map: markerTexFor("?") })); m.visible = false; scene.add(m); markers.push(m); }
+        return markers[i];
+      };
 
       // ---- rolling stock prototypes (pinned GLBs) with the upstream livery roles
       const loader = new GLTFLoader();
@@ -276,8 +300,24 @@ export default function UnionScene({ engine, onCommand, playing, speed }: UnionS
               const t2 = snap.trains.find((t) => t.id === p.trainId);
               occ[p.id] = t2 && t2.dir < 0 && t2.nextStationId === "union" ? `${nm} (inbound)` : nm;
             }
+            let mi = 0;
             for (const tr of snap.trains) {
               const x = tr.noseS - centreS, xt = tr.tailS - centreS;
+              { // door-position markers for a train standing at, or routed into, a Union platform (within 3 km)
+                const held = ublk?.platforms.find((p) => p.trainId === tr.id)?.id;
+                const inbound = tr.dir < 0 && tr.nextStationId === "union";
+                const mp = held ?? (inbound ? tr.platformNext : null);
+                if (mp && TRACK_Y[mp] !== undefined && (held || x < 3000)) {
+                  const yEdge = TRACK_Y[mp] + (platformSouth(mp) ? -1 : 1) * 2.4;
+                  for (const d of tr.doorStops) {
+                    const dx = d.s - centreS;
+                    if (Math.abs(dx) > PLATFORM_X) continue;
+                    const m = markerAt(mi++);
+                    (m.material as import("three").MeshBasicMaterial).map = markerTexFor(`Car ${d.car}`);
+                    m.position.copy(W3(dx, yEdge, PLAT_TOP + 0.015)); m.visible = true;
+                  }
+                }
+              }
               const inView = Math.min(x, xt) < X_END - 100 && Math.max(x, xt) > X0 + 40;
               if (!inView) {
                 const c = consists.get(tr.id); if (c) c.group.visible = false;
@@ -295,11 +335,14 @@ export default function UnionScene({ engine, onCommand, playing, speed }: UnionS
               if (tr.dir < 0 && tr.nextStationId === "union" && !tr.platformLocked) c.platform = hold ?? tr.platformNext ?? c.platform;
               else if (hold) c.platform = hold;
               else if (tr.dir < 0 && tr.nextStationId === "union" && tr.platformNext && c.prevNose === null) c.platform = tr.platformNext;
-              const track = routes[c.platform] ?? routes["2"];
-              const flip = tr.dir < 0;
-              const chNose = x - X0;
+              const track = routes[c.platform] ?? routes["1"];
+              // The consist keeps its physical order through a turnaround: after an odd number of runs the cab car leads,
+              // so the locomotive is at the tail and faces backwards relative to travel.
+              const face = tr.locoLeading ? tr.dir : -tr.dir;             // +1: locomotive faces increasing chainage
+              const flip = face < 0;
+              const chFront = (tr.locoLeading ? x : xt) - X0;
               for (const { v, obj, tc, bogies } of c.veh) {
-                const p = vehiclePose(track, flip ? chNose - v.centre : chNose + v.centre, tc);
+                const p = vehiclePose(track, chFront + face * v.centre, tc);
                 const rev = v.reversed !== flip;
                 obj.position.copy(W3(p.x, p.y));
                 obj.rotation.y = p.yaw + (flip ? Math.PI : 0) + (v.reversed ? Math.PI : 0);
@@ -308,14 +351,14 @@ export default function UnionScene({ engine, onCommand, playing, speed }: UnionS
               }
               // wheels turn with the distance actually travelled between frames
               if (c.prevNose !== null) {
-                const ds = (tr.noseS - c.prevNose) * tr.dir;
-                if (Math.abs(ds) < 60) for (const w of c.wheels) w.node.rotateZ(-(w.rev !== flip ? -1 : 1) * ds / w.r);
+                const ds = (tr.noseS - c.prevNose) * face;                // distance moved in the locomotive's facing direction
+                if (Math.abs(ds) < 60) for (const w of c.wheels) w.node.rotateZ(-(w.rev ? -1 : 1) * ds / w.r);
               }
               c.prevNose = tr.noseS;
               // doors: the engine says when they are open (stopped at the mark, boarding/alighting); they open on the platform side only
               const target = tr.doorsOpen ? 1 : 0;
               c.door += Math.sign(target - c.door) * Math.min(Math.abs(target - c.door), dt / DOOR_OPEN_S);
-              const wantNorth = c.platform !== "1";
+              const wantNorth = !platformSouth(c.platform);
               for (const d of c.doors) {
                 const a = d.veh.rotation.y, northOfPlusZ = -Math.cos(a) > 0;
                 const onPlatformSide = (d.z > 0) === (wantNorth === northOfPlusZ);
@@ -329,6 +372,7 @@ export default function UnionScene({ engine, onCommand, playing, speed }: UnionS
               }
               rowsOut.push({ id: tr.id, label: tr.label, state: tr.state, kmh: Math.round(tr.speedMps * 3.6), platform: c.platform, locked: tr.platformLocked || Boolean(hold) || tr.dir > 0, doors: c.door > 0.5, inbound: tr.dir < 0 && tr.nextStationId === "union", onboard: tr.onboard, distM: tr.dir < 0 && tr.nextStationId === "union" ? Math.max(0, x - tr.dir * tr.lengthM / 2) : null });
             }
+            for (let i = mi; i < markers.length; i++) markers[i].visible = false;
             if (now - lastUi > 200) {
               lastUi = now;
               const json = JSON.stringify([rowsOut, occ]);

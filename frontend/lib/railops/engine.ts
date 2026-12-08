@@ -83,6 +83,8 @@ export interface TrainSnapshot {
   platformLocked: boolean;
   /** Which end leads: the consist reverses at each terminal turnaround, so after an odd number of runs the cab car leads (push-pull). */
   locoLeading: boolean;
+  /** Where each passenger door stands (chainage) when the train is stopped at its current or next platform; car = vehicle index. */
+  doorStops: { car: number; s: number }[];
   /** Passenger doors open: stopped at the platform mark with boarding/alighting in progress (ASSUMED open/close lead times). */
   doorsOpen: boolean;
   delayS: number | null; priority: number; holdReason: string | null; manualHold: boolean;
@@ -357,15 +359,27 @@ export class RailOpsEngine {
   }
 
   /** Chainage of a vehicle's passenger door while the train stands where it is (upstream door socket, consist orientation). */
-  doorChainage(tr: Train, vehicleIndex: number): number {
+  doorChainage(tr: Train, vehicleIndex: number, noseAt: number = this.noseS(tr)): number {
     const v = tr.physics.vehicles[vehicleIndex];
     const locoLeading = tr.runIdx % 2 === 0;
     const face = locoLeading ? tr.dir : -tr.dir;              // +1: locomotive faces increasing chainage
-    const front = locoLeading ? this.noseS(tr) : this.tailS(tr);
+    const front = locoLeading ? noseAt : noseAt - tr.dir * tr.physics.lengthM;
     const centre = front + face * v.centreM;                   // centreM is negative, measured from the locomotive's front
     const sock = (this.bundle.metadata[v.spec]?.sockets as { id: string; position: number[] }[] | undefined)?.find((k) => k.id === "door_left");
     const doorX = sock ? sock.position[0] : 0;
     return centre + face * (v.reversed ? -1 : 1) * doorX;
+  }
+
+  private doorStops(tr: Train): { car: number; s: number }[] {
+    const standing = this.isStopped(tr) && (tr.state === "boarding" || tr.state === "dwelling" || tr.state === "arrived" || tr.state === "waiting");
+    const ns = this.nextStop(tr);
+    const nose = standing || !ns ? this.noseS(tr) : this.network.stopMark(ns.stationId, tr.dir, tr.physics.lengthM);
+    const out: { car: number; s: number }[] = [];
+    tr.physics.vehicles.forEach((v, i) => {
+      const hasDoor = (this.bundle.metadata[v.spec]?.sockets as { id: string }[] | undefined)?.some((k) => k.id === "door_left");
+      if (hasDoor) out.push({ car: i, s: this.doorChainage(tr, i, nose) });
+    });
+    return out;
   }
 
   private dispatchServices(tr: Train, stationId: string) {
@@ -721,7 +735,7 @@ export class RailOpsEngine {
         noseS: nose, tailS: tail, speedMps: tr.physics.velocityMps, accelMps2: tr.physics.accelerationMps2,
         lat: pos.lat, lon: pos.lon, bearing: heading,
         stopIdx: tr.stopIdx, nextStationId: ns?.stationId ?? null, atStationId: here, platformId: lastRec?.platformId ?? null,
-        platformNext: this.platformNextFor(tr, ns?.stationId ?? null), platformLocked: ns ? this.platformLocked(tr, ns.stationId) : false, locoLeading: tr.runIdx % 2 === 0, doorsOpen: this.doorsOpen(tr),
+        platformNext: this.platformNextFor(tr, ns?.stationId ?? null), platformLocked: ns ? this.platformLocked(tr, ns.stationId) : false, locoLeading: tr.runIdx % 2 === 0, doorStops: this.doorStops(tr), doorsOpen: this.doorsOpen(tr),
         delayS: delay, priority: tr.priority, holdReason: tr.waitReason, manualHold: tr.manualHold,
         onboard: onboardTotal(tr.onboard), seats: this.pax.seatsPerCar * this.pax.passengerCars,
         vEnvelopeMps: tr.lastDrive?.vEnvelope ?? null, binding: tr.lastDrive?.binding ?? null,

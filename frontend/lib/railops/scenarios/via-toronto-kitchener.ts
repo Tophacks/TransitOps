@@ -87,7 +87,7 @@ export function buildNetwork(): NetworkDef {
     };
   };
   const stations: StationDef[] = [
-    mk("union", "Toronto Union", "TOR", unionC, true, 3, 300, 0),
+    mk("union", "Toronto Union", "TOR", unionC, true, 6, 300, 0),     // 6 platform tracks (assumed; the real station has more)
     mk("guelph", "Guelph Central", "GUE", guelphC, false, 2, 60, 70),
     mk("kitchener", "Kitchener", "KIT", kitC, true, 2, 0, 280),
   ];
