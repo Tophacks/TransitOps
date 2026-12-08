@@ -11,7 +11,7 @@
     "channel": "corridor",
     "branch_note": "unmerged upstream feature branch claude/corridor-ottawa; re-pin to the main channel once merged"
   },
-  "synced_at": "2026-12-08T17:00:50.087Z",
+  "synced_at": "2026-12-08T21:13:56.008Z",
   "files": [
     {
       "src": "LICENSE",
@@ -96,6 +96,27 @@
       "role": "corridor.station-metadata",
       "sha256": "0d90d7a49b0120022e51ed69ba3b280661968cd380f850d4b97c95a965d5871e",
       "bytes": 6953
+    },
+    {
+      "src": "exports/glb/via-rail.ottawa-station-generic-rev2.lod1.glb",
+      "dest": "frontend/public/railwayassets/glb/stations/via-rail.ottawa-station-generic-rev2.lod1.glb",
+      "role": "corridor.station-glb",
+      "sha256": "cfffc067196c4b962662d0db4336f2525c0c8a14fe18fc88eff32941fe8f25e3",
+      "bytes": 241324
+    },
+    {
+      "src": "exports/glb/stations/via-rail.smiths-falls-station-generic.lod1.glb",
+      "dest": "frontend/public/railwayassets/glb/stations/via-rail.smiths-falls-station-generic.lod1.glb",
+      "role": "corridor.station-glb",
+      "sha256": "629ee19f5b0018a66b43f3ff4813820933bbe26155a3f5558382db07c42c569c",
+      "bytes": 123136
+    },
+    {
+      "src": "exports/glb/stations/via-rail.fallowfield-station-generic.lod1.glb",
+      "dest": "frontend/public/railwayassets/glb/stations/via-rail.fallowfield-station-generic.lod1.glb",
+      "role": "corridor.station-glb",
+      "sha256": "2aa1f791cd92d59d89d52c0383a6c7adc7eb7f7d103e73aa0ee3da333c3b647c",
+      "bytes": 237664
     }
   ],
   "not_imported": []

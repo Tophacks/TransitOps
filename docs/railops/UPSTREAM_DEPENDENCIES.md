@@ -40,7 +40,7 @@ node tools/railwayassets/sync.mjs sync     --source <clone> [--commit <sha>]   #
 | | |
 |---|---|
 | Pinned commit | `5ac95d6433901009cf3969f1b9075e1f150f9eb8` (2026-12-08) on the **unmerged** upstream branch `claude/corridor-ottawa` |
-| Allow-list | `tools/railwayassets/imports.corridor.json` (12 files) |
+| Allow-list | `tools/railwayassets/imports.corridor.json` (15 files: data, docs, station metadata and the three station LOD1 GLBs) |
 | Lock file | `frontend/vendor/railwayassets/corridor/upstream.lock.json` |
 | Contents | Brockville – Smiths Falls – Ottawa geometry (NRWN-fitted, estimated), VIA GTFS timetables for 9, 12 and 13 Dec 2026, timetable-fitted section speeds, Ottawa/Smiths Falls/Fallowfield station metadata, the upstream corridor data and integration notes |
 | Why separate | The branch split from the integration branch before `d63dfc4`; pinning it on the main channel would drop the train position system. The two channels import disjoint files. |
@@ -55,6 +55,7 @@ The corridor channel's compatibility test is `frontend/tests/railops-corridor.te
 ## Upgrade log
 | date | from → to | verdict | what changed for TransitOps |
 |---|---|---|---|
+| 2026-12-08 | corridor channel: `5ac95d6` (same commit), +3 files | COMPATIBLE | Station LOD1 GLBs (Smiths Falls, Fallowfield, Ottawa rev2) imported for the Corridor 3D view. |
 | 2026-12-08 | corridor channel: (none) → `5ac95d6` | COMPATIBLE (contract checks and corridor tests PASS) | New Brockville – Ottawa scenarios (three VIA timetable days). UR-03 addressed for this corridor only. |
 | 2026-12-08 | `80bbbd8` → `d63dfc4` | COMPATIBLE (compat tests PASS; 7 vendored files changed additively: physics_l1.js options, lab data +2 optional keys, Venture specs/metadata `doors`, manifest) | +16 files imported. UR-13 resolved and integrated (doors). UR-01/02/04/06/09/10 addressed upstream and vendored; wiring tracked in ROADMAP 6d–6f. |
 

@@ -116,7 +116,7 @@ export default function UnionScene({ engine, onCommand, playing, speed }: UnionS
         const sweep = (section: [number, number][], mat: Material) => {
           const pos: number[] = [], idx: number[] = [], m = section.length;
           for (const c of chs) { const p = track.at(c), nx = -Math.sin(p.heading), ny = Math.cos(p.heading); for (const [l, h] of section) pos.push(p.x + nx * l, h, -(p.y + ny * l)); }
-          for (let i = 0; i < chs.length - 1; i++) for (let j = 0; j < m - 1; j++) { const a = i * m + j, b = a + 1, c = a + m, d = c + 1; idx.push(a, c, b, b, c, d); }
+          for (let i = 0; i < chs.length - 1; i++) for (let j = 0; j < m - 1; j++) { const a = i * m + j, b = a + 1, c = a + m, d = c + 1; idx.push(a, b, c, b, d, c); }
           const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
           const mesh = new THREE.Mesh(g, mat); mesh.receiveShadow = true; return mesh;
         };

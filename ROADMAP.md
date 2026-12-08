@@ -14,7 +14,8 @@
 | 6b | Union Station terminal scene: platform board, dispatcher platform changes with route lock, doors during dwell, driven by the engine | Done (placeholders: UR-06, UR-09, UR-13); same-track back-to-back sets not yet |
 | 6c-u | RailwayAssets upgrade `80bbbd8` → `d63dfc4` (evaluated COMPATIBLE); doors from the upstream doors variant + doors contract; engine door chainages cross-checked against upstream train_position | Done (UR-13 retired) |
 | 7 | Brockville – Smiths Falls – Ottawa: RailwayAssets corridor data (separate pin, unmerged branch) as RailOps scenarios for three VIA timetable days; scheduled entry/exit of trains at the model boundaries | Done (map, chart, dispatch; no 3D corridor or Ottawa station scene yet) |
-| 7b | Ottawa terminal and corridor station scenes from the upstream station models (GLBs not imported yet) | Next |
+| 7b | Corridor 3D: whole Brockville – Ottawa line loaded at once, every train always drawn (vehicle LOD + labels), upstream station models (Smiths Falls, Fallowfield, Ottawa), camera modes (whole line, follow, cab, trackside, station jumps), illustrative trees/fields, winter/summer, sun from the sim clock | Done |
+| 7b-2 | Corridor 3D next: doors and platform-side logic, signals, real turnout paths between tracks (upstream edge graph), Brockville station model (upstream) | Next |
 | 7c | Toronto – Brockville (Kingston Sub) once upstream has it; join to the Kitchener line at Union | Blocked upstream |
 | 6d | Union scene on the upstream terminal layout (N = 6), platform asset, throat routes and No. 8 turnouts (diverging speed ASSUMED upstream; TransitOps may override) | Next (UR-06, UR-09 available upstream) |
 | 6e | Adapter: cab-leading lab data for push-pull return runs, gradient as a function of chainage | Planned (UR-01, UR-02 available upstream) |

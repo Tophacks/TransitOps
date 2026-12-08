@@ -12,11 +12,12 @@ import { ALL_SCENARIO_IDS, type AnyScenarioId } from "../../lib/railops/scenario
 
 // maplibre-gl and three.js touch the DOM/WebGL: load client-side only.
 const RailMap = dynamic(() => import("../components/railops/RailMap"), { ssr: false, loading: () => <div className="roMapWrap roLoading">Loading map…</div> });
+const CorridorScene = dynamic(() => import("../components/railops/CorridorScene"), { ssr: false, loading: () => <div className="roLoading">Loading the corridor…</div> });
 const UnionScene = dynamic(() => import("../components/railops/UnionScene"), { ssr: false, loading: () => <div className="roLoading">Loading Union Station…</div> });
 const Inspector3D = dynamic(() => import("../components/railops/Inspector3D"), { ssr: false, loading: () => <div className="roLoading">Loading 3D inspector…</div> });
 
 type SideTab = "train" | "dispatch" | "metrics";
-type BottomTab = "chart" | "schedule" | "events" | "union" | "inspector" | "upstream";
+type BottomTab = "chart" | "schedule" | "events" | "union" | "corridor" | "inspector" | "upstream";
 
 export default function RailOpsPage() {
   const ro = useRailOps("two-train-meet");
@@ -39,7 +40,8 @@ export default function RailOpsPage() {
   const train = useMemo(() => snap?.trains.find((t) => t.id === trainId) ?? null, [snap, trainId]);
   const via = OPERATORS[0];
   const hasUnion = Boolean(engine?.network.stations.has("union"));
-  useEffect(() => { if (!hasUnion && bottom === "union") setBottom("chart"); }, [hasUnion, bottom]);
+  const isCorridor = Boolean(engine?.scenario.id.startsWith("corridor-"));
+  useEffect(() => { if ((!hasUnion && bottom === "union") || (!isCorridor && bottom === "corridor")) setBottom("chart"); }, [hasUnion, isCorridor, bottom]);
 
   return (
     <main className="shell railops">
@@ -85,8 +87,8 @@ export default function RailOpsPage() {
 
       <section className="roBottom">
         <div className="roTabs" role="tablist" aria-label="Detail views">
-          {(["chart", "schedule", "events", "union", "inspector", "upstream"] as BottomTab[]).filter((k) => k !== "union" || hasUnion).map((k) => (
-            <button key={k} role="tab" aria-selected={bottom === k} onClick={() => setBottom(k)}>{{ chart: "Time–distance", schedule: "Schedule board", events: "Event log", union: "Union Station", inspector: "3D inspector", upstream: "Upstream & assumptions" }[k]}</button>
+          {(["chart", "schedule", "events", "union", "corridor", "inspector", "upstream"] as BottomTab[]).filter((k) => (k !== "union" || hasUnion) && (k !== "corridor" || isCorridor)).map((k) => (
+            <button key={k} role="tab" aria-selected={bottom === k} onClick={() => setBottom(k)}>{{ chart: "Time–distance", schedule: "Schedule board", events: "Event log", union: "Union Station", corridor: "Corridor 3D", inspector: "3D inspector", upstream: "Upstream & assumptions" }[k]}</button>
           ))}
           {bottom === "schedule" && selStation && <button type="button" className="linkBtn" onClick={() => setSelStation(null)}>Showing {engine?.network.stations.get(selStation)?.name} · show all</button>}
         </div>
@@ -94,6 +96,7 @@ export default function RailOpsPage() {
           {bottom === "chart" && (<><TimeDistance engine={engine} tick={tick} /><p className="roMuted small">Dashed: timetable. Solid: actual. Horizontal bands: stations; shaded band: active speed restriction.</p></>)}
           {bottom === "schedule" && <ScheduleBoard engine={engine} snap={snap} station={selStation} tick={tick} />}
           {bottom === "events" && <EventLog engine={engine} tick={tick} />}
+          {bottom === "corridor" && <CorridorScene engine={engine} playing={ro.playing} speed={ro.speed} />}
           {bottom === "union" && <UnionScene engine={engine} onCommand={ro.command} playing={ro.playing} speed={ro.speed} />}
           {bottom === "inspector" && <Inspector3D speedMps={train?.speedMps ?? 0} label={train?.label ?? null} />}
           {bottom === "upstream" && <UpstreamPanel engine={engine} />}
