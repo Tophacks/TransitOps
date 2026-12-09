@@ -12,6 +12,7 @@
 // TransitOps owns everything else here: the mapping to RailOps blocks and stations, platform choice, demand and
 // seats (ASSUMED), and dispatching. Nothing here represents actual VIA operations; the timetable is VIA's published
 // plan, simulated with assumed infrastructure details.
+import { buildCorridorPaths, type Geo } from "../corridorPaths.ts";
 import type { Assumed, BlockDef, NetworkDef, Scenario, ServiceDef, SpeedZone, StationDef, StopTime, TrainsetDef, WaypointDef } from "../core/types.ts";
 import { Polyline } from "../core/geo.ts";
 import { ASSUMPTIONS as BASE_ASSUMPTIONS } from "./via-toronto-kitchener.ts";
@@ -21,7 +22,7 @@ export const R_EARTH = 6371008.8;
 
 export interface CorridorCp {
   name: string; kind: string; s0: number; length: number; tracks: number; status?: string;
-  platforms?: { id: string; serves: number[] }[]; building_chainage?: number; yard_tracks?: number[];
+  platforms?: { id: string; serves: number[]; u0?: number; u1?: number }[]; building_chainage?: number; yard_tracks?: number[];
 }
 export interface CorridorGeometry {
   schema: string; origin_lonlat: [number, number]; length_m: number; order: string[];
@@ -98,6 +99,7 @@ export function buildCorridorNetwork(data: CorridorData): { network: NetworkDef;
     return line.chainage[lo] + f * (line.chainage[lo + 1] - line.chainage[lo]);
   };
   const L = line.length;
+  const paths = buildCorridorPaths(g as unknown as Geo, toLocal);
 
   // Blocks. Two-track control points (stations, passing sidings) become station/loop blocks; the single line between
   // them is split at the upstream block-signal control points, and all its blocks share one section id, so only one
@@ -109,8 +111,12 @@ export function buildCorridorNetwork(data: CorridorData): { network: NetworkDef;
   for (let p = 0; p < passing.length; p++) {
     const c = passing[p];
     const st = STATIONS[c.id];
-    const a = p === 0 ? 0 : toLocal(c.s0);
-    const b = p === passing.length - 1 ? L : toLocal(c.s0 + c.length);
+    // The two-track block runs between the clearance points (where the tracks are far enough apart for two trains
+    // side by side), not the switches: a train held at its end is clear of a train passing on the other track.
+    // The switches and the throat belong to the single line on each side (TransitOps signalling, ASSUMED).
+    const span = paths.clearanceSpan(c.id);
+    const a = p === 0 ? 0 : toLocal(span ? span[0] : c.s0);
+    const b = p === passing.length - 1 ? L : toLocal(span ? span[1] : c.s0 + c.length);
     if (a > cursor + 1e-6) {
       // single line from cursor to a, split at block signals
       const prev = passing[p - 1];
@@ -129,8 +135,12 @@ export function buildCorridorNetwork(data: CorridorData): { network: NetworkDef;
 
   const stations: StationDef[] = passing.filter((c) => STATIONS[c.id]).map((c) => {
     const st = STATIONS[c.id];
-    // Platform centre: Ottawa's platforms are centred on the building (upstream building_chainage); elsewhere the cp middle.
-    const centreUp = c.building_chainage ?? c.s0 + c.length / 2;
+    // Stopping point: the middle of the upstream platforms (u0..u1 along the control point); without platform
+    // extents, the building (Ottawa's building_chainage) or the cp middle.
+    const ext = (c.platforms ?? []).filter((q) => q.u0 !== undefined && q.u1 !== undefined);
+    const centreUp = ext.length
+      ? c.s0 + (Math.min(...ext.map((q) => q.u0!)) + Math.max(...ext.map((q) => q.u1!))) / 2
+      : c.building_chainage ?? c.s0 + c.length / 2;
     const centre = toLocal(centreUp);
     const p = line.at(centre);
     const nPlat = platformTracks(c);

@@ -15,4 +15,4 @@
 - Union has six platform tracks (the real station has more) and only a west approach; there is no through running to the east, and the two leads are not connected by crossovers.
 - Timetables are hidden from the page for now (the user dispatches); the VIA timetable days and Toronto – Kitchener (with the Union Station scene) remain in the code and tests and open with `?scenario=`.
 - No shadows in the 3D map view (drawn in the map's own GL context); labels in the map need the basemap font server.
-- 3D in the map (Brockville – Ottawa): no doors, signals or level crossings are drawn; trains change tracks at stations and sidings on an approximate ramp, not along the turnouts; Brockville has placeholder platforms (no upstream model); trains leave the view when the engine retires them after their last stop.
+- 3D in the map (Brockville – Ottawa): no doors, signals or level crossings are drawn; bogies follow the turnouts but car bodies do not swing on their bogies; Brockville has placeholder platforms (no upstream model); trains leave the view when the engine retires them after their last stop.

@@ -2,8 +2,8 @@
 // and by the cab view. Built once; train positions come from the RailOps engine snapshot on every frame.
 //   - Track: every upstream corridor edge (stations, crossovers, single line), RailwayAssets corridor geometry.json.
 //   - Stations: upstream station models placed with the upstream convention (corridor_demo/app.js).
-//   - Which track a train uses at a two-track place is TransitOps's reading of the engine's platform choice, and its
-//     sideways path between tracks is approximate (a smooth ramp, not the turnout geometry).
+//   - Which track a train uses at a two-track place is TransitOps's reading of the engine's platform choice; the train
+//     follows that track's path through the upstream edges, crossovers included (lib/railops/corridorPaths.ts).
 //   - Trees and the cab view's ground are ILLUSTRATIVE scenery generated from a fixed seed, not surveyed land cover.
 // Coordinates: x east (m, the corridor's local frame), z = -Y where Y is the local north coordinate warped so that the
 // world lines up with Web Mercator about the corridor origin (the map's 2D layers use the same lat/lon), y up.
@@ -11,6 +11,7 @@ import type { Group, LOD, Mesh, Object3D, PerspectiveCamera, Scene, Vector3 } fr
 import type { EngineSnapshot } from "../../../lib/railops/engine.ts";
 import { getUpstreamBundle, glbUrl } from "../../../lib/railops/upstream/browserBundle.ts";
 import { getCorridorData } from "../../../lib/railops/upstream/corridorBundle.ts";
+import { buildCorridorPaths, CP_STATION, type Geo } from "../../../lib/railops/corridorPaths.ts";
 import { buildCorridorNetwork, R_EARTH, toLatLon, type CorridorCp, type CorridorGeometry } from "../../../lib/railops/scenarios/via-brockville-ottawa.ts";
 
 type T3 = typeof import("three");
@@ -21,7 +22,6 @@ interface Edge { kind: string; cp?: string; length: number; pts: number[] }
 
 const GAUGE = 1.435;
 const TILE = 4000;
-export const CP_STATION: Record<string, string> = { BRK: "brockville", SF: "smiths-falls", FF: "fallowfield", OTT: "ottawa" };
 const STATION_GLB: Record<string, string> = {
   SF: "/railwayassets/glb/stations/via-rail.smiths-falls-station-generic.lod1.glb",
   FF: "/railwayassets/glb/stations/via-rail.fallowfield-station-generic.lod1.glb",
@@ -72,66 +72,9 @@ export async function buildCorridorWorld(THREE: T3, onStatus: (s: string) => voi
     const tx = (MX[i + 1] - MX[i]) / L, ty = (MY[i + 1] - MY[i]) / L, f = s - CUM[i];
     return { x: MX[i] + tx * f, y: MY[i] + ty * f, tx, ty };
   };
-  const STEP = 20, nU = Math.ceil(geo.length_m / STEP) + 1;
-  const LOC = new Float64Array(nU);
-  for (let i = 0; i < nU; i++) LOC[i] = toLocal(Math.min(i * STEP, geo.length_m));
-  const toUp = (sLoc: number) => {
-    let lo = 0, hi = nU - 2; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (LOC[m] <= sLoc) lo = m; else hi = m - 1; }
-    const d = LOC[lo + 1] - LOC[lo]; return (lo + (d > 1e-9 ? (sLoc - LOC[lo]) / d : 0)) * STEP;
-  };
-
-  // ---------- lateral profile of each track at each two-track place, from the upstream track edges
-  interface Profile { s: number[]; lat: number[] }
-  const profiles = new Map<string, { s0: number; s1: number; tracks: Map<number, Profile>; served: number[] }>();
-  for (const key of geo.order) {
-    const cp = geo.cps[key]; if (cp.tracks < 2) continue;
-    const i0 = segAt(cp.s0 - 200), i1 = Math.min(nM - 2, segAt(cp.s0 + cp.length + 200));
-    const tracks = new Map<number, Profile>();
-    let lo = Infinity, hi = -Infinity;
-    for (let k = 1; k <= cp.tracks; k++) {
-      const samples: [number, number][] = [];
-      for (const [name, e] of Object.entries(geo.edges)) {
-        if (e.kind !== "track" || !name.startsWith(`${key}.T${k}.`)) continue;
-        for (let p = 0; p < e.pts.length; p += 2) {
-          const px = e.pts[p], py = e.pts[p + 1];
-          let best = Infinity, bs = 0, bl = 0;
-          for (let i = i0; i <= i1; i++) {
-            const L = CUM[i + 1] - CUM[i] || 1, tx = (MX[i + 1] - MX[i]) / L, ty = (MY[i + 1] - MY[i]) / L;
-            const f = Math.min(Math.max((px - MX[i]) * tx + (py - MY[i]) * ty, 0), L);
-            const qx = MX[i] + tx * f, qy = MY[i] + ty * f, d = Math.hypot(px - qx, py - qy);
-            if (d < best) { best = d; bs = CUM[i] + f; bl = tx * (py - MY[i]) - ty * (px - MX[i]); }
-          }
-          samples.push([bs, bl]);
-        }
-      }
-      if (!samples.length) continue;
-      samples.sort((a, b) => a[0] - b[0]);
-      const s: number[] = [], lat: number[] = [];
-      for (const [a, b] of samples) { if (s.length && a - s[s.length - 1] < 0.5) continue; s.push(a); lat.push(b); }
-      const end = cp.s0 + cp.length;
-      if (Math.abs(lat[0]) > 0.3 && s[0] - cp.s0 > 5) { s.unshift(Math.max(cp.s0, s[0] - 20 * Math.abs(lat[0]))); lat.unshift(0); }
-      const n = s.length - 1;
-      if (Math.abs(lat[n]) > 0.3 && end - s[n] > 5) { s.push(Math.min(end, s[n] + 20 * Math.abs(lat[n]))); lat.push(0); }
-      tracks.set(k, { s, lat }); lo = Math.min(lo, s[0]); hi = Math.max(hi, s[s.length - 1]);
-    }
-    const served = [...new Set((cp.platforms ?? []).flatMap((p) => p.serves))].sort((a, b) => a - b);
-    profiles.set(key, { s0: lo, s1: hi, tracks, served: served.length ? served : Array.from({ length: cp.tracks }, (_, i) => i + 1) });
-  }
-  const latOf = (p: Profile, s: number) => {
-    if (s <= p.s[0]) return p.lat[0];
-    const n = p.s.length - 1; if (s >= p.s[n]) return p.lat[n];
-    let lo = 0, hi = n - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (p.s[m] <= s) lo = m; else hi = m - 1; }
-    const f = (s - p.s[lo]) / (p.s[lo + 1] - p.s[lo]); return p.lat[lo] + f * (p.lat[lo + 1] - p.lat[lo]);
-  };
-  const posAt = (sUp: number, onTrack?: Map<string, number>) => {
-    const m = mainAt(sUp);
-    if (onTrack) for (const [key, k] of onTrack) {
-      const pr = profiles.get(key); if (!pr || sUp < pr.s0 || sUp > pr.s1) continue;
-      const tp = pr.tracks.get(k); if (!tp) continue;
-      const l = latOf(tp, sUp); return { x: m.x - m.ty * l, y: m.y + m.tx * l };
-    }
-    return { x: m.x, y: m.y };
-  };
+  // RailOps chainage -> upstream chainage, and per-track paths through the upstream edges (wheels stay on the rails)
+  const paths = buildCorridorPaths(geo as unknown as Geo, toLocal);
+  const { toUp, posAt } = paths;
 
   // ---------- scene, light (the map supplies the ground; the cab view adds sky, fog and fields)
   const scene = new THREE.Scene();
@@ -377,27 +320,13 @@ export async function buildCorridorWorld(THREE: T3, onStatus: (s: string) => voi
       for (const tr of snap.trains) {
         present.add(tr.id);
         const c = consists.get(tr.id) ?? makeConsist(tr.id);
-        const midUp = toUp((tr.noseS + tr.tailS) / 2);
-        for (const [key, pr] of profiles) {
-          if (midUp < pr.s0 - 2500 || midUp > pr.s1 + 2500) { c.onTrack.delete(key); continue; }
-          const stId = CP_STATION[key];
-          let plat: string | null = null;
-          if (stId) {
-            plat = stBlocks.get(key)?.platforms.find((p) => p.trainId === tr.id)?.id ?? null;
-            if (!plat && tr.atStationId === stId) plat = tr.platformId;
-            if (!plat && tr.nextStationId === stId) plat = tr.platformNext;
-          }
-          if (plat) { const k = pr.served[Number(plat) - 1]; if (k) c.onTrack.set(key, k); }
-          else if (!c.onTrack.has(key)) c.onTrack.set(key, pr.served.length > 1 && !stId && tr.dir < 0 ? pr.served[1] : pr.served[0]);
-        }
-        const face = tr.locoLeading ? tr.dir : -tr.dir, flip = face < 0;
-        const chFront = tr.locoLeading ? tr.noseS : tr.tailS;
+        paths.assignTracks(c.onTrack, tr, stBlocks);
         for (const { v, lod, tc } of c.veh) {
-          const s2 = chFront + face * v.centre;
-          const a = posAt(toUp(s2 + tc / 2), c.onTrack), b = posAt(toUp(s2 - tc / 2), c.onTrack);
+          const { a, b, flip } = paths.bogies(tr, c.onTrack, v.centre, tc);
           lod.position.copy(W3((a.x + b.x) / 2, (a.y + b.y) / 2));
           lod.rotation.y = Math.atan2(a.y - b.y, a.x - b.x) + (flip ? Math.PI : 0) + (v.reversed ? Math.PI : 0);
         }
+        const face = tr.locoLeading ? tr.dir : -tr.dir;
         if (c.prevNose !== null) { const ds = (tr.noseS - c.prevNose) * face; if (Math.abs(ds) < 60) for (const w of c.wheels) w.node.rotateZ(-(w.rev ? -1 : 1) * ds / w.r); }
         c.prevNose = tr.noseS; c.noseS = tr.noseS; c.dir = tr.dir;
         // selected train: a glowing pad under the consist

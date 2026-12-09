@@ -708,8 +708,16 @@ export class RailOpsEngine {
     let mayDepart = false;
     if (tr.state === "boarding" || tr.state === "dwelling" || tr.state === "waiting_authority") {
       if (this.departureReady(tr)) {
+        // Authority is only worked out ahead of a train that intends to move: do it now, the step it becomes ready,
+        // rather than reading the stale "unrestricted" from while it was boarding.
+        this.updateAuthority(tr);
         const authority = tr.authorityEnd === null ? Infinity : (tr.authorityEnd - nose) * dir;
-        if (authority > 150) mayDepart = true;
+        // Starter signal: a train at a station leaves only once the line beyond the station is its own, so it never
+        // pulls up in the station throat (where the platform tracks merge) beside another waiting train.
+        const stBlk = this.network.blocks.find((b) => b.stationId && b.s0 <= nose && nose <= b.s1);
+        const stExit = stBlk ? (dir > 0 ? stBlk.s1 : stBlk.s0) : null;
+        const beyondStation = tr.authorityEnd === null || stExit === null || (tr.authorityEnd - stExit) * dir > 1;
+        if (authority > 150 && beyondStation) mayDepart = true;
         else if (tr.state !== "waiting_authority") { tr.state = "waiting_authority"; }
       }
     }

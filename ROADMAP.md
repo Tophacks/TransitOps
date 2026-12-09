@@ -19,7 +19,7 @@
 | 7b-3 | Where trains cross: meet forecast per day (engine run, checked by test), live crossing detection, labels and rings at sidings, meets list with Show / Skip to (runs to 3 min before, then 5×), meets on the time–distance chart | Done |
 | 7f | One map: the RailOps page is a single MapLibre map (route, stations, sidings, a train icon + label at every zoom) with the 3D corridor drawn inside it from zoom 13 (three.js custom layer, same world aligned to Web Mercator); click a train for a card (follow, cab view, hold, priority, platform, send on, take off); click a station to send a train from it; sections you scroll instead of tabs | Done |
 | 7g | You dispatch: Brockville – Ottawa starts empty and the user sends trains (no timetable); VIA timetable days and Toronto – Kitchener hidden from the page for now (still built and tested, `?scenario=`) | Done |
-| 7h | No overlaps: exit-secured single-track entry (deadlock fix) and spread-out train icons/labels on the map | Done |
+| 7h | No overlaps: exit-secured single-track entry (deadlock fix), spread-out train icons/labels on the map; 3D wheels follow the real turnout paths, blocks end at clearance points, starter-signal departures | Done |
 | 7d | Re-pin: move the corridor channel into the main channel now that upstream merged it (`b9f45cf`); evaluate the main channel from `d63dfc4`; consider upstream per-track routes and block signals (`9e0b7b5`) for the Corridor 3D | Next |
 | 7e | Passengers demo hosted from the landing page (demo channel, `4595eab`); later: passengers inside RailOps stations | Done (first step) |
 | 7c | Toronto – Brockville (Kingston Sub) once upstream has it; join to the Kitchener line at Union | Blocked upstream |
