@@ -1,0 +1,57 @@
+{
+ "schema": "railwayassets.corridor-transitops-index/1.0.0",
+ "layout": "corridor_demo/data/geometry.json",
+ "not_real": "Illustrative model built on NRWN centre-lines with ASSUMED control-point layouts. It is not VIA Rail's (or any railway's) actual track layout, signalling or operations.",
+ "places": {
+  "BRK": {
+   "file": "corridor/data/transitops/BRK.routes.json",
+   "name": "Brockville (model boundary)",
+   "kind": "terminal",
+   "tracks": 3,
+   "station": null
+  },
+  "L0": {
+   "file": "corridor/data/transitops/L0.routes.json",
+   "name": "Loop 0 (NRWN siding ~10.4-10.9 km south of Smiths Falls)",
+   "kind": "loop",
+   "tracks": 2,
+   "station": null
+  },
+  "SF": {
+   "file": "corridor/data/transitops/SF.routes.json",
+   "name": "Smiths Falls",
+   "kind": "station",
+   "tracks": 2,
+   "station": "via-rail.smiths-falls-station-generic"
+  },
+  "L1": {
+   "file": "corridor/data/transitops/L1.routes.json",
+   "name": "Dwyer Hill (passing siding)",
+   "kind": "loop",
+   "tracks": 2,
+   "station": null
+  },
+  "L2": {
+   "file": "corridor/data/transitops/L2.routes.json",
+   "name": "Richmond (NRWN siding)",
+   "kind": "loop",
+   "tracks": 2,
+   "station": null
+  },
+  "FF": {
+   "file": "corridor/data/transitops/FF.routes.json",
+   "name": "Fallowfield",
+   "kind": "station",
+   "tracks": 2,
+   "station": "via-rail.fallowfield-station-generic"
+  },
+  "OTT": {
+   "file": "corridor/data/transitops/OTT.routes.json",
+   "name": "Ottawa",
+   "kind": "terminal-ladder",
+   "tracks": 8,
+   "station": "via-rail.ottawa-station-generic-rev2"
+  }
+ },
+ "block_signals": "corridor/data/transitops/block_signals.json"
+}

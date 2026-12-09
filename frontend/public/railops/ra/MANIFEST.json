@@ -1,0 +1,246 @@
+{
+ "schema": "transitops.railops-vendor/1",
+ "pin": {
+  "repo": "https://github.com/Tophacks/RailwayAssets",
+  "branch": "claude/v0.1-engineering-foundation",
+  "commit": "0266b5894430e4723836a1b229f4fefce3624642"
+ },
+ "files": {
+  "LICENSE": {
+   "sha256": "600ca4e25fe11762b75a97e714707fab48bb778374e92d24c6ca068791661c11",
+   "bytes": 19018
+  },
+  "NOTICE": {
+   "sha256": "625fe4819fccb28b0c2d38f5c8db2e7af1d9926ece1f51840335d818fd2d1345",
+   "bytes": 1849
+  },
+  "COMMERCIAL-LICENSING.md": {
+   "sha256": "79cfdff6522c6435d95d37aa92bfa51b8fe9b5f8d58a0a7ad757ad7b1bbbd7a1",
+   "bytes": 1371
+  },
+  "docs/TRANSITOPS_INTERFACE.md": {
+   "sha256": "fcf300328fd9c40b1b78107b1f7007ab6141f251fd7bfb12097dcbf231283098",
+   "bytes": 29088
+  },
+  "docs/PASSENGERS.md": {
+   "sha256": "f6ffb08d8b84bace817b144099baea620facb7f9bfbaae31057d3ac1cbb1fcbf",
+   "bytes": 7983
+  },
+  "viewer/js/track.js": {
+   "sha256": "d835ef7af831dccded21bb7b1c885245ac135d788a6d1ed3d0ddbbad7bf79c98",
+   "bytes": 3754
+  },
+  "viewer/js/platform.js": {
+   "sha256": "0ffa7d5b0c0aaf8eedd5ef343be694bde34d3856f3c8bb3ea912e38eca2ecb26",
+   "bytes": 2457
+  },
+  "viewer/js/train_position.js": {
+   "sha256": "e90b49da6e131fa678d6782cdfaecac7c2aa587bacd7c0f7c0f590bf33e5dd5a",
+   "bytes": 5525
+  },
+  "viewer/js/doors.js": {
+   "sha256": "e6255b3ea42dd49ff2abfa62a1c05bb3c596c4caab4a7801ae8138f7b2e1425f",
+   "bytes": 1711
+  },
+  "viewer/js/profile.js": {
+   "sha256": "5b584b3e449d7e5113325962e0d76ab15a76b86bdcf44807d738bbe3a4adabe5",
+   "bytes": 1463
+  },
+  "viewer/js/physics_l1.js": {
+   "sha256": "24c2376ce67a5f4fa10c09a67827298a69220a4b15c5e903dc6fac73880324e6",
+   "bytes": 13387
+  },
+  "viewer/js/passengers.js": {
+   "sha256": "dda37a00dc3bfce9d6c526dba2f21bf6ba4b5ead56a6f21c1d9c99f09af1b422",
+   "bytes": 20645
+  },
+  "viewer/js/station.js": {
+   "sha256": "363c2031b23d0aceb6c990c52b663e4861eccdda40e750a705f486299db9665f",
+   "bytes": 2293
+  },
+  "viewer/data/via-rail.venture-standard-6.json": {
+   "sha256": "77fe3e737a899a33e47afaf4add77b59dab1636e9bc62366dfd95853382c6168",
+   "bytes": 3849
+  },
+  "viewer/data/via-rail.venture-standard-6.positioning.json": {
+   "sha256": "8ce0d1bc62994857a4a2e47cb6d28c1ab97e012eb888363e51e676809c2d8037",
+   "bytes": 4192
+  },
+  "viewer/data/via-rail.venture-standard-6-cab-leading.json": {
+   "sha256": "c0c9e5cce1c4ea8606612ca835df600e4b75d70be070ea1d8910b4dc89dc6ee2",
+   "bytes": 3874
+  },
+  "viewer/data/via-rail.venture-standard-6-cab-leading.positioning.json": {
+   "sha256": "11afb0ef990619be769d5f6598ed00252158b63f97f9c67b29a387b9580b719f",
+   "bytes": 4197
+  },
+  "assets/vehicles/via-rail.siemens-venture-coach/metadata.json": {
+   "sha256": "7b12f3a8b81d47696068943cf0965ad59dfe9137b8dc517ea4ac0429f89b68cf",
+   "bytes": 14796
+  },
+  "assets/vehicles/via-rail.siemens-venture-cab-car/metadata.json": {
+   "sha256": "d6304bd63c537c122d787d226ceacce69733d251e823ea7296c524342e1255f9",
+   "bytes": 15460
+  },
+  "assets/vehicles/via-rail.siemens-scv42/metadata.json": {
+   "sha256": "d2d7367b1a99d56de62a8693eba2f65415f3068d05197080d14333d59dde21a1",
+   "bytes": 9927
+  },
+  "specifications/vehicles/via-rail.siemens-venture-coach.json": {
+   "sha256": "5cf1525f1eba09c8cf9d96339c6af477e7cb6c1bfe79c08fd941461cbe5897ae",
+   "bytes": 14088
+  },
+  "specifications/vehicles/via-rail.siemens-venture-cab-car.json": {
+   "sha256": "c3c0b6775deb16097b521cb8c9f2be9e0d8e5c40e11fb325408a4c0628f340ad",
+   "bytes": 14024
+  },
+  "specifications/vehicles/via-rail.siemens-scv42.json": {
+   "sha256": "c5810baad24ace8909d2c6fdae874388ffbeae756a77a1950e0f8cb10ec1851c",
+   "bytes": 21860
+  },
+  "corridor/data/transitops/OTT.routes.json": {
+   "sha256": "131ffdd82a455508c5deb4b5dfcf248d943c54a63171c668ad0e81bbb6e39001",
+   "bytes": 613593
+  },
+  "corridor/data/transitops/index.json": {
+   "sha256": "b8e5edd2062d2ffc24ebeffe228dfe539e5b24bb699928f58bac807e9b511aa7",
+   "bytes": 1631
+  },
+  "corridor/data/section_speeds.json": {
+   "sha256": "f3544386604a998e9204e7116e91573ba1bc9d3e4b6cd8e58b06abb7dee722fb",
+   "bytes": 1127
+  },
+  "passengers/data/stations/corridor.OTT.nav.json": {
+   "sha256": "4c1acacbdff52a89f1b4aa0db715c366b8679bc073e56b009ab6acb0546ae79d",
+   "bytes": 33655
+  },
+  "passengers/data/params.json": {
+   "sha256": "290ca9affe58a5ddf72fef17e2606f0e6a629ad70bf03ac7c0d936163b286d03",
+   "bytes": 4034
+  },
+  "passengers/data/scenarios/corridor.OTT.example.json": {
+   "sha256": "862910da0f9bbf560f8ff6ae5c184780e755e9146b8f814535dddd0714cc27ab",
+   "bytes": 2759
+  },
+  "exports/glb/via-rail.ottawa-station-generic-rev2.lod0.glb": {
+   "sha256": "a5d2ea6880fe4f3c7bf0f48fb51fb1edf4f98217568f42f10ce398715c32c6c6",
+   "bytes": 1135940
+  },
+  "exports/glb/via-rail.ottawa-station-generic-rev2.lod1.glb": {
+   "sha256": "c525d27a159c418a82ba8aa936e552121a5d1660799ce448729780871ed5f854",
+   "bytes": 725980
+  },
+  "exports/glb/via-rail.ottawa-station-generic-rev2.lod2.glb": {
+   "sha256": "9208df5c93b826163afe34c7432c9f71c0044935bb8493731e10a493195ed047",
+   "bytes": 124716
+  },
+  "exports/glb/surroundings/corridor.OTT.glb": {
+   "sha256": "1ed53924cba1b08b2ed37d124db6f95656b61c687c4f013d38f198a8addfac64",
+   "bytes": 320856
+  },
+  "exports/glb/via-rail.siemens-venture-coach.doors.lod0.glb": {
+   "sha256": "241c24b64ce3b07f9d31a5545f806bd3d3fbe190f672037a8991e064997c952f",
+   "bytes": 2782472
+  },
+  "exports/glb/via-rail.siemens-venture-coach.doors.lod1.glb": {
+   "sha256": "df939d2c0adecdd17323eff09e8c144e0bfb4a1d5f667e99bed30390cb24004f",
+   "bytes": 1019212
+  },
+  "exports/glb/via-rail.siemens-venture-coach.doors.lod2.glb": {
+   "sha256": "801d9f725b69f1dc739460254e642a109b99949af94d572d0db67870658b916a",
+   "bytes": 318468
+  },
+  "exports/glb/via-rail.siemens-venture-cab-car.doors.lod0.glb": {
+   "sha256": "e274085b36c8f69d770bb4a76ec449028a56e89cc2b113d94c14bf0266ca61bd",
+   "bytes": 3320960
+  },
+  "exports/glb/via-rail.siemens-venture-cab-car.doors.lod1.glb": {
+   "sha256": "c0f00b5a8473be6325472f8104af2615611064f5d69acfdac5804a2dae085d99",
+   "bytes": 1315684
+  },
+  "exports/glb/via-rail.siemens-venture-cab-car.doors.lod2.glb": {
+   "sha256": "00622be2697c1831e8252e93871335ba8e968dfa648fd8c63f614d5c2119f41b",
+   "bytes": 368312
+  },
+  "exports/glb/via-rail.siemens-scv42.lod0.glb": {
+   "sha256": "2afb7eb12efa9b87310f2fb712d4d7b41239b3932b9fd8e27d28124edd3d7e9e",
+   "bytes": 3218112
+  },
+  "exports/glb/via-rail.siemens-scv42.lod1.glb": {
+   "sha256": "f0055ec0384a3479e1fbba2f6e91e5ca036fd58a00cbbbcc08fcfad06fbfa64a",
+   "bytes": 1240884
+  },
+  "exports/glb/via-rail.siemens-scv42.lod2.glb": {
+   "sha256": "0eeaf4e773898e2a663d7d66f088bce38966f713876a2311e969f931dc6d6bba",
+   "bytes": 305020
+  },
+  "exports/glb/people/person.generic.glb": {
+   "sha256": "7a441b101e40f77f93fbdfb8533ac56150d4acd31dca0b5095b677ddd07c2ac0",
+   "bytes": 90472
+  },
+  "exports/glb/people/person.generic-backpack.glb": {
+   "sha256": "b1d4f17151bae6948be29694c2614f62ab5e3580dac3e37630b7f2de5044c0cf",
+   "bytes": 96380
+  },
+  "exports/glb/people/person.generic-suitcase.glb": {
+   "sha256": "ced9fa97d02c109b327f87517a48cf7b1fee509ce244755046c648a6dbd2ee76",
+   "bytes": 103952
+  },
+  "exports/glb/people/person.staff.glb": {
+   "sha256": "c9982e5bcd824ff43e8ea3f608c1a48a52192253f622e1514def4d2dd99a6a17",
+   "bytes": 94216
+  },
+  "exports/glb/equipment/equipment.departure-board.glb": {
+   "sha256": "18820b5d1c1876139f8e0f88ea60910cf6ae8673f73e5361e41cbec0fee2184d",
+   "bytes": 13956
+  },
+  "exports/glb/equipment/equipment.pa-speaker.glb": {
+   "sha256": "2c111559022b55cff6c733ccafb921fa8e065c38c522290b86f604a4cfd87d8a",
+   "bytes": 11888
+  },
+  "exports/glb/equipment/equipment.platform-display.glb": {
+   "sha256": "bff32238eb06f139d7bbf58865dfb4acdc928353b203b0985ff6ab57b516a442",
+   "bytes": 12548
+  },
+  "exports/glb/equipment/equipment.staff-post.glb": {
+   "sha256": "f95d8b4379246aa1424fb04235e921a85dab23760bc5f5ee54907b8f9971acc8",
+   "bytes": 15612
+  },
+  "exports/glb/equipment/equipment.wayfinding-sign.glb": {
+   "sha256": "9e3aa257be42ca3f0699e98622cdcccbb95d53c7f2947a8c37961310db2901be",
+   "bytes": 6820
+  },
+  "exports/glb/track/signal.generic-mast-3.lod0.glb": {
+   "sha256": "f1a2e38cae106d58cb91f8941e6e2c2e019db7737dd67786f7ae2e9ecacb427a",
+   "bytes": 46592
+  },
+  "exports/glb/track/signal.generic-mast-3.lod1.glb": {
+   "sha256": "dfc20bc8ea79190634d69917d570dc9928796d07755181a1be116429ecbf07cc",
+   "bytes": 29808
+  },
+  "exports/glb/track/signal.generic-mast-3.lod2.glb": {
+   "sha256": "58b4e42634a9d67bc618f631c645b0db61b10efff8049911a84cc1b0350ccc05",
+   "bytes": 11956
+  },
+  "exports/glb/track/signal.generic-dwarf-2.lod0.glb": {
+   "sha256": "4129094efe723fa61cce764748bdb67c5957e3f6b5e99b9f2d9c3b28182d8dff",
+   "bytes": 26872
+  },
+  "exports/glb/track/signal.generic-dwarf-2.lod1.glb": {
+   "sha256": "7b5784a1aabd58003f7aeceb04123cb47a5c4ed89b681d978e7cb88e0a303fba",
+   "bytes": 15128
+  },
+  "exports/glb/track/signal.generic-dwarf-2.lod2.glb": {
+   "sha256": "21a8e589f13fe2dae27835d77cc35545ef5bfc7b1cd0ed79c0a69ef5c1ecd69f",
+   "bytes": 9788
+  },
+  "exports/glb/track/track.turnout-up-no8-136lb-lh.lod1.glb": {
+   "sha256": "f2f37f55fb0fbb6e84532a3c742ddad3d51b596e5e7c4c2641c902405cb2b791",
+   "bytes": 205456
+  },
+  "exports/glb/track/track.turnout-up-no8-136lb-lh.lod2.glb": {
+   "sha256": "80be00b7685bf7ef882358409bac842cbd37b8325ca2d0ada4c53eaf60e7271b",
+   "bytes": 72052
+  }
+ }
+}

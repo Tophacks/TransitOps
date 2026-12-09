@@ -1,0 +1,448 @@
+{
+ "il": {
+  "aspect_A": 0,
+  "aspect_B": 1,
+  "aspect_B_occ": 0,
+  "can_move": [
+   true,
+   false,
+   false
+  ],
+  "conflicts": {
+   "AB": [
+    "switch OTT.XW54.A: A needs reverse, B needs normal",
+    "section OTT.T5.b.a: shared (same direction)",
+    "section OTT.T6.b.a: shared (same direction)",
+    "section OTT.T7.b.a: shared (same direction)",
+    "section OTT.T8.a: shared (same direction)",
+    "section OTT.XW65.diag: shared (same direction)",
+    "section OTT.XW76.diag: shared (same direction)",
+    "section OTT.XW87.diag: shared (same direction)"
+   ],
+   "AC": [
+    "switch OTT.XW32.A: A needs normal, C needs reverse",
+    "section OTT.T3.b.a: shared (same direction)",
+    "section OTT.T4.b.a: shared (same direction)",
+    "section OTT.T5.b.a: shared (same direction)",
+    "section OTT.T6.b.a: shared (same direction)",
+    "section OTT.T7.b.a: shared (same direction)",
+    "section OTT.T8.a: shared (same direction)",
+    "section OTT.XW43.diag: shared (same direction)",
+    "section OTT.XW54.diag: shared (same direction)",
+    "section OTT.XW65.diag: shared (same direction)",
+    "section OTT.XW76.diag: shared (same direction)",
+    "section OTT.XW87.diag: shared (same direction)"
+   ],
+   "BC": [
+    "switch OTT.XW54.A: B needs normal, C needs reverse",
+    "section OTT.T5.b.a: shared (same direction)",
+    "section OTT.T6.b.a: shared (same direction)",
+    "section OTT.T7.b.a: shared (same direction)",
+    "section OTT.T8.a: shared (same direction)",
+    "section OTT.XW65.diag: shared (same direction)",
+    "section OTT.XW76.diag: shared (same direction)",
+    "section OTT.XW87.diag: shared (same direction)"
+   ]
+  },
+  "steps": [
+   [
+    "A",
+    true,
+    []
+   ],
+   [
+    "B",
+    false,
+    [
+     "conflicts with active route A: switch OTT.XW54.A: B needs normal, A needs reverse",
+     "conflicts with active route A: section OTT.T5.b.a: shared (same direction)",
+     "conflicts with active route A: section OTT.T6.b.a: shared (same direction)",
+     "conflicts with active route A: section OTT.T7.b.a: shared (same direction)",
+     "conflicts with active route A: section OTT.T8.a: shared (same direction)",
+     "conflicts with active route A: section OTT.XW65.diag: shared (same direction)",
+     "conflicts with active route A: section OTT.XW76.diag: shared (same direction)",
+     "conflicts with active route A: section OTT.XW87.diag: shared (same direction)"
+    ]
+   ],
+   [
+    "relA-occ",
+    false,
+    [
+     "section OTT.T3.b.b.a is occupied"
+    ]
+   ],
+   [
+    "relA",
+    true,
+    []
+   ],
+   [
+    "B2",
+    true,
+    []
+   ],
+   [
+    "C-occ",
+    false,
+    [
+     "conflicts with active route B: switch OTT.XW54.A: C needs reverse, B needs normal",
+     "conflicts with active route B: section OTT.T5.b.a: shared (same direction)",
+     "conflicts with active route B: section OTT.T6.b.a: shared (same direction)",
+     "conflicts with active route B: section OTT.T7.b.a: shared (same direction)",
+     "conflicts with active route B: section OTT.T8.a: shared (same direction)",
+     "conflicts with active route B: section OTT.XW65.diag: shared (same direction)",
+     "conflicts with active route B: section OTT.XW76.diag: shared (same direction)",
+     "conflicts with active route B: section OTT.XW87.diag: shared (same direction)",
+     "section OTT.T1.b.a is occupied"
+    ]
+   ]
+  ],
+  "switches": {
+   "OTT.XW21.A": "normal",
+   "OTT.XW21.B": "normal",
+   "OTT.XW32.A": "normal",
+   "OTT.XW32.B": "normal",
+   "OTT.XW43.A": "reverse",
+   "OTT.XW43.B": "reverse",
+   "OTT.XW54.A": "normal",
+   "OTT.XW54.B": "reverse",
+   "OTT.XW65.A": "reverse",
+   "OTT.XW65.B": "reverse",
+   "OTT.XW76.A": "reverse",
+   "OTT.XW76.B": "reverse",
+   "OTT.XW87.A": "reverse",
+   "OTT.XW87.B": "reverse"
+  }
+ },
+ "paths": {
+  "OTT.T1.b.b.b:-1>OTT.T1.b.b.b": [],
+  "OTT.T1.b.b.b:-1>OTT.T2.b.b.a": [],
+  "OTT.T1.b.b.b:-1>OTT.T3.b.b.b.a": [],
+  "OTT.T1.b.b.b:-1>OTT.T5.b.b.b.a": [],
+  "OTT.T1.b.b.b:-1>OTT.T6.b.b.b": [],
+  "OTT.T1.b.b.b:-1>OTT.T7.b.b.b": [],
+  "OTT.T1.b.b.b:-1>OTT.T8.a": [
+   [
+    "OTT.T1.b.b.b:-1",
+    "OTT.T1.b.b.a:-1",
+    "OTT.T1.b.a:-1",
+    "OTT.XW21.diag:-1",
+    "OTT.T2.b.a:-1",
+    "OTT.XW32.diag:-1",
+    "OTT.T3.b.a:-1",
+    "OTT.XW43.diag:-1",
+    "OTT.T4.b.a:-1",
+    "OTT.XW54.diag:-1",
+    "OTT.T5.b.a:-1",
+    "OTT.XW65.diag:-1",
+    "OTT.T6.b.a:-1",
+    "OTT.XW76.diag:-1",
+    "OTT.T7.b.a:-1",
+    "OTT.XW87.diag:-1",
+    "OTT.T8.a:-1"
+   ]
+  ],
+  "OTT.T3.b.b.b.a:-1>OTT.T1.b.b.b": [],
+  "OTT.T3.b.b.b.a:-1>OTT.T2.b.b.a": [],
+  "OTT.T3.b.b.b.a:-1>OTT.T3.b.b.b.a": [],
+  "OTT.T3.b.b.b.a:-1>OTT.T5.b.b.b.a": [],
+  "OTT.T3.b.b.b.a:-1>OTT.T6.b.b.b": [],
+  "OTT.T3.b.b.b.a:-1>OTT.T7.b.b.b": [],
+  "OTT.T3.b.b.b.a:-1>OTT.T8.a": [
+   [
+    "OTT.T3.b.b.b.a:-1",
+    "OTT.T3.b.b.a:-1",
+    "OTT.T3.b.a:-1",
+    "OTT.XW43.diag:-1",
+    "OTT.T4.b.a:-1",
+    "OTT.XW54.diag:-1",
+    "OTT.T5.b.a:-1",
+    "OTT.XW65.diag:-1",
+    "OTT.T6.b.a:-1",
+    "OTT.XW76.diag:-1",
+    "OTT.T7.b.a:-1",
+    "OTT.XW87.diag:-1",
+    "OTT.T8.a:-1"
+   ]
+  ],
+  "OTT.T5.b.b.b.a:-1>OTT.T1.b.b.b": [],
+  "OTT.T5.b.b.b.a:-1>OTT.T2.b.b.a": [],
+  "OTT.T5.b.b.b.a:-1>OTT.T3.b.b.b.a": [],
+  "OTT.T5.b.b.b.a:-1>OTT.T5.b.b.b.a": [],
+  "OTT.T5.b.b.b.a:-1>OTT.T6.b.b.b": [],
+  "OTT.T5.b.b.b.a:-1>OTT.T7.b.b.b": [],
+  "OTT.T5.b.b.b.a:-1>OTT.T8.a": [
+   [
+    "OTT.T5.b.b.b.a:-1",
+    "OTT.T5.b.b.a:-1",
+    "OTT.T5.b.a:-1",
+    "OTT.XW65.diag:-1",
+    "OTT.T6.b.a:-1",
+    "OTT.XW76.diag:-1",
+    "OTT.T7.b.a:-1",
+    "OTT.XW87.diag:-1",
+    "OTT.T8.a:-1"
+   ]
+  ],
+  "OTT.T7.b.b.b:-1>OTT.T1.b.b.b": [],
+  "OTT.T7.b.b.b:-1>OTT.T2.b.b.a": [],
+  "OTT.T7.b.b.b:-1>OTT.T3.b.b.b.a": [],
+  "OTT.T7.b.b.b:-1>OTT.T5.b.b.b.a": [],
+  "OTT.T7.b.b.b:-1>OTT.T6.b.b.b": [],
+  "OTT.T7.b.b.b:-1>OTT.T7.b.b.b": [],
+  "OTT.T7.b.b.b:-1>OTT.T8.a": [
+   [
+    "OTT.T7.b.b.b:-1",
+    "OTT.T7.b.b.a:-1",
+    "OTT.T7.b.a:-1",
+    "OTT.XW87.diag:-1",
+    "OTT.T8.a:-1"
+   ]
+  ],
+  "OTT.T8.a:1>OTT.T1.b.b.b": [
+   [
+    "OTT.T8.a:1",
+    "OTT.XW87.diag:1",
+    "OTT.T7.b.a:1",
+    "OTT.XW76.diag:1",
+    "OTT.T6.b.a:1",
+    "OTT.XW65.diag:1",
+    "OTT.T5.b.a:1",
+    "OTT.XW54.diag:1",
+    "OTT.T4.b.a:1",
+    "OTT.XW43.diag:1",
+    "OTT.T3.b.a:1",
+    "OTT.XW32.diag:1",
+    "OTT.T2.b.a:1",
+    "OTT.XW21.diag:1",
+    "OTT.T1.b.a:1",
+    "OTT.T1.b.b.a:1",
+    "OTT.T1.b.b.b:1"
+   ]
+  ],
+  "OTT.T8.a:1>OTT.T2.b.b.a": [
+   [
+    "OTT.T8.a:1",
+    "OTT.XW87.diag:1",
+    "OTT.T7.b.a:1",
+    "OTT.XW76.diag:1",
+    "OTT.T6.b.a:1",
+    "OTT.XW65.diag:1",
+    "OTT.T5.b.a:1",
+    "OTT.XW54.diag:1",
+    "OTT.T4.b.a:1",
+    "OTT.XW43.diag:1",
+    "OTT.T3.b.a:1",
+    "OTT.XW32.diag:1",
+    "OTT.T2.b.a:1",
+    "OTT.T2.b.b.a:1"
+   ]
+  ],
+  "OTT.T8.a:1>OTT.T3.b.b.b.a": [
+   [
+    "OTT.T8.a:1",
+    "OTT.XW87.diag:1",
+    "OTT.T7.b.a:1",
+    "OTT.XW76.diag:1",
+    "OTT.T6.b.a:1",
+    "OTT.XW65.diag:1",
+    "OTT.T5.b.a:1",
+    "OTT.XW54.diag:1",
+    "OTT.T4.b.a:1",
+    "OTT.XW43.diag:1",
+    "OTT.T3.b.a:1",
+    "OTT.T3.b.b.a:1",
+    "OTT.T3.b.b.b.a:1"
+   ]
+  ],
+  "OTT.T8.a:1>OTT.T5.b.b.b.a": [
+   [
+    "OTT.T8.a:1",
+    "OTT.XW87.diag:1",
+    "OTT.T7.b.a:1",
+    "OTT.XW76.diag:1",
+    "OTT.T6.b.a:1",
+    "OTT.XW65.diag:1",
+    "OTT.T5.b.a:1",
+    "OTT.T5.b.b.a:1",
+    "OTT.T5.b.b.b.a:1"
+   ]
+  ],
+  "OTT.T8.a:1>OTT.T6.b.b.b": [
+   [
+    "OTT.T8.a:1",
+    "OTT.XW87.diag:1",
+    "OTT.T7.b.a:1",
+    "OTT.XW76.diag:1",
+    "OTT.T6.b.a:1",
+    "OTT.T6.b.b.a:1",
+    "OTT.T6.b.b.b:1"
+   ]
+  ],
+  "OTT.T8.a:1>OTT.T7.b.b.b": [
+   [
+    "OTT.T8.a:1",
+    "OTT.XW87.diag:1",
+    "OTT.T7.b.a:1",
+    "OTT.T7.b.b.a:1",
+    "OTT.T7.b.b.b:1"
+   ]
+  ],
+  "OTT.T8.a:1>OTT.T8.a": []
+ },
+ "required": {
+  "OTT.T1.b.b.b:-1>OTT.T1.b.b.b": {},
+  "OTT.T1.b.b.b:-1>OTT.T2.b.b.a": {},
+  "OTT.T1.b.b.b:-1>OTT.T3.b.b.b.a": {},
+  "OTT.T1.b.b.b:-1>OTT.T5.b.b.b.a": {},
+  "OTT.T1.b.b.b:-1>OTT.T6.b.b.b": {},
+  "OTT.T1.b.b.b:-1>OTT.T7.b.b.b": {},
+  "OTT.T1.b.b.b:-1>OTT.T8.a": {
+   "OTT.T1.b.b.b:-1>OTT.T1.b.b.a:-1>OTT.T1.b.a:-1>OTT.XW21.diag:-1>OTT.T2.b.a:-1>OTT.XW32.diag:-1>OTT.T3.b.a:-1>OTT.XW43.diag:-1>OTT.T4.b.a:-1>OTT.XW54.diag:-1>OTT.T5.b.a:-1>OTT.XW65.diag:-1>OTT.T6.b.a:-1>OTT.XW76.diag:-1>OTT.T7.b.a:-1>OTT.XW87.diag:-1>OTT.T8.a:-1": {
+    "OTT.XW21.A": "reverse",
+    "OTT.XW21.B": "reverse",
+    "OTT.XW32.A": "reverse",
+    "OTT.XW32.B": "reverse",
+    "OTT.XW43.A": "reverse",
+    "OTT.XW43.B": "reverse",
+    "OTT.XW54.A": "reverse",
+    "OTT.XW54.B": "reverse",
+    "OTT.XW65.A": "reverse",
+    "OTT.XW65.B": "reverse",
+    "OTT.XW76.A": "reverse",
+    "OTT.XW76.B": "reverse",
+    "OTT.XW87.A": "reverse",
+    "OTT.XW87.B": "reverse"
+   }
+  },
+  "OTT.T3.b.b.b.a:-1>OTT.T1.b.b.b": {},
+  "OTT.T3.b.b.b.a:-1>OTT.T2.b.b.a": {},
+  "OTT.T3.b.b.b.a:-1>OTT.T3.b.b.b.a": {},
+  "OTT.T3.b.b.b.a:-1>OTT.T5.b.b.b.a": {},
+  "OTT.T3.b.b.b.a:-1>OTT.T6.b.b.b": {},
+  "OTT.T3.b.b.b.a:-1>OTT.T7.b.b.b": {},
+  "OTT.T3.b.b.b.a:-1>OTT.T8.a": {
+   "OTT.T3.b.b.b.a:-1>OTT.T3.b.b.a:-1>OTT.T3.b.a:-1>OTT.XW43.diag:-1>OTT.T4.b.a:-1>OTT.XW54.diag:-1>OTT.T5.b.a:-1>OTT.XW65.diag:-1>OTT.T6.b.a:-1>OTT.XW76.diag:-1>OTT.T7.b.a:-1>OTT.XW87.diag:-1>OTT.T8.a:-1": {
+    "OTT.XW32.A": "normal",
+    "OTT.XW43.A": "reverse",
+    "OTT.XW43.B": "reverse",
+    "OTT.XW54.A": "reverse",
+    "OTT.XW54.B": "reverse",
+    "OTT.XW65.A": "reverse",
+    "OTT.XW65.B": "reverse",
+    "OTT.XW76.A": "reverse",
+    "OTT.XW76.B": "reverse",
+    "OTT.XW87.A": "reverse",
+    "OTT.XW87.B": "reverse"
+   }
+  },
+  "OTT.T5.b.b.b.a:-1>OTT.T1.b.b.b": {},
+  "OTT.T5.b.b.b.a:-1>OTT.T2.b.b.a": {},
+  "OTT.T5.b.b.b.a:-1>OTT.T3.b.b.b.a": {},
+  "OTT.T5.b.b.b.a:-1>OTT.T5.b.b.b.a": {},
+  "OTT.T5.b.b.b.a:-1>OTT.T6.b.b.b": {},
+  "OTT.T5.b.b.b.a:-1>OTT.T7.b.b.b": {},
+  "OTT.T5.b.b.b.a:-1>OTT.T8.a": {
+   "OTT.T5.b.b.b.a:-1>OTT.T5.b.b.a:-1>OTT.T5.b.a:-1>OTT.XW65.diag:-1>OTT.T6.b.a:-1>OTT.XW76.diag:-1>OTT.T7.b.a:-1>OTT.XW87.diag:-1>OTT.T8.a:-1": {
+    "OTT.XW54.A": "normal",
+    "OTT.XW65.A": "reverse",
+    "OTT.XW65.B": "reverse",
+    "OTT.XW76.A": "reverse",
+    "OTT.XW76.B": "reverse",
+    "OTT.XW87.A": "reverse",
+    "OTT.XW87.B": "reverse"
+   }
+  },
+  "OTT.T7.b.b.b:-1>OTT.T1.b.b.b": {},
+  "OTT.T7.b.b.b:-1>OTT.T2.b.b.a": {},
+  "OTT.T7.b.b.b:-1>OTT.T3.b.b.b.a": {},
+  "OTT.T7.b.b.b:-1>OTT.T5.b.b.b.a": {},
+  "OTT.T7.b.b.b:-1>OTT.T6.b.b.b": {},
+  "OTT.T7.b.b.b:-1>OTT.T7.b.b.b": {},
+  "OTT.T7.b.b.b:-1>OTT.T8.a": {
+   "OTT.T7.b.b.b:-1>OTT.T7.b.b.a:-1>OTT.T7.b.a:-1>OTT.XW87.diag:-1>OTT.T8.a:-1": {
+    "OTT.XW76.A": "normal",
+    "OTT.XW87.A": "reverse",
+    "OTT.XW87.B": "reverse"
+   }
+  },
+  "OTT.T8.a:1>OTT.T1.b.b.b": {
+   "OTT.T8.a:1>OTT.XW87.diag:1>OTT.T7.b.a:1>OTT.XW76.diag:1>OTT.T6.b.a:1>OTT.XW65.diag:1>OTT.T5.b.a:1>OTT.XW54.diag:1>OTT.T4.b.a:1>OTT.XW43.diag:1>OTT.T3.b.a:1>OTT.XW32.diag:1>OTT.T2.b.a:1>OTT.XW21.diag:1>OTT.T1.b.a:1>OTT.T1.b.b.a:1>OTT.T1.b.b.b:1": {
+    "OTT.XW21.A": "reverse",
+    "OTT.XW21.B": "reverse",
+    "OTT.XW32.A": "reverse",
+    "OTT.XW32.B": "reverse",
+    "OTT.XW43.A": "reverse",
+    "OTT.XW43.B": "reverse",
+    "OTT.XW54.A": "reverse",
+    "OTT.XW54.B": "reverse",
+    "OTT.XW65.A": "reverse",
+    "OTT.XW65.B": "reverse",
+    "OTT.XW76.A": "reverse",
+    "OTT.XW76.B": "reverse",
+    "OTT.XW87.A": "reverse",
+    "OTT.XW87.B": "reverse"
+   }
+  },
+  "OTT.T8.a:1>OTT.T2.b.b.a": {
+   "OTT.T8.a:1>OTT.XW87.diag:1>OTT.T7.b.a:1>OTT.XW76.diag:1>OTT.T6.b.a:1>OTT.XW65.diag:1>OTT.T5.b.a:1>OTT.XW54.diag:1>OTT.T4.b.a:1>OTT.XW43.diag:1>OTT.T3.b.a:1>OTT.XW32.diag:1>OTT.T2.b.a:1>OTT.T2.b.b.a:1": {
+    "OTT.XW21.A": "normal",
+    "OTT.XW32.A": "reverse",
+    "OTT.XW32.B": "reverse",
+    "OTT.XW43.A": "reverse",
+    "OTT.XW43.B": "reverse",
+    "OTT.XW54.A": "reverse",
+    "OTT.XW54.B": "reverse",
+    "OTT.XW65.A": "reverse",
+    "OTT.XW65.B": "reverse",
+    "OTT.XW76.A": "reverse",
+    "OTT.XW76.B": "reverse",
+    "OTT.XW87.A": "reverse",
+    "OTT.XW87.B": "reverse"
+   }
+  },
+  "OTT.T8.a:1>OTT.T3.b.b.b.a": {
+   "OTT.T8.a:1>OTT.XW87.diag:1>OTT.T7.b.a:1>OTT.XW76.diag:1>OTT.T6.b.a:1>OTT.XW65.diag:1>OTT.T5.b.a:1>OTT.XW54.diag:1>OTT.T4.b.a:1>OTT.XW43.diag:1>OTT.T3.b.a:1>OTT.T3.b.b.a:1>OTT.T3.b.b.b.a:1": {
+    "OTT.XW32.A": "normal",
+    "OTT.XW43.A": "reverse",
+    "OTT.XW43.B": "reverse",
+    "OTT.XW54.A": "reverse",
+    "OTT.XW54.B": "reverse",
+    "OTT.XW65.A": "reverse",
+    "OTT.XW65.B": "reverse",
+    "OTT.XW76.A": "reverse",
+    "OTT.XW76.B": "reverse",
+    "OTT.XW87.A": "reverse",
+    "OTT.XW87.B": "reverse"
+   }
+  },
+  "OTT.T8.a:1>OTT.T5.b.b.b.a": {
+   "OTT.T8.a:1>OTT.XW87.diag:1>OTT.T7.b.a:1>OTT.XW76.diag:1>OTT.T6.b.a:1>OTT.XW65.diag:1>OTT.T5.b.a:1>OTT.T5.b.b.a:1>OTT.T5.b.b.b.a:1": {
+    "OTT.XW54.A": "normal",
+    "OTT.XW65.A": "reverse",
+    "OTT.XW65.B": "reverse",
+    "OTT.XW76.A": "reverse",
+    "OTT.XW76.B": "reverse",
+    "OTT.XW87.A": "reverse",
+    "OTT.XW87.B": "reverse"
+   }
+  },
+  "OTT.T8.a:1>OTT.T6.b.b.b": {
+   "OTT.T8.a:1>OTT.XW87.diag:1>OTT.T7.b.a:1>OTT.XW76.diag:1>OTT.T6.b.a:1>OTT.T6.b.b.a:1>OTT.T6.b.b.b:1": {
+    "OTT.XW65.A": "normal",
+    "OTT.XW76.A": "reverse",
+    "OTT.XW76.B": "reverse",
+    "OTT.XW87.A": "reverse",
+    "OTT.XW87.B": "reverse"
+   }
+  },
+  "OTT.T8.a:1>OTT.T7.b.b.b": {
+   "OTT.T8.a:1>OTT.XW87.diag:1>OTT.T7.b.a:1>OTT.T7.b.b.a:1>OTT.T7.b.b.b:1": {
+    "OTT.XW76.A": "normal",
+    "OTT.XW87.A": "reverse",
+    "OTT.XW87.B": "reverse"
+   }
+  },
+  "OTT.T8.a:1>OTT.T8.a": {}
+ }
+}

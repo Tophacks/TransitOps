@@ -1,0 +1,787 @@
+{
+  "schema_version": "0.1.0",
+  "id": "via-rail.siemens-scv42",
+  "name": "Siemens Charger SCV-42 (VIA Rail Canada)",
+  "category": "locomotive",
+  "manufacturer": "Siemens Mobility",
+  "operator": "VIA Rail Canada",
+  "prototype": {
+    "designation": "SCV-42",
+    "family": "Siemens Charger",
+    "has_cab": true,
+    "cab_ends": 1,
+    "wheel_arrangement": "Bo'Bo'",
+    "propulsion_type": "diesel-electric (AC, IGBT single-axle control)",
+    "prime_mover": "Cummins QSK95 16-cylinder, EPA Tier 4",
+    "fleet": "32 units, numbered from 2200 (2200–2231 most commonly cited; one source differs)",
+    "variant_notes": [
+      "Built as SC-44 and derated/redesignated SCV-42 before delivery (wikipedia-siemens-charger, search snippet).",
+      "Differences vs SC-44: larger, more pronounced snowplow pilots; HID beam below the main headlights; powertrain winterisation.",
+      "Semi-permanently assigned to Venture trainsets; cab cars carry an identical cab/nose section."
+    ],
+    "sources": [
+      "siemens-via-venture-datasheet-2024",
+      "siemens-alc42-datasheet-2024",
+      "siemens-marc-charger-datasheet-2024",
+      "wikipedia-siemens-charger",
+      "railfans-ca-via-charger"
+    ]
+  },
+  "geometry": {
+    "length_over_couplers": {
+      "value": 21.793,
+      "unit": "m",
+      "status": "independently_documented",
+      "sources": [
+        "siemens-alc42-datasheet-2024",
+        "siemens-marc-charger-datasheet-2024",
+        "railfans-ca-via-charger"
+      ],
+      "source_value": "71.5 ft / 21793 mm",
+      "uncertainty": {
+        "kind": "absolute",
+        "value": 0.01
+      },
+      "applicability": "Charger family; assumed identical for SCV-42 (railfans corroborates 71 ft 6 in)",
+      "notes": "Data sheets give 'Length'; assumed over coupler pulling faces."
+    },
+    "width": {
+      "value": 3.048,
+      "unit": "m",
+      "status": "independently_documented",
+      "sources": [
+        "siemens-alc42-datasheet-2024",
+        "siemens-marc-charger-datasheet-2024"
+      ],
+      "source_value": "10 ft / 3048 mm",
+      "uncertainty": {
+        "kind": "range",
+        "low": 3.048,
+        "high": 3.2
+      },
+      "applicability": "including handrails",
+      "notes": "Railfans gives 10 ft 6 in."
+    },
+    "height": {
+      "value": 4.48,
+      "unit": "m",
+      "status": "independently_documented",
+      "sources": [
+        "siemens-alc42-datasheet-2024",
+        "siemens-marc-charger-datasheet-2024",
+        "railfans-ca-via-charger"
+      ],
+      "source_value": "14.7 ft / 4480 mm",
+      "uncertainty": {
+        "kind": "range",
+        "low": 4.267,
+        "high": 4.48
+      },
+      "applicability": "above top of rail, highest roof equipment",
+      "notes": "Sources disagree (14.7 ft Siemens vs 14 ft 0 in Railfans); likely different measuring points."
+    },
+    "truck_centres": {
+      "value": 12.44,
+      "unit": "m",
+      "status": "independently_documented",
+      "sources": [
+        "siemens-alc42-datasheet-2024",
+        "siemens-marc-charger-datasheet-2024"
+      ],
+      "source_value": "40.8 ft / 12440 mm",
+      "uncertainty": {
+        "kind": "absolute",
+        "value": 0.01
+      }
+    },
+    "bogie_wheelbase": {
+      "value": 3.0,
+      "unit": "m",
+      "status": "independently_documented",
+      "sources": [
+        "wikipedia-siemens-charger"
+      ],
+      "source_value": "9.8 ft (3 m)",
+      "uncertainty": {
+        "kind": "range",
+        "low": 2.8,
+        "high": 3.1
+      },
+      "notes": "Single secondary source (search snippet); to be checked photogrammetrically."
+    },
+    "wheel_diameter_new": {
+      "value": 1.117,
+      "unit": "m",
+      "status": "independently_documented",
+      "sources": [
+        "siemens-alc42-datasheet-2024",
+        "siemens-marc-charger-datasheet-2024"
+      ],
+      "source_value": "44 in / 1117 mm"
+    },
+    "wheel_diameter_worn": {
+      "value": 1.041,
+      "unit": "m",
+      "status": "independently_documented",
+      "sources": [
+        "siemens-alc42-datasheet-2024",
+        "siemens-marc-charger-datasheet-2024"
+      ],
+      "source_value": "41 in / 1041 mm"
+    },
+    "minimum_curve_radius": {
+      "value": 76.0,
+      "unit": "m",
+      "status": "independently_documented",
+      "sources": [
+        "siemens-alc42-datasheet-2024",
+        "siemens-marc-charger-datasheet-2024"
+      ],
+      "source_value": "250 ft / 76 m"
+    },
+    "track_gauge": {
+      "value": 1.435,
+      "unit": "m",
+      "status": "literature_derived",
+      "sources": [
+        "standard-gauge"
+      ]
+    },
+    "frontal_area": {
+      "value": 11.15,
+      "unit": "m^2",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 10.0,
+        "high": 12.5
+      },
+      "applicability": "Davis-convention projected area",
+      "notes": "≈ 120 ft²; body width × height above underframe, estimated from data sheet envelope."
+    },
+    "clearance_envelope": {
+      "value": null,
+      "unit": "m",
+      "status": "unknown",
+      "sources": [],
+      "notes": "AAR Plate / CN clearance plate not published for the prototype."
+    }
+  },
+  "mass": {
+    "reference": {
+      "value": 120000.0,
+      "unit": "kg",
+      "status": "independently_documented",
+      "sources": [
+        "railfans-ca-via-charger",
+        "wikipedia-siemens-charger"
+      ],
+      "uncertainty": {
+        "kind": "range",
+        "low": 120000.0,
+        "high": 127006.0
+      },
+      "applicability": "service mass, fuel state undocumented",
+      "notes": "Siemens publishes 121,109 kg (MARC SC-44, 1,800 gal) and 127,006 kg (ALC-42, 2,200 gal); SCV-42 has the 2,200 gal tank, so the higher bound is plausible."
+    },
+    "reference_fuel_fraction": {
+      "value": 0.67,
+      "unit": "1",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.0,
+        "high": 1.0
+      },
+      "applicability": "fuel fraction assumed in the reference mass (AAR '2/3 supplies' convention)"
+    },
+    "rotary_allowance": {
+      "value": 0.2,
+      "unit": "1",
+      "status": "literature_derived",
+      "sources": [
+        "wende-2003-fahrdynamik"
+      ],
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.15,
+        "high": 0.3
+      },
+      "applicability": "equivalent rotating mass as fraction of reference mass"
+    },
+    "axle_load_nominal": {
+      "value": 30000.0,
+      "unit": "kg",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 30000.0,
+        "high": 31750.0
+      },
+      "applicability": "derived: reference mass / 4"
+    },
+    "centre_of_gravity_height": {
+      "value": null,
+      "unit": "m",
+      "status": "unknown",
+      "sources": []
+    },
+    "bogie_mass": {
+      "value": null,
+      "unit": "kg",
+      "status": "unknown",
+      "sources": []
+    },
+    "wheelset_inertia": {
+      "value": null,
+      "unit": "kg*m^2",
+      "status": "unknown",
+      "sources": []
+    },
+    "unsprung_mass_per_axle": {
+      "value": null,
+      "unit": "kg",
+      "status": "unknown",
+      "sources": [],
+      "notes": "Motors fully suspended, gearbox partially suspended (data sheet) — unsprung mass is low but unquantified."
+    }
+  },
+  "propulsion": {
+    "engine_rated_power": {
+      "value": 3131940.0,
+      "unit": "W",
+      "status": "manufacturer_verified",
+      "sources": [
+        "siemens-via-venture-datasheet-2024",
+        "siemens-charger-brochure"
+      ],
+      "source_value": "4,200 hp @ 1,800 rpm",
+      "applicability": "engine shaft, AAR conditions, 1,800 rpm",
+      "notes": "Rated ENGINE power. Not available at the wheel: see wheel power derivation."
+    },
+    "tractive_effort_max": {
+      "value": 290000.0,
+      "unit": "N",
+      "status": "manufacturer_verified",
+      "sources": [
+        "siemens-via-venture-datasheet-2024"
+      ],
+      "source_value": "290 kN / 65,000 lbs",
+      "applicability": "starting / maximum"
+    },
+    "tractive_effort_continuous": {
+      "value": null,
+      "unit": "N",
+      "status": "unknown",
+      "sources": [],
+      "notes": "Not published for SCV-42."
+    },
+    "transmission_efficiency": {
+      "value": 0.857,
+      "unit": "1",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.82,
+        "high": 0.89
+      },
+      "applicability": "engine shaft -> wheel rim",
+      "notes": "alternator 0.96 x IGBT converter 0.975 x traction motor 0.94 x gearing 0.975 (typical values; unpublished for Charger)."
+    },
+    "auxiliary_power": {
+      "value": 125000.0,
+      "unit": "W",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 80000.0,
+        "high": 200000.0
+      },
+      "applicability": "engine-driven auxiliaries (cooling, compressors, after-treatment)"
+    },
+    "hep_capacity": {
+      "value": 600000.0,
+      "unit": "W",
+      "status": "manufacturer_verified",
+      "sources": [
+        "siemens-via-venture-datasheet-2024"
+      ],
+      "source_value": "Head end power 600 kW"
+    },
+    "hep_demand_per_car": {
+      "value": 60000.0,
+      "unit": "W",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 40000.0,
+        "high": 90000.0
+      },
+      "applicability": "average hotel load per passenger car (HVAC dominated, weather dependent)"
+    },
+    "hep_demand_default": {
+      "value": 300000.0,
+      "unit": "W",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 200000.0,
+        "high": 450000.0
+      },
+      "applicability": "5-car Venture trainset"
+    },
+    "engine_response_time_constant": {
+      "value": 8.0,
+      "unit": "s",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 4.0,
+        "high": 15.0
+      },
+      "applicability": "first-order load acceptance of traction power command"
+    },
+    "max_operating_speed": {
+      "value": 55.8889,
+      "unit": "m/s",
+      "status": "manufacturer_verified",
+      "sources": [
+        "siemens-via-venture-datasheet-2024"
+      ],
+      "source_value": "201 km/h / 125 mph",
+      "applicability": "design",
+      "notes": "Canadian track-class limit currently 160 km/h (44.44 m/s), per same data sheet."
+    },
+    "max_line_speed_canada": {
+      "value": 44.4444,
+      "unit": "m/s",
+      "status": "manufacturer_verified",
+      "sources": [
+        "siemens-via-venture-datasheet-2024"
+      ],
+      "source_value": "160 km/h / 100 mph",
+      "applicability": "current Canadian passenger limit by track class"
+    },
+    "traction_motor_count": {
+      "value": 4.0,
+      "unit": "count",
+      "status": "independently_documented",
+      "sources": [
+        "siemens-alc42-datasheet-2024",
+        "siemens-marc-charger-datasheet-2024"
+      ],
+      "notes": "Single-axle IGBT control, Bo'Bo'"
+    }
+  },
+  "braking": {
+    "service_brake_rate": {
+      "value": 0.9,
+      "unit": "m/s^2",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.8,
+        "high": 1.0
+      },
+      "applicability": "full-service friction brake force per unit vehicle mass, before adhesion limit",
+      "notes": "Typical North American passenger full-service deceleration ~2 mph/s; prototype value unpublished."
+    },
+    "emergency_brake_rate": {
+      "value": 1.25,
+      "unit": "m/s^2",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 1.1,
+        "high": 1.4
+      },
+      "applicability": "emergency friction brake force per unit vehicle mass, before adhesion limit"
+    },
+    "propagation_speed": {
+      "value": 250.0,
+      "unit": "m/s",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 150,
+        "high": 300
+      },
+      "applicability": "pneumatic brake-pipe signal propagation; EP control would be effectively instantaneous",
+      "notes": "Whether Venture trainsets use electro-pneumatic train-line control is unverified."
+    },
+    "initial_delay": {
+      "value": 0.5,
+      "unit": "s",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.2,
+        "high": 1.5
+      }
+    },
+    "application_time_constant": {
+      "value": 2.0,
+      "unit": "s",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 1.0,
+        "high": 4.0
+      }
+    },
+    "release_time_constant": {
+      "value": 4.0,
+      "unit": "s",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 2.0,
+        "high": 10.0
+      }
+    },
+    "holding_brake_rate": {
+      "value": 1.0,
+      "unit": "m/s^2",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.5,
+        "high": 1.5
+      },
+      "applicability": "parking/holding brake static capacity per unit mass"
+    },
+    "brake_thermal_capacity": {
+      "value": null,
+      "unit": "J",
+      "status": "unknown",
+      "sources": []
+    },
+    "dynamic_brake_force_max": {
+      "value": 180000.0,
+      "unit": "N",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 100000.0,
+        "high": 250000.0
+      },
+      "notes": "No published value; Charger literature states 'high recuperative braking power'."
+    },
+    "dynamic_brake_power_max": {
+      "value": 3000000.0,
+      "unit": "W",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 2000000.0,
+        "high": 4000000.0
+      },
+      "applicability": "at wheel"
+    },
+    "dynamic_brake_fade_speed": {
+      "value": 2.0,
+      "unit": "m/s",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 1.0,
+        "high": 5.0
+      },
+      "applicability": "below this speed DB effort fades linearly to zero (AC drives)"
+    },
+    "regenerative_to_hep": {
+      "value": 1.0,
+      "unit": "1",
+      "status": "manufacturer_verified",
+      "sources": [
+        "siemens-via-venture-datasheet-2024",
+        "siemens-alc42-datasheet-2024",
+        "siemens-marc-charger-datasheet-2024"
+      ],
+      "applicability": "flag: DB energy feeds auxiliary/HEP system",
+      "notes": "Data sheets: braking energy of traction motors feeds onboard electrical system."
+    }
+  },
+  "resistance": {
+    "davis_a": {
+      "value": 708.9,
+      "unit": "N",
+      "status": "literature_derived",
+      "sources": [
+        "hay-1982-railroad-engineering",
+        "davis-1926"
+      ],
+      "uncertainty": {
+        "kind": "relative",
+        "value": 0.5
+      },
+      "applicability": "at reference mass, 4 axles",
+      "notes": "Modified Davis: A = (0.6 W + 20 n) lbf, W short tons. Uncalibrated for the prototype."
+    },
+    "davis_a_per_kg": {
+      "value": 0.002942,
+      "unit": "N/kg",
+      "status": "literature_derived",
+      "sources": [
+        "hay-1982-railroad-engineering",
+        "davis-1926"
+      ],
+      "applicability": "N per kg of mass change (0.6 lbf/short ton)"
+    },
+    "davis_b": {
+      "value": 13.16,
+      "unit": "N/(m/s)",
+      "status": "literature_derived",
+      "sources": [
+        "hay-1982-railroad-engineering",
+        "davis-1926"
+      ],
+      "uncertainty": {
+        "kind": "relative",
+        "value": 0.5
+      },
+      "applicability": "at reference mass",
+      "notes": "B = 0.01 W lbf/mph."
+    },
+    "davis_c_lead": {
+      "value": 6.411,
+      "unit": "N/(m/s)^2",
+      "status": "literature_derived",
+      "sources": [
+        "davis-1926"
+      ],
+      "uncertainty": {
+        "kind": "relative",
+        "value": 0.4
+      },
+      "applicability": "when leading",
+      "notes": "0.0024 x 120 ft^2 lbf/mph^2. Streamlined nose likely lower; uncalibrated."
+    },
+    "davis_c_trailing": {
+      "value": 1.336,
+      "unit": "N/(m/s)^2",
+      "status": "literature_derived",
+      "sources": [
+        "davis-1926"
+      ],
+      "uncertainty": {
+        "kind": "relative",
+        "value": 0.5
+      },
+      "applicability": "when trailing (push-pull)",
+      "notes": "0.0005 x 120 ft^2 lbf/mph^2."
+    },
+    "bearing_resistance": {
+      "value": null,
+      "unit": "N",
+      "status": "unknown",
+      "sources": [],
+      "notes": "Included in Davis A/B terms."
+    }
+  },
+  "adhesion": {
+    "driven_axle_fraction": {
+      "value": 1.0,
+      "unit": "1",
+      "status": "manufacturer_verified",
+      "sources": [
+        "siemens-alc42-datasheet-2024",
+        "siemens-marc-charger-datasheet-2024"
+      ],
+      "notes": "Bo'Bo' — all axles motored."
+    },
+    "braked_axle_fraction": {
+      "value": 1.0,
+      "unit": "1",
+      "status": "estimated",
+      "sources": []
+    },
+    "utilisation": {
+      "value": 0.95,
+      "unit": "1",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.85,
+        "high": 1.0
+      },
+      "applicability": "fraction of Curtius-Kniffler adhesion usable with single-axle control"
+    }
+  },
+  "couplers": {
+    "stiffness": {
+      "value": 15000000.0,
+      "unit": "N/m",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 5000000.0,
+        "high": 50000000.0
+      },
+      "applicability": "draft gear linear stiffness, per vehicle end"
+    },
+    "damping": {
+      "value": 30000.0,
+      "unit": "N*s/m",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 10000.0,
+        "high": 100000.0
+      }
+    },
+    "slack": {
+      "value": 0.006,
+      "unit": "m",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.0,
+        "high": 0.02
+      },
+      "applicability": "free play per coupler end (tightlock/semi-permanent couplers have minimal slack)"
+    },
+    "draft_gear_travel": {
+      "value": 0.085,
+      "unit": "m",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.06,
+        "high": 0.11
+      }
+    },
+    "force_limit": {
+      "value": 3560000.0,
+      "unit": "N",
+      "status": "manufacturer_verified",
+      "sources": [
+        "siemens-alc42-datasheet-2024",
+        "siemens-marc-charger-datasheet-2024"
+      ],
+      "source_value": "800,000 lbs buff strength",
+      "applicability": "reporting threshold only",
+      "notes": "800,000 lbf carbody buff strength (Charger data sheets); used as a force-limit indicator, not a coupler failure model."
+    },
+    "height_above_rail": {
+      "value": 0.876,
+      "unit": "m",
+      "status": "literature_derived",
+      "sources": [
+        "aar-coupler-height"
+      ],
+      "source_value": "34.5 in",
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.826,
+        "high": 0.876
+      },
+      "applicability": "coupler centreline above top of rail, new wheels"
+    }
+  },
+  "energy": {
+    "fuel_capacity_volume": {
+      "value": 8.328,
+      "unit": "m^3",
+      "status": "manufacturer_verified",
+      "sources": [
+        "siemens-via-venture-datasheet-2024"
+      ],
+      "source_value": "8328 liters / 2,200 gal"
+    },
+    "fuel_capacity_mass": {
+      "value": 6954.0,
+      "unit": "kg",
+      "status": "estimated",
+      "sources": [
+        "siemens-via-venture-datasheet-2024"
+      ],
+      "uncertainty": {
+        "kind": "range",
+        "low": 6829.0,
+        "high": 7079.0
+      },
+      "applicability": "derived with diesel density 820–850 kg/m^3"
+    },
+    "bsfc_rated": {
+      "value": 5.6e-08,
+      "unit": "kg/J",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 5.4e-08,
+        "high": 6.1e-08
+      },
+      "applicability": "Willans-line incremental fuel per shaft energy",
+      "notes": "≈ 200 g/kWh; QSK95 Tier 4 figure unpublished."
+    },
+    "idle_fuel_rate": {
+      "value": 0.0046,
+      "unit": "kg/s",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.002,
+        "high": 0.008
+      },
+      "applicability": "no-load fuel rate (Willans intercept)",
+      "notes": "≈ 20 L/h."
+    },
+    "def_capacity_volume": {
+      "value": 0.984,
+      "unit": "m^3",
+      "status": "independently_documented",
+      "sources": [
+        "siemens-alc42-datasheet-2024"
+      ],
+      "source_value": "260 gal",
+      "applicability": "ALC-42; SCV-42 assumed similar"
+    }
+  },
+  "suspension": {
+    "primary_stiffness_vertical": {
+      "value": null,
+      "unit": "N/m",
+      "status": "unknown",
+      "sources": [],
+      "notes": "Flexicoil primary springs (data sheet); values unpublished."
+    },
+    "secondary_stiffness_vertical": {
+      "value": null,
+      "unit": "N/m",
+      "status": "unknown",
+      "sources": [],
+      "notes": "Flexicoil secondary springs, laterally mounted."
+    }
+  },
+  "limitations": [
+    "SCV-42-specific Siemens data sheet not located; body dimensions taken from Charger family data sheets (ALC-42, MARC SC-44).",
+    "Traction curve is a simplified envelope; no manufacturer tractive-effort curve available.",
+    "Resistance, braking, coupler and fuel parameters are literature-derived or estimated and NOT calibrated against VIA test data."
+  ]
+}
