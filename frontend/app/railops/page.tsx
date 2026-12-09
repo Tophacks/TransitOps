@@ -3,7 +3,7 @@ import RailOps from "./RailOps";
 
 export const metadata: Metadata = {
   title: "RailOps — TransitOps",
-  description: "Immersive interactive railway environment (private preview).",
+  description: "Immersive interactive railway environment.",
   robots: { index: false, follow: false },
 };
 

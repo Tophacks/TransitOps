@@ -510,7 +510,7 @@ export default function Home() {
             <span>Network Intelligence</span>
           </div>
         </div>
-        <Link className="railopsEntry" href="/railops" title="Open the RailOps 3D railway environment (private preview)">
+        <Link className="railopsEntry" href="/railops" title="Open the RailOps 3D railway environment">
           <span aria-hidden>▶</span> RailOps <small>3D railway</small>
         </Link>
         <div className="topStatus">

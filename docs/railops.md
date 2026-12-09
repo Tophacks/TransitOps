@@ -3,7 +3,7 @@
 RailOps is a full-screen 3D railway inside TransitOps, reached from the **RailOps ▶** entry in the main page's top bar
 (`/railops`). One scene, one authoritative simulation: the user can look around, select any train / car / signal / turnout /
 person / piece of equipment, drive a train, answer the radio and edit the layout, all at the same time, while the yard keeps
-running on its own. **It is a private preview** — see [Access](#access).
+running on its own. **Access:** see [Access](#access).
 
 > Station dimensions and operating rules are simulation assumptions, not verified real-world specifications.
 
@@ -85,15 +85,8 @@ and door data, the passenger parameters and Ottawa navigation graph, the L1 phys
 
 ## Access
 
-RailOps is closed by default outside development. `frontend/proxy.ts` covers `/railops` and its vendored assets:
-
-* production **without** `RAILOPS_ACCESS_KEY`: 404 for everyone;
-* with `RAILOPS_ACCESS_KEY` set (Vercel env var): open `/railops?key=<key>` once; an `httpOnly` cookie then admits that
-  browser for 12 h;
-* development: open.
-
-The page is `noindex`. To release publicly after approval: delete `frontend/proxy.ts`. The landing-page entry is a normal link and
-leads to the closed route (404) until then.
+RailOps is **public** (released on the owner's explicit approval). During the private preview `frontend/proxy.ts` gated `/railops`
+behind `RAILOPS_ACCESS_KEY`; that file was removed at release (see git history to restore the gate).
 
 ## Deployment
 
