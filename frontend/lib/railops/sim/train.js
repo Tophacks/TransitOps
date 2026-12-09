@@ -55,8 +55,9 @@ export class Train {
   /** Orientation for RailwayAssets' train_position: +1 = locomotive at the high-chainage (front) end, -1 = consist turned round. */
   orientation() { return this.facing; }
   sFrontForPose() { return this.facing > 0 ? this.s : this.s - this.L; }
-  carPoses() {
-    return this.RA.modules.train_position.placeTrain(this.path, this.pos, this.sFrontForPose(), this.orientation()).vehicles;
+  /** `lead` (m) extrapolates along the path so the 60 Hz view stays smooth between 10 Hz physics steps. */
+  carPoses(lead = 0) {
+    return this.RA.modules.train_position.placeTrain(this.path, this.pos, this.sFrontForPose() + lead, this.orientation()).vehicles;
   }
 
   // ------------------------------------------------------------------ speed profile (engine.speed_profile)

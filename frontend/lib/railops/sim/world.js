@@ -53,7 +53,20 @@ export class World {
     }
     return this._navCache;
   }
-  lockedDoorX(tr, x) { return false; }
+  /** Door positions (window u) per car, for a train standing at a platform. */
+  _doorsByCar(tr) {
+    const poses = tr.carPoses(), out = [];
+    for (let i = 0; i < poses.length; i++) {
+      const car = tr.cars[i], p = poses[i], us = [];
+      if (car.hasDoors) for (const lf of car.doors.leaves) {
+        const xm = (lf.x_range[0] + lf.x_range[1]) / 2, c = Math.cos(p.yaw), sn = Math.sin(p.yaw);
+        us.push(+this.geo.worldToNav(p.x + c * xm - sn * lf.y_surface, p.y + sn * xm + c * lf.y_surface)[0].toFixed(3));
+      }
+      out.push(us);
+    }
+    return out;
+  }
+  lockedDoorX(tr, x) { if (!tr.lockedCars.size) return false; const d = this._doorsByCar(tr); return [...tr.lockedCars].some((i) => d[i]?.some((u) => Math.abs(u - x) < 0.01)); }
   _makeSignals() {
     const g = this.geo, sig = [];
     const onTrack = (n, u, dir, id, kind) => { const piece = g.pieceAtU(g.trackId(n), u), s = g.uToTrackS(g.trackId(n), u); sig.push({ id, label: id.replace("OTT.", ""), kind, edge: piece.edge, dir, s: s - piece.s0, track: n, held: false }); };
@@ -647,6 +660,49 @@ export class World {
     }
   }
   setAuto(on) { this.comms.auto = !!on; }
+  /** Per-car passenger/door status for the contextual panel (all read from the passenger simulation). */
+  carInfo(trId, i) {
+    const tr = this.trains.get(trId); if (!tr) return null;
+    const car = tr.cars[i], v = this.visits.get(trId), p = tr.doorP[i] ?? 0;
+    const door = !car.hasDoors ? "none" : tr.lockedCars.has(i) ? "locked" : p > 0.98 ? "open" : p < 0.02 ? (tr.doorsTarget ? "opening" : "closed") : tr.doorsTarget ? "opening" : "closing";
+    const info = { kind: car.kind, label: car.label, hasDoors: car.hasDoors, door, locked: tr.lockedCars.has(i), boarded: 0, alighting: 0, waiting: 0, atPlatform: !!v && !v.done, visit: v ? v.stats() : null };
+    if (v && car.hasDoors) {
+      const mine = this._doorsByCar(tr)[i] ?? [], servers = v.tr.servers ?? [];
+      for (const a of v.sim.agents) {
+        const sv = a.server != null ? servers[a.server] : null; if (!sv || !mine.some((u) => Math.abs(u - sv.x) < 0.5)) continue;
+        if (a.kind === "board" && a.state === "boarded") info.boarded++; else if (a.kind === "board") info.waiting++; else if (a.kind === "alight" && a.state !== "exited") info.alighting++;
+      }
+    }
+    return info;
+  }
+  toggleCarLock(trId, i) {
+    const tr = this.trains.get(trId); if (!tr || !tr.cars[i]?.hasDoors) return { ok: false, reason: "no doors on this car" };
+    if (tr.lockedCars.has(i)) tr.lockedCars.delete(i); else { if (tr.doorP[i] > 0.02) return { ok: false, reason: "close the doors first" }; tr.lockedCars.add(i); }
+    this.emit("car_lock", { train: trId, car: i, locked: tr.lockedCars.has(i) }); return { ok: true };
+  }
+  /** User-spawned Venture set on a platform/yard track, centred at window u. It stands "stabled"; the user (or ATO) sends it out. */
+  spawnVenture({ track, u, facing = 1, control = "ato" }) {
+    if (track < 1 || track > 8) return { ok: false, reason: "sets can be placed on platform and yard tracks" };
+    const L = this.RA.data.consist.length, uFront = Math.min(Math.max(u + L / 2, PLATFORM_U[0] + L), PLATFORM_U[1] - 4);
+    const r = this.spawnStabled({ track, uFront, facing, plan: { kind: "service", board: 55, alight: 0, dwell: 170 }, stage: "stabled" });
+    if (!r.ok) return r;
+    r.train.job = "service"; r.train.readyAt = Infinity; r.train.userPlaced = true; if (control === "manual") this.takeControl(r.train.id);
+    this.emit("user_spawn", { train: r.train.id, track }); return r;
+  }
+  placeEquipment({ kind, u, v, z = 0 }) {
+    const id = `user.${kind}.${this._nextId("e")}`; this.equipment.push({ id, kind, u, v, z: z || (kind === "departure_board" ? 2.4 : kind === "platform_display" ? 2.4 : kind === "pa_speaker" ? 3.2 : kind === "wayfinding_sign" ? 2.6 : 0), user: true });
+    this._navDirty = true; this.emit("equipment_placed", { id, kind }); return id;
+  }
+  removeEquipment(id) {
+    const i = this.equipment.findIndex((e) => e.id === id); if (i < 0) return false;
+    const e = this.equipment[i]; if (e.user) this.equipment.splice(i, 1); else this.removedDevices.add(id);
+    this._navDirty = true; this.emit("equipment_removed", { id }); return true;
+  }
+  moveEquipment(id, u, v) {
+    const e = this.equipment.find((x) => x.id === id); if (!e) return null;
+    if (e.user) { e.u = u; e.v = v; this._navDirty = true; return id; }
+    this.removedDevices.add(id); return this.placeEquipment({ kind: e.kind, u, v, z: e.z });     // a built-in device is re-placed as a user copy
+  }
   onProtection(tr) { this.protectionLog.push({ t: this.t, train: tr.id, ...tr.protection }); this.comms.say("operator", `${tr.label} (driver)`, `${tr.label}: protection applied the emergency brake (${tr.protection.why}, ${tr.protection.speed_kmh} km/h).`, { train: tr.label, kind: "protection" }); this.emit("protection", { train: tr.id, ...tr.protection }); }
   _invariants() {
     const cov = [...this.trains.values()].filter((t) => t.phase !== "gone").map((t) => [t.id, t.coverage()]);

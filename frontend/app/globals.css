@@ -1793,3 +1793,10 @@ footer {
 .incidentList { margin:10px 0 0; padding-left:18px; display:grid; gap:3px; color:var(--muted); }
 .incidentList strong { color:var(--text); font-weight:600; }
 .incidentList li.notApplied { opacity:.6; }
+
+.railopsEntry { margin-left:auto; margin-right:18px; display:inline-flex; align-items:center; gap:8px; padding:6px 12px; border:1px solid var(--line-strong); border-radius:8px;
+  color:var(--text); text-decoration:none; font-size:.8rem; font-weight:600; background:var(--surface-2); }
+.railopsEntry span { color:var(--accent); font-size:.65rem; }
+.railopsEntry small { color:var(--muted); font-weight:400; font-size:.7rem; }
+.railopsEntry:hover, .railopsEntry:focus-visible { border-color:var(--accent); }
+@media (max-width:640px) { .railopsEntry small { display:none; } .railopsEntry { margin-right:0; } }
