@@ -137,7 +137,7 @@ export default function RailOps() {
   }
 
   function CarPanel() {
-    const tr = world.trains.get(sel.train); if (!tr || tr.phase === "gone") return <div className="roPanel"><p className="sub">This train has left Ottawa.</p></div>;
+    const tr = world.trains.get(sel.train); if (!tr || tr.phase === "gone") return <div className="roPanel"><p className="sub">This train is off-site and will return to Ottawa.</p></div>;
     const car = tr.cars[sel.car], info = world.carInfo(sel.train, sel.car), manual = tr.mode === "manual";
     const cabIdx = tr.facing > 0 ? 0 : tr.cars.length - 1, isCab = sel.car === cabIdx, isEndCab = sel.car === 0 || sel.car === tr.cars.length - 1;
     const kind = car.kind === "loco" ? "Locomotive" : car.kind === "cab" ? "Cab car" : `Coach ${sel.car}`;

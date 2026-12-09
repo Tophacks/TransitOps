@@ -11,6 +11,7 @@ import { Visit } from "./visit.js";
 const A_HOME = APPROACH_LENGTH - 27, A_NECK = 650, A_EXIT = 40, A_DEPART = 100;      // approach coordinates (m from the far west end)
 const NECK_ENDS_S = 25;                                                              // driver walks to the other cab
 const DOOR_OPEN_DELAY = 5;
+const OFFSITE_TURN_S = 600;                                                          // a set that left Ottawa returns as a fresh arrival after this long
 
 export class World {
   constructor({ RA, seed = 7, script = true, auto = true } = {}) {
@@ -171,19 +172,31 @@ export class World {
     const locked = Object.values(this.il.active).some((r) => [...cov].some((e) => r.edges.has(e)));
     if ([...cov].some((e) => others.has(e)) || locked) return null;                 // spawn_blocked: the approach is occupied or in use
     if (this.platformOptions().filter((o) => !o.hold).length <= this._unassignedInbound()) { this._heldAtFF = true; return null; }      // held at Fallowfield: no platform at Ottawa
-    const keep = this.counter, id = label ?? this._nextId("V");
+    const keep = this.counter, id = label ?? this._nextId("V"), prior = this.trains.get(id);
     const tr = this.makeTrain({ id, label: id, steps, s: s0, facing: 1 });
     tr.sim.y[1] = v0; tr.sim.stationary = false; tr.sim._refresh();
     tr.plan = plan; tr.stage = "approach"; tr.phase = "moving"; tr.ma = s0; tr.homeRequested = true;
-    if (!this.requestHop(tr, { type: "home" }, true).granted) { this.trains.delete(id); this.counter = keep; return null; }
+    if (!this.requestHop(tr, { type: "home" }, true).granted) { if (prior) this.trains.set(id, prior); else this.trains.delete(id); this.counter = keep; return null; }
     this.emit("spawn", { train: id, approach: true });
     return tr;
   }
+  /** A set that leaves the station is never discarded: it stays in `trains` as an off-site vehicle and re-enters later (see _returnOffsite). */
   removeTrain(tr, why) {
     tr.phase = "gone"; tr.stage = "gone";
+    if (why === "departed") { tr.offsite = true; tr.returnAt = this.t + OFFSITE_TURN_S; }
     if (tr.hopId && this.il.active[tr.hopId]) delete this.il.active[tr.hopId];
     const v = this.visits.get(tr.id); if (v) { v.closeNow(); }
     this.emit("despawn", { train: tr.id, why });
+  }
+
+  /** Every vehicle that ever existed, in service or off-site. Nothing is deleted during a run. */
+  fleet() { return [...this.trains.values()].map((t) => ({ id: t.id, state: t.phase === "gone" ? "offsite" : "onsite", returnAt: t.phase === "gone" ? t.returnAt ?? null : null })); }
+  _returnOffsite() {
+    for (const tr of [...this.trains.values()]) {
+      if (tr.phase !== "gone" || !tr.offsite || this.t < (tr.returnAt ?? Infinity)) continue;
+      const back = this.spawnArrival({ label: tr.id, plan: { kind: "turnaround", alight: 60, board: 60, dwell: 200 } });
+      if (back) this.emit("return", { train: tr.id }); else tr.returnAt = this.t + 15;           // approach busy or no platform free: try again shortly
+    }
   }
 
   // --- movement authority -------------------------------------------------------------------------------------------
@@ -483,6 +496,7 @@ export class World {
   dispatch() {
     for (const e of this.script) if (!e.done && this.t >= e.t) { const r = e.fn(); if (r !== false) e.done = true; }
     this.comms.tick();
+    this._returnOffsite();
     for (const tr of [...this.trains.values()]) if (tr.phase !== "gone") { this._trimRoute(tr); this._dispatchTrain(tr); }
     this._invariants();
   }

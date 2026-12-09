@@ -97,3 +97,17 @@ test("car doors: locking a car keeps its doors shut while the others open", () =
   w.setTrainDoors(tr.id, true); run(w, 8);
   assert.ok(tr.doorP[2] < 0.01 && tr.doorP[1] > 0.5, `locked car ${tr.doorP[2]}, open car ${tr.doorP[1]}`);
 });
+
+test("no vehicle is ever deleted: a departed set stays in the fleet and returns as an arrival", () => {
+  const w = fresh(); run(w, 1500);
+  const dep = w.events.filter((e) => e.kind === "despawn" && e.why === "departed");
+  assert.ok(dep.length >= 1, "at least one set departed");
+  const ids = new Set(w.events.filter((e) => e.kind === "spawn").map((e) => e.train));
+  for (const e of dep) ids.add(e.train);
+  for (const id of ids) assert.ok(w.trains.has(id), `${id} still in the fleet`);
+  assert.equal(w.fleet().length, w.trains.size);
+  run(w, 1500);
+  assert.ok(w.events.some((e) => e.kind === "return"), "a departed set re-entered");
+  assert.equal(w.violations, 0);
+  for (const id of ids) assert.ok(w.trains.has(id), `${id} survives the whole run`);
+});
