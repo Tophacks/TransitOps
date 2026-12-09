@@ -1,0 +1,1526 @@
+{
+ "schema": "railwayassets.block-signals/1.0.0",
+ "layout": "corridor_demo/data/geometry.json",
+ "status": "GENERATED",
+ "not_real": "Illustrative model built on NRWN centre-lines with ASSUMED control-point layouts. It is not VIA Rail's (or any railway's) actual track layout, signalling or operations.",
+ "frame": "world x east, y north (m): the local tangent plane of corridor_demo/data/geometry.json (origin_lonlat there); top of rail z = 0 (no elevation modelled); heading CCW from +x. Elements in the viewer/data/tracks.json format (viewer/js/track.js Track). glTF: (x, z, -y).",
+ "asset": {
+  "id": "signal.generic-mast-3",
+  "status": "FOUNDER APPROVED",
+  "glb": [
+   "exports/glb/track/signal.generic-mast-3.lod0.glb",
+   "exports/glb/track/signal.generic-mast-3.lod1.glb",
+   "exports/glb/track/signal.generic-mast-3.lod2.glb"
+  ],
+  "content_digest": {
+   "0": "c2a42254beb62103e9626475b77866478c930793df6d2b656697e779cac77b01",
+   "1": "ff32c6234df103e24909bbb472af1308c811b8640b2e472133b2365b18b3953b",
+   "2": "43da7a772eb6c65f3e599a39b02608dd9f4a58d8b395167ab6b92259134bdf89"
+  },
+  "node": "signal_generic-mast-3",
+  "lamp_materials": {
+   "stop": "lamp_red",
+   "approach": "lamp_yellow",
+   "clear": "lamp_green"
+  },
+  "lamp_states": {
+   "lamp_red": {
+    "on": {
+     "color": [
+      0.6,
+      0.02,
+      0.01
+     ],
+     "metallic": 0.0,
+     "roughness": 0.2,
+     "emission": [
+      1.0,
+      0.03,
+      0.01
+     ],
+     "emission_strength": 30.0
+    },
+    "off": {
+     "color": [
+      0.2,
+      0.01,
+      0.01
+     ],
+     "metallic": 0.0,
+     "roughness": 0.15
+    }
+   },
+   "lamp_yellow": {
+    "on": {
+     "color": [
+      0.7,
+      0.45,
+      0.02
+     ],
+     "metallic": 0.0,
+     "roughness": 0.2,
+     "emission": [
+      1.0,
+      0.55,
+      0.02
+     ],
+     "emission_strength": 30.0
+    },
+    "off": {
+     "color": [
+      0.22,
+      0.14,
+      0.01
+     ],
+     "metallic": 0.0,
+     "roughness": 0.15
+    }
+   },
+   "lamp_green": {
+    "on": {
+     "color": [
+      0.02,
+      0.5,
+      0.15
+     ],
+     "metallic": 0.0,
+     "roughness": 0.2,
+     "emission": [
+      0.02,
+      1.0,
+      0.25
+     ],
+     "emission_strength": 30.0
+    },
+    "off": {
+     "color": [
+      0.01,
+      0.16,
+      0.05
+     ],
+     "metallic": 0.0,
+     "roughness": 0.15
+    }
+   }
+  },
+  "lamps_are_nodes": false,
+  "forward": "+X = direction of travel the signal governs (faces approaching trains)"
+ },
+ "placement": {
+  "rule": "glTF: translate to (position.x, 0, -position.y), rotate about +Y by yaw; the asset's foot socket (0,0,0) is the mast foot",
+  "location": "ASSUMED: at the end of the 60 m block window the train leaves (the engine's hold point is 2 m before it)",
+  "side": "ASSUMED: right of the direction of travel (signalling.system.Signal default 'right')",
+  "lateral_offset": "ESTIMATED: 3.2 m, the asset's default_offset socket",
+  "spacing": "ASSUMED: blocks about every 3 km (corridor.network.BLOCK_SPACING); not sourced"
+ },
+ "signals": [
+  {
+   "id": "B01.up",
+   "cp": "B01",
+   "direction": 1,
+   "governs": "towards Ottawa (increasing chainage)",
+   "chainage": 5645.431363636364,
+   "edge": "B01.T1",
+   "edge_s": 60.0,
+   "track_point": [
+    24220.81818302618,
+    -29811.613819045964
+   ],
+   "position": [
+    24223.605577115573,
+    -29810.042057553113,
+    0.0
+   ],
+   "yaw": 2.0842350328457098,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 58.0
+  },
+  {
+   "id": "B01.down",
+   "cp": "B01",
+   "direction": -1,
+   "governs": "towards Brockville (decreasing chainage)",
+   "chainage": 5585.431363636364,
+   "edge": "B01.T1",
+   "edge_s": 0.0,
+   "track_point": [
+    24250.296108709244,
+    -29863.873286521582
+   ],
+   "position": [
+    24247.508527702274,
+    -29865.444716484886,
+    0.0
+   ],
+   "yaw": -1.0574765556415375,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 2.0
+  },
+  {
+   "id": "B02.up",
+   "cp": "B02",
+   "direction": 1,
+   "governs": "towards Ottawa (increasing chainage)",
+   "chainage": 8450.887727272728,
+   "edge": "B02.T1",
+   "edge_s": 60.0,
+   "track_point": [
+    22621.57255115315,
+    -27508.94532715316
+   ],
+   "position": [
+    22624.150361559845,
+    -27507.049306713627,
+    0.0
+   ],
+   "yaw": 2.2049629586602624,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 58.0
+  },
+  {
+   "id": "B02.down",
+   "cp": "B02",
+   "direction": -1,
+   "governs": "towards Brockville (decreasing chainage)",
+   "chainage": 8390.887727272728,
+   "edge": "B02.T1",
+   "edge_s": 0.0,
+   "track_point": [
+    22657.122859045285,
+    -27557.27932769905
+   ],
+   "position": [
+    22654.545041880025,
+    -27559.175338949673,
+    0.0
+   ],
+   "yaw": -0.9366332595421092,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 2.0
+  },
+  {
+   "id": "B03.up",
+   "cp": "B03",
+   "direction": 1,
+   "governs": "towards Ottawa (increasing chainage)",
+   "chainage": 11256.344090909093,
+   "edge": "B03.T1",
+   "edge_s": 60.0,
+   "track_point": [
+    20812.369123561723,
+    -25372.2276471796
+   ],
+   "position": [
+    20814.542867474123,
+    -25369.87927808525,
+    0.0
+   ],
+   "yaw": 2.394791150625675,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 58.0
+  },
+  {
+   "id": "B03.down",
+   "cp": "B03",
+   "direction": -1,
+   "governs": "towards Brockville (decreasing chainage)",
+   "chainage": 11196.344090909093,
+   "edge": "B03.T1",
+   "edge_s": 0.0,
+   "track_point": [
+    20856.313356233997,
+    -25413.07979399455
+   ],
+   "position": [
+    20854.128750509146,
+    -25415.418062120098,
+    0.0
+   ],
+   "yaw": -0.751436721135768,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 2.0
+  },
+  {
+   "id": "B04.up",
+   "cp": "B04",
+   "direction": 1,
+   "governs": "towards Ottawa (increasing chainage)",
+   "chainage": 14061.800454545457,
+   "edge": "B04.T1",
+   "edge_s": 60.0,
+   "track_point": [
+    18661.37345909758,
+    -23573.43909063576
+   ],
+   "position": [
+    18663.743318841123,
+    -23571.28879651729,
+    0.0
+   ],
+   "yaw": 2.3076578282627054,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 58.0
+  },
+  {
+   "id": "B04.down",
+   "cp": "B04",
+   "direction": -1,
+   "governs": "towards Brockville (decreasing chainage)",
+   "chainage": 14001.800454545457,
+   "edge": "B04.T1",
+   "edge_s": 0.0,
+   "track_point": [
+    18702.455712039686,
+    -23617.16435360116
+   ],
+   "position": [
+    18700.16037463636,
+    -23619.39402312934,
+    0.0
+   ],
+   "yaw": -0.799909360117903,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 2.0
+  },
+  {
+   "id": "B05.up",
+   "cp": "B05",
+   "direction": 1,
+   "governs": "towards Ottawa (increasing chainage)",
+   "chainage": 16867.25681818182,
+   "edge": "B05.T1",
+   "edge_s": 60.0,
+   "track_point": [
+    16992.766094881754,
+    -21351.114911656277
+   ],
+   "position": [
+    16995.76745578374,
+    -21350.005032051984,
+    0.0
+   ],
+   "yaw": 1.9249933835372879,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 58.0
+  },
+  {
+   "id": "B05.down",
+   "cp": "B05",
+   "direction": -1,
+   "governs": "towards Brockville (decreasing chainage)",
+   "chainage": 16807.25681818182,
+   "edge": "B05.T1",
+   "edge_s": 0.0,
+   "track_point": [
+    17013.578588968685,
+    -21407.389595628498
+   ],
+   "position": [
+    17010.57775634905,
+    -21408.500902781772,
+    0.0
+   ],
+   "yaw": -1.2161235943018696,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 2.0
+  },
+  {
+   "id": "B06.up",
+   "cp": "B06",
+   "direction": 1,
+   "governs": "towards Ottawa (increasing chainage)",
+   "chainage": 19672.713181818184,
+   "edge": "B06.T1",
+   "edge_s": 60.0,
+   "track_point": [
+    16014.04897485553,
+    -18721.91856121627
+   ],
+   "position": [
+    16017.044773752788,
+    -18720.793755025326,
+    0.0
+   ],
+   "yaw": 1.9299712585075994,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 58.0
+  },
+  {
+   "id": "B06.down",
+   "cp": "B06",
+   "direction": -1,
+   "governs": "towards Brockville (decreasing chainage)",
+   "chainage": 19612.713181818184,
+   "edge": "B06.T1",
+   "edge_s": 0.0,
+   "track_point": [
+    16035.121211509717,
+    -18778.09649908277
+   ],
+   "position": [
+    16032.1230394415,
+    -18779.214964213817,
+    0.0
+   ],
+   "yaw": -1.213737206977159,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 2.0
+  },
+  {
+   "id": "B07.up",
+   "cp": "B07",
+   "direction": 1,
+   "governs": "towards Ottawa (increasing chainage)",
+   "chainage": 22478.169545454544,
+   "edge": "B07.T1",
+   "edge_s": 60.0,
+   "track_point": [
+    14597.534422655917,
+    -16343.6761622371
+   ],
+   "position": [
+    14599.692285504667,
+    -16341.313192087904,
+    0.0
+   ],
+   "yaw": 2.401532759617403,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 58.0
+  },
+  {
+   "id": "B07.down",
+   "cp": "B07",
+   "direction": -1,
+   "governs": "towards Brockville (decreasing chainage)",
+   "chainage": 22418.169545454544,
+   "edge": "B07.T1",
+   "edge_s": 0.0,
+   "track_point": [
+    14641.658294223684,
+    -16384.33397699261
+   ],
+   "position": [
+    14639.479016803885,
+    -16386.67721192056,
+    0.0
+   ],
+   "yaw": -0.7491603997525154,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 2.0
+  },
+  {
+   "id": "B08.up",
+   "cp": "B08",
+   "direction": 1,
+   "governs": "towards Ottawa (increasing chainage)",
+   "chainage": 25283.62590909091,
+   "edge": "B08.T1",
+   "edge_s": 60.0,
+   "track_point": [
+    12512.723999528509,
+    -14466.405592130042
+   ],
+   "position": [
+    12514.859186484233,
+    -14464.022112181709,
+    0.0
+   ],
+   "yaw": 2.4110875721801595,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 58.0
+  },
+  {
+   "id": "B08.down",
+   "cp": "B08",
+   "direction": -1,
+   "governs": "towards Brockville (decreasing chainage)",
+   "chainage": 25223.62590909091,
+   "edge": "B08.T1",
+   "edge_s": 0.0,
+   "track_point": [
+    12557.407196435772,
+    -14506.448217832216
+   ],
+   "position": [
+    12555.270992336049,
+    -14508.830786203602,
+    0.0
+   ],
+   "yaw": -0.730931910479077,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 2.0
+  },
+  {
+   "id": "B09.up",
+   "cp": "B09",
+   "direction": 1,
+   "governs": "towards Ottawa (increasing chainage)",
+   "chainage": 28089.082272727275,
+   "edge": "B09.T1",
+   "edge_s": 60.0,
+   "track_point": [
+    10466.14564763884,
+    -12550.514791694408
+   ],
+   "position": [
+    10468.532880874609,
+    -12548.383801906062,
+    0.0
+   ],
+   "yaw": 2.2995418531307283,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 58.0
+  },
+  {
+   "id": "B09.down",
+   "cp": "B09",
+   "direction": -1,
+   "governs": "towards Brockville (decreasing chainage)",
+   "chainage": 28029.082272727275,
+   "edge": "B09.T1",
+   "edge_s": 0.0,
+   "track_point": [
+    10506.10170817453,
+    -12595.275413076022
+   ],
+   "position": [
+    10503.714474742008,
+    -12597.406402643957,
+    0.0
+   ],
+   "yaw": -0.8420508927879631,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 2.0
+  },
+  {
+   "id": "B10.up",
+   "cp": "B10",
+   "direction": 1,
+   "governs": "towards Ottawa (increasing chainage)",
+   "chainage": 30894.538636363643,
+   "edge": "B10.T1",
+   "edge_s": 60.0,
+   "track_point": [
+    8589.406550203148,
+    -10465.325129921952
+   ],
+   "position": [
+    8591.764151268264,
+    -10463.161402300979,
+    0.0
+   ],
+   "yaw": 2.3133409917582934,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 58.0
+  },
+  {
+   "id": "B10.down",
+   "cp": "B10",
+   "direction": -1,
+   "governs": "towards Brockville (decreasing chainage)",
+   "chainage": 30834.538636363643,
+   "edge": "B10.T1",
+   "edge_s": 0.0,
+   "track_point": [
+    8629.976443096408,
+    -10509.530149892873
+   ],
+   "position": [
+    8627.618842031292,
+    -10511.693877513846,
+    0.0
+   ],
+   "yaw": -0.8282516618315832,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 2.0
+  },
+  {
+   "id": "B11.up",
+   "cp": "B11",
+   "direction": 1,
+   "governs": "towards Ottawa (increasing chainage)",
+   "chainage": 37306.229,
+   "edge": "B11.T1",
+   "edge_s": 60.0,
+   "track_point": [
+    4148.657593788007,
+    -5876.828809949114
+   ],
+   "position": [
+    4150.549381084614,
+    -5874.247891348228,
+    0.0
+   ],
+   "yaw": 2.5090671786719287,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 58.0
+  },
+  {
+   "id": "B11.down",
+   "cp": "B11",
+   "direction": -1,
+   "governs": "towards Brockville (decreasing chainage)",
+   "chainage": 37246.229,
+   "edge": "B11.T1",
+   "edge_s": 0.0,
+   "track_point": [
+    4197.113063391058,
+    -5912.21331900817
+   ],
+   "position": [
+    4195.230403843681,
+    -5914.80090340847,
+    0.0
+   ],
+   "yaw": -0.6289934116730223,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 2.0
+  },
+  {
+   "id": "B12.up",
+   "cp": "B12",
+   "direction": 1,
+   "governs": "towards Ottawa (increasing chainage)",
+   "chainage": 39652.486000000004,
+   "edge": "B12.T1",
+   "edge_s": 60.0,
+   "track_point": [
+    2490.127141080613,
+    -4231.153199177639
+   ],
+   "position": [
+    2492.52927267431,
+    -4229.039017585022,
+    0.0
+   ],
+   "yaw": 2.2925229154125972,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 58.0
+  },
+  {
+   "id": "B12.down",
+   "cp": "B12",
+   "direction": -1,
+   "governs": "towards Brockville (decreasing chainage)",
+   "chainage": 39592.486000000004,
+   "edge": "B12.T1",
+   "edge_s": 0.0,
+   "track_point": [
+    2529.8179840930825,
+    -4276.149160398231
+   ],
+   "position": [
+    2527.4174655046927,
+    -4278.2651732778695,
+    0.0
+   ],
+   "yaw": -0.8483071230114412,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 2.0
+  },
+  {
+   "id": "B13.up",
+   "cp": "B13",
+   "direction": 1,
+   "governs": "towards Ottawa (increasing chainage)",
+   "chainage": 41998.743,
+   "edge": "B13.T1",
+   "edge_s": 60.0,
+   "track_point": [
+    1041.6244564088333,
+    -2399.8425822219
+   ],
+   "position": [
+    1044.6689295453286,
+    -2398.857095884522,
+    0.0
+   ],
+   "yaw": 1.8838491121743912,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 58.0
+  },
+  {
+   "id": "B13.down",
+   "cp": "B13",
+   "direction": -1,
+   "governs": "towards Brockville (decreasing chainage)",
+   "chainage": 41938.743,
+   "edge": "B13.T1",
+   "edge_s": 0.0,
+   "track_point": [
+    1061.48376781814,
+    -2456.4544101349165
+   ],
+   "position": [
+    1058.4907406851933,
+    -2457.586571157671,
+    0.0
+   ],
+   "yaw": -1.2091652114910296,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 2.0
+  },
+  {
+   "id": "B14.up",
+   "cp": "B14",
+   "direction": 1,
+   "governs": "towards Ottawa (increasing chainage)",
+   "chainage": 48284.81325,
+   "edge": "B14.T1",
+   "edge_s": 60.0,
+   "track_point": [
+    -717.742255071781,
+    3143.518497824808
+   ],
+   "position": [
+    -714.6188637184048,
+    3142.822490315039,
+    0.0
+   ],
+   "yaw": 1.3515415032022426,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 58.0
+  },
+  {
+   "id": "B14.down",
+   "cp": "B14",
+   "direction": -1,
+   "governs": "towards Brockville (decreasing chainage)",
+   "chainage": 48224.81325,
+   "edge": "B14.T1",
+   "edge_s": 0.0,
+   "track_point": [
+    -729.6707225143153,
+    3084.7200018551566
+   ],
+   "position": [
+    -732.8187661023939,
+    3085.2943027933043,
+    0.0
+   ],
+   "yaw": -1.7512430315158234,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 2.0
+  },
+  {
+   "id": "B15.up",
+   "cp": "B15",
+   "direction": 1,
+   "governs": "towards Ottawa (increasing chainage)",
+   "chainage": 50964.6265,
+   "edge": "B15.T1",
+   "edge_s": 60.0,
+   "track_point": [
+    698.7707386904733,
+    5402.515672439966
+   ],
+   "position": [
+    701.3967198446712,
+    5400.686950761361,
+    0.0
+   ],
+   "yaw": 0.9624935323027959,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 58.0
+  },
+  {
+   "id": "B15.down",
+   "cp": "B15",
+   "direction": -1,
+   "governs": "towards Brockville (decreasing chainage)",
+   "chainage": 50904.6265,
+   "edge": "B15.T1",
+   "edge_s": 0.0,
+   "track_point": [
+    664.4821983546124,
+    5353.278531970232
+   ],
+   "position": [
+    661.8562175420014,
+    5355.107254139343,
+    0.0
+   ],
+   "yaw": -2.1790993080770082,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 2.0
+  },
+  {
+   "id": "B16.up",
+   "cp": "B16",
+   "direction": 1,
+   "governs": "towards Ottawa (increasing chainage)",
+   "chainage": 53644.43975,
+   "edge": "B16.T1",
+   "edge_s": 60.0,
+   "track_point": [
+    2231.885501881034,
+    7600.454766635035
+   ],
+   "position": [
+    2234.506069098337,
+    7598.618295165179,
+    0.0
+   ],
+   "yaw": 0.9595392907453952,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 58.0
+  },
+  {
+   "id": "B16.down",
+   "cp": "B16",
+   "direction": -1,
+   "governs": "towards Brockville (decreasing chainage)",
+   "chainage": 53584.43975,
+   "edge": "B16.T1",
+   "edge_s": 0.0,
+   "track_point": [
+    2197.4545261720264,
+    7551.317121339322
+   ],
+   "position": [
+    2194.8324797834675,
+    7553.151480283544,
+    0.0
+   ],
+   "yaw": -2.1812474573631038,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 2.0
+  },
+  {
+   "id": "B17.up",
+   "cp": "B17",
+   "direction": 1,
+   "governs": "towards Ottawa (increasing chainage)",
+   "chainage": 56324.253,
+   "edge": "B17.T1",
+   "edge_s": 60.0,
+   "track_point": [
+    3764.0652017900175,
+    9799.019137269233
+   ],
+   "position": [
+    3766.706266672391,
+    9797.21226807444,
+    0.0
+   ],
+   "yaw": 0.9707912985554188,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 58.0
+  },
+  {
+   "id": "B17.down",
+   "cp": "B17",
+   "direction": -1,
+   "governs": "towards Brockville (decreasing chainage)",
+   "chainage": 56264.253,
+   "edge": "B17.T1",
+   "edge_s": 0.0,
+   "track_point": [
+    3730.1910797040982,
+    9749.49597185576
+   ],
+   "position": [
+    3727.5504169853234,
+    9751.303428744783,
+    0.0
+   ],
+   "yaw": -2.1710238936695996,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 2.0
+  },
+  {
+   "id": "B18.up",
+   "cp": "B18",
+   "direction": 1,
+   "governs": "towards Ottawa (increasing chainage)",
+   "chainage": 59004.066249999996,
+   "edge": "B18.T1",
+   "edge_s": 60.0,
+   "track_point": [
+    5297.584402055018,
+    11996.676724811909
+   ],
+   "position": [
+    5300.211118517711,
+    11994.849059463817,
+    0.0
+   ],
+   "yaw": 0.9628957372556597,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 58.0
+  },
+  {
+   "id": "B18.down",
+   "cp": "B18",
+   "direction": -1,
+   "governs": "towards Brockville (decreasing chainage)",
+   "chainage": 58944.066249999996,
+   "edge": "B18.T1",
+   "edge_s": 0.0,
+   "track_point": [
+    5263.3157041253535,
+    11947.425772021641
+   ],
+   "position": [
+    5260.6892108656875,
+    11949.253758114839,
+    0.0
+   ],
+   "yaw": -2.1788190302888033,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 2.0
+  },
+  {
+   "id": "B19.up",
+   "cp": "B19",
+   "direction": 1,
+   "governs": "towards Ottawa (increasing chainage)",
+   "chainage": 61683.879499999995,
+   "edge": "B19.T1",
+   "edge_s": 60.0,
+   "track_point": [
+    6830.072170237089,
+    14195.046574596674
+   ],
+   "position": [
+    6832.710736211892,
+    14193.236058207183,
+    0.0
+   ],
+   "yaw": 0.9694096890396269,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 58.0
+  },
+  {
+   "id": "B19.down",
+   "cp": "B19",
+   "direction": -1,
+   "governs": "towards Brockville (decreasing chainage)",
+   "chainage": 61623.879499999995,
+   "edge": "B19.T1",
+   "edge_s": 0.0,
+   "track_point": [
+    6796.112957733991,
+    14145.581733588799
+   ],
+   "position": [
+    6793.477553440864,
+    14147.396849070461,
+    0.0
+   ],
+   "yaw": -2.173927036197444,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 2.0
+  },
+  {
+   "id": "B20.up",
+   "cp": "B20",
+   "direction": 1,
+   "governs": "towards Ottawa (increasing chainage)",
+   "chainage": 64363.692749999995,
+   "edge": "B20.T1",
+   "edge_s": 60.0,
+   "track_point": [
+    7958.272690463629,
+    16622.181533034724
+   ],
+   "position": [
+    7961.196889235908,
+    16620.88189403092,
+    0.0
+   ],
+   "yaw": 1.1525733950589405,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 58.0
+  },
+  {
+   "id": "B20.down",
+   "cp": "B20",
+   "direction": -1,
+   "governs": "towards Brockville (decreasing chainage)",
+   "chainage": 64303.692749999995,
+   "edge": "B20.T1",
+   "edge_s": 0.0,
+   "track_point": [
+    7933.909649618244,
+    16567.350497297895
+   ],
+   "position": [
+    7930.984348962019,
+    16568.647654216194,
+    0.0
+   ],
+   "yaw": -1.9881706097249712,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 2.0
+  },
+  {
+   "id": "B21.up",
+   "cp": "B21",
+   "direction": 1,
+   "governs": "towards Ottawa (increasing chainage)",
+   "chainage": 70731.485,
+   "edge": "B21.T1",
+   "edge_s": 60.0,
+   "track_point": [
+    10823.559398564714,
+    22301.98673582091
+   ],
+   "position": [
+    10826.35885654227,
+    22300.436563239582,
+    0.0
+   ],
+   "yaw": 1.0650860530736974,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 58.0
+  },
+  {
+   "id": "B21.down",
+   "cp": "B21",
+   "direction": -1,
+   "governs": "towards Brockville (decreasing chainage)",
+   "chainage": 70671.485,
+   "edge": "B21.T1",
+   "edge_s": 0.0,
+   "track_point": [
+    10794.493662649234,
+    22249.496898750385
+   ],
+   "position": [
+    10791.6942046708,
+    22251.047071330126,
+    0.0
+   ],
+   "yaw": -2.076506599949999,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 2.0
+  },
+  {
+   "id": "B22.up",
+   "cp": "B22",
+   "direction": 1,
+   "governs": "towards Ottawa (increasing chainage)",
+   "chainage": 73159.489,
+   "edge": "B22.T1",
+   "edge_s": 60.0,
+   "track_point": [
+    12003.043927096649,
+    24424.252839670437
+   ],
+   "position": [
+    12005.841751873788,
+    24422.699721350273,
+    0.0
+   ],
+   "yaw": 1.06403349286028,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 58.0
+  },
+  {
+   "id": "B22.down",
+   "cp": "B22",
+   "direction": -1,
+   "governs": "towards Brockville (decreasing chainage)",
+   "chainage": 73099.489,
+   "edge": "B22.T1",
+   "edge_s": 0.0,
+   "track_point": [
+    11973.923025668528,
+    24371.793587864322
+   ],
+   "position": [
+    11971.125213678051,
+    24373.34672921846,
+    0.0
+   ],
+   "yaw": -2.0775673935644434,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 2.0
+  },
+  {
+   "id": "B23.up",
+   "cp": "B23",
+   "direction": 1,
+   "governs": "towards Ottawa (increasing chainage)",
+   "chainage": 75587.493,
+   "edge": "B23.T1",
+   "edge_s": 60.0,
+   "track_point": [
+    13181.572143763831,
+    26547.05162001985
+   ],
+   "position": [
+    13184.369801901441,
+    26545.498201549166,
+    0.0
+   ],
+   "yaw": 1.0639262097088302,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 58.0
+  },
+  {
+   "id": "B23.down",
+   "cp": "B23",
+   "direction": -1,
+   "governs": "towards Brockville (decreasing chainage)",
+   "chainage": 75527.493,
+   "edge": "B23.T1",
+   "edge_s": 0.0,
+   "track_point": [
+    13152.445547438489,
+    26494.59552993967
+   ],
+   "position": [
+    13149.647889300879,
+    26496.148948410355,
+    0.0
+   ],
+   "yaw": -2.0776664438809185,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 2.0
+  },
+  {
+   "id": "B24.up",
+   "cp": "B24",
+   "direction": 1,
+   "governs": "towards Ottawa (increasing chainage)",
+   "chainage": 78015.497,
+   "edge": "B24.T1",
+   "edge_s": 60.0,
+   "track_point": [
+    14246.244045887917,
+    28722.77102312243
+   ],
+   "position": [
+    14249.248416169505,
+    28721.66931571521,
+    0.0
+   ],
+   "yaw": 1.219320734527427,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 58.0
+  },
+  {
+   "id": "B24.down",
+   "cp": "B24",
+   "direction": -1,
+   "governs": "towards Brockville (decreasing chainage)",
+   "chainage": 77955.497,
+   "edge": "B24.T1",
+   "edge_s": 0.0,
+   "track_point": [
+    14225.586837211582,
+    28666.439151771207
+   ],
+   "position": [
+    14222.582493675269,
+    28667.54093211039,
+    0.0
+   ],
+   "yaw": -1.9222961944627457,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 2.0
+  },
+  {
+   "id": "B25.up",
+   "cp": "B25",
+   "direction": 1,
+   "governs": "towards Ottawa (increasing chainage)",
+   "chainage": 84291.48479999999,
+   "edge": "B25.T1",
+   "edge_s": 60.0,
+   "track_point": [
+    16560.068762805255,
+    34547.89875055883
+   ],
+   "position": [
+    16563.195243027654,
+    34547.21675245111,
+    0.0
+   ],
+   "yaw": 1.3560245964677033,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 58.0
+  },
+  {
+   "id": "B25.down",
+   "cp": "B25",
+   "direction": -1,
+   "governs": "towards Brockville (decreasing chainage)",
+   "chainage": 84231.48479999999,
+   "edge": "B25.T1",
+   "edge_s": 0.0,
+   "track_point": [
+    16547.281298285514,
+    34489.27724638881
+   ],
+   "position": [
+    16544.15481806311,
+    34489.95924449653,
+    0.0
+   ],
+   "yaw": -1.7855680571220311,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 2.0
+  },
+  {
+   "id": "B26.up",
+   "cp": "B26",
+   "direction": 1,
+   "governs": "towards Ottawa (increasing chainage)",
+   "chainage": 86879.4886,
+   "edge": "B26.T1",
+   "edge_s": 60.0,
+   "track_point": [
+    17110.92200243533,
+    37076.597008922276
+   ],
+   "position": [
+    17114.04809532396,
+    37075.9132375777,
+    0.0
+   ],
+   "yaw": 1.3554573942038965,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 58.0
+  },
+  {
+   "id": "B26.down",
+   "cp": "B26",
+   "direction": -1,
+   "governs": "towards Brockville (decreasing chainage)",
+   "chainage": 86819.4886,
+   "edge": "B26.T1",
+   "edge_s": 0.0,
+   "track_point": [
+    17098.10128138109,
+    37017.98276908537
+   ],
+   "position": [
+    17094.97519228638,
+    37018.666557774915,
+    0.0
+   ],
+   "yaw": -1.7861408078388408,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 2.0
+  },
+  {
+   "id": "B27.up",
+   "cp": "B27",
+   "direction": 1,
+   "governs": "towards Ottawa (increasing chainage)",
+   "chainage": 89467.49239999999,
+   "edge": "B27.T1",
+   "edge_s": 60.0,
+   "track_point": [
+    18664.958989712268,
+    39033.404371978584
+   ],
+   "position": [
+    18667.02172318578,
+    39030.95791931866,
+    0.0
+   ],
+   "yaw": 0.7005054710057013,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 58.0
+  },
+  {
+   "id": "B27.down",
+   "cp": "B27",
+   "direction": -1,
+   "governs": "towards Brockville (decreasing chainage)",
+   "chainage": 89407.49239999999,
+   "edge": "B27.T1",
+   "edge_s": 0.0,
+   "track_point": [
+    18619.086601600153,
+    38994.72978088359
+   ],
+   "position": [
+    18617.02459640165,
+    38997.17684740523,
+    0.0
+   ],
+   "yaw": -2.441384831362175,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 2.0
+  },
+  {
+   "id": "B28.up",
+   "cp": "B28",
+   "direction": 1,
+   "governs": "towards Ottawa (increasing chainage)",
+   "chainage": 92055.4962,
+   "edge": "B28.T1",
+   "edge_s": 60.0,
+   "track_point": [
+    20464.15635890835,
+    40852.8479334106
+   ],
+   "position": [
+    20466.974608211345,
+    40851.33219238187,
+    0.0
+   ],
+   "yaw": 1.0773441219756972,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 58.0
+  },
+  {
+   "id": "B28.down",
+   "cp": "B28",
+   "direction": -1,
+   "governs": "towards Brockville (decreasing chainage)",
+   "chainage": 91995.4962,
+   "edge": "B28.T1",
+   "edge_s": 0.0,
+   "track_point": [
+    20435.736211781405,
+    40800.005760505956
+   ],
+   "position": [
+    20432.917960379295,
+    40801.521497631744,
+    0.0
+   ],
+   "yaw": -2.064247146735248,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 2.0
+  },
+  {
+   "id": "B29.up",
+   "cp": "B29",
+   "direction": 1,
+   "governs": "towards Ottawa (increasing chainage)",
+   "chainage": 98833.13373428368,
+   "edge": "B29.T1",
+   "edge_s": 60.0,
+   "track_point": [
+    23669.162536516604,
+    46824.79819549702
+   ],
+   "position": [
+    23671.986921601754,
+    46823.29391863062,
+    0.0
+   ],
+   "yaw": 1.0814075241979522,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 58.0
+  },
+  {
+   "id": "B29.down",
+   "cp": "B29",
+   "direction": -1,
+   "governs": "towards Brockville (decreasing chainage)",
+   "chainage": 98773.13373428368,
+   "edge": "B29.T1",
+   "edge_s": 0.0,
+   "track_point": [
+    23640.957316166474,
+    46771.840990651974
+   ],
+   "position": [
+    23638.132932930675,
+    46773.345270990656,
+    0.0
+   ],
+   "yaw": -2.0601863587880267,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 2.0
+  },
+  {
+   "id": "B30.up",
+   "cp": "B30",
+   "direction": 1,
+   "governs": "towards Ottawa (increasing chainage)",
+   "chainage": 101442.78746856737,
+   "edge": "B30.T1",
+   "edge_s": 60.0,
+   "track_point": [
+    25119.471304581082,
+    48938.77484092976
+   ],
+   "position": [
+    25121.463155867335,
+    48936.270339292016,
+    0.0
+   ],
+   "yaw": 0.6718736797938933,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 58.0
+  },
+  {
+   "id": "B30.down",
+   "cp": "B30",
+   "direction": -1,
+   "governs": "towards Brockville (decreasing chainage)",
+   "chainage": 101382.78746856737,
+   "edge": "B30.T1",
+   "edge_s": 0.0,
+   "track_point": [
+    25071.375362333798,
+    48902.91587670721
+   ],
+   "position": [
+    25069.523223207227,
+    48905.525394029595,
+    0.0
+   ],
+   "yaw": -2.5243442765867057,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 2.0
+  },
+  {
+   "id": "B31.up",
+   "cp": "B31",
+   "direction": 1,
+   "governs": "towards Ottawa (increasing chainage)",
+   "chainage": 104052.44120285109,
+   "edge": "B31.T1",
+   "edge_s": 60.0,
+   "track_point": [
+    26418.281182842216,
+    51172.94856227241
+   ],
+   "position": [
+    26421.445610026312,
+    51172.472746555395,
+    0.0
+   ],
+   "yaw": 1.4215504735317053,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 58.0
+  },
+  {
+   "id": "B31.down",
+   "cp": "B31",
+   "direction": -1,
+   "governs": "towards Brockville (decreasing chainage)",
+   "chainage": 103992.44120285109,
+   "edge": "B31.T1",
+   "edge_s": 0.0,
+   "track_point": [
+    26408.422170245856,
+    51113.76657077218
+   ],
+   "position": [
+    26405.274166585586,
+    51114.341090532434,
+    0.0
+   ],
+   "yaw": -1.751312542463988,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 2.0
+  },
+  {
+   "id": "B32.up",
+   "cp": "B32",
+   "direction": 1,
+   "governs": "towards Ottawa (increasing chainage)",
+   "chainage": 106662.09493713478,
+   "edge": "B32.T1",
+   "edge_s": 60.0,
+   "track_point": [
+    27006.631303477738,
+    53599.59630288038
+   ],
+   "position": [
+    27009.224006110628,
+    53597.720698162586,
+    0.0
+   ],
+   "yaw": 0.9445266349371337,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 58.0
+  },
+  {
+   "id": "B32.down",
+   "cp": "B32",
+   "direction": -1,
+   "governs": "towards Brockville (decreasing chainage)",
+   "chainage": 106602.09493713478,
+   "edge": "B32.T1",
+   "edge_s": 0.0,
+   "track_point": [
+    26971.161456791673,
+    53551.20359880404
+   ],
+   "position": [
+    26968.59002525917,
+    53553.10826147067,
+    0.0
+   ],
+   "yaw": -2.2083196542995376,
+   "side": "right",
+   "lateral_offset": 3.2,
+   "hold_point_window_u": 2.0
+  }
+ ]
+}

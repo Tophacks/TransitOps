@@ -1,0 +1,143 @@
+{
+ "schema_version": "1",
+ "id": "gta.whitby",
+ "name": "Whitby GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+ "kind": "station",
+ "operators": [
+  "GO Transit"
+ ],
+ "municipality": "Greater Toronto Area, ON",
+ "status": "IN PROGRESS",
+ "status_values": [
+  "sourced",
+  "estimated",
+  "assumed",
+  "blocked"
+ ],
+ "status_note": "Generated from the kit using only platform and track counts and a few stated features from Wikipedia. Plan arrangement, spacings, lengths and widths are assumptions. It is NOT a survey and no photograph or map of this station was used.",
+ "recency_caveat": "Station layouts change (GO Expansion, Ontario Line, Union work); check dates before relying on this.",
+ "layout": {
+  "arrangement": {
+   "value": [
+    "T",
+    "P:island",
+    "T"
+   ],
+   "unit": "sequence north to south (T track, P platform)",
+   "status": "assumed",
+   "sources": [],
+   "note": "Counts of platforms and tracks are sourced; their ORDER and which tracks each platform serves are not stated in the sources read. Chosen so that every counted platform serves at least one counted track."
+  },
+  "platform_counts": {
+   "value": {
+    "island": 1
+   },
+   "unit": "count",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-whitby-go"
+   ],
+   "note": "Wikipedia infobox."
+  },
+  "track_count": {
+   "value": 2,
+   "unit": "count",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-whitby-go"
+   ],
+   "note": "Wikipedia infobox."
+  },
+  "track_spacing": {
+   "value": 4.5,
+   "unit": "m",
+   "status": "assumed",
+   "sources": [],
+   "note": "Placeholder, as for Brampton. No source."
+  },
+  "platform_length": {
+   "value": 315.0,
+   "unit": "m",
+   "status": "assumed",
+   "sources": [],
+   "note": "DS-04 planning length (not as-built). Real platform lengths are not known."
+  },
+  "side_platform_width": {
+   "value": 4.9,
+   "unit": "m",
+   "status": "assumed",
+   "sources": [],
+   "note": "DS-04 planning width (not as-built)."
+  },
+  "island_platform_width": {
+   "value": 7.8,
+   "unit": "m",
+   "status": "assumed",
+   "sources": [],
+   "note": "DS-04 R02 Table 5-1 minimum, used as a placeholder (not as-built)."
+  }
+ },
+ "platform": {
+  "height_atr": {
+   "value": 0.127,
+   "unit": "m",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-level-boarding-part1-rev01",
+    "metrolinx-gts-3004-sheet2"
+   ],
+   "note": "Metrolinx standard for GO / mixed-use platforms; not verified as the as-built height of this station."
+  },
+  "edge_offset_tangent": {
+   "value": 1.632,
+   "unit": "m",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-level-boarding-part1-rev01",
+    "metrolinx-gts-3004-sheet2"
+   ],
+   "note": "Metrolinx standard; not verified as built."
+  },
+  "edge_strip_width": {
+   "value": 0.61,
+   "unit": "m",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-level-boarding-part1-rev01"
+   ],
+   "note": "Metrolinx standard; not verified as built."
+  }
+ },
+ "features": {},
+ "furniture": {
+  "shelter_spacing": {
+   "value": 40.0,
+   "unit": "m",
+   "status": "assumed",
+   "sources": [],
+   "note": "Generic: curved shelters every 40 m. No station-specific source."
+  },
+  "light_pole_spacing": {
+   "value": 25.0,
+   "unit": "m",
+   "status": "assumed",
+   "sources": [],
+   "note": "Generic."
+  },
+  "canopy_underside_atr": {
+   "value": 3.483,
+   "unit": "m",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-level-boarding-part1-rev01"
+   ],
+   "note": "Level Boarding s7.1 for a 127 mm platform; used only where canopies are stated."
+  }
+ },
+ "not_modelled": [
+  "station building and bus terminal",
+  "track curvature",
+  "signals, overhead wire, parking and buses"
+ ],
+ "branding": "No GO, VIA, UP Express or Metrolinx logos or wordmarks. Signs are blank panels."
+}

@@ -1,0 +1,276 @@
+{
+ "schema_version": "1",
+ "id": "via.toronto-maintenance-centre",
+ "name": "VIA Rail Toronto Maintenance Centre - GENERIC LAYOUT, PLANNING MODEL",
+ "kind": "yard",
+ "yard_kind": "maintenance",
+ "operators": [
+  "VIA Rail"
+ ],
+ "municipality": "Greater Toronto Area, ON",
+ "status": "IN PROGRESS",
+ "status_values": [
+  "sourced",
+  "estimated",
+  "assumed",
+  "blocked"
+ ],
+ "status_note": "Facts about what the facility has and does come from the cited pages. The track plan is a generic ladder yard with ASSUMED track counts, spacing and lengths; it is NOT a survey of the real yard and no photograph or map was used.",
+ "recency_caveat": "Yards change (GO Expansion, VIA modernization); check dates before relying on this.",
+ "facts": {
+  "opened": {
+   "value": 1985,
+   "unit": "year",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-via-tmc"
+   ],
+   "note": ""
+  },
+  "address": {
+   "value": "50 Drummond Street, Toronto",
+   "unit": "-",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-via-tmc"
+   ],
+   "note": "Main entrance; secondary entrance on New Toronto Street at Eighth Street."
+  },
+  "site": {
+   "value": "south half of the former CN Mimico Yard",
+   "unit": "-",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-via-tmc"
+   ],
+   "note": ""
+  },
+  "turntable": {
+   "value": "operational, west end",
+   "unit": "-",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-via-tmc"
+   ],
+   "note": ""
+  },
+  "wye": {
+   "value": "built from an industrial spur on the east side",
+   "unit": "-",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-via-tmc"
+   ],
+   "note": ""
+  }
+ },
+ "functions": [
+  {
+   "id": "servicing",
+   "track_role": "inspection",
+   "description": "Stores and services VIA trains.",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-via-tmc"
+   ],
+   "note": ""
+  },
+  {
+   "id": "turning",
+   "track_role": "stabling",
+   "description": "A turntable (west end) and a wye (east) turn equipment.",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-via-tmc"
+   ],
+   "note": "Turntable and wye are listed as features; they are not part of the ladder track roles."
+  },
+  {
+   "id": "maintenance",
+   "track_role": "maintenance",
+   "description": "Locomotive and coach maintenance.",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-via-tmc"
+   ],
+   "note": "The article calls it a locomotive and coach maintenance facility."
+  }
+ ],
+ "layout": {
+  "groups": {
+   "value": [
+    [
+     "inspection",
+     2
+    ],
+    [
+     "fuelling",
+     1
+    ],
+    [
+     "wash",
+     1
+    ],
+    [
+     "maintenance",
+     3
+    ],
+    [
+     "stabling",
+     8
+    ]
+   ],
+   "unit": "sequence outward from the lead",
+   "status": "assumed",
+   "sources": [],
+   "note": "Counts per track role, in order outward from the lead (alternating south, north). Assumed unless a fact above fixes the capacity they were sized to."
+  },
+  "frog_number": {
+   "value": 8.0,
+   "unit": "-",
+   "status": "assumed",
+   "sources": [],
+   "note": "Typical yard turnout number; not taken from a source."
+  },
+  "lead_radius": {
+   "value": 150.0,
+   "unit": "m",
+   "status": "assumed",
+   "sources": [],
+   "note": "Diverging curve radius of each S-curve; not taken from a source."
+  },
+  "track_spacing": {
+   "value": 7.35,
+   "unit": "m",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-rmf-std-001"
+   ],
+   "note": "Centre-to-centre with a one-way service road between tracks (MX-RMF-STD-001 4.2.3 b); applied to every track here."
+  },
+  "turnout_pitch": {
+   "value": 45.0,
+   "unit": "m",
+   "status": "assumed",
+   "sources": [],
+   "note": "Distance between successive turnouts on the lead."
+  },
+  "x_first_turnout": {
+   "value": 40.0,
+   "unit": "m",
+   "status": "assumed",
+   "sources": [],
+   "note": ""
+  },
+  "unit_length": {
+   "value": 155.448,
+   "unit": "m",
+   "status": "assumed",
+   "sources": [],
+   "note": "Assumed trainset of 6 cars at 25.908 m each (the repo's Venture coach/cab car length); the real consist length is not sourced."
+  },
+  "unit_gap": {
+   "value": 5.0,
+   "unit": "m",
+   "status": "assumed",
+   "sources": [],
+   "note": "Gap between units and at the clearance point."
+  },
+  "units_per_track": {
+   "value": 2,
+   "unit": "-",
+   "status": "assumed",
+   "sources": [],
+   "note": "Whole train units a track is sized to hold."
+  },
+  "track_length": {
+   "value": 325.896,
+   "unit": "m",
+   "status": "assumed",
+   "sources": [],
+   "note": "units_per_track x unit_length + (units_per_track+1) x gap."
+  },
+  "fence_offset": {
+   "value": 3.8,
+   "unit": "m",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-rmf-std-001"
+   ],
+   "note": "Minimum fence distance from the adjacent layover track centre (4.8.1); used for the perimeter fence."
+  },
+  "maintenance_bay_length": {
+   "value": 364.0,
+   "unit": "m",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-rmf-std-001"
+   ],
+   "note": "Minimum progressive maintenance bay length for a 12-car train (5.9.1); used for the shed length when the unit is that long."
+  }
+ },
+ "service": {
+  "dwell": {
+   "inspection": {
+    "value": 1800.0,
+    "unit": "s",
+    "status": "assumed",
+    "sources": [],
+    "note": ""
+   },
+   "fuelling": {
+    "value": 900.0,
+    "unit": "s",
+    "status": "assumed",
+    "sources": [],
+    "note": ""
+   },
+   "wash": {
+    "value": 600.0,
+    "unit": "s",
+    "status": "assumed",
+    "sources": [],
+    "note": ""
+   },
+   "maintenance": {
+    "value": 7200.0,
+    "unit": "s",
+    "status": "assumed",
+    "sources": [],
+    "note": ""
+   }
+  },
+  "speed": {
+   "value": 4.0,
+   "unit": "m/s",
+   "status": "assumed",
+   "sources": [],
+   "note": "Yard move speed, ~14 km/h; not from a source."
+  }
+ },
+ "features": {
+  "turntable": {
+   "diameter": {
+    "value": 30.0,
+    "unit": "m",
+    "status": "assumed",
+    "sources": [],
+    "note": "Existence sourced (Wikipedia); diameter and position assumed."
+   },
+   "end": "west"
+  }
+ },
+ "not_modelled": [
+  "the wye",
+  "Islington Avenue flyover that bisects the yard",
+  "training complex",
+  "wheel lathe and other shops not verified in a retrieved source",
+  "signalling and interlocking",
+  "crossovers and the real turnout ladder",
+  "buildings other than generic sheds",
+  "roads, parking and the exact yard outline",
+  "grades and drainage",
+  "overhead/wayside power equipment details"
+ ],
+ "branding": "No trademarks, wordmarks or logos reproduced; blank signage only."
+}

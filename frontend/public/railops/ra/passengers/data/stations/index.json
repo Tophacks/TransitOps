@@ -1,0 +1,538 @@
+{
+ "schema": "railwayassets.station-nav-index/1.0.0",
+ "stations": [
+  {
+   "id": "gta.acton",
+   "file": "passengers/data/stations/gta.acton.nav.json",
+   "platforms": 1,
+   "tracks": 1,
+   "devices": 22,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.agincourt",
+   "file": "passengers/data/stations/gta.agincourt.nav.json",
+   "platforms": 2,
+   "tracks": 2,
+   "devices": 39,
+   "access": "tunnel"
+  },
+  {
+   "id": "gta.ajax",
+   "file": "passengers/data/stations/gta.ajax.nav.json",
+   "platforms": 1,
+   "tracks": 2,
+   "devices": 22,
+   "access": "tunnel"
+  },
+  {
+   "id": "gta.aldershot",
+   "file": "passengers/data/stations/gta.aldershot.nav.json",
+   "platforms": 3,
+   "tracks": 4,
+   "devices": 56,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.appleby",
+   "file": "passengers/data/stations/gta.appleby.nav.json",
+   "platforms": 2,
+   "tracks": 3,
+   "devices": 39,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.aurora",
+   "file": "passengers/data/stations/gta.aurora.nav.json",
+   "platforms": 1,
+   "tracks": 1,
+   "devices": 22,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.bloor",
+   "file": "passengers/data/stations/gta.bloor.nav.json",
+   "platforms": 2,
+   "tracks": 4,
+   "devices": 39,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.bowmanville",
+   "file": "passengers/data/stations/gta.bowmanville.nav.json",
+   "platforms": 1,
+   "tracks": 2,
+   "devices": 22,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.bradford",
+   "file": "passengers/data/stations/gta.bradford.nav.json",
+   "platforms": 2,
+   "tracks": 2,
+   "devices": 39,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.bramalea",
+   "file": "passengers/data/stations/gta.bramalea.nav.json",
+   "platforms": 2,
+   "tracks": 4,
+   "devices": 39,
+   "access": "tunnel"
+  },
+  {
+   "id": "gta.brampton",
+   "file": "passengers/data/stations/gta.brampton.nav.json",
+   "platforms": 2,
+   "tracks": 2,
+   "devices": 43,
+   "access": "tunnel"
+  },
+  {
+   "id": "gta.bronte",
+   "file": "passengers/data/stations/gta.bronte.nav.json",
+   "platforms": 2,
+   "tracks": 3,
+   "devices": 39,
+   "access": "tunnel"
+  },
+  {
+   "id": "gta.burlington",
+   "file": "passengers/data/stations/gta.burlington.nav.json",
+   "platforms": 2,
+   "tracks": 4,
+   "devices": 39,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.centennial",
+   "file": "passengers/data/stations/gta.centennial.nav.json",
+   "platforms": 1,
+   "tracks": 1,
+   "devices": 22,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.clarkson",
+   "file": "passengers/data/stations/gta.clarkson.nav.json",
+   "platforms": 2,
+   "tracks": 3,
+   "devices": 39,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.cooksville",
+   "file": "passengers/data/stations/gta.cooksville.nav.json",
+   "platforms": 1,
+   "tracks": 2,
+   "devices": 22,
+   "access": "tunnel"
+  },
+  {
+   "id": "gta.courtice",
+   "file": "passengers/data/stations/gta.courtice.nav.json",
+   "platforms": 1,
+   "tracks": 2,
+   "devices": 22,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.danforth",
+   "file": "passengers/data/stations/gta.danforth.nav.json",
+   "platforms": 2,
+   "tracks": 3,
+   "devices": 39,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.dixie",
+   "file": "passengers/data/stations/gta.dixie.nav.json",
+   "platforms": 1,
+   "tracks": 2,
+   "devices": 22,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.downsview-park",
+   "file": "passengers/data/stations/gta.downsview-park.nav.json",
+   "platforms": 1,
+   "tracks": 1,
+   "devices": 22,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.east-gwillimbury",
+   "file": "passengers/data/stations/gta.east-gwillimbury.nav.json",
+   "platforms": 1,
+   "tracks": 1,
+   "devices": 22,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.eglinton",
+   "file": "passengers/data/stations/gta.eglinton.nav.json",
+   "platforms": 2,
+   "tracks": 3,
+   "devices": 39,
+   "access": "tunnel"
+  },
+  {
+   "id": "gta.erindale",
+   "file": "passengers/data/stations/gta.erindale.nav.json",
+   "platforms": 1,
+   "tracks": 3,
+   "devices": 22,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.etobicoke-north",
+   "file": "passengers/data/stations/gta.etobicoke-north.nav.json",
+   "platforms": 1,
+   "tracks": 3,
+   "devices": 22,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.exhibition",
+   "file": "passengers/data/stations/gta.exhibition.nav.json",
+   "platforms": 2,
+   "tracks": 4,
+   "devices": 39,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.georgetown",
+   "file": "passengers/data/stations/gta.georgetown.nav.json",
+   "platforms": 2,
+   "tracks": 2,
+   "devices": 39,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.gormley",
+   "file": "passengers/data/stations/gta.gormley.nav.json",
+   "platforms": 1,
+   "tracks": 2,
+   "devices": 22,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.guelph-central",
+   "file": "passengers/data/stations/gta.guelph-central.nav.json",
+   "platforms": 1,
+   "tracks": 1,
+   "devices": 22,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.guildwood",
+   "file": "passengers/data/stations/gta.guildwood.nav.json",
+   "platforms": 2,
+   "tracks": 3,
+   "devices": 39,
+   "access": "tunnel"
+  },
+  {
+   "id": "gta.kennedy",
+   "file": "passengers/data/stations/gta.kennedy.nav.json",
+   "platforms": 1,
+   "tracks": 1,
+   "devices": 22,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.king-city",
+   "file": "passengers/data/stations/gta.king-city.nav.json",
+   "platforms": 1,
+   "tracks": 1,
+   "devices": 22,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.kipling",
+   "file": "passengers/data/stations/gta.kipling.nav.json",
+   "platforms": 1,
+   "tracks": 3,
+   "devices": 22,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.kitchener",
+   "file": "passengers/data/stations/gta.kitchener.nav.json",
+   "platforms": 1,
+   "tracks": 2,
+   "devices": 22,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.langstaff",
+   "file": "passengers/data/stations/gta.langstaff.nav.json",
+   "platforms": 1,
+   "tracks": 2,
+   "devices": 22,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.lisgar",
+   "file": "passengers/data/stations/gta.lisgar.nav.json",
+   "platforms": 1,
+   "tracks": 2,
+   "devices": 22,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.long-branch",
+   "file": "passengers/data/stations/gta.long-branch.nav.json",
+   "platforms": 2,
+   "tracks": 3,
+   "devices": 39,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.malton",
+   "file": "passengers/data/stations/gta.malton.nav.json",
+   "platforms": 2,
+   "tracks": 3,
+   "devices": 39,
+   "access": "tunnel"
+  },
+  {
+   "id": "gta.maple",
+   "file": "passengers/data/stations/gta.maple.nav.json",
+   "platforms": 1,
+   "tracks": 1,
+   "devices": 22,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.markham",
+   "file": "passengers/data/stations/gta.markham.nav.json",
+   "platforms": 2,
+   "tracks": 1,
+   "devices": 39,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.meadowvale",
+   "file": "passengers/data/stations/gta.meadowvale.nav.json",
+   "platforms": 1,
+   "tracks": 2,
+   "devices": 22,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.milliken",
+   "file": "passengers/data/stations/gta.milliken.nav.json",
+   "platforms": 2,
+   "tracks": 2,
+   "devices": 39,
+   "access": "tunnel"
+  },
+  {
+   "id": "gta.milton",
+   "file": "passengers/data/stations/gta.milton.nav.json",
+   "platforms": 1,
+   "tracks": 3,
+   "devices": 22,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.mimico",
+   "file": "passengers/data/stations/gta.mimico.nav.json",
+   "platforms": 2,
+   "tracks": 3,
+   "devices": 39,
+   "access": "tunnel"
+  },
+  {
+   "id": "gta.mount-joy",
+   "file": "passengers/data/stations/gta.mount-joy.nav.json",
+   "platforms": 1,
+   "tracks": 1,
+   "devices": 22,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.mount-pleasant",
+   "file": "passengers/data/stations/gta.mount-pleasant.nav.json",
+   "platforms": 3,
+   "tracks": 3,
+   "devices": 56,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.newmarket",
+   "file": "passengers/data/stations/gta.newmarket.nav.json",
+   "platforms": 1,
+   "tracks": 1,
+   "devices": 22,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.oakville",
+   "file": "passengers/data/stations/gta.oakville.nav.json",
+   "platforms": 3,
+   "tracks": 4,
+   "devices": 56,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.old-cummer",
+   "file": "passengers/data/stations/gta.old-cummer.nav.json",
+   "platforms": 1,
+   "tracks": 1,
+   "devices": 22,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.old-elm",
+   "file": "passengers/data/stations/gta.old-elm.nav.json",
+   "platforms": 1,
+   "tracks": 1,
+   "devices": 22,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.oriole",
+   "file": "passengers/data/stations/gta.oriole.nav.json",
+   "platforms": 1,
+   "tracks": 1,
+   "devices": 22,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.oshawa",
+   "file": "passengers/data/stations/gta.oshawa.nav.json",
+   "platforms": 3,
+   "tracks": 5,
+   "devices": 56,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.pickering",
+   "file": "passengers/data/stations/gta.pickering.nav.json",
+   "platforms": 3,
+   "tracks": 3,
+   "devices": 56,
+   "access": "tunnel"
+  },
+  {
+   "id": "gta.port-credit",
+   "file": "passengers/data/stations/gta.port-credit.nav.json",
+   "platforms": 2,
+   "tracks": 3,
+   "devices": 39,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.richmond-hill",
+   "file": "passengers/data/stations/gta.richmond-hill.nav.json",
+   "platforms": 1,
+   "tracks": 3,
+   "devices": 22,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.rouge-hill",
+   "file": "passengers/data/stations/gta.rouge-hill.nav.json",
+   "platforms": 2,
+   "tracks": 2,
+   "devices": 39,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.rutherford",
+   "file": "passengers/data/stations/gta.rutherford.nav.json",
+   "platforms": 2,
+   "tracks": 2,
+   "devices": 39,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.scarborough",
+   "file": "passengers/data/stations/gta.scarborough.nav.json",
+   "platforms": 2,
+   "tracks": 4,
+   "devices": 39,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.stouffville",
+   "file": "passengers/data/stations/gta.stouffville.nav.json",
+   "platforms": 1,
+   "tracks": 1,
+   "devices": 22,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.streetsville",
+   "file": "passengers/data/stations/gta.streetsville.nav.json",
+   "platforms": 1,
+   "tracks": 2,
+   "devices": 22,
+   "access": "tunnel"
+  },
+  {
+   "id": "gta.unionville",
+   "file": "passengers/data/stations/gta.unionville.nav.json",
+   "platforms": 2,
+   "tracks": 3,
+   "devices": 39,
+   "access": "tunnel"
+  },
+  {
+   "id": "gta.weston",
+   "file": "passengers/data/stations/gta.weston.nav.json",
+   "platforms": 3,
+   "tracks": 4,
+   "devices": 56,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.whitby",
+   "file": "passengers/data/stations/gta.whitby.nav.json",
+   "platforms": 1,
+   "tracks": 2,
+   "devices": 22,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "terminal.generic-union-style",
+   "file": "passengers/data/stations/terminal.generic-union-style.nav.json",
+   "platforms": 7,
+   "tracks": 6,
+   "devices": 130,
+   "access": "assumed concourse at the buffer-stop end"
+  },
+  {
+   "id": "corridor.SF",
+   "file": "passengers/data/stations/corridor.SF.nav.json",
+   "platforms": 2,
+   "tracks": 2,
+   "devices": 26,
+   "access": "assumed at-grade crossing"
+  },
+  {
+   "id": "corridor.FF",
+   "file": "passengers/data/stations/corridor.FF.nav.json",
+   "platforms": 2,
+   "tracks": 2,
+   "devices": 26,
+   "access": "assumed at-grade crossing"
+  },
+  {
+   "id": "corridor.OTT",
+   "file": "passengers/data/stations/corridor.OTT.nav.json",
+   "platforms": 4,
+   "tracks": 8,
+   "devices": 113,
+   "access": "assumed underpass"
+  }
+ ],
+ "not_covered": {
+  "gta.toronto-union": "Schematic model only: no platform faces in the data. The generic terminal (terminal.generic-union-style) is covered.",
+  "corridor.BRK": "No station model; its island P2 conflicts with the track spacing (docs/TRANSITOPS_INTERFACE.md \u00a78).",
+  "platform.generic-side": "A single platform asset without a station around it."
+ }
+}

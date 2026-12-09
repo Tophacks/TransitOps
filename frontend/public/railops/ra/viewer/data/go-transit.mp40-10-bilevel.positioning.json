@@ -1,0 +1,555 @@
+{
+ "schema": "railwayassets.train-positioning/1.0.0",
+ "consist_id": "go-transit.mp40-10-bilevel",
+ "name": "GO Transit push-pull train: MP40PH-3C + 9 BiLevel coaches + BiLevel cab car (10 BiLevels)",
+ "length": 279.8064,
+ "vehicles": [
+  {
+   "index": 0,
+   "label": "MP40PH-3C",
+   "spec": "go-transit.mp40ph-3c",
+   "length": 20.7264,
+   "truck_centres": 13.0556,
+   "reversed": false,
+   "front_offset": 0.0,
+   "centre_offset": -10.3632,
+   "doors": null,
+   "doors_status": "none expected (locomotive)"
+  },
+  {
+   "index": 1,
+   "label": "coach-1",
+   "spec": "go-transit.bilevel-coach",
+   "length": 25.908,
+   "truck_centres": 19.5,
+   "reversed": false,
+   "front_offset": -20.7264,
+   "centre_offset": -33.680400000000006,
+   "doors": {
+    "contract_version": "1.1.0",
+    "sill_height_above_rail": 0.4572,
+    "clear_width": 1.21,
+    "leaves": [
+     {
+      "node": "BLC_door_L_1",
+      "side": "L",
+      "index": 1,
+      "x_range": [
+       6.184,
+       7.394
+      ],
+      "y_surface": 1.4955
+     },
+     {
+      "node": "BLC_door_L_2",
+      "side": "L",
+      "index": 2,
+      "x_range": [
+       -5.486,
+       -4.086
+      ],
+      "y_surface": 1.4955
+     },
+     {
+      "node": "BLC_door_R_1",
+      "side": "R",
+      "index": 1,
+      "x_range": [
+       6.184,
+       7.394
+      ],
+      "y_surface": -1.4955
+     },
+     {
+      "node": "BLC_door_R_2",
+      "side": "R",
+      "index": 2,
+      "x_range": [
+       -5.486,
+       -4.086
+      ],
+      "y_surface": -1.4955
+     }
+    ]
+   },
+   "doors_status": "contract 1.1.0"
+  },
+  {
+   "index": 2,
+   "label": "coach-2",
+   "spec": "go-transit.bilevel-coach",
+   "length": 25.908,
+   "truck_centres": 19.5,
+   "reversed": false,
+   "front_offset": -46.6344,
+   "centre_offset": -59.5884,
+   "doors": {
+    "contract_version": "1.1.0",
+    "sill_height_above_rail": 0.4572,
+    "clear_width": 1.21,
+    "leaves": [
+     {
+      "node": "BLC_door_L_1",
+      "side": "L",
+      "index": 1,
+      "x_range": [
+       6.184,
+       7.394
+      ],
+      "y_surface": 1.4955
+     },
+     {
+      "node": "BLC_door_L_2",
+      "side": "L",
+      "index": 2,
+      "x_range": [
+       -5.486,
+       -4.086
+      ],
+      "y_surface": 1.4955
+     },
+     {
+      "node": "BLC_door_R_1",
+      "side": "R",
+      "index": 1,
+      "x_range": [
+       6.184,
+       7.394
+      ],
+      "y_surface": -1.4955
+     },
+     {
+      "node": "BLC_door_R_2",
+      "side": "R",
+      "index": 2,
+      "x_range": [
+       -5.486,
+       -4.086
+      ],
+      "y_surface": -1.4955
+     }
+    ]
+   },
+   "doors_status": "contract 1.1.0"
+  },
+  {
+   "index": 3,
+   "label": "coach-3",
+   "spec": "go-transit.bilevel-coach",
+   "length": 25.908,
+   "truck_centres": 19.5,
+   "reversed": false,
+   "front_offset": -72.5424,
+   "centre_offset": -85.4964,
+   "doors": {
+    "contract_version": "1.1.0",
+    "sill_height_above_rail": 0.4572,
+    "clear_width": 1.21,
+    "leaves": [
+     {
+      "node": "BLC_door_L_1",
+      "side": "L",
+      "index": 1,
+      "x_range": [
+       6.184,
+       7.394
+      ],
+      "y_surface": 1.4955
+     },
+     {
+      "node": "BLC_door_L_2",
+      "side": "L",
+      "index": 2,
+      "x_range": [
+       -5.486,
+       -4.086
+      ],
+      "y_surface": 1.4955
+     },
+     {
+      "node": "BLC_door_R_1",
+      "side": "R",
+      "index": 1,
+      "x_range": [
+       6.184,
+       7.394
+      ],
+      "y_surface": -1.4955
+     },
+     {
+      "node": "BLC_door_R_2",
+      "side": "R",
+      "index": 2,
+      "x_range": [
+       -5.486,
+       -4.086
+      ],
+      "y_surface": -1.4955
+     }
+    ]
+   },
+   "doors_status": "contract 1.1.0"
+  },
+  {
+   "index": 4,
+   "label": "coach-4",
+   "spec": "go-transit.bilevel-coach",
+   "length": 25.908,
+   "truck_centres": 19.5,
+   "reversed": false,
+   "front_offset": -98.4504,
+   "centre_offset": -111.40440000000001,
+   "doors": {
+    "contract_version": "1.1.0",
+    "sill_height_above_rail": 0.4572,
+    "clear_width": 1.21,
+    "leaves": [
+     {
+      "node": "BLC_door_L_1",
+      "side": "L",
+      "index": 1,
+      "x_range": [
+       6.184,
+       7.394
+      ],
+      "y_surface": 1.4955
+     },
+     {
+      "node": "BLC_door_L_2",
+      "side": "L",
+      "index": 2,
+      "x_range": [
+       -5.486,
+       -4.086
+      ],
+      "y_surface": 1.4955
+     },
+     {
+      "node": "BLC_door_R_1",
+      "side": "R",
+      "index": 1,
+      "x_range": [
+       6.184,
+       7.394
+      ],
+      "y_surface": -1.4955
+     },
+     {
+      "node": "BLC_door_R_2",
+      "side": "R",
+      "index": 2,
+      "x_range": [
+       -5.486,
+       -4.086
+      ],
+      "y_surface": -1.4955
+     }
+    ]
+   },
+   "doors_status": "contract 1.1.0"
+  },
+  {
+   "index": 5,
+   "label": "coach-5",
+   "spec": "go-transit.bilevel-coach",
+   "length": 25.908,
+   "truck_centres": 19.5,
+   "reversed": false,
+   "front_offset": -124.3584,
+   "centre_offset": -137.3124,
+   "doors": {
+    "contract_version": "1.1.0",
+    "sill_height_above_rail": 0.4572,
+    "clear_width": 1.21,
+    "leaves": [
+     {
+      "node": "BLC_door_L_1",
+      "side": "L",
+      "index": 1,
+      "x_range": [
+       6.184,
+       7.394
+      ],
+      "y_surface": 1.4955
+     },
+     {
+      "node": "BLC_door_L_2",
+      "side": "L",
+      "index": 2,
+      "x_range": [
+       -5.486,
+       -4.086
+      ],
+      "y_surface": 1.4955
+     },
+     {
+      "node": "BLC_door_R_1",
+      "side": "R",
+      "index": 1,
+      "x_range": [
+       6.184,
+       7.394
+      ],
+      "y_surface": -1.4955
+     },
+     {
+      "node": "BLC_door_R_2",
+      "side": "R",
+      "index": 2,
+      "x_range": [
+       -5.486,
+       -4.086
+      ],
+      "y_surface": -1.4955
+     }
+    ]
+   },
+   "doors_status": "contract 1.1.0"
+  },
+  {
+   "index": 6,
+   "label": "coach-6",
+   "spec": "go-transit.bilevel-coach",
+   "length": 25.908,
+   "truck_centres": 19.5,
+   "reversed": false,
+   "front_offset": -150.2664,
+   "centre_offset": -163.2204,
+   "doors": {
+    "contract_version": "1.1.0",
+    "sill_height_above_rail": 0.4572,
+    "clear_width": 1.21,
+    "leaves": [
+     {
+      "node": "BLC_door_L_1",
+      "side": "L",
+      "index": 1,
+      "x_range": [
+       6.184,
+       7.394
+      ],
+      "y_surface": 1.4955
+     },
+     {
+      "node": "BLC_door_L_2",
+      "side": "L",
+      "index": 2,
+      "x_range": [
+       -5.486,
+       -4.086
+      ],
+      "y_surface": 1.4955
+     },
+     {
+      "node": "BLC_door_R_1",
+      "side": "R",
+      "index": 1,
+      "x_range": [
+       6.184,
+       7.394
+      ],
+      "y_surface": -1.4955
+     },
+     {
+      "node": "BLC_door_R_2",
+      "side": "R",
+      "index": 2,
+      "x_range": [
+       -5.486,
+       -4.086
+      ],
+      "y_surface": -1.4955
+     }
+    ]
+   },
+   "doors_status": "contract 1.1.0"
+  },
+  {
+   "index": 7,
+   "label": "coach-7",
+   "spec": "go-transit.bilevel-coach",
+   "length": 25.908,
+   "truck_centres": 19.5,
+   "reversed": false,
+   "front_offset": -176.1744,
+   "centre_offset": -189.1284,
+   "doors": {
+    "contract_version": "1.1.0",
+    "sill_height_above_rail": 0.4572,
+    "clear_width": 1.21,
+    "leaves": [
+     {
+      "node": "BLC_door_L_1",
+      "side": "L",
+      "index": 1,
+      "x_range": [
+       6.184,
+       7.394
+      ],
+      "y_surface": 1.4955
+     },
+     {
+      "node": "BLC_door_L_2",
+      "side": "L",
+      "index": 2,
+      "x_range": [
+       -5.486,
+       -4.086
+      ],
+      "y_surface": 1.4955
+     },
+     {
+      "node": "BLC_door_R_1",
+      "side": "R",
+      "index": 1,
+      "x_range": [
+       6.184,
+       7.394
+      ],
+      "y_surface": -1.4955
+     },
+     {
+      "node": "BLC_door_R_2",
+      "side": "R",
+      "index": 2,
+      "x_range": [
+       -5.486,
+       -4.086
+      ],
+      "y_surface": -1.4955
+     }
+    ]
+   },
+   "doors_status": "contract 1.1.0"
+  },
+  {
+   "index": 8,
+   "label": "coach-8",
+   "spec": "go-transit.bilevel-coach",
+   "length": 25.908,
+   "truck_centres": 19.5,
+   "reversed": false,
+   "front_offset": -202.0824,
+   "centre_offset": -215.03640000000001,
+   "doors": {
+    "contract_version": "1.1.0",
+    "sill_height_above_rail": 0.4572,
+    "clear_width": 1.21,
+    "leaves": [
+     {
+      "node": "BLC_door_L_1",
+      "side": "L",
+      "index": 1,
+      "x_range": [
+       6.184,
+       7.394
+      ],
+      "y_surface": 1.4955
+     },
+     {
+      "node": "BLC_door_L_2",
+      "side": "L",
+      "index": 2,
+      "x_range": [
+       -5.486,
+       -4.086
+      ],
+      "y_surface": 1.4955
+     },
+     {
+      "node": "BLC_door_R_1",
+      "side": "R",
+      "index": 1,
+      "x_range": [
+       6.184,
+       7.394
+      ],
+      "y_surface": -1.4955
+     },
+     {
+      "node": "BLC_door_R_2",
+      "side": "R",
+      "index": 2,
+      "x_range": [
+       -5.486,
+       -4.086
+      ],
+      "y_surface": -1.4955
+     }
+    ]
+   },
+   "doors_status": "contract 1.1.0"
+  },
+  {
+   "index": 9,
+   "label": "coach-9",
+   "spec": "go-transit.bilevel-coach",
+   "length": 25.908,
+   "truck_centres": 19.5,
+   "reversed": false,
+   "front_offset": -227.99040000000002,
+   "centre_offset": -240.94440000000003,
+   "doors": {
+    "contract_version": "1.1.0",
+    "sill_height_above_rail": 0.4572,
+    "clear_width": 1.21,
+    "leaves": [
+     {
+      "node": "BLC_door_L_1",
+      "side": "L",
+      "index": 1,
+      "x_range": [
+       6.184,
+       7.394
+      ],
+      "y_surface": 1.4955
+     },
+     {
+      "node": "BLC_door_L_2",
+      "side": "L",
+      "index": 2,
+      "x_range": [
+       -5.486,
+       -4.086
+      ],
+      "y_surface": 1.4955
+     },
+     {
+      "node": "BLC_door_R_1",
+      "side": "R",
+      "index": 1,
+      "x_range": [
+       6.184,
+       7.394
+      ],
+      "y_surface": -1.4955
+     },
+     {
+      "node": "BLC_door_R_2",
+      "side": "R",
+      "index": 2,
+      "x_range": [
+       -5.486,
+       -4.086
+      ],
+      "y_surface": -1.4955
+     }
+    ]
+   },
+   "doors_status": "contract 1.1.0"
+  },
+  {
+   "index": 10,
+   "label": "cab-car",
+   "spec": "go-transit.bilevel-cab-car",
+   "length": 25.908,
+   "truck_centres": 19.5,
+   "reversed": true,
+   "front_offset": -253.89840000000004,
+   "centre_offset": -266.85240000000005,
+   "doors": null,
+   "doors_status": "MISSING: passenger vehicle without a doors contract (doors variant not built; see OPEN_ISSUES OI-I4)"
+  }
+ ],
+ "convention": "s_front = chainage of vehicle 0's outer coupler face (= TrainL1.position). orientation +1: vehicle 0 at the high-chainage end (physics); -1: the consist turned round. Vehicle +X = No. 1 end."
+}

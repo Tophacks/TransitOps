@@ -1,0 +1,483 @@
+{
+  "schema_version": "0.1.0",
+  "asset_id": "go-transit.bilevel-cab-car",
+  "name": "Bombardier BiLevel cab car (GO Transit) - procedural, unbranded",
+  "category": "passenger-cab-car",
+  "prototype_manufacturer": "Hawker Siddeley / UTDC / Bombardier (Alstom)",
+  "operator": "GO Transit (Metrolinx)",
+  "model_version": "0.1.0",
+  "status": "FOUNDER APPROVED",
+  "status_note": "Founder approved 2026-12-07 (approval.json).",
+  "dimensions": {
+    "length": 25.908,
+    "width": 3.087,
+    "height": 4.88
+  },
+  "track_gauge": 1.435,
+  "coordinate_system": {
+    "units": "m",
+    "forward": "+X (Blender) = No. 1 end; glTF +X",
+    "up": "+Z (Blender); glTF +Y",
+    "origin": "top of rail, vehicle centre (midway between truck centres)",
+    "reference": "docs/COORDINATES.md"
+  },
+  "lods": [
+    {
+      "level": 0,
+      "triangles": 109140,
+      "objects": 10,
+      "per_object_triangles": {
+        "BLCAB_body": 65152,
+        "BLCAB_bogie_A_frame": 11328,
+        "BLCAB_bogie_A_wheelset1": 3980,
+        "BLCAB_bogie_A_wheelset2": 3980,
+        "BLCAB_bogie_B_frame": 11328,
+        "BLCAB_bogie_B_wheelset1": 3980,
+        "BLCAB_bogie_B_wheelset2": 3980,
+        "BLCAB_details": 3248,
+        "BLCAB_interior": 36,
+        "BLCAB_underframe": 2128
+      },
+      "materials": [
+        "accent",
+        "accent_line",
+        "axle",
+        "bogie_frame",
+        "brake",
+        "chrome",
+        "coupler",
+        "damper",
+        "glass",
+        "grille",
+        "handrail",
+        "hose",
+        "interior",
+        "lamp_housing",
+        "lamp_red",
+        "lamp_white",
+        "mask",
+        "paint_primary",
+        "paint_secondary",
+        "pilot",
+        "plastic",
+        "rear_end",
+        "roof",
+        "roof_equipment",
+        "rubber",
+        "seam",
+        "spring",
+        "underframe",
+        "wheel",
+        "wheel_tread"
+      ],
+      "bbox_min": [
+        -12.954,
+        -1.5435,
+        -0.028
+      ],
+      "bbox_max": [
+        12.954,
+        1.5435,
+        4.88
+      ],
+      "file": "exports/glb/go-transit.bilevel-cab-car.lod0.glb",
+      "bytes": 2418600,
+      "sha256": "3c894069ba5d0f580403c3486ae9547782ae91b094863910457af12bfe2b9b4d",
+      "content_digest": "050e611a06ef5f5a2925dbae9ed48f87fd24fa022c8df590e28fed148e97b535"
+    },
+    {
+      "level": 1,
+      "triangles": 42640,
+      "objects": 10,
+      "per_object_triangles": {
+        "BLCAB_body": 22856,
+        "BLCAB_bogie_A_frame": 5096,
+        "BLCAB_bogie_A_wheelset1": 1790,
+        "BLCAB_bogie_A_wheelset2": 1790,
+        "BLCAB_bogie_B_frame": 5096,
+        "BLCAB_bogie_B_wheelset1": 1790,
+        "BLCAB_bogie_B_wheelset2": 1790,
+        "BLCAB_details": 1460,
+        "BLCAB_interior": 16,
+        "BLCAB_underframe": 956
+      },
+      "materials": [
+        "accent",
+        "accent_line",
+        "axle",
+        "bogie_frame",
+        "brake",
+        "chrome",
+        "coupler",
+        "damper",
+        "glass",
+        "grille",
+        "handrail",
+        "hose",
+        "interior",
+        "lamp_housing",
+        "lamp_red",
+        "lamp_white",
+        "mask",
+        "paint_primary",
+        "paint_secondary",
+        "pilot",
+        "plastic",
+        "rear_end",
+        "roof",
+        "roof_equipment",
+        "rubber",
+        "seam",
+        "spring",
+        "underframe",
+        "wheel",
+        "wheel_tread"
+      ],
+      "bbox_min": [
+        -12.954,
+        -1.5432,
+        -0.0278
+      ],
+      "bbox_max": [
+        12.9455,
+        1.542,
+        4.88
+      ],
+      "file": "exports/glb/go-transit.bilevel-cab-car.lod1.glb",
+      "bytes": 952052,
+      "sha256": "86f13ccaa61987083e37051a57230b3b25685bd7166748f37353edeb7f9360e0",
+      "content_digest": "1ae27e95ca96ab7662bf98e4402b1cf28d55af09ace860ad6e360a36d09b4139"
+    },
+    {
+      "level": 2,
+      "triangles": 12818,
+      "objects": 9,
+      "per_object_triangles": {
+        "BLCAB_body": 7556,
+        "BLCAB_bogie_A_frame": 1358,
+        "BLCAB_bogie_A_wheelset1": 476,
+        "BLCAB_bogie_A_wheelset2": 476,
+        "BLCAB_bogie_B_frame": 1358,
+        "BLCAB_bogie_B_wheelset1": 476,
+        "BLCAB_bogie_B_wheelset2": 476,
+        "BLCAB_details": 388,
+        "BLCAB_underframe": 254
+      },
+      "materials": [
+        "accent",
+        "accent_line",
+        "axle",
+        "bogie_frame",
+        "brake",
+        "chrome",
+        "coupler",
+        "damper",
+        "glass",
+        "grille",
+        "handrail",
+        "hose",
+        "lamp_housing",
+        "lamp_red",
+        "lamp_white",
+        "mask",
+        "paint_primary",
+        "paint_secondary",
+        "pilot",
+        "plastic",
+        "rear_end",
+        "roof",
+        "roof_equipment",
+        "rubber",
+        "seam",
+        "spring",
+        "underframe",
+        "wheel",
+        "wheel_tread"
+      ],
+      "bbox_min": [
+        -12.9476,
+        -1.5404,
+        -0.0304
+      ],
+      "bbox_max": [
+        12.9408,
+        1.5374,
+        4.88
+      ],
+      "file": "exports/glb/go-transit.bilevel-cab-car.lod2.glb",
+      "bytes": 312664,
+      "sha256": "1dbd6a0b13e5b4098e25772e5ae0b732fd6705c9efba1b2331e39784d86ab600",
+      "content_digest": "07e3eb631f255fd37a883e7099f506db49f7a53f0e546859050acec745bf5a88"
+    }
+  ],
+  "materials": [
+    "accent",
+    "accent_line",
+    "axle",
+    "bogie_frame",
+    "brake",
+    "chrome",
+    "coupler",
+    "damper",
+    "glass",
+    "grille",
+    "handrail",
+    "hose",
+    "interior",
+    "lamp_housing",
+    "lamp_red",
+    "lamp_white",
+    "mask",
+    "paint_primary",
+    "paint_secondary",
+    "pilot",
+    "plastic",
+    "rear_end",
+    "roof",
+    "roof_equipment",
+    "rubber",
+    "seam",
+    "skirt",
+    "spring",
+    "underframe",
+    "wheel",
+    "wheel_tread"
+  ],
+  "liveries": [
+    "go-transit-inspired",
+    "generic-unbranded"
+  ],
+  "components": [
+    {
+      "id": "BLCAB_body",
+      "kind": "carbody"
+    },
+    {
+      "id": "BLCAB_details",
+      "kind": "body_details"
+    },
+    {
+      "id": "BLCAB_underframe",
+      "kind": "underframe_gangways_couplers"
+    },
+    {
+      "id": "BLCAB_interior",
+      "kind": "interior_proxy",
+      "lods": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "BLCAB_bogie_A",
+      "kind": "bogie_pivot",
+      "rotation_axis": "Blender Z / glTF Y"
+    },
+    {
+      "id": "BLCAB_bogie_B",
+      "kind": "bogie_pivot",
+      "rotation_axis": "Blender Z / glTF Y"
+    },
+    {
+      "id": "BLCAB_bogie_A_axle1",
+      "kind": "wheelset_pivot",
+      "rotation_axis": "Blender Y / glTF -Z",
+      "rolling_radius": 0.457
+    },
+    {
+      "id": "BLCAB_bogie_A_axle2",
+      "kind": "wheelset_pivot",
+      "rotation_axis": "Blender Y / glTF -Z",
+      "rolling_radius": 0.457
+    },
+    {
+      "id": "BLCAB_bogie_B_axle1",
+      "kind": "wheelset_pivot",
+      "rotation_axis": "Blender Y / glTF -Z",
+      "rolling_radius": 0.457
+    },
+    {
+      "id": "BLCAB_bogie_B_axle2",
+      "kind": "wheelset_pivot",
+      "rotation_axis": "Blender Y / glTF -Z",
+      "rolling_radius": 0.457
+    }
+  ],
+  "sockets": [
+    {
+      "id": "coupler_front",
+      "position": [
+        12.954,
+        0.0,
+        0.876
+      ]
+    },
+    {
+      "id": "coupler_rear",
+      "position": [
+        -12.954,
+        0.0,
+        0.876
+      ]
+    },
+    {
+      "id": "bogie_A_pivot",
+      "position": [
+        9.75,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "bogie_B_pivot",
+      "position": [
+        -9.75,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "door1_left",
+      "position": [
+        6.789,
+        1.5,
+        0.46
+      ]
+    },
+    {
+      "id": "door1_right",
+      "position": [
+        6.789,
+        -1.5,
+        0.46
+      ]
+    },
+    {
+      "id": "door2_left",
+      "position": [
+        -4.786,
+        1.5,
+        0.46
+      ]
+    },
+    {
+      "id": "door2_right",
+      "position": [
+        -4.786,
+        -1.5,
+        0.46
+      ]
+    },
+    {
+      "id": "cab_door_left",
+      "position": [
+        9.529,
+        1.5,
+        1.12
+      ]
+    },
+    {
+      "id": "cab_door_right",
+      "position": [
+        9.529,
+        -1.5,
+        1.12
+      ]
+    },
+    {
+      "id": "driver_eye_estimated",
+      "position": [
+        11.304,
+        0.45,
+        3.35
+      ]
+    }
+  ],
+  "physical_spec": "specifications/vehicles/go-transit.bilevel-cab-car.json",
+  "generator": "generators/vehicles/bilevel.py",
+  "build_script": "scripts/build_go_bilevel.py",
+  "dimension_checks": [
+    {
+      "name": "length_over_couplers",
+      "spec": 25.908,
+      "model": 25.908,
+      "tolerance": 0.02,
+      "passed": true
+    },
+    {
+      "name": "width_envelope",
+      "spec": 3.0,
+      "model": 3.087,
+      "tolerance": 0.1,
+      "note": "handrails and mirror boxes included; must not exceed spec width + 0.10 m",
+      "passed": true
+    },
+    {
+      "name": "body_width",
+      "spec": 3.0,
+      "model": 3.0,
+      "tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "name": "height_above_rail",
+      "spec": 4.851,
+      "model": 4.88,
+      "tolerance": 0.05,
+      "passed": true
+    },
+    {
+      "name": "truck_centres",
+      "spec": 19.5,
+      "model": 19.5,
+      "tolerance": 0.001,
+      "passed": true,
+      "note": "ESTIMATED from a photograph (no source gives it)"
+    },
+    {
+      "name": "truck_wheelbase",
+      "spec": 2.59,
+      "model": 2.59,
+      "tolerance": 0.001,
+      "passed": true
+    },
+    {
+      "name": "wheel_radius_axle_height",
+      "spec": 0.457,
+      "model": 0.457,
+      "tolerance": 0.001,
+      "passed": true,
+      "note": "axle centre height above rail = wheel radius"
+    }
+  ],
+  "sources": [
+    "wikipedia-bombardier-bilevel",
+    "transit-toronto-bilevel",
+    "wikipedia-go-transit-fleet",
+    "commons-go-bilevel-photos"
+  ],
+  "licence": "CC-BY-NC-SA-4.0",
+  "copyright": "(c) 2026 Tophacks",
+  "attribution": "RailwayAssets by Tophacks - https://github.com/Tophacks/railwayassets (CC BY-NC-SA 4.0)",
+  "commercial_use": "Not permitted without a separate written licence from Tophacks (COMMERCIAL-LICENSING.md).",
+  "branding": "No trademarks, wordmarks or logos reproduced; operator colours only (livery file).",
+  "validation": {
+    "visual": "FOUNDER APPROVED",
+    "geometric": "GENERATED",
+    "physical": "NOT STARTED"
+  },
+  "known_limitations": [
+    "Cab front (windshield, lamps, nose profile, cab side door) is estimated from distant Commons photographs of cab cars 325 and 372; no drawings or close front views were used.",
+    "Cab interior is a dark volume; wipers, lamps and horns are generic.",
+    "Cab car truck spacing is assumed equal to the coach's (estimated, 19.5 m).",
+    "Length, width, height, floor heights and truck wheelbase are Wikipedia values attributed there to a model-maker article; truck centres (19.5 m) are ESTIMATED from one photograph (range 18-21 m).",
+    "Window, door, livery-band and lowered-belly positions are estimated from one oblique Commons photograph, perspective-corrected; no drawings were available.",
+    "Series differences (washroom position, welded panels, crash-energy-management ends) are not distinguished; a Series III style riveted car is modelled.",
+    "Wheel diameter (36 in) is assumed, not sourced. Trucks use the generic bogie generator.",
+    "Interior is a dark proxy volume; roof HVAC units and underfloor equipment are generic.",
+    "Livery colours are visual estimates, not paint codes; roundel logo, wordmark and car numbers are omitted.",
+    "Mass sources disagree (GO-2: 49,450 kg vs about 61,000 kg)."
+  ],
+  "generated_utc": "2026-12-07T15:15:07+00:00",
+  "blender": "5.3.0"
+}

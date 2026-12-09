@@ -1,0 +1,456 @@
+{
+  "schema_version": "0.1.0",
+  "asset_id": "go-transit.mp40ph-3c",
+  "name": "MPI MP40PH-3C (GO Transit) - procedural, unbranded",
+  "category": "locomotive",
+  "prototype_manufacturer": "MotivePower Industries (Wabtec)",
+  "operator": "GO Transit (Metrolinx)",
+  "model_version": "0.1.0",
+  "status": "FOUNDER APPROVED",
+  "status_note": "Founder approved 2026-12-07 (approval.json).",
+  "dimensions": {
+    "length": 20.7264,
+    "width": 3.3314,
+    "height": 4.7387
+  },
+  "track_gauge": 1.435,
+  "coordinate_system": {
+    "units": "m",
+    "forward": "+X (Blender) = cab end; glTF +X",
+    "up": "+Z (Blender); glTF +Y",
+    "origin": "top of rail, vehicle centre (midway between truck centres)",
+    "reference": "docs/COORDINATES.md"
+  },
+  "lods": [
+    {
+      "level": 0,
+      "triangles": 148088,
+      "objects": 11,
+      "per_object_triangles": {
+        "MP40_body": 83808,
+        "MP40_bogie_A_frame": 17888,
+        "MP40_bogie_A_wheelset1": 3668,
+        "MP40_bogie_A_wheelset2": 3668,
+        "MP40_bogie_B_frame": 17888,
+        "MP40_bogie_B_wheelset1": 3668,
+        "MP40_bogie_B_wheelset2": 3668,
+        "MP40_cab_interior": 4556,
+        "MP40_cab_interior_furniture": 324,
+        "MP40_details": 5000,
+        "MP40_underframe": 3952
+      },
+      "materials": [
+        "accent",
+        "accent_line",
+        "axle",
+        "bogie_frame",
+        "brake",
+        "chrome",
+        "coupler",
+        "damper",
+        "fuel_tank",
+        "glass",
+        "grille",
+        "handrail",
+        "hose",
+        "interior",
+        "lamp_housing",
+        "lamp_red",
+        "lamp_white",
+        "mask",
+        "paint_primary",
+        "paint_secondary",
+        "pilot",
+        "plastic",
+        "rear_end",
+        "roof",
+        "roof_equipment",
+        "rubber",
+        "seam",
+        "spring",
+        "underframe",
+        "wheel",
+        "wheel_tread"
+      ],
+      "bbox_min": [
+        -10.3632,
+        -1.6657,
+        -0.028
+      ],
+      "bbox_max": [
+        10.3632,
+        1.6657,
+        4.7387
+      ],
+      "file": "exports/glb/go-transit.mp40ph-3c.lod0.glb",
+      "bytes": 3405664,
+      "sha256": "b64d6dd2e1ca7d4c1688f88df8b2412c947c10601923ac814da6a5942f2e425a",
+      "content_digest": "cf60be0659a3ca4a7d52819fb0d75ab5cdf40e649717a6605c6ccbe6cd65ae42"
+    },
+    {
+      "level": 1,
+      "triangles": 53700,
+      "objects": 11,
+      "per_object_triangles": {
+        "MP40_body": 24784,
+        "MP40_bogie_A_frame": 8048,
+        "MP40_bogie_A_wheelset1": 1650,
+        "MP40_bogie_A_wheelset2": 1650,
+        "MP40_bogie_B_frame": 8048,
+        "MP40_bogie_B_wheelset1": 1650,
+        "MP40_bogie_B_wheelset2": 1650,
+        "MP40_cab_interior": 2049,
+        "MP40_cab_interior_furniture": 144,
+        "MP40_details": 2249,
+        "MP40_underframe": 1778
+      },
+      "materials": [
+        "accent",
+        "accent_line",
+        "axle",
+        "bogie_frame",
+        "brake",
+        "chrome",
+        "coupler",
+        "damper",
+        "fuel_tank",
+        "glass",
+        "grille",
+        "handrail",
+        "hose",
+        "interior",
+        "lamp_housing",
+        "lamp_red",
+        "lamp_white",
+        "mask",
+        "paint_primary",
+        "paint_secondary",
+        "pilot",
+        "plastic",
+        "rear_end",
+        "roof",
+        "roof_equipment",
+        "rubber",
+        "seam",
+        "spring",
+        "underframe",
+        "wheel",
+        "wheel_tread"
+      ],
+      "bbox_min": [
+        -10.3632,
+        -1.6646,
+        -0.028
+      ],
+      "bbox_max": [
+        10.3632,
+        1.6646,
+        4.741
+      ],
+      "file": "exports/glb/go-transit.mp40ph-3c.lod1.glb",
+      "bytes": 1336036,
+      "sha256": "fc2a8c6001a6e8dcff00771b9c58aec4f48856ce4f510c0be9a25a762a86c4ea",
+      "content_digest": "f6dae8433ac64480dc99b01914ffcaa2d11d66db67d6c82fc301037c0fd4f267"
+    },
+    {
+      "level": 2,
+      "triangles": 13897,
+      "objects": 9,
+      "per_object_triangles": {
+        "MP40_body": 6596,
+        "MP40_bogie_A_frame": 2146,
+        "MP40_bogie_A_wheelset1": 440,
+        "MP40_bogie_A_wheelset2": 440,
+        "MP40_bogie_B_frame": 2146,
+        "MP40_bogie_B_wheelset1": 440,
+        "MP40_bogie_B_wheelset2": 440,
+        "MP40_details": 775,
+        "MP40_underframe": 474
+      },
+      "materials": [
+        "accent",
+        "accent_line",
+        "axle",
+        "bogie_frame",
+        "brake",
+        "chrome",
+        "coupler",
+        "damper",
+        "fuel_tank",
+        "glass",
+        "grille",
+        "handrail",
+        "hose",
+        "lamp_housing",
+        "lamp_red",
+        "lamp_white",
+        "mask",
+        "paint_primary",
+        "paint_secondary",
+        "pilot",
+        "plastic",
+        "rear_end",
+        "roof",
+        "roof_equipment",
+        "rubber",
+        "seam",
+        "spring",
+        "underframe",
+        "wheel",
+        "wheel_tread"
+      ],
+      "bbox_min": [
+        -10.3568,
+        -1.6445,
+        -0.0296
+      ],
+      "bbox_max": [
+        10.3568,
+        1.6445,
+        4.7408
+      ],
+      "file": "exports/glb/go-transit.mp40ph-3c.lod2.glb",
+      "bytes": 323284,
+      "sha256": "311532c1b0993bbd3d963ff38c5877ad4944bd36d21b3ab5a32ff3ef93193ad7",
+      "content_digest": "5a634bba90a61001dbdb005b24dd445bf427c989ffebebb861e886cbc59feced"
+    }
+  ],
+  "materials": [
+    "accent",
+    "accent_line",
+    "axle",
+    "bogie_frame",
+    "brake",
+    "chrome",
+    "coupler",
+    "damper",
+    "fuel_tank",
+    "glass",
+    "grille",
+    "handrail",
+    "hose",
+    "interior",
+    "lamp_housing",
+    "lamp_red",
+    "lamp_white",
+    "mask",
+    "paint_primary",
+    "paint_secondary",
+    "pilot",
+    "plastic",
+    "rear_end",
+    "roof",
+    "roof_equipment",
+    "rubber",
+    "seam",
+    "spring",
+    "underframe",
+    "wheel",
+    "wheel_tread"
+  ],
+  "liveries": [
+    "go-transit-inspired",
+    "generic-unbranded"
+  ],
+  "components": [
+    {
+      "id": "MP40_body",
+      "kind": "carbody"
+    },
+    {
+      "id": "MP40_details",
+      "kind": "body_details"
+    },
+    {
+      "id": "MP40_underframe",
+      "kind": "underframe_pilots_couplers"
+    },
+    {
+      "id": "MP40_cab_interior",
+      "kind": "interior_proxy",
+      "lods": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "MP40_bogie_A",
+      "kind": "bogie_pivot",
+      "rotation_axis": "Blender Z / glTF Y"
+    },
+    {
+      "id": "MP40_bogie_B",
+      "kind": "bogie_pivot",
+      "rotation_axis": "Blender Z / glTF Y"
+    },
+    {
+      "id": "MP40_bogie_A_axle1",
+      "kind": "wheelset_pivot",
+      "rotation_axis": "Blender Y / glTF -Z",
+      "rolling_radius": 0.508
+    },
+    {
+      "id": "MP40_bogie_A_axle2",
+      "kind": "wheelset_pivot",
+      "rotation_axis": "Blender Y / glTF -Z",
+      "rolling_radius": 0.508
+    },
+    {
+      "id": "MP40_bogie_B_axle1",
+      "kind": "wheelset_pivot",
+      "rotation_axis": "Blender Y / glTF -Z",
+      "rolling_radius": 0.508
+    },
+    {
+      "id": "MP40_bogie_B_axle2",
+      "kind": "wheelset_pivot",
+      "rotation_axis": "Blender Y / glTF -Z",
+      "rolling_radius": 0.508
+    }
+  ],
+  "sockets": [
+    {
+      "id": "coupler_front",
+      "position": [
+        10.3632,
+        0.0,
+        0.876
+      ]
+    },
+    {
+      "id": "coupler_rear",
+      "position": [
+        -10.3632,
+        0.0,
+        0.876
+      ]
+    },
+    {
+      "id": "bogie_A_pivot",
+      "position": [
+        6.5278,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "bogie_B_pivot",
+      "position": [
+        -6.5278,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "cab_door_left",
+      "position": [
+        6.5532,
+        1.7,
+        1.45
+      ]
+    },
+    {
+      "id": "cab_door_right",
+      "position": [
+        6.5532,
+        -1.7,
+        1.45
+      ]
+    },
+    {
+      "id": "driver_eye_estimated",
+      "position": [
+        6.4132,
+        0.55,
+        3.45
+      ]
+    }
+  ],
+  "physical_spec": "specifications/vehicles/go-transit.mp40ph-3c.json",
+  "generator": "generators/vehicles/mp40.py",
+  "build_script": "scripts/build_go_mp40.py",
+  "dimension_checks": [
+    {
+      "name": "length_over_couplers",
+      "spec": 20.7264,
+      "model": 20.7264,
+      "tolerance": 0.02,
+      "passed": true
+    },
+    {
+      "name": "width_envelope",
+      "spec": 3.2385,
+      "model": 3.3314,
+      "tolerance": 0.1,
+      "note": "handrails and mirror boxes included; must not exceed spec width + 0.10 m",
+      "passed": true
+    },
+    {
+      "name": "body_width",
+      "spec": 3.2385,
+      "model": 3.2025,
+      "tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "name": "height_above_rail",
+      "spec": 4.7244,
+      "model": 4.7387,
+      "tolerance": 0.05,
+      "passed": true
+    },
+    {
+      "name": "truck_centres",
+      "spec": 13.0556,
+      "model": 13.0556,
+      "tolerance": 0.001,
+      "passed": true,
+      "note": "spec value is from one secondary source (status estimated)"
+    },
+    {
+      "name": "truck_wheelbase",
+      "spec": 2.8448,
+      "model": 2.8448,
+      "tolerance": 0.001,
+      "passed": true
+    },
+    {
+      "name": "wheel_radius_axle_height",
+      "spec": 0.508,
+      "model": 0.508,
+      "tolerance": 0.001,
+      "passed": true,
+      "note": "axle centre height above rail = wheel radius"
+    }
+  ],
+  "sources": [
+    "wikipedia-mpi-mpxpress",
+    "wikipedia-go-transit-fleet",
+    "dieselshop-mp40ph-3c-datasheet",
+    "transit-toronto-go-mp-series",
+    "cptdb-go-transit-600-666",
+    "commons-go-mp40ph-3c-photos"
+  ],
+  "licence": "CC-BY-NC-SA-4.0",
+  "copyright": "(c) 2026 Tophacks",
+  "attribution": "RailwayAssets by Tophacks - https://github.com/Tophacks/railwayassets (CC BY-NC-SA 4.0)",
+  "commercial_use": "Not permitted without a separate written licence from Tophacks (COMMERCIAL-LICENSING.md).",
+  "branding": "No trademarks, wordmarks or logos reproduced; operator colours only (livery file).",
+  "validation": {
+    "visual": "FOUNDER APPROVED",
+    "geometric": "GENERATED",
+    "physical": "NOT STARTED"
+  },
+  "known_limitations": [
+    "Overall length, width, height and wheel diameter are Wikipedia MPXpress-family values; truck centres come from one fan-compiled data sheet (status estimated).",
+    "Nose profile, windshield and window layout, roof louvre pods, doors and livery boundaries are estimated from Commons photographs (no drawings).",
+    "Roof equipment (fan hatches, exhaust, horn, antennas) is generic and its positions are approximate.",
+    "Trucks use the generic bogie generator (flexicoil powered truck); real EMD-type truck details differ.",
+    "Cab interior is a dark proxy volume with two seat blocks and a console.",
+    "Pilot/plow and couplers reuse the SCV-42 end generator: shape is generic, not measured.",
+    "Livery colours are visual estimates, not operator paint codes; roundel logo, 'Ontario' wordmark and unit numbers are omitted.",
+    "Tier 2 and Tier 3 sub-variants (GO 600-656 and 657-666) are not distinguished."
+  ],
+  "generated_utc": "2026-12-07T01:40:02+00:00",
+  "blender": "5.3.0"
+}

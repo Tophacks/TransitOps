@@ -1,0 +1,13 @@
+{
+  "schema_version": "0.1.0",
+  "id": "go-transit.mp40-bilevel-10",
+  "name": "GO Transit style train: MP40PH-3C locomotive + 10 BiLevel coaches (illustrative)",
+  "status": "estimated",
+  "sources": ["wikipedia-go-transit-fleet"],
+  "notes": "Illustrative composition for positioning and physics tests: an MP40PH-3C with ten BiLevel coaches. Real GO trains run push-pull with a BiLevel cab car at the far end and are often 12 cars; the BiLevel cab car is not modelled here, so plain coaches are used and the car count is ASSUMED. Locomotive at the A end (highest chainage).",
+  "controlling_vehicle": 0,
+  "vehicles": [
+    {"spec": "go-transit.mp40ph-3c", "label": "MP40PH-3C"},
+    {"spec": "go-transit.bilevel-coach", "label": "bilevel", "count": 10}
+  ]
+}

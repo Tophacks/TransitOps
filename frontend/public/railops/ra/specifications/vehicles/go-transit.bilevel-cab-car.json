@@ -1,0 +1,474 @@
+{
+  "schema_version": "0.1.0",
+  "id": "go-transit.bilevel-cab-car",
+  "name": "Bombardier BiLevel cab car (GO Transit)",
+  "category": "passenger-cab-car",
+  "manufacturer": "Hawker Siddeley / UTDC / Bombardier (Alstom)",
+  "operator": "GO Transit (Metrolinx)",
+  "prototype": {
+    "designation": "BiLevel cab car",
+    "family": "Bombardier BiLevel",
+    "has_cab": true,
+    "cab_ends": 1,
+    "fleet": "GO Transit Series I-VI coaches; the model has the restyled cab seen on current GO cab cars (photo reference); the car body behind the cab follows the approved coach model. Series differences (washroom position, welded panels, CEM ends) are not distinguished.",
+    "variant_notes": [
+      "Crash-energy-management (2014+) cars have a smaller intermediate level and push-back couplers; not modelled.",
+      "This is the cab car; the coach is a separate asset."
+    ],
+    "sources": [
+      "wikipedia-bombardier-bilevel",
+      "transit-toronto-bilevel",
+      "wikipedia-go-transit-fleet",
+      "commons-go-bilevel-photos"
+    ]
+  },
+  "geometry": {
+    "length_over_couplers": {
+      "value": 25.908,
+      "unit": "m",
+      "status": "independently_documented",
+      "sources": [
+        "wikipedia-bombardier-bilevel"
+      ],
+      "source_value": "25,908 mm (85 ft)",
+      "uncertainty": {
+        "kind": "range",
+        "low": 25.8,
+        "high": 26.0
+      },
+      "applicability": "BiLevel car length; Wikipedia attributes it to a model-maker article (Rapido Trains) not read here",
+      "notes": "Whether over couplers or over the carbody is not stated; treated as over couplers."
+    },
+    "width": {
+      "value": 3.0,
+      "unit": "m",
+      "status": "independently_documented",
+      "sources": [
+        "wikipedia-bombardier-bilevel"
+      ],
+      "source_value": "3,000 mm (Wikipedia infobox); 9 ft 10 in = 2.997 m (article body)",
+      "applicability": "maximum width"
+    },
+    "height": {
+      "value": 4.851,
+      "unit": "m",
+      "status": "independently_documented",
+      "sources": [
+        "wikipedia-bombardier-bilevel"
+      ],
+      "source_value": "4,851 mm (infobox); 15 ft 11 in = 4.851 m (body)",
+      "applicability": "above top of rail; the two figures agree"
+    },
+    "floor_height": {
+      "value": 0.4572,
+      "unit": "m",
+      "status": "independently_documented",
+      "sources": [
+        "wikipedia-bombardier-bilevel"
+      ],
+      "source_value": "18 in lower-level floor above rail",
+      "applicability": "lower level; the intermediate (vestibule) level is 51 in (1.295 m)"
+    },
+    "intermediate_floor_height": {
+      "value": 1.2954,
+      "unit": "m",
+      "status": "independently_documented",
+      "sources": [
+        "wikipedia-bombardier-bilevel"
+      ],
+      "source_value": "51 in above rail"
+    },
+    "truck_centres": {
+      "value": 19.5,
+      "unit": "m",
+      "status": "estimated",
+      "sources": [
+        "commons-go-bilevel-photos"
+      ],
+      "uncertainty": {
+        "kind": "range",
+        "low": 18.0,
+        "high": 21.0
+      },
+      "applicability": "distance between truck centres",
+      "notes": "ESTIMATED: the coach value (founder-accepted) is reused; the cab car truck spacing may differ. Coach estimate came from the side photograph (commons-go-bl1) by a perspective-corrected measurement of where the trucks and the lowered-belly steps lie. No source gives it. BLOCKED for any use needing better than +-1.5 m (couplers, curve clearance)."
+    },
+    "bogie_wheelbase": {
+      "value": 2.59,
+      "unit": "m",
+      "status": "independently_documented",
+      "sources": [
+        "wikipedia-bombardier-bilevel"
+      ],
+      "source_value": "2,590 mm (infobox)",
+      "applicability": "truck wheelbase"
+    },
+    "wheel_diameter_new": {
+      "value": 0.914,
+      "unit": "m",
+      "status": "estimated",
+      "sources": [],
+      "notes": "36 in assumed (common North American passenger-car wheel; same assumption as the Venture entries). Not found in any BiLevel source read."
+    },
+    "track_gauge": {
+      "value": 1.435,
+      "unit": "m",
+      "status": "literature_derived",
+      "sources": [
+        "standard-gauge"
+      ]
+    },
+    "frontal_area": {
+      "value": 11.6,
+      "unit": "m^2",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 10.5,
+        "high": 12.5
+      },
+      "applicability": "Davis-convention projected area",
+      "notes": "ESTIMATED: width 3.0 m x height 4.851 m x 0.80 (octagonal cross-section, underbody gap)."
+    },
+    "minimum_curve_radius": {
+      "value": null,
+      "unit": "m",
+      "status": "unknown",
+      "sources": []
+    }
+  },
+  "mass": {
+    "reference": {
+      "value": 50910.0,
+      "unit": "kg",
+      "status": "independently_documented",
+      "sources": [
+        "wikipedia-bombardier-bilevel",
+        "transit-toronto-bilevel"
+      ],
+      "source_value": "50,910 kg (Wikipedia infobox, cab car); 'about 61,000 kg' (Wikipedia article body, all BiLevel cars)",
+      "uncertainty": {
+        "kind": "range",
+        "low": 50910.0,
+        "high": 61000.0
+      },
+      "applicability": "empty cab car; build series and equipment differ",
+      "notes": "DISCREPANCY GO-2: the infobox gives 50,910 kg for a cab car (coach 49,450 kg) but the article body says about 61,000 kg. The infobox value is used; the range spans every figure. Not a manufacturer or operator document."
+    },
+    "rotary_allowance": {
+      "value": 0.05,
+      "unit": "1",
+      "status": "literature_derived",
+      "sources": [
+        "wende-2003-fahrdynamik"
+      ],
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.03,
+        "high": 0.06
+      }
+    },
+    "passenger_mass": {
+      "value": 90.0,
+      "unit": "kg",
+      "status": "estimated",
+      "sources": [],
+      "notes": "Per passenger incl. luggage."
+    },
+    "passenger_capacity_seated": {
+      "value": null,
+      "unit": "1",
+      "status": "unknown",
+      "sources": [],
+      "notes": "The 136-162 seats in the sources are for coaches; the cab car (cab and no washroom) is not stated."
+    },
+    "passenger_capacity_standing": {
+      "value": null,
+      "unit": "1",
+      "status": "unknown",
+      "sources": []
+    },
+    "centre_of_gravity_height": {
+      "value": null,
+      "unit": "m",
+      "status": "unknown",
+      "sources": []
+    },
+    "bogie_mass": {
+      "value": null,
+      "unit": "kg",
+      "status": "unknown",
+      "sources": []
+    }
+  },
+  "braking": {
+    "service_brake_rate": {
+      "value": 0.9,
+      "unit": "m/s^2",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.8,
+        "high": 1.0
+      },
+      "notes": "Same basis as the Venture entries; the Wikipedia article lists pneumatic tread and disc brakes only."
+    },
+    "emergency_brake_rate": {
+      "value": 1.25,
+      "unit": "m/s^2",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 1.1,
+        "high": 1.4
+      }
+    },
+    "propagation_speed": {
+      "value": 250.0,
+      "unit": "m/s",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 150,
+        "high": 300
+      }
+    },
+    "initial_delay": {
+      "value": 0.5,
+      "unit": "s",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.2,
+        "high": 1.5
+      }
+    },
+    "application_time_constant": {
+      "value": 2.0,
+      "unit": "s",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 1.0,
+        "high": 4.0
+      }
+    },
+    "release_time_constant": {
+      "value": 4.0,
+      "unit": "s",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 2.0,
+        "high": 10.0
+      }
+    },
+    "holding_brake_rate": {
+      "value": 1.0,
+      "unit": "m/s^2",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.5,
+        "high": 1.5
+      }
+    },
+    "brake_thermal_capacity": {
+      "value": null,
+      "unit": "J",
+      "status": "unknown",
+      "sources": []
+    }
+  },
+  "resistance": {
+    "davis_a": {
+      "value": 505.6,
+      "unit": "N",
+      "status": "literature_derived",
+      "sources": [
+        "hay-1982-railroad-engineering",
+        "davis-1926"
+      ],
+      "uncertainty": {
+        "kind": "relative",
+        "value": 0.5
+      },
+      "notes": "Modified Davis: A = (0.6 W + 20 n) lbf, W short tons, n axles; same convention as the Venture entries."
+    },
+    "davis_a_per_kg": {
+      "value": 0.002942,
+      "unit": "N/kg",
+      "status": "literature_derived",
+      "sources": [
+        "hay-1982-railroad-engineering",
+        "davis-1926"
+      ]
+    },
+    "davis_b": {
+      "value": 5.58,
+      "unit": "N/(m/s)",
+      "status": "literature_derived",
+      "sources": [
+        "hay-1982-railroad-engineering",
+        "davis-1926"
+      ],
+      "uncertainty": {
+        "kind": "relative",
+        "value": 0.5
+      },
+      "notes": "B = 0.01 W lbf/mph."
+    },
+    "davis_c_lead": {
+      "value": 6.67,
+      "unit": "N/(m/s)^2",
+      "status": "literature_derived",
+      "sources": [
+        "davis-1926"
+      ],
+      "uncertainty": {
+        "kind": "relative",
+        "value": 0.4
+      },
+      "notes": "0.0024 x frontal area (ft^2) lbf/mph^2."
+    },
+    "davis_c_trailing": {
+      "value": 1.39,
+      "unit": "N/(m/s)^2",
+      "status": "literature_derived",
+      "sources": [
+        "davis-1926"
+      ],
+      "uncertainty": {
+        "kind": "relative",
+        "value": 0.5
+      },
+      "notes": "0.0005 x frontal area (ft^2) lbf/mph^2."
+    }
+  },
+  "adhesion": {
+    "driven_axle_fraction": {
+      "value": 0.0,
+      "unit": "1",
+      "status": "independently_documented",
+      "sources": [
+        "wikipedia-bombardier-bilevel"
+      ],
+      "notes": "Unpowered coach."
+    },
+    "braked_axle_fraction": {
+      "value": 1.0,
+      "unit": "1",
+      "status": "estimated",
+      "sources": [],
+      "notes": "ESTIMATED: all axles braked (tread and disc brakes per Wikipedia); not confirmed per axle."
+    }
+  },
+  "couplers": {
+    "stiffness": {
+      "value": 15000000.0,
+      "unit": "N/m",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 5000000.0,
+        "high": 50000000.0
+      }
+    },
+    "damping": {
+      "value": 30000.0,
+      "unit": "N*s/m",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 10000.0,
+        "high": 100000.0
+      }
+    },
+    "slack": {
+      "value": 0.006,
+      "unit": "m",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.0,
+        "high": 0.02
+      }
+    },
+    "draft_gear_travel": {
+      "value": 0.085,
+      "unit": "m",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.06,
+        "high": 0.11
+      }
+    },
+    "force_limit": {
+      "value": 3560000.0,
+      "unit": "N",
+      "status": "estimated",
+      "sources": [],
+      "source_value": "800,000 lbf (reporting threshold only)",
+      "applicability": "reporting threshold only",
+      "notes": "ESTIMATED: AAR-style passenger buff strength used only as a reporting threshold; the BiLevel value is not published in the sources read."
+    },
+    "height_above_rail": {
+      "value": 0.876,
+      "unit": "m",
+      "status": "literature_derived",
+      "sources": [
+        "aar-coupler-height"
+      ],
+      "source_value": "34.5 in",
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.826,
+        "high": 0.876
+      }
+    }
+  },
+  "energy": {
+    "hep_demand": {
+      "value": 40000.0,
+      "unit": "W",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 25000.0,
+        "high": 70000.0
+      },
+      "applicability": "hotel load per coach (HVAC-dominated), drawn from the locomotive's head-end power; supply is 480 or 575 V AC (Wikipedia)",
+      "notes": "ESTIMATED. Wikipedia gives only the supply voltage. Supplied by the MP40's separate HEP engine, so it does not derate traction (see go-transit.mp40ph-3c, GO-3)."
+    }
+  },
+  "suspension": {
+    "secondary_type_air_spring": {
+      "value": null,
+      "unit": "1",
+      "status": "unknown",
+      "sources": [],
+      "notes": "Secondary suspension type not found in the sources read."
+    }
+  },
+  "limitations": [
+    "Cab layout (windshield, lamps, cab door) is estimated from front three-quarter photographs of cab cars; the cab interior is not modelled.",
+    "No manufacturer or operator document was reachable; dimensions are Wikipedia values attributed there to a model-maker article, and the truck centres are estimated from one photograph.",
+    "Mass sources disagree (discrepancy GO-2): 50,910 kg vs about 61,000 kg.",
+    "Build-series differences (Series I-VI, CEM) are not distinguished.",
+    "Resistance, braking, coupler and hotel-load parameters are literature-derived or estimated and uncalibrated."
+  ]
+}

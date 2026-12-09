@@ -1,0 +1,987 @@
+{
+  "schema_version": "0.1.0",
+  "asset_id": "go-transit.bilevel-coach",
+  "name": "Bombardier BiLevel coach (GO Transit) - procedural, unbranded",
+  "category": "passenger-coach",
+  "prototype_manufacturer": "Hawker Siddeley / UTDC / Bombardier (Alstom)",
+  "operator": "GO Transit (Metrolinx)",
+  "model_version": "0.1.0",
+  "status": "FOUNDER APPROVED",
+  "status_note": "Founder approved 2026-12-07 (approval.json).",
+  "dimensions": {
+    "length": 25.908,
+    "width": 3.0856,
+    "height": 4.84
+  },
+  "track_gauge": 1.435,
+  "coordinate_system": {
+    "units": "m",
+    "forward": "+X (Blender) = No. 1 end; glTF +X",
+    "up": "+Z (Blender); glTF +Y",
+    "origin": "top of rail, vehicle centre (midway between truck centres)",
+    "reference": "docs/COORDINATES.md"
+  },
+  "lods": [
+    {
+      "level": 0,
+      "triangles": 110000,
+      "objects": 10,
+      "per_object_triangles": {
+        "BLC_body": 65912,
+        "BLC_bogie_A_frame": 11328,
+        "BLC_bogie_A_wheelset1": 3980,
+        "BLC_bogie_A_wheelset2": 3980,
+        "BLC_bogie_B_frame": 11328,
+        "BLC_bogie_B_wheelset1": 3980,
+        "BLC_bogie_B_wheelset2": 3980,
+        "BLC_details": 2048,
+        "BLC_interior": 24,
+        "BLC_underframe": 3440
+      },
+      "materials": [
+        "accent",
+        "accent_line",
+        "axle",
+        "bogie_frame",
+        "brake",
+        "chrome",
+        "coupler",
+        "damper",
+        "glass",
+        "grille",
+        "handrail",
+        "hose",
+        "interior",
+        "lamp_housing",
+        "mask",
+        "paint_primary",
+        "paint_secondary",
+        "rear_end",
+        "roof",
+        "roof_equipment",
+        "rubber",
+        "seam",
+        "spring",
+        "underframe",
+        "wheel",
+        "wheel_tread"
+      ],
+      "bbox_min": [
+        -12.954,
+        -1.5428,
+        -0.028
+      ],
+      "bbox_max": [
+        12.954,
+        1.5428,
+        4.84
+      ],
+      "file": "exports/glb/go-transit.bilevel-coach.lod0.glb",
+      "bytes": 2432004,
+      "sha256": "e166a97cfaf3aa2bc48cf7c109b488465226571aeb120973874785dace39c7cb",
+      "content_digest": "af3165d5b580293f6f75e5f432ae8d74018474e60dceeee471950f65c4c1a97a"
+    },
+    {
+      "level": 1,
+      "triangles": 43126,
+      "objects": 10,
+      "per_object_triangles": {
+        "BLC_body": 23296,
+        "BLC_bogie_A_frame": 5096,
+        "BLC_bogie_A_wheelset1": 1790,
+        "BLC_bogie_A_wheelset2": 1790,
+        "BLC_bogie_B_frame": 5096,
+        "BLC_bogie_B_wheelset1": 1790,
+        "BLC_bogie_B_wheelset2": 1790,
+        "BLC_details": 920,
+        "BLC_interior": 10,
+        "BLC_underframe": 1548
+      },
+      "materials": [
+        "accent",
+        "accent_line",
+        "axle",
+        "bogie_frame",
+        "brake",
+        "chrome",
+        "coupler",
+        "damper",
+        "glass",
+        "grille",
+        "handrail",
+        "hose",
+        "interior",
+        "lamp_housing",
+        "mask",
+        "paint_primary",
+        "paint_secondary",
+        "rear_end",
+        "roof",
+        "roof_equipment",
+        "rubber",
+        "seam",
+        "spring",
+        "underframe",
+        "wheel",
+        "wheel_tread"
+      ],
+      "bbox_min": [
+        -12.954,
+        -1.5288,
+        -0.0278
+      ],
+      "bbox_max": [
+        12.954,
+        1.5288,
+        4.8333
+      ],
+      "file": "exports/glb/go-transit.bilevel-coach.lod1.glb",
+      "bytes": 957104,
+      "sha256": "13adefc5903b37f008390e19e49045cd62d96aeaa6e73c8eb055eba885042b75",
+      "content_digest": "7b15d189c4b0f1ad1bfe792a40e88c258ea6f80bcdc11b6a1f54dd8804ded465"
+    },
+    {
+      "level": 2,
+      "triangles": 12786,
+      "objects": 9,
+      "per_object_triangles": {
+        "BLC_body": 7510,
+        "BLC_bogie_A_frame": 1358,
+        "BLC_bogie_A_wheelset1": 476,
+        "BLC_bogie_A_wheelset2": 476,
+        "BLC_bogie_B_frame": 1358,
+        "BLC_bogie_B_wheelset1": 476,
+        "BLC_bogie_B_wheelset2": 476,
+        "BLC_details": 244,
+        "BLC_underframe": 412
+      },
+      "materials": [
+        "accent",
+        "accent_line",
+        "axle",
+        "bogie_frame",
+        "brake",
+        "chrome",
+        "coupler",
+        "damper",
+        "glass",
+        "grille",
+        "handrail",
+        "hose",
+        "lamp_housing",
+        "mask",
+        "paint_primary",
+        "paint_secondary",
+        "rear_end",
+        "roof",
+        "roof_equipment",
+        "rubber",
+        "seam",
+        "spring",
+        "underframe",
+        "wheel",
+        "wheel_tread"
+      ],
+      "bbox_min": [
+        -12.9476,
+        -1.5288,
+        -0.0304
+      ],
+      "bbox_max": [
+        12.9476,
+        1.5288,
+        4.8333
+      ],
+      "file": "exports/glb/go-transit.bilevel-coach.lod2.glb",
+      "bytes": 306500,
+      "sha256": "bc3c985a64d0f5378080bb7ee448ef80e990d4506ce4d21b16a6d6165f6b4c0a",
+      "content_digest": "9eb16e1a422e7f949115fc953c133f3815416ae5af96b762b7f5c86fb7a099be"
+    }
+  ],
+  "materials": [
+    "accent",
+    "accent_line",
+    "axle",
+    "bogie_frame",
+    "brake",
+    "chrome",
+    "coupler",
+    "damper",
+    "glass",
+    "grille",
+    "handrail",
+    "hose",
+    "interior",
+    "lamp_housing",
+    "lamp_red",
+    "lamp_white",
+    "mask",
+    "paint_primary",
+    "paint_secondary",
+    "pilot",
+    "plastic",
+    "rear_end",
+    "roof",
+    "roof_equipment",
+    "rubber",
+    "seam",
+    "skirt",
+    "spring",
+    "underframe",
+    "wheel",
+    "wheel_tread"
+  ],
+  "liveries": [
+    "go-transit-inspired",
+    "generic-unbranded"
+  ],
+  "components": [
+    {
+      "id": "BLC_body",
+      "kind": "carbody"
+    },
+    {
+      "id": "BLC_details",
+      "kind": "body_details"
+    },
+    {
+      "id": "BLC_underframe",
+      "kind": "underframe_gangways_couplers"
+    },
+    {
+      "id": "BLC_interior",
+      "kind": "interior_proxy",
+      "lods": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "BLC_bogie_A",
+      "kind": "bogie_pivot",
+      "rotation_axis": "Blender Z / glTF Y"
+    },
+    {
+      "id": "BLC_bogie_B",
+      "kind": "bogie_pivot",
+      "rotation_axis": "Blender Z / glTF Y"
+    },
+    {
+      "id": "BLC_bogie_A_axle1",
+      "kind": "wheelset_pivot",
+      "rotation_axis": "Blender Y / glTF -Z",
+      "rolling_radius": 0.457
+    },
+    {
+      "id": "BLC_bogie_A_axle2",
+      "kind": "wheelset_pivot",
+      "rotation_axis": "Blender Y / glTF -Z",
+      "rolling_radius": 0.457
+    },
+    {
+      "id": "BLC_bogie_B_axle1",
+      "kind": "wheelset_pivot",
+      "rotation_axis": "Blender Y / glTF -Z",
+      "rolling_radius": 0.457
+    },
+    {
+      "id": "BLC_bogie_B_axle2",
+      "kind": "wheelset_pivot",
+      "rotation_axis": "Blender Y / glTF -Z",
+      "rolling_radius": 0.457
+    },
+    {
+      "id": "BLC_door_L_1",
+      "kind": "doorway",
+      "variant": "doors",
+      "side": "L",
+      "index": 1
+    },
+    {
+      "id": "BLC_door_L_2",
+      "kind": "doorway",
+      "variant": "doors",
+      "side": "L",
+      "index": 2
+    },
+    {
+      "id": "BLC_door_R_1",
+      "kind": "doorway",
+      "variant": "doors",
+      "side": "R",
+      "index": 1
+    },
+    {
+      "id": "BLC_door_R_2",
+      "kind": "doorway",
+      "variant": "doors",
+      "side": "R",
+      "index": 2
+    },
+    {
+      "id": "BLC_door_L_1_a",
+      "kind": "door_leaf",
+      "variant": "doors",
+      "side": "L",
+      "index": 1,
+      "parent": "BLC_door_L_1"
+    },
+    {
+      "id": "BLC_door_L_1_b",
+      "kind": "door_leaf",
+      "variant": "doors",
+      "side": "L",
+      "index": 1,
+      "parent": "BLC_door_L_1"
+    },
+    {
+      "id": "BLC_door_L_2_a",
+      "kind": "door_leaf",
+      "variant": "doors",
+      "side": "L",
+      "index": 2,
+      "parent": "BLC_door_L_2"
+    },
+    {
+      "id": "BLC_door_L_2_b",
+      "kind": "door_leaf",
+      "variant": "doors",
+      "side": "L",
+      "index": 2,
+      "parent": "BLC_door_L_2"
+    },
+    {
+      "id": "BLC_door_R_1_a",
+      "kind": "door_leaf",
+      "variant": "doors",
+      "side": "R",
+      "index": 1,
+      "parent": "BLC_door_R_1"
+    },
+    {
+      "id": "BLC_door_R_1_b",
+      "kind": "door_leaf",
+      "variant": "doors",
+      "side": "R",
+      "index": 1,
+      "parent": "BLC_door_R_1"
+    },
+    {
+      "id": "BLC_door_R_2_a",
+      "kind": "door_leaf",
+      "variant": "doors",
+      "side": "R",
+      "index": 2,
+      "parent": "BLC_door_R_2"
+    },
+    {
+      "id": "BLC_door_R_2_b",
+      "kind": "door_leaf",
+      "variant": "doors",
+      "side": "R",
+      "index": 2,
+      "parent": "BLC_door_R_2"
+    }
+  ],
+  "sockets": [
+    {
+      "id": "coupler_front",
+      "position": [
+        12.954,
+        0.0,
+        0.876
+      ]
+    },
+    {
+      "id": "coupler_rear",
+      "position": [
+        -12.954,
+        0.0,
+        0.876
+      ]
+    },
+    {
+      "id": "bogie_A_pivot",
+      "position": [
+        9.75,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "bogie_B_pivot",
+      "position": [
+        -9.75,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "door1_left",
+      "position": [
+        6.789,
+        1.5,
+        0.46
+      ]
+    },
+    {
+      "id": "door1_right",
+      "position": [
+        6.789,
+        -1.5,
+        0.46
+      ]
+    },
+    {
+      "id": "door2_left",
+      "position": [
+        -4.786,
+        1.5,
+        0.46
+      ]
+    },
+    {
+      "id": "door2_right",
+      "position": [
+        -4.786,
+        -1.5,
+        0.46
+      ]
+    }
+  ],
+  "physical_spec": "specifications/vehicles/go-transit.bilevel-coach.json",
+  "generator": "generators/vehicles/bilevel.py",
+  "build_script": "scripts/build_go_bilevel.py",
+  "dimension_checks": [
+    {
+      "name": "length_over_couplers",
+      "spec": 25.908,
+      "model": 25.908,
+      "tolerance": 0.02,
+      "passed": true
+    },
+    {
+      "name": "width_envelope",
+      "spec": 3.0,
+      "model": 3.0856,
+      "tolerance": 0.1,
+      "note": "handrails and mirror boxes included; must not exceed spec width + 0.10 m",
+      "passed": true
+    },
+    {
+      "name": "body_width",
+      "spec": 3.0,
+      "model": 3.0,
+      "tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "name": "height_above_rail",
+      "spec": 4.851,
+      "model": 4.84,
+      "tolerance": 0.05,
+      "passed": true
+    },
+    {
+      "name": "truck_centres",
+      "spec": 19.5,
+      "model": 19.5,
+      "tolerance": 0.001,
+      "passed": true,
+      "note": "ESTIMATED from a photograph (no source gives it)"
+    },
+    {
+      "name": "truck_wheelbase",
+      "spec": 2.59,
+      "model": 2.59,
+      "tolerance": 0.001,
+      "passed": true
+    },
+    {
+      "name": "wheel_radius_axle_height",
+      "spec": 0.457,
+      "model": 0.457,
+      "tolerance": 0.001,
+      "passed": true,
+      "note": "axle centre height above rail = wheel radius"
+    }
+  ],
+  "sources": [
+    "wikipedia-bombardier-bilevel",
+    "transit-toronto-bilevel",
+    "wikipedia-go-transit-fleet",
+    "commons-go-bilevel-photos"
+  ],
+  "licence": "CC-BY-NC-SA-4.0",
+  "copyright": "(c) 2026 Tophacks",
+  "attribution": "RailwayAssets by Tophacks - https://github.com/Tophacks/railwayassets (CC BY-NC-SA 4.0)",
+  "commercial_use": "Not permitted without a separate written licence from Tophacks (COMMERCIAL-LICENSING.md).",
+  "branding": "No trademarks, wordmarks or logos reproduced; operator colours only (livery file).",
+  "validation": {
+    "visual": "FOUNDER APPROVED",
+    "geometric": "GENERATED",
+    "physical": "NOT STARTED"
+  },
+  "known_limitations": [
+    "Length, width, height, floor heights and truck wheelbase are Wikipedia values attributed there to a model-maker article; truck centres (19.5 m) are ESTIMATED from one photograph (range 18-21 m).",
+    "Window, door, livery-band and lowered-belly positions are estimated from one oblique Commons photograph, perspective-corrected; no drawings were available.",
+    "Series differences (washroom position, welded panels, crash-energy-management ends) are not distinguished; a Series III style riveted car is modelled.",
+    "Wheel diameter (36 in) is assumed, not sourced. Trucks use the generic bogie generator.",
+    "Interior is a dark proxy volume; roof HVAC units and underfloor equipment are generic.",
+    "Livery colours are visual estimates, not paint codes; roundel logo, wordmark and car numbers are omitted.",
+    "Mass sources disagree (GO-2: 49,450 kg vs about 61,000 kg)."
+  ],
+  "generated_utc": "2026-12-07T14:29:28+00:00",
+  "blender": "5.3.0",
+  "doors": {
+    "contract_version": "1.1.0",
+    "status": "AWAITING VISUAL REVIEW (doors variant); door positions ESTIMATED from a photograph, kinematics and timings ASSUMED",
+    "glb": [
+      "exports/glb/go-transit.bilevel-coach.doors.lod0.glb",
+      "exports/glb/go-transit.bilevel-coach.doors.lod1.glb",
+      "exports/glb/go-transit.bilevel-coach.doors.lod2.glb"
+    ],
+    "passenger_door_sides": [
+      "L",
+      "R"
+    ],
+    "side_convention": "L = +Y Blender / -Z glTF = left when facing the No. 1 (+X) end; R = the other side",
+    "parameter": "open fraction p in [0, 1]: 0 = closed (panels at rest_translation), 1 = fully open",
+    "motion": "v1.1.0: each leaf is a doorway node that does not move; animate its panels' translation (local to the doorway node) = rest + plug_delta * min(p / f, 1) + (open_delta - plug_delta) * max(0, (p - f) / (1 - f)), f = plug_phase_fraction: out, then panel _a slides -X and _b +X by its own width",
+    "plug_phase_fraction": 0.2,
+    "nominal_open_time_s": 3.0,
+    "nominal_close_time_s": 3.5,
+    "timing_status": "ASSUMED (no published value)",
+    "clear_width": 1.21,
+    "sill_height_above_rail": 0.4572,
+    "leaf_height": 2.16,
+    "spec": "specifications/vehicles/go-transit.bilevel-coach.json#doors",
+    "leaves": [
+      {
+        "node": "BLC_door_L_1",
+        "side": "L",
+        "index": 1,
+        "socket": "door1_left",
+        "x_range": [
+          6.184,
+          7.394
+        ],
+        "z_range": [
+          0.62,
+          2.78
+        ],
+        "clear_width": 1.21,
+        "rest_translation_blender": [
+          6.789,
+          1.4955,
+          1.7
+        ],
+        "rest_translation_gltf": [
+          6.789,
+          1.7,
+          -1.4955
+        ],
+        "animated": false,
+        "panels": [
+          {
+            "node": "BLC_door_L_1_a",
+            "width": 0.605,
+            "slide_direction": "-X",
+            "rest_translation_blender": [
+              -0.3025,
+              0.0,
+              0.0
+            ],
+            "rest_translation_gltf": [
+              -0.3025,
+              0.0,
+              -0.0
+            ],
+            "plug_delta_blender": [
+              -0.0,
+              0.05,
+              0.0
+            ],
+            "plug_delta_gltf": [
+              -0.0,
+              0.0,
+              -0.05
+            ],
+            "open_delta_blender": [
+              -0.605,
+              0.05,
+              0.0
+            ],
+            "open_delta_gltf": [
+              -0.605,
+              0.0,
+              -0.05
+            ]
+          },
+          {
+            "node": "BLC_door_L_1_b",
+            "width": 0.605,
+            "slide_direction": "+X",
+            "rest_translation_blender": [
+              0.3025,
+              0.0,
+              0.0
+            ],
+            "rest_translation_gltf": [
+              0.3025,
+              0.0,
+              -0.0
+            ],
+            "plug_delta_blender": [
+              0.0,
+              0.05,
+              0.0
+            ],
+            "plug_delta_gltf": [
+              0.0,
+              0.0,
+              -0.05
+            ],
+            "open_delta_blender": [
+              0.605,
+              0.05,
+              0.0
+            ],
+            "open_delta_gltf": [
+              0.605,
+              0.0,
+              -0.05
+            ]
+          }
+        ]
+      },
+      {
+        "node": "BLC_door_L_2",
+        "side": "L",
+        "index": 2,
+        "socket": "door2_left",
+        "x_range": [
+          -5.486,
+          -4.086
+        ],
+        "z_range": [
+          0.62,
+          2.78
+        ],
+        "clear_width": 1.4,
+        "rest_translation_blender": [
+          -4.786,
+          1.4955,
+          1.7
+        ],
+        "rest_translation_gltf": [
+          -4.786,
+          1.7,
+          -1.4955
+        ],
+        "animated": false,
+        "panels": [
+          {
+            "node": "BLC_door_L_2_a",
+            "width": 0.7,
+            "slide_direction": "-X",
+            "rest_translation_blender": [
+              -0.35,
+              0.0,
+              0.0
+            ],
+            "rest_translation_gltf": [
+              -0.35,
+              0.0,
+              -0.0
+            ],
+            "plug_delta_blender": [
+              -0.0,
+              0.05,
+              0.0
+            ],
+            "plug_delta_gltf": [
+              -0.0,
+              0.0,
+              -0.05
+            ],
+            "open_delta_blender": [
+              -0.7,
+              0.05,
+              0.0
+            ],
+            "open_delta_gltf": [
+              -0.7,
+              0.0,
+              -0.05
+            ]
+          },
+          {
+            "node": "BLC_door_L_2_b",
+            "width": 0.7,
+            "slide_direction": "+X",
+            "rest_translation_blender": [
+              0.35,
+              0.0,
+              0.0
+            ],
+            "rest_translation_gltf": [
+              0.35,
+              0.0,
+              -0.0
+            ],
+            "plug_delta_blender": [
+              0.0,
+              0.05,
+              0.0
+            ],
+            "plug_delta_gltf": [
+              0.0,
+              0.0,
+              -0.05
+            ],
+            "open_delta_blender": [
+              0.7,
+              0.05,
+              0.0
+            ],
+            "open_delta_gltf": [
+              0.7,
+              0.0,
+              -0.05
+            ]
+          }
+        ]
+      },
+      {
+        "node": "BLC_door_R_1",
+        "side": "R",
+        "index": 1,
+        "socket": "door1_right",
+        "x_range": [
+          6.184,
+          7.394
+        ],
+        "z_range": [
+          0.62,
+          2.78
+        ],
+        "clear_width": 1.21,
+        "rest_translation_blender": [
+          6.789,
+          -1.4955,
+          1.7
+        ],
+        "rest_translation_gltf": [
+          6.789,
+          1.7,
+          1.4955
+        ],
+        "animated": false,
+        "panels": [
+          {
+            "node": "BLC_door_R_1_a",
+            "width": 0.605,
+            "slide_direction": "-X",
+            "rest_translation_blender": [
+              -0.3025,
+              0.0,
+              0.0
+            ],
+            "rest_translation_gltf": [
+              -0.3025,
+              0.0,
+              -0.0
+            ],
+            "plug_delta_blender": [
+              -0.0,
+              -0.05,
+              0.0
+            ],
+            "plug_delta_gltf": [
+              -0.0,
+              0.0,
+              0.05
+            ],
+            "open_delta_blender": [
+              -0.605,
+              -0.05,
+              0.0
+            ],
+            "open_delta_gltf": [
+              -0.605,
+              0.0,
+              0.05
+            ]
+          },
+          {
+            "node": "BLC_door_R_1_b",
+            "width": 0.605,
+            "slide_direction": "+X",
+            "rest_translation_blender": [
+              0.3025,
+              0.0,
+              0.0
+            ],
+            "rest_translation_gltf": [
+              0.3025,
+              0.0,
+              -0.0
+            ],
+            "plug_delta_blender": [
+              0.0,
+              -0.05,
+              0.0
+            ],
+            "plug_delta_gltf": [
+              0.0,
+              0.0,
+              0.05
+            ],
+            "open_delta_blender": [
+              0.605,
+              -0.05,
+              0.0
+            ],
+            "open_delta_gltf": [
+              0.605,
+              0.0,
+              0.05
+            ]
+          }
+        ]
+      },
+      {
+        "node": "BLC_door_R_2",
+        "side": "R",
+        "index": 2,
+        "socket": "door2_right",
+        "x_range": [
+          -5.486,
+          -4.086
+        ],
+        "z_range": [
+          0.62,
+          2.78
+        ],
+        "clear_width": 1.4,
+        "rest_translation_blender": [
+          -4.786,
+          -1.4955,
+          1.7
+        ],
+        "rest_translation_gltf": [
+          -4.786,
+          1.7,
+          1.4955
+        ],
+        "animated": false,
+        "panels": [
+          {
+            "node": "BLC_door_R_2_a",
+            "width": 0.7,
+            "slide_direction": "-X",
+            "rest_translation_blender": [
+              -0.35,
+              0.0,
+              0.0
+            ],
+            "rest_translation_gltf": [
+              -0.35,
+              0.0,
+              -0.0
+            ],
+            "plug_delta_blender": [
+              -0.0,
+              -0.05,
+              0.0
+            ],
+            "plug_delta_gltf": [
+              -0.0,
+              0.0,
+              0.05
+            ],
+            "open_delta_blender": [
+              -0.7,
+              -0.05,
+              0.0
+            ],
+            "open_delta_gltf": [
+              -0.7,
+              0.0,
+              0.05
+            ]
+          },
+          {
+            "node": "BLC_door_R_2_b",
+            "width": 0.7,
+            "slide_direction": "+X",
+            "rest_translation_blender": [
+              0.35,
+              0.0,
+              0.0
+            ],
+            "rest_translation_gltf": [
+              0.35,
+              0.0,
+              -0.0
+            ],
+            "plug_delta_blender": [
+              0.0,
+              -0.05,
+              0.0
+            ],
+            "plug_delta_gltf": [
+              0.0,
+              0.0,
+              0.05
+            ],
+            "open_delta_blender": [
+              0.7,
+              -0.05,
+              0.0
+            ],
+            "open_delta_gltf": [
+              0.7,
+              0.0,
+              0.05
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "variants": [
+    {
+      "id": "doors",
+      "status": "AWAITING VISUAL REVIEW",
+      "description": "Same car with each doorway as a node and its two panels as animatable child nodes.",
+      "lods": [
+        {
+          "level": 0,
+          "file": "exports/glb/go-transit.bilevel-coach.doors.lod0.glb",
+          "triangles": 120304,
+          "bytes": 2676376,
+          "sha256": "a906f0faad8f67278d717f54fa55040a68007046e3191d44ee90af6d239a81e5",
+          "content_digest": "a640ed9f9187de66bf3d0cac2b81e17e68ff8838cae5b0e8bd64b7c1dbd2f5cc"
+        },
+        {
+          "level": 1,
+          "file": "exports/glb/go-transit.bilevel-coach.doors.lod1.glb",
+          "triangles": 49104,
+          "bytes": 1114660,
+          "sha256": "d0d9b072e03d706a470d799084fff12fb7b49e08fd12aa5ceec4f2da84a35e54",
+          "content_digest": "64dfae0f441b2cbe4792536b31f9fcb0c447ec81aa9cf6e8fe63a95a3f97ab09"
+        },
+        {
+          "level": 2,
+          "file": "exports/glb/go-transit.bilevel-coach.doors.lod2.glb",
+          "triangles": 16320,
+          "bytes": 414528,
+          "sha256": "e34f0dc23645a057031a4695d25aa557917dcdf0e612514a0a8a1334349c86c3",
+          "content_digest": "5c36dded256d323d76dac4c8acbe431e84cc57c02324cd4d230920dafdeb4a16"
+        }
+      ]
+    }
+  ]
+}

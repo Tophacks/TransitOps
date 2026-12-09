@@ -1,0 +1,737 @@
+{
+  "schema_version": "0.1.0",
+  "id": "go-transit.mp40ph-3c",
+  "name": "MPI MP40PH-3C diesel-electric locomotive (GO Transit)",
+  "category": "locomotive",
+  "manufacturer": "MotivePower Industries (Wabtec)",
+  "operator": "GO Transit (Metrolinx)",
+  "prototype": {
+    "designation": "MP40PH-3C",
+    "family": "MPI MPXpress",
+    "has_cab": true,
+    "cab_ends": 1,
+    "wheel_arrangement": "B-B (Bo'Bo')",
+    "propulsion_type": "diesel-electric; separate Caterpillar C27 head-end-power engine-generator",
+    "prime_mover": "EMD 16-710G3B-EFI-T2, 16 cylinders, 4,000 hp",
+    "fleet": "GO units 600-646 and 648-666 (numbers per wikipedia-go-transit-fleet; 647 was rebuilt as the MP54AC prototype). Units 657-666 are Tier 3.",
+    "variant_notes": [
+      "Tier 2 (600-656) and Tier 3 (657-666) sub-variants are not distinguished here; Tier 3 body differences are not documented in the sources read.",
+      "MP54AC (Tier 4) rebuild is a separate asset and is not covered by this specification."
+    ],
+    "sources": [
+      "wikipedia-mpi-mpxpress",
+      "wikipedia-go-transit-fleet",
+      "dieselshop-mp40ph-3c-datasheet",
+      "transit-toronto-go-mp-series",
+      "cptdb-go-transit-600-666",
+      "loco-info-mp40ph-3c"
+    ]
+  },
+  "geometry": {
+    "length_over_couplers": {
+      "value": 20.7264,
+      "unit": "m",
+      "status": "independently_documented",
+      "sources": [
+        "wikipedia-mpi-mpxpress",
+        "loco-info-mp40ph-3c"
+      ],
+      "source_value": "68 ft (20.73 m)",
+      "uncertainty": {
+        "kind": "range",
+        "low": 20.5,
+        "high": 20.9
+      },
+      "applicability": "MPXpress family value (all five models)",
+      "notes": "Wikipedia does not say whether this is over couplers or over the carbody; treated as over couplers. The generator reports the model's own measured length against it."
+    },
+    "width": {
+      "value": 3.2385,
+      "unit": "m",
+      "status": "independently_documented",
+      "sources": [
+        "wikipedia-mpi-mpxpress"
+      ],
+      "source_value": "10 ft 7.5 in (3,238 mm)",
+      "applicability": "MPXpress family value; maximum width"
+    },
+    "height": {
+      "value": 4.7244,
+      "unit": "m",
+      "status": "independently_documented",
+      "sources": [
+        "wikipedia-mpi-mpxpress"
+      ],
+      "source_value": "15 ft 6 in (4,720 mm)",
+      "applicability": "MPXpress family value; above top of rail"
+    },
+    "truck_centres": {
+      "value": 13.0556,
+      "unit": "m",
+      "status": "estimated",
+      "sources": [
+        "dieselshop-mp40ph-3c-datasheet"
+      ],
+      "source_value": "42 ft 10 in",
+      "uncertainty": {
+        "kind": "range",
+        "low": 12.9,
+        "high": 13.2
+      },
+      "applicability": "distance between truck centres",
+      "notes": "Secondary, fan-compiled data sheet (seen as a search snippet only). Internally consistent: 42 ft 10 in + 9 ft 4 in = 52 ft 2 in, the sheet's own locomotive wheelbase. To be cross-checked against photographs."
+    },
+    "bogie_wheelbase": {
+      "value": 2.8448,
+      "unit": "m",
+      "status": "independently_documented",
+      "sources": [
+        "wikipedia-mpi-mpxpress",
+        "dieselshop-mp40ph-3c-datasheet"
+      ],
+      "source_value": "9 ft 4 in (new); 9 ft 0 in (original)",
+      "applicability": "truck wheelbase (new-build trucks)",
+      "notes": "Wikipedia lists 9 ft 0 in for the original (re-manufactured) truck and 9 ft 4 in for the new truck; GO units are new-build."
+    },
+    "wheel_diameter_new": {
+      "value": 1.016,
+      "unit": "m",
+      "status": "independently_documented",
+      "sources": [
+        "wikipedia-mpi-mpxpress"
+      ],
+      "source_value": "3 ft 4 in (1,016 mm)",
+      "applicability": "new wheel"
+    },
+    "wheel_diameter_worn": {
+      "value": null,
+      "unit": "m",
+      "status": "unknown",
+      "sources": [],
+      "notes": "Not found in any source read."
+    },
+    "minimum_curve_radius": {
+      "value": 75.59,
+      "unit": "m",
+      "status": "independently_documented",
+      "sources": [
+        "wikipedia-mpi-mpxpress"
+      ],
+      "source_value": "248 ft (76 m)",
+      "applicability": "MPXpress family value; single-locomotive minimum, basis unstated"
+    },
+    "track_gauge": {
+      "value": 1.435,
+      "unit": "m",
+      "status": "literature_derived",
+      "sources": [
+        "standard-gauge"
+      ]
+    },
+    "frontal_area": {
+      "value": 13.4,
+      "unit": "m^2",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 12.0,
+        "high": 14.5
+      },
+      "applicability": "Davis-convention projected area",
+      "notes": "ESTIMATED: width 3.24 m x height 4.72 m x 0.88 shape factor (rounded roof, chamfered cab); same convention as the SCV-42 entry. Not measured."
+    },
+    "clearance_envelope": {
+      "value": null,
+      "unit": "m",
+      "status": "unknown",
+      "sources": [],
+      "notes": "Plate / clearance diagram not found."
+    }
+  },
+  "mass": {
+    "reference": {
+      "value": 130634.0,
+      "unit": "kg",
+      "status": "independently_documented",
+      "sources": [
+        "cptdb-go-transit-600-666",
+        "wikipedia-mpi-mpxpress",
+        "dieselshop-mp40ph-3c-datasheet",
+        "loco-info-mp40ph-3c"
+      ],
+      "source_value": "285,000-295,000 lb (Wikipedia, whole MPXpress family); ~287,000-290,000 lb by serial batch (CPTDB); 285,000 lb (dieselshop); 129.3 t (loco-info)",
+      "uncertainty": {
+        "kind": "range",
+        "low": 129275.0,
+        "high": 133810.0
+      },
+      "applicability": "service mass, fuel and sand state undocumented",
+      "notes": "DISCREPANCY GO-1 (docs/GO_TRANSIT.md): the sources disagree by up to 10,000 lb and none is a manufacturer or operator document. 288,000 lb (130.6 t) is the middle of the GO-specific CPTDB figures; the range spans every figure found."
+    },
+    "reference_fuel_fraction": {
+      "value": 0.67,
+      "unit": "1",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.0,
+        "high": 1.0
+      },
+      "applicability": "fuel fraction assumed in the reference mass (AAR two-thirds supplies convention)"
+    },
+    "rotary_allowance": {
+      "value": 0.06,
+      "unit": "1",
+      "status": "literature_derived",
+      "sources": [
+        "wende-2003-fahrdynamik"
+      ],
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.04,
+        "high": 0.1
+      },
+      "applicability": "equivalent rotating mass as a fraction of reference mass",
+      "notes": "Heavy-DC-motor locomotive with all axles driven; Wende gives roughly 4-10 % for locomotives and the SCV-42 entry's 0.20 is for a lighter vehicle with a different drive. ESTIMATED within the literature range; not measured."
+    },
+    "axle_load_nominal": {
+      "value": 32658.0,
+      "unit": "kg",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 32300.0,
+        "high": 33500.0
+      },
+      "applicability": "reference mass / 4"
+    },
+    "centre_of_gravity_height": {
+      "value": null,
+      "unit": "m",
+      "status": "unknown",
+      "sources": []
+    },
+    "bogie_mass": {
+      "value": null,
+      "unit": "kg",
+      "status": "unknown",
+      "sources": []
+    },
+    "wheelset_inertia": {
+      "value": null,
+      "unit": "kg*m^2",
+      "status": "unknown",
+      "sources": []
+    },
+    "unsprung_mass_per_axle": {
+      "value": null,
+      "unit": "kg",
+      "status": "unknown",
+      "sources": []
+    }
+  },
+  "propulsion": {
+    "engine_rated_power": {
+      "value": 2982799.0,
+      "unit": "W",
+      "status": "independently_documented",
+      "sources": [
+        "wikipedia-mpi-mpxpress",
+        "transit-toronto-go-mp-series",
+        "wikipedia-go-transit-fleet"
+      ],
+      "source_value": "4,000 hp (3,000 kW)",
+      "applicability": "traction engine, EMD 16-710G3B-EFI-T2, shaft; the head-end-power engine is separate",
+      "notes": "Not a manufacturer document. Wikipedia (GO fleet article) calls it 4,000 bhp."
+    },
+    "tractive_effort_max": {
+      "value": 378099.0,
+      "unit": "N",
+      "status": "independently_documented",
+      "sources": [
+        "wikipedia-mpi-mpxpress",
+        "dieselshop-mp40ph-3c-datasheet"
+      ],
+      "source_value": "85,000 lbf (380 kN); dieselshop: 85,000 lb starting at 25 % adhesion",
+      "applicability": "starting / maximum"
+    },
+    "tractive_effort_continuous": {
+      "value": 346961.0,
+      "unit": "N",
+      "status": "estimated",
+      "sources": [
+        "dieselshop-mp40ph-3c-datasheet"
+      ],
+      "source_value": "78,000 lb continuous at 13 mph",
+      "applicability": "at 13 mph (5.8 m/s)",
+      "notes": "Secondary fan data sheet, seen only as a search snippet; not used by the physics model."
+    },
+    "transmission_efficiency": {
+      "value": 0.82,
+      "unit": "1",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.78,
+        "high": 0.87
+      },
+      "applicability": "engine shaft -> rail",
+      "notes": "ESTIMATED: alternator/rectifier 0.94 x traction motors 0.90 x gearing 0.97 (typical values for a diesel-electric with DC-type traction; the MP40PH-3C motor type is not stated in the sources read, so 'EMD alternator and traction motors' (Wikipedia) is all that is known)."
+    },
+    "auxiliary_power": {
+      "value": 150000.0,
+      "unit": "W",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 100000.0,
+        "high": 250000.0
+      },
+      "applicability": "engine-driven auxiliaries (radiator fans, compressor, blowers)"
+    },
+    "hep_capacity": {
+      "value": null,
+      "unit": "W",
+      "status": "unknown",
+      "sources": [],
+      "notes": "BLOCKED: the sources disagree. CPTDB and Transit Toronto describe a 1,000 hp Caterpillar C27-ACERT engine (<= 746 kW at the shaft, so electrical output must be below that); one data sheet lists a 400-800 kW range. No rated kW found."
+    },
+    "hep_demand_per_car": {
+      "value": 40000.0,
+      "unit": "W",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 25000.0,
+        "high": 70000.0
+      },
+      "applicability": "average hotel load per BiLevel car (HVAC dominated)",
+      "notes": "ESTIMATED. Supplied by the separate HEP engine, so it does not reduce traction power; see the consist's hep_demand."
+    },
+    "hep_demand_default": {
+      "value": 0.0,
+      "unit": "W",
+      "status": "estimated",
+      "sources": [],
+      "applicability": "power taken from the traction engine for head-end power",
+      "notes": "0 W because HEP comes from a separate Caterpillar C27 engine-generator (Transit Toronto, CPTDB; search snippets). Consequence for the physics model: traction power is not derated by HEP."
+    },
+    "engine_response_time_constant": {
+      "value": 10.0,
+      "unit": "s",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 5.0,
+        "high": 20.0
+      },
+      "applicability": "first-order load acceptance of the traction power command"
+    },
+    "max_operating_speed": {
+      "value": 41.5747,
+      "unit": "m/s",
+      "status": "independently_documented",
+      "sources": [
+        "wikipedia-mpi-mpxpress",
+        "wikipedia-go-transit-fleet"
+      ],
+      "source_value": "93 mph (150 km/h)",
+      "applicability": "design / GO specification",
+      "notes": "A fan data sheet lists 108 mph; GO's own specification (per Wikipedia) was 93 mph. 93 mph used."
+    },
+    "max_line_speed_canada": {
+      "value": null,
+      "unit": "m/s",
+      "status": "unknown",
+      "sources": [],
+      "notes": "Not needed: service speeds on GO corridors are set by the track, not by this vehicle."
+    },
+    "traction_motor_count": {
+      "value": 4,
+      "unit": "count",
+      "status": "independently_documented",
+      "sources": [
+        "wikipedia-mpi-mpxpress"
+      ],
+      "source_value": "AAR wheel arrangement B-B",
+      "applicability": "B-B means every axle is motored"
+    }
+  },
+  "braking": {
+    "service_brake_rate": {
+      "value": 0.9,
+      "unit": "m/s^2",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.8,
+        "high": 1.0
+      },
+      "applicability": "full-service friction brake force per unit vehicle mass, before adhesion limit",
+      "notes": "Typical North American passenger full-service deceleration; prototype value unpublished. Same basis as the Venture entries."
+    },
+    "emergency_brake_rate": {
+      "value": 1.25,
+      "unit": "m/s^2",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 1.1,
+        "high": 1.4
+      },
+      "applicability": "emergency friction brake force per unit vehicle mass, before adhesion limit"
+    },
+    "propagation_speed": {
+      "value": 250.0,
+      "unit": "m/s",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 150,
+        "high": 300
+      },
+      "applicability": "pneumatic brake-pipe signal propagation"
+    },
+    "initial_delay": {
+      "value": 0.5,
+      "unit": "s",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.2,
+        "high": 1.5
+      }
+    },
+    "application_time_constant": {
+      "value": 2.0,
+      "unit": "s",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 1.0,
+        "high": 4.0
+      }
+    },
+    "release_time_constant": {
+      "value": 4.0,
+      "unit": "s",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 2.0,
+        "high": 10.0
+      }
+    },
+    "holding_brake_rate": {
+      "value": 1.0,
+      "unit": "m/s^2",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.5,
+        "high": 1.5
+      }
+    },
+    "brake_thermal_capacity": {
+      "value": null,
+      "unit": "J",
+      "status": "unknown",
+      "sources": []
+    },
+    "dynamic_brake_force_max": {
+      "value": 0.0,
+      "unit": "N",
+      "status": "estimated",
+      "sources": [
+        "dieselshop-mp40ph-3c-datasheet",
+        "cptdb-go-transit-600-666"
+      ],
+      "applicability": "dynamic brake NOT modelled",
+      "notes": "BLOCKED: two secondary sources (dieselshop, CPTDB) say a dynamic brake is fitted, but no rating (force, power, fade speed) was found. The model uses 0 N, i.e. friction brake only, which is conservative for stopping distances and wrong for energy and brake-wear estimates."
+    },
+    "dynamic_brake_power_max": {
+      "value": 0.0,
+      "unit": "W",
+      "status": "estimated",
+      "sources": [
+        "dieselshop-mp40ph-3c-datasheet",
+        "cptdb-go-transit-600-666"
+      ],
+      "applicability": "dynamic brake NOT modelled; see dynamic_brake_force_max"
+    },
+    "dynamic_brake_fade_speed": {
+      "value": 2.0,
+      "unit": "m/s",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 1.0,
+        "high": 5.0
+      },
+      "notes": "Placeholder; has no effect while dynamic_brake_force_max is 0."
+    },
+    "regenerative_to_hep": {
+      "value": 0.0,
+      "unit": "1",
+      "status": "estimated",
+      "sources": [],
+      "notes": "Resistor-grid dynamic brake only; no regeneration is known."
+    }
+  },
+  "resistance": {
+    "davis_a": {
+      "value": 740.2,
+      "unit": "N",
+      "status": "literature_derived",
+      "sources": [
+        "hay-1982-railroad-engineering",
+        "davis-1926"
+      ],
+      "applicability": "at reference mass, 4 axles",
+      "uncertainty": {
+        "kind": "relative",
+        "value": 0.5
+      },
+      "notes": "Modified Davis: A = (0.6 W + 20 n) lbf, W short tons, n axles. Uncalibrated for the prototype."
+    },
+    "davis_a_per_kg": {
+      "value": 0.002942,
+      "unit": "N/kg",
+      "status": "literature_derived",
+      "sources": [
+        "hay-1982-railroad-engineering",
+        "davis-1926"
+      ],
+      "applicability": "N per kg of mass change (0.6 lbf/short ton)"
+    },
+    "davis_b": {
+      "value": 14.33,
+      "unit": "N/(m/s)",
+      "status": "literature_derived",
+      "sources": [
+        "hay-1982-railroad-engineering",
+        "davis-1926"
+      ],
+      "applicability": "at reference mass",
+      "uncertainty": {
+        "kind": "relative",
+        "value": 0.5
+      },
+      "notes": "B = 0.01 W lbf/mph."
+    },
+    "davis_c_lead": {
+      "value": 7.705,
+      "unit": "N/(m/s)^2",
+      "status": "literature_derived",
+      "sources": [
+        "davis-1926"
+      ],
+      "applicability": "when leading",
+      "notes": "0.0024 x frontal area (ft^2) lbf/mph^2.",
+      "uncertainty": {
+        "kind": "relative",
+        "value": 0.4
+      }
+    },
+    "davis_c_trailing": {
+      "value": 1.605,
+      "unit": "N/(m/s)^2",
+      "status": "literature_derived",
+      "sources": [
+        "davis-1926"
+      ],
+      "applicability": "when trailing (push-pull)",
+      "notes": "0.0005 x frontal area (ft^2) lbf/mph^2.",
+      "uncertainty": {
+        "kind": "relative",
+        "value": 0.5
+      }
+    },
+    "bearing_resistance": {
+      "value": null,
+      "unit": "N",
+      "status": "unknown",
+      "sources": [],
+      "notes": "Included in Davis A/B terms."
+    }
+  },
+  "adhesion": {
+    "driven_axle_fraction": {
+      "value": 1.0,
+      "unit": "1",
+      "status": "independently_documented",
+      "sources": [
+        "wikipedia-mpi-mpxpress"
+      ],
+      "notes": "B-B: all axles motored."
+    },
+    "braked_axle_fraction": {
+      "value": 1.0,
+      "unit": "1",
+      "status": "estimated",
+      "sources": [],
+      "notes": "ESTIMATED: every axle is assumed braked (tread brakes on all four wheelsets, a standard configuration); not confirmed for the MP40PH-3C."
+    },
+    "utilisation": {
+      "value": 0.9,
+      "unit": "1",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.8,
+        "high": 1.0
+      },
+      "applicability": "fraction of Curtius-Kniffler adhesion usable (truck-controlled traction, no single-axle control assumed)"
+    }
+  },
+  "couplers": {
+    "stiffness": {
+      "value": 15000000.0,
+      "unit": "N/m",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 5000000.0,
+        "high": 50000000.0
+      },
+      "applicability": "draft gear linear stiffness, per vehicle end"
+    },
+    "damping": {
+      "value": 30000.0,
+      "unit": "N*s/m",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 10000.0,
+        "high": 100000.0
+      }
+    },
+    "slack": {
+      "value": 0.006,
+      "unit": "m",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.0,
+        "high": 0.02
+      }
+    },
+    "draft_gear_travel": {
+      "value": 0.085,
+      "unit": "m",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.06,
+        "high": 0.11
+      }
+    },
+    "force_limit": {
+      "value": 3560000.0,
+      "unit": "N",
+      "status": "estimated",
+      "sources": [],
+      "source_value": "800,000 lbf (reporting threshold only)",
+      "applicability": "reporting threshold only",
+      "notes": "ESTIMATED: the 800,000 lbf buff strength is the AAR S-580 passenger requirement used by the Charger data sheets; not found for the MPXpress, so applied here as a generic threshold and flagged."
+    },
+    "height_above_rail": {
+      "value": 0.876,
+      "unit": "m",
+      "status": "literature_derived",
+      "sources": [
+        "aar-coupler-height"
+      ],
+      "source_value": "34.5 in",
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.826,
+        "high": 0.876
+      },
+      "applicability": "coupler centreline above top of rail, new wheels"
+    }
+  },
+  "energy": {
+    "fuel_capacity_volume": {
+      "value": null,
+      "unit": "m^3",
+      "status": "unknown",
+      "sources": [],
+      "notes": "Not found in sources read."
+    },
+    "fuel_capacity_mass": {
+      "value": null,
+      "unit": "kg",
+      "status": "unknown",
+      "sources": []
+    },
+    "bsfc_rated": {
+      "value": 5.6e-08,
+      "unit": "kg/J",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 5.4e-08,
+        "high": 6.4e-08
+      },
+      "applicability": "Willans-line incremental fuel per shaft energy",
+      "notes": "~200 g/kWh typical for a medium-speed diesel; EMD 710 data not found."
+    },
+    "idle_fuel_rate": {
+      "value": 0.0046,
+      "unit": "kg/s",
+      "status": "estimated",
+      "sources": [],
+      "uncertainty": {
+        "kind": "range",
+        "low": 0.002,
+        "high": 0.008
+      },
+      "applicability": "no-load fuel rate (Willans intercept)",
+      "notes": "~20 L/h."
+    }
+  },
+  "suspension": {
+    "primary_stiffness_vertical": {
+      "value": null,
+      "unit": "N/m",
+      "status": "unknown",
+      "sources": []
+    },
+    "secondary_stiffness_vertical": {
+      "value": null,
+      "unit": "N/m",
+      "status": "unknown",
+      "sources": []
+    }
+  },
+  "limitations": [
+    "No manufacturer (MotivePower/Wabtec) or operator (Metrolinx/GO) document was reachable; every figure is from Wikipedia or fan-compiled data (dieselshop, CPTDB, loco-info, Transit Toronto), several of them seen only as search snippets.",
+    "Dimensions from Wikipedia are MPXpress-family values, not GO-specific measurements.",
+    "Truck centres come from one fan data sheet and are cross-checked against photographs only by the model's visual fit (see docs/GO_TRANSIT.md).",
+    "Mass sources disagree (discrepancy GO-1); head-end power rating and dynamic-brake rating are BLOCKED (unknown).",
+    "Resistance coefficients are literature-derived modified-Davis values, uncalibrated.",
+    "Braking, coupler and fuel parameters are estimated and not calibrated against GO operating data."
+  ]
+}

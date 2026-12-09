@@ -1,0 +1,530 @@
+{
+ "schema": "railwayassets.station-surroundings-index/1.0.0",
+ "layout": {
+  "plaza_half_length": 26.0,
+  "hall": [
+   20.0,
+   10.0,
+   4.2
+  ],
+  "driveway_width": 14.0,
+  "stall": [
+   2.6,
+   5.5
+  ],
+  "aisle": 7.0,
+  "lot_length_max": 120.0,
+  "lot_length_share": 0.4,
+  "street_width": 9.0,
+  "sidewalk": 2.0,
+  "tree_spacing": 12.0,
+  "far_tree_spacing": 15.0,
+  "far_tree_offset": 12.0,
+  "light_spacing": 30.0,
+  "platform_bench_spacing": 40.0,
+  "slab_depth": 0.8
+ },
+ "not_real": "Generic and ASSUMED surroundings and equipment; no site plan, map or photograph used.",
+ "stations": [
+  {
+   "station": "gta.aldershot",
+   "status": "AWAITING VISUAL REVIEW",
+   "frame": "model",
+   "glb": {
+    "file": "exports/glb/surroundings/gta.aldershot.glb",
+    "bytes": 285312,
+    "content_digest": "efe1412dba51fa1eaedd28bdc889012393596467f32e6ae420e013454802f3b8",
+    "nodes": 240,
+    "meshes": 22
+   },
+   "parking": true,
+   "stalls": 184,
+   "trees": 45,
+   "lights": 8,
+   "benches": 25,
+   "equipment": {
+    "departure_board": 1,
+    "staff_post": 1,
+    "wayfinding_sign": 5,
+    "pa_speaker": 30,
+    "platform_display": 15
+   },
+   "parking_note": null
+  },
+  {
+   "station": "gta.bloor",
+   "status": "AWAITING VISUAL REVIEW",
+   "frame": "model",
+   "glb": {
+    "file": "exports/glb/surroundings/gta.bloor.glb",
+    "bytes": 280528,
+    "content_digest": "09987dce92a43ab326d5c139121b2118303423abd82e8a5eca33cf56aef257b6",
+    "nodes": 189,
+    "meshes": 22
+   },
+   "parking": true,
+   "stalls": 184,
+   "trees": 45,
+   "lights": 8,
+   "benches": 18,
+   "equipment": {
+    "departure_board": 1,
+    "staff_post": 1,
+    "wayfinding_sign": 4,
+    "pa_speaker": 20,
+    "platform_display": 10
+   },
+   "parking_note": null
+  },
+  {
+   "station": "gta.bramalea",
+   "status": "AWAITING VISUAL REVIEW",
+   "frame": "model",
+   "glb": {
+    "file": "exports/glb/surroundings/gta.bramalea.glb",
+    "bytes": 280488,
+    "content_digest": "48251413d9ef3f2e3e841605d221aeea90cfab02a76eb78d3060c1f0d97c2e43",
+    "nodes": 189,
+    "meshes": 22
+   },
+   "parking": true,
+   "stalls": 184,
+   "trees": 45,
+   "lights": 8,
+   "benches": 18,
+   "equipment": {
+    "departure_board": 1,
+    "staff_post": 1,
+    "wayfinding_sign": 4,
+    "pa_speaker": 20,
+    "platform_display": 10
+   },
+   "parking_note": null
+  },
+  {
+   "station": "gta.brampton",
+   "status": "AWAITING VISUAL REVIEW",
+   "frame": "model",
+   "glb": {
+    "file": "exports/glb/surroundings/gta.brampton.glb",
+    "bytes": 150768,
+    "content_digest": "90b0e3ecdacedb619bb8aaa02a9f9d859ec33b05e07665b07f0c4786d4b70c3b",
+    "nodes": 177,
+    "meshes": 21
+   },
+   "parking": false,
+   "stalls": 0,
+   "trees": 25,
+   "lights": 0,
+   "benches": 18,
+   "equipment": {
+    "departure_board": 1,
+    "staff_post": 1,
+    "wayfinding_sign": 6,
+    "pa_speaker": 20,
+    "platform_display": 12
+   },
+   "parking_note": "the station model already has its own parking (station_brampton.build parking=True)"
+  },
+  {
+   "station": "gta.burlington",
+   "status": "AWAITING VISUAL REVIEW",
+   "frame": "model",
+   "glb": {
+    "file": "exports/glb/surroundings/gta.burlington.glb",
+    "bytes": 280528,
+    "content_digest": "09987dce92a43ab326d5c139121b2118303423abd82e8a5eca33cf56aef257b6",
+    "nodes": 189,
+    "meshes": 22
+   },
+   "parking": true,
+   "stalls": 184,
+   "trees": 45,
+   "lights": 8,
+   "benches": 18,
+   "equipment": {
+    "departure_board": 1,
+    "staff_post": 1,
+    "wayfinding_sign": 4,
+    "pa_speaker": 20,
+    "platform_display": 10
+   },
+   "parking_note": null
+  },
+  {
+   "station": "gta.etobicoke-north",
+   "status": "AWAITING VISUAL REVIEW",
+   "frame": "model",
+   "glb": {
+    "file": "exports/glb/surroundings/gta.etobicoke-north.glb",
+    "bytes": 276624,
+    "content_digest": "c17539e6c3d0885b4df8707007f29658df52b7858d5fa970677f93ad70107302",
+    "nodes": 138,
+    "meshes": 22
+   },
+   "parking": true,
+   "stalls": 184,
+   "trees": 45,
+   "lights": 8,
+   "benches": 11,
+   "equipment": {
+    "departure_board": 1,
+    "staff_post": 1,
+    "wayfinding_sign": 3,
+    "pa_speaker": 10,
+    "platform_display": 5
+   },
+   "parking_note": null
+  },
+  {
+   "station": "gta.georgetown",
+   "status": "AWAITING VISUAL REVIEW",
+   "frame": "model",
+   "glb": {
+    "file": "exports/glb/surroundings/gta.georgetown.glb",
+    "bytes": 280852,
+    "content_digest": "ec95937976c9dd313120db23245e5c146af0bd60982c2f980acc5cf2f9c375df",
+    "nodes": 189,
+    "meshes": 22
+   },
+   "parking": true,
+   "stalls": 184,
+   "trees": 45,
+   "lights": 8,
+   "benches": 18,
+   "equipment": {
+    "departure_board": 1,
+    "staff_post": 1,
+    "wayfinding_sign": 4,
+    "pa_speaker": 20,
+    "platform_display": 10
+   },
+   "parking_note": null
+  },
+  {
+   "station": "gta.guelph-central",
+   "status": "AWAITING VISUAL REVIEW",
+   "frame": "model",
+   "glb": {
+    "file": "exports/glb/surroundings/gta.guelph-central.glb",
+    "bytes": 276600,
+    "content_digest": "dbf54ea658746c84e07524c6f853d570b041c9ff3b17b66cc1c409df3671780c",
+    "nodes": 138,
+    "meshes": 22
+   },
+   "parking": true,
+   "stalls": 184,
+   "trees": 45,
+   "lights": 8,
+   "benches": 11,
+   "equipment": {
+    "departure_board": 1,
+    "staff_post": 1,
+    "wayfinding_sign": 3,
+    "pa_speaker": 10,
+    "platform_display": 5
+   },
+   "parking_note": null
+  },
+  {
+   "station": "gta.guildwood",
+   "status": "AWAITING VISUAL REVIEW",
+   "frame": "model",
+   "glb": {
+    "file": "exports/glb/surroundings/gta.guildwood.glb",
+    "bytes": 280488,
+    "content_digest": "ca3981e5912a68b93e898acd0a05c5fc6ae40b9660e4f9f37a38f799c8127af7",
+    "nodes": 189,
+    "meshes": 22
+   },
+   "parking": true,
+   "stalls": 184,
+   "trees": 45,
+   "lights": 8,
+   "benches": 18,
+   "equipment": {
+    "departure_board": 1,
+    "staff_post": 1,
+    "wayfinding_sign": 4,
+    "pa_speaker": 20,
+    "platform_display": 10
+   },
+   "parking_note": null
+  },
+  {
+   "station": "gta.kitchener",
+   "status": "AWAITING VISUAL REVIEW",
+   "frame": "model",
+   "glb": {
+    "file": "exports/glb/surroundings/gta.kitchener.glb",
+    "bytes": 276608,
+    "content_digest": "f480ca8b979bbddcb2679600e555e5106dedc38225a7d3db7295b7a213d74e27",
+    "nodes": 138,
+    "meshes": 22
+   },
+   "parking": true,
+   "stalls": 184,
+   "trees": 45,
+   "lights": 8,
+   "benches": 11,
+   "equipment": {
+    "departure_board": 1,
+    "staff_post": 1,
+    "wayfinding_sign": 3,
+    "pa_speaker": 10,
+    "platform_display": 5
+   },
+   "parking_note": null
+  },
+  {
+   "station": "gta.malton",
+   "status": "AWAITING VISUAL REVIEW",
+   "frame": "model",
+   "glb": {
+    "file": "exports/glb/surroundings/gta.malton.glb",
+    "bytes": 280488,
+    "content_digest": "ca3981e5912a68b93e898acd0a05c5fc6ae40b9660e4f9f37a38f799c8127af7",
+    "nodes": 189,
+    "meshes": 22
+   },
+   "parking": true,
+   "stalls": 184,
+   "trees": 45,
+   "lights": 8,
+   "benches": 18,
+   "equipment": {
+    "departure_board": 1,
+    "staff_post": 1,
+    "wayfinding_sign": 4,
+    "pa_speaker": 20,
+    "platform_display": 10
+   },
+   "parking_note": null
+  },
+  {
+   "station": "gta.mount-pleasant",
+   "status": "AWAITING VISUAL REVIEW",
+   "frame": "model",
+   "glb": {
+    "file": "exports/glb/surroundings/gta.mount-pleasant.glb",
+    "bytes": 285308,
+    "content_digest": "aef0f0df9ba3905cd06df7f7de41b802eeb66859f8595fef07c2ff2626786d84",
+    "nodes": 240,
+    "meshes": 22
+   },
+   "parking": true,
+   "stalls": 184,
+   "trees": 45,
+   "lights": 8,
+   "benches": 25,
+   "equipment": {
+    "departure_board": 1,
+    "staff_post": 1,
+    "wayfinding_sign": 5,
+    "pa_speaker": 30,
+    "platform_display": 15
+   },
+   "parking_note": null
+  },
+  {
+   "station": "gta.oakville",
+   "status": "AWAITING VISUAL REVIEW",
+   "frame": "model",
+   "glb": {
+    "file": "exports/glb/surroundings/gta.oakville.glb",
+    "bytes": 284944,
+    "content_digest": "d022277606b57b54e51cf99724b16cacab428819b1a9772afb2afdc40fcf85ce",
+    "nodes": 240,
+    "meshes": 22
+   },
+   "parking": true,
+   "stalls": 184,
+   "trees": 45,
+   "lights": 8,
+   "benches": 25,
+   "equipment": {
+    "departure_board": 1,
+    "staff_post": 1,
+    "wayfinding_sign": 5,
+    "pa_speaker": 30,
+    "platform_display": 15
+   },
+   "parking_note": null
+  },
+  {
+   "station": "gta.oshawa",
+   "status": "AWAITING VISUAL REVIEW",
+   "frame": "model",
+   "glb": {
+    "file": "exports/glb/surroundings/gta.oshawa.glb",
+    "bytes": 285368,
+    "content_digest": "4195a6dd3ebde2db6750f9829410344cd83e5983737bd3becdbd60f3f8b2667d",
+    "nodes": 240,
+    "meshes": 22
+   },
+   "parking": true,
+   "stalls": 184,
+   "trees": 45,
+   "lights": 8,
+   "benches": 25,
+   "equipment": {
+    "departure_board": 1,
+    "staff_post": 1,
+    "wayfinding_sign": 5,
+    "pa_speaker": 30,
+    "platform_display": 15
+   },
+   "parking_note": null
+  },
+  {
+   "station": "gta.pickering",
+   "status": "AWAITING VISUAL REVIEW",
+   "frame": "model",
+   "glb": {
+    "file": "exports/glb/surroundings/gta.pickering.glb",
+    "bytes": 285992,
+    "content_digest": "2d1b0ab3af77a8ee8f9d89fcde023c8379dde4218e4bea98412bfbfd0ddec7f6",
+    "nodes": 240,
+    "meshes": 22
+   },
+   "parking": true,
+   "stalls": 184,
+   "trees": 45,
+   "lights": 8,
+   "benches": 25,
+   "equipment": {
+    "departure_board": 1,
+    "staff_post": 1,
+    "wayfinding_sign": 5,
+    "pa_speaker": 30,
+    "platform_display": 15
+   },
+   "parking_note": null
+  },
+  {
+   "station": "gta.weston",
+   "status": "AWAITING VISUAL REVIEW",
+   "frame": "model",
+   "glb": {
+    "file": "exports/glb/surroundings/gta.weston.glb",
+    "bytes": 285312,
+    "content_digest": "efe1412dba51fa1eaedd28bdc889012393596467f32e6ae420e013454802f3b8",
+    "nodes": 240,
+    "meshes": 22
+   },
+   "parking": true,
+   "stalls": 184,
+   "trees": 45,
+   "lights": 8,
+   "benches": 25,
+   "equipment": {
+    "departure_board": 1,
+    "staff_post": 1,
+    "wayfinding_sign": 5,
+    "pa_speaker": 30,
+    "platform_display": 15
+   },
+   "parking_note": null
+  },
+  {
+   "station": "terminal.generic-union-style",
+   "status": "AWAITING VISUAL REVIEW",
+   "frame": "model",
+   "glb": {
+    "file": "exports/glb/surroundings/terminal.generic-union-style.glb",
+    "bytes": 136072,
+    "content_digest": "7b35674404a3096dac8bed59f5cda825ad674bb88b95bfa7a85e5e2f0a6ddac8",
+    "nodes": 444,
+    "meshes": 18
+   },
+   "parking": false,
+   "stalls": 0,
+   "trees": 40,
+   "lights": 0,
+   "benches": 53,
+   "equipment": {
+    "departure_board": 1,
+    "staff_post": 1,
+    "wayfinding_sign": 8,
+    "pa_speaker": 70,
+    "platform_display": 42
+   },
+   "parking_note": null
+  },
+  {
+   "station": "corridor.SF",
+   "status": "AWAITING VISUAL REVIEW",
+   "frame": "cp_window",
+   "glb": {
+    "file": "exports/glb/surroundings/corridor.SF.glb",
+    "bytes": 206104,
+    "content_digest": "8ce1b92b60f8444f398fa06c8662e111650d7bcfc2f817878e840a40850c6156",
+    "nodes": 127,
+    "meshes": 22
+   },
+   "parking": true,
+   "stalls": 96,
+   "trees": 25,
+   "lights": 4,
+   "benches": 12,
+   "equipment": {
+    "departure_board": 1,
+    "staff_post": 1,
+    "wayfinding_sign": 4,
+    "pa_speaker": 10,
+    "platform_display": 7
+   },
+   "parking_note": null
+  },
+  {
+   "station": "corridor.FF",
+   "status": "AWAITING VISUAL REVIEW",
+   "frame": "cp_window",
+   "glb": {
+    "file": "exports/glb/surroundings/corridor.FF.glb",
+    "bytes": 205928,
+    "content_digest": "6a9e7ec4d6b42597adc4a5f891a06b87a8cfe300bb1dce5a9c8698868f73eec0",
+    "nodes": 127,
+    "meshes": 22
+   },
+   "parking": true,
+   "stalls": 96,
+   "trees": 25,
+   "lights": 4,
+   "benches": 12,
+   "equipment": {
+    "departure_board": 1,
+    "staff_post": 1,
+    "wayfinding_sign": 4,
+    "pa_speaker": 10,
+    "platform_display": 7
+   },
+   "parking_note": null
+  },
+  {
+   "station": "corridor.OTT",
+   "status": "AWAITING VISUAL REVIEW",
+   "frame": "cp_window",
+   "glb": {
+    "file": "exports/glb/surroundings/corridor.OTT.glb",
+    "bytes": 320856,
+    "content_digest": "af7b304575fd1289506fe89fef6e7ca722be5a2a13601eee27cd704e6330aae2",
+    "nodes": 436,
+    "meshes": 22
+   },
+   "parking": true,
+   "stalls": 184,
+   "trees": 58,
+   "lights": 8,
+   "benches": 52,
+   "equipment": {
+    "departure_board": 1,
+    "staff_post": 1,
+    "wayfinding_sign": 6,
+    "pa_speaker": 64,
+    "platform_display": 36
+   },
+   "parking_note": null
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": "0.1.0",
+  "id": "go-transit.mp40-12-bilevel",
+  "name": "GO Transit push-pull train: MP40PH-3C + 11 BiLevel coaches + BiLevel cab car (12 BiLevels)",
+  "status": "estimated",
+  "sources": [
+    "wikipedia-go-transit-fleet",
+    "wikipedia-bombardier-bilevel",
+    "dieselshop-mp40ph-3c-datasheet",
+    "commons-go-bilevel-photos"
+  ],
+  "notes": "Composition: a 12-car GO train is shown in Wikipedia's BiLevel article caption as 11 coaches and 1 cab car; 10-12 BiLevels per locomotive is typical of peak GO service (the exact standard consist is not documented in the sources read, hence status 'estimated'). Locomotive leads; the cab car is last (push-pull). Run with controlling_vehicle 0 for loco-hauled and reverser handling as in the Venture consists. hep_demand is 0 W from the traction engine because the MP40PH-3C has a separate head-end-power engine-generator (GO-3); the hotel load is therefore NOT a traction deduction, but it is not free either: 12 cars x 40 W-estimate = 480 kW against an unrated supply (C27, 1,000 hp, i.e. <= ~690 kW electrical; 400-800 kW in another source) - the rating is BLOCKED (spec hep_capacity unknown). DISCREPANCIES carried by this consist (docs/GO_TRANSIT.md, VALIDATION.md): GO-1 locomotive mass 129-134 t; GO-2 BiLevel mass 49.5 t (infobox) vs about 61 t (article body), which would move the train mass by about 132 t; GO-3 head-end-power source and rating. Dynamic brake is not modelled (rating not found).",
+  "controlling_vehicle": 0,
+  "hep_demand": 0.0,
+  "vehicles": [
+    {
+      "spec": "go-transit.mp40ph-3c",
+      "label": "MP40PH-3C"
+    },
+    {
+      "spec": "go-transit.bilevel-coach",
+      "label": "coach",
+      "count": 11
+    },
+    {
+      "spec": "go-transit.bilevel-cab-car",
+      "label": "cab-car",
+      "reversed": true
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+ "schema_version": "1",
+ "id": "gta.toronto-union",
+ "name": "Toronto Union Station (train shed) - PRELIMINARY SCHEMATIC",
+ "kind": "terminal",
+ "operators": ["GO Transit", "VIA Rail", "UP Express (separate station)"],
+ "municipality": "Toronto, ON",
+ "status": "IN PROGRESS",
+ "status_note": "Research and a parametric schematic only. The generated geometry is a layout test bed with ASSUMED per-track spacing and per-platform dimensions; it is NOT a survey or depiction of the as-built shed. No platform is assumed to match any other.",
+ "recency_caveat": "Metrolinx has been replacing platforms 24-27 and the shed roof (heritage roof too low for electrification); the configuration changes. Check dates before using.",
+ "facts": {
+  "tracks_numbered_north_to_south": {"value": "1..14", "evidence_class": 5, "status": "sourced", "sources": ["metrolinx-union-platform-numbers", "wikipedia-union-station-toronto"], "note": "Secondary/agency web text, not an as-built plan."},
+  "platform_number_rule": {"value": "south of track n = 2n; north of track n = 2n-1, except track 1 north = 3", "evidence_class": 5, "status": "sourced", "sources": ["wikipedia-union-station-toronto", "metrolinx-union-platform-numbers"], "note": "The sources conflict on which numbers exist (one says no platform 23/24; another says 24/25 opened in 2009). The generator implements the rule only and does not assert which platforms exist."},
+  "platform_3": {"value": "northernmost platform, serves a single track", "evidence_class": 5, "status": "sourced", "sources": ["wikipedia-union-station-toronto"], "note": ""},
+  "shed_ownership": {"value": "Metrolinx owns the shed, platforms and tracks; the City owns the station building", "evidence_class": 5, "status": "sourced", "sources": ["wikipedia-union-station-toronto"], "note": ""},
+  "up_express": {"value": "separate station west of the main building; level boarding behind a glass screen wall with sliding doors", "evidence_class": 5, "status": "sourced", "sources": ["wikipedia-union-station-toronto"], "note": "Heights/offsets are founder-provided baselines only (baselines.json), unverified."}
+ },
+ "layout": {
+  "default_track_spacing": {"value": 11.064, "unit": "m", "evidence_class": 6, "status": "assumed", "sources": ["metrolinx-ds04-v2-2025"], "note": "Derived from the DS-04 7.8 m island minimum plus two 1.632 m edge offsets. A new-build planning figure, NOT the as-built Union spacing. Per-track overrides are supported."},
+  "platform_length": {"value": 315.0, "unit": "m", "evidence_class": 6, "status": "assumed", "sources": ["metrolinx-ds04-v2-2025"], "note": "DS-04 planning length; Union platforms differ and are not assumed identical."},
+  "double_berth_gap": {"value": 10.0, "unit": "m", "evidence_class": 6, "status": "assumed", "sources": [], "note": "Placeholder separation between two trains berthed on one platform track."}
+ },
+ "not_modelled": ["as-built shed geometry, roof profile and column grid", "the station building and concourses", "platform-specific heights and widths (all currently category defaults)", "track curvature in the throat", "UP Express station"],
+ "branding": "No operator logos or wordmarks."
+}

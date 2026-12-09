@@ -1,0 +1,358 @@
+{
+ "schema_version": "0.1.0",
+ "id": "gta.brampton",
+ "name": "Brampton GO / VIA station (Brampton Innovation District GO) - procedural, unbranded",
+ "kind": "station",
+ "operators": [
+  "GO Transit",
+  "VIA Rail Canada"
+ ],
+ "municipality": "Brampton, Ontario",
+ "status": "AWAITING VISUAL REVIEW",
+ "status_values": [
+  "sourced",
+  "estimated",
+  "assumed",
+  "blocked"
+ ],
+ "status_note": "'sourced' = value read in the cited document. 'estimated' = taken from photographs or the station map by the stated method. 'assumed' = placeholder with no source or measurement. 'blocked' = no value available.",
+ "recency_caveat": "Photographs from 2022-2025 are used. Construction near the station was photographed in July 2026 (platform scope unknown), so the as-built station may differ.",
+ "layout": {
+  "description": "Two main tracks, one side platform on each outer side, a tunnel-entrance building and stairs at each tunnel, VIA boarding area on the west part of the south platform. Straight track in this model.",
+  "tracks": {
+   "count": {
+    "value": 2,
+    "unit": "1",
+    "status": "estimated",
+    "sources": [
+     "commons-brampton-station-map",
+     "wikipedia-brampton-go-station"
+    ],
+    "method": "read from the on-site station map (viewed) and the Wikipedia text"
+   },
+   "centre_spacing": {
+    "value": 4.5,
+    "unit": "m",
+    "status": "assumed",
+    "sources": [],
+    "note": "No source or measurement. Placeholder: DS-04 gives track spacing only for island platforms. It does not enter the platform-gap result because the platforms are on the outer sides."
+   }
+  },
+  "platforms": {
+   "north": {
+    "side": "left of travel towards +x (track 1 is the north track)",
+    "track": 1
+   },
+   "south": {
+    "side": "right",
+    "track": 2
+   }
+  },
+  "positions_along_platform": {
+   "west_tunnel": {
+    "value": 0.25,
+    "unit": "fraction of platform length",
+    "status": "estimated",
+    "sources": [
+     "commons-brampton-station-map"
+    ],
+    "method": "pixel read on the map photograph: platform span x=240..1000 px, west tunnel at x~430 px; the map is schematic, so positions are indicative only"
+   },
+   "east_tunnel": {
+    "value": 0.72,
+    "unit": "fraction of platform length",
+    "status": "estimated",
+    "sources": [
+     "commons-brampton-station-map"
+    ],
+    "method": "pixel read on the map photograph: east tunnel at x~785 px"
+   },
+   "entrance_building": {
+    "value": 0.43,
+    "unit": "fraction of platform length",
+    "status": "estimated",
+    "sources": [
+     "commons-brampton-station-map",
+     "brampton-2025-09-29 (references/stations/photos.json)"
+    ],
+    "method": "pixel read: building at x~525-600 px"
+   },
+   "via_boarding_area": {
+    "value": [
+     0.3,
+     0.48
+    ],
+    "unit": "fraction of platform length",
+    "status": "estimated",
+    "sources": [
+     "commons-brampton-station-map"
+    ],
+    "method": "pixel read: blue boarding strip at x~465-605 px on the south platform"
+   }
+  }
+ },
+ "platform": {
+  "height_atr": {
+   "value": 0.127,
+   "unit": "m",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-level-boarding-part1-rev01",
+    "metrolinx-gts-3004-sheet2"
+   ],
+   "note": "Metrolinx standard for GO / mixed-use platforms. Not verified as the as-built Brampton height (CN-owned track; CN or VIA clearance rules may govern)."
+  },
+  "edge_offset_tangent": {
+   "value": 1.632,
+   "unit": "m",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-level-boarding-part1-rev01",
+    "metrolinx-gts-3004-sheet2"
+   ],
+   "note": "Horizontal distance from track centreline to the platform edge at 127 mm ATR. Not verified as the as-built Brampton value."
+  },
+  "edge_strip_width": {
+   "value": 0.61,
+   "unit": "m",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-ds04-v2-2025"
+   ],
+   "note": "Tactile walking surface indicator along the edge (Table 5-2 i). Colour yellow (DS-04 finish schedule)."
+  },
+  "width": {
+   "value": 4.9,
+   "unit": "m",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-ds04-v2-2025"
+   ],
+   "note": "DS-04 planning dimension for a side platform including shelters. Not measured at Brampton; the photographs show platforms that look narrower."
+  },
+  "length": {
+   "value": 315.0,
+   "unit": "m",
+   "status": "estimated",
+   "sources": [
+    "metrolinx-ds04-v2-2025"
+   ],
+   "note": "DS-04 planning length. The as-built Brampton platform lengths are unknown (BLOCKED for as-built)."
+  },
+  "min_clear_edge_to_structure": {
+   "value": 2.44,
+   "unit": "m",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-ds04-v2-2025"
+   ],
+   "note": "DS-04 Table 5-2 ii. Used as a check in tests; structures in the photos sit further back."
+  },
+  "level_boarding_height_atr": {
+   "value": 0.61,
+   "unit": "m",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-level-boarding-part1-rev01"
+   ],
+   "note": "Future level-boarding height; used only for the platform-gap sweep."
+  },
+  "level_boarding_edge_offset": {
+   "value": 1.753,
+   "unit": "m",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-level-boarding-part1-rev01"
+   ],
+   "note": "Edge offset at 610 mm ATR (s11.1 r)."
+  },
+  "foundation_depth_below_rail": {
+   "value": 0.75,
+   "unit": "m",
+   "status": "assumed",
+   "sources": [],
+   "note": "Platform body is drawn down to the model ground plane (z = -0.75 m, as in the track generator); not a design depth."
+  },
+  "raised_boarding_height_atr": {
+   "value": 0.533,
+   "unit": "m",
+   "status": "assumed",
+   "sources": [],
+   "note": "Founder-directed provisional baseline 2026-12-07 (specifications/stations/baselines.json); not found in any document read. DS-04 R02 refers to drawings MINI-001..003 for mini-platform dimensions; not available in text."
+  },
+  "raised_boarding_edge_offset": {
+   "value": 1.988,
+   "unit": "m",
+   "status": "assumed",
+   "sources": [],
+   "note": "Founder-directed provisional baseline 2026-12-07 (specifications/stations/baselines.json); not found in any document read."
+  },
+  "raised_boarding_length": {
+   "value": 20.0,
+   "unit": "m",
+   "status": "assumed",
+   "sources": [],
+   "note": "Placeholder pad length (roughly one door set); no source."
+  },
+  "raised_boarding_depth": {
+   "value": 3.0,
+   "unit": "m",
+   "status": "assumed",
+   "sources": [],
+   "note": "Placeholder pad depth; no source."
+  },
+  "raised_boarding_ramp_slope": {
+   "value": 0.0833,
+   "unit": "rise/run",
+   "status": "assumed",
+   "sources": [],
+   "note": "1:12 placeholder; the applicable accessibility standard (AODA / DS-04) was not read for this value."
+  },
+  "raised_boarding_position": {
+   "value": 0.39,
+   "unit": "fraction of platform length",
+   "status": "estimated",
+   "sources": [],
+   "method": "Centred in the VIA boarding area span estimated from the Commons station map (0.30-0.48); the real pad position is unknown.",
+   "note": "South platform."
+  }
+ },
+ "canopy_and_shelter": {
+  "canopy_underside_atr": {
+   "value": 3.483,
+   "unit": "m",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-level-boarding-part1-rev01"
+   ],
+   "note": "3483 mm above a 127 mm ATR platform (Level Boarding s7.1). DS-04 gives 3350 mm above TOPL; the Level Boarding value is used for the kit canopy."
+  },
+  "shelter_size": {
+   "value": [
+    3.0,
+    1.8,
+    2.5
+   ],
+   "unit": "m (length, depth, height)",
+   "status": "estimated",
+   "sources": [
+    "brampton-2025-09-29 (references/stations/photos.json)"
+   ],
+   "method": "visual proportion against the platform and light poles in the photograph; no scale reference, so +-30%"
+  },
+  "wall_base_height": {
+   "value": 0.4,
+   "unit": "m",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-ds04-v2-2025"
+   ],
+   "note": "WB1 concrete base, 400 mm AFF"
+  },
+  "shelter_roof_rise": {
+   "value": 0.35,
+   "unit": "m",
+   "status": "estimated",
+   "sources": [],
+   "method": "Visual estimate from the linked reference photographs (shelter roofs are curved); rise over a ~2.2 m span is not measured.",
+   "note": ""
+  }
+ },
+ "access": {
+  "entrance_building_footprint": {
+   "value": [
+    3.2,
+    3.2,
+    3.6
+   ],
+   "unit": "m (x, y, ridge height)",
+   "status": "estimated",
+   "sources": [
+    "brampton-2025-09-29 (references/stations/photos.json)"
+   ],
+   "method": "visual proportion; no scale reference, +-30%"
+  },
+  "stair_riser": {
+   "value": 0.15,
+   "unit": "m",
+   "status": "assumed",
+   "sources": [],
+   "note": "Generic value. The Metrolinx and building-code stair dimensions were not read."
+  },
+  "stair_tread": {
+   "value": 0.3,
+   "unit": "m",
+   "status": "assumed",
+   "sources": []
+  },
+  "stair_width": {
+   "value": 1.8,
+   "unit": "m",
+   "status": "estimated",
+   "sources": [
+    "brampton-2025-09-29 (references/stations/photos.json)"
+   ],
+   "method": "visual proportion, +-30%"
+  },
+  "tunnel_clear_height": {
+   "value": 2.7,
+   "unit": "m",
+   "status": "assumed",
+   "sources": []
+  },
+  "tunnel_floor_depth_below_rail": {
+   "value": 3.2,
+   "unit": "m",
+   "status": "assumed",
+   "sources": [],
+   "note": "Placeholder so the stair drop is defined."
+  },
+  "elevator_shaft_footprint": {
+   "value": [
+    2.2,
+    2.4
+   ],
+   "unit": "m",
+   "status": "assumed",
+   "sources": [],
+   "note": "Elevators exist at the east tunnel (map); size is a placeholder."
+  }
+ },
+ "furniture": {
+  "light_pole_height": {
+   "value": 7.0,
+   "unit": "m",
+   "status": "estimated",
+   "sources": [
+    "brampton-2025-09-29 (references/stations/photos.json)"
+   ],
+   "method": "visual proportion against the entrance building, +-25%"
+  },
+  "fence_height": {
+   "value": 1.1,
+   "unit": "m",
+   "status": "estimated",
+   "sources": [
+    "brampton-2025-09-29 (references/stations/photos.json)"
+   ],
+   "method": "visual proportion of the white railing, +-25%"
+  },
+  "track_side_fence_height": {
+   "value": 1.5,
+   "unit": "m",
+   "status": "estimated",
+   "sources": [
+    "brampton-2025-09-29 (references/stations/photos.json)"
+   ],
+   "method": "visual proportion of the wire fence between the tracks, +-30%"
+  }
+ },
+ "not_modelled": [
+  "Raised blue mini-platform and its ramp (height not read from MINI-001..004)",
+  "Heritage 1907 station building on Church Street",
+  "Bus terminal and parking",
+  "Snow-melting system, signals, overhead wires",
+  "Real signage text and any logos (blank panels only)"
+ ],
+ "branding": "No GO, VIA or Metrolinx logos or wordmarks. Signs are blank panels with an unbranded colour option."
+}

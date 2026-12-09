@@ -1,0 +1,190 @@
+{
+  "schema_version": "0.1.0",
+  "asset_id": "track.turnout-up-no15-136-141lb-lh",
+  "name": "Turnout up.no15-136-141lb (left hand; right hand = mirror in Y) - generic, unbranded",
+  "category": "turnout",
+  "prototype_manufacturer": "generic (no manufacturer)",
+  "operator": "generic (unbranded)",
+  "model_version": "0.1.0",
+  "status": "FOUNDER APPROVED",
+  "status_note": "Founder approved 2026-12-07 (approval.json).",
+  "dimensions": {
+    "length": 56.0,
+    "width": 6.982,
+    "height": 0.76
+  },
+  "track_gauge": 1.435,
+  "coordinate_system": {
+    "units": "m",
+    "forward": "+X (Blender) = straight route / direction of travel; glTF +X",
+    "up": "+Z (Blender); glTF +Y",
+    "origin": "see sockets; top of rail",
+    "reference": "docs/COORDINATES.md"
+  },
+  "lods": [
+    {
+      "level": 0,
+      "triangles": 39256,
+      "file": "exports/glb/track/track.turnout-up-no15-136-141lb-lh.lod0.glb",
+      "bytes": 1776204,
+      "sha256": "5a864d436c38d12573968960f7c2e40de5cc1e2a9dda74aea185e335e9e24e40",
+      "content_digest": "ed95e14fbd9c57f247280681e6d870c8247b4c320dd4424d156915546b709ec4",
+      "bbox_min": [
+        -4.0,
+        -2.1024,
+        -0.76
+      ],
+      "bbox_max": [
+        52.0,
+        4.8792,
+        0.0
+      ]
+    },
+    {
+      "level": 1,
+      "triangles": 7228,
+      "file": "exports/glb/track/track.turnout-up-no15-136-141lb-lh.lod1.glb",
+      "bytes": 304636,
+      "sha256": "63eade79f1a308e8cc85fb3f333ee43a0965cef3c74b3c94337c5d34cb1ec02f",
+      "content_digest": "c9562ba15b5cf69544838cdbf7dc9f9d24c848fb016f4c40f0657eb6bf69fc5c",
+      "bbox_min": [
+        -4.0,
+        -2.1024,
+        -0.76
+      ],
+      "bbox_max": [
+        52.0,
+        4.8792,
+        0.0
+      ]
+    },
+    {
+      "level": 2,
+      "triangles": 2324,
+      "file": "exports/glb/track/track.turnout-up-no15-136-141lb-lh.lod2.glb",
+      "bytes": 112432,
+      "sha256": "07c864c30935d2ec084db7ae003b7fd6c1dea73522641985664dfb3611379b65",
+      "content_digest": "3bf7f59a97f0dc2d2358fe775448a72ce3f484f3554acf9f533849ee5302d051",
+      "bbox_min": [
+        -4.0,
+        -2.1024,
+        -0.76
+      ],
+      "bbox_max": [
+        52.0,
+        4.8792,
+        0.0
+      ]
+    }
+  ],
+  "materials": [
+    "ballast",
+    "frog_steel",
+    "rail_head",
+    "rail_steel",
+    "steel_dark",
+    "switch_point",
+    "tie_plate",
+    "timber_creosote"
+  ],
+  "components": [
+    {
+      "id": "TURNOUT_up.no15-136-141lb",
+      "kind": "turnout_trackwork"
+    }
+  ],
+  "sockets": [
+    {
+      "id": "point_of_switch",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "note": "straight centre line, top of rail"
+    },
+    {
+      "id": "frog_gauge_line_crossing",
+      "position": [
+        33.707,
+        0.718,
+        0.0
+      ]
+    },
+    {
+      "id": "straight_route_start",
+      "position": [
+        -3.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "straight_route_end",
+      "position": [
+        51.903,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "diverging_route_end",
+      "position": [
+        51.953,
+        2.652,
+        0.0
+      ],
+      "note": "approximate: end of the diverging rail lines"
+    }
+  ],
+  "physical_spec": "specifications/track/turnouts.json#up.no15-136-141lb",
+  "generator": "generators/infrastructure/track/turnout_model.py",
+  "build_script": "scripts/build_track_models.py",
+  "dimension_checks": [
+    {
+      "name": "gauge_between_gauge_faces",
+      "spec": 1.435,
+      "model": 1.435,
+      "tolerance": 0.001,
+      "passed": true
+    },
+    {
+      "name": "frog_gauge_line_crossing_vs_published_lead_minus_theoretical_offset",
+      "spec": 33.712,
+      "model": 33.707,
+      "tolerance": 0.25,
+      "passed": true,
+      "note": "published lead less the 1/2 in point offset"
+    },
+    {
+      "name": "frog_angle_between_rail_gauge_lines",
+      "spec": 3.8183,
+      "model": 3.8175,
+      "tolerance": 0.2,
+      "passed": true
+    }
+  ],
+  "sources": [
+    "up-std-5015a",
+    "standard-gauge"
+  ],
+  "licence": "CC-BY-NC-SA-4.0",
+  "copyright": "(c) 2026 Tophacks",
+  "attribution": "RailwayAssets by Tophacks - https://github.com/Tophacks/railwayassets (CC BY-NC-SA 4.0)",
+  "commercial_use": "Not permitted without a separate written licence from Tophacks (COMMERCIAL-LICENSING.md).",
+  "branding": "No logos, wordmarks or operator marks; generic unbranded geometry.",
+  "validation": {
+    "visual": "FOUNDER APPROVED",
+    "geometric": "GENERATED",
+    "physical": "NOT STARTED"
+  },
+  "known_limitations": [
+    "Rail, switch and frog geometry follow the published plan sheet; rail section is the generic 115RE-class section used by track.py.",
+    "No planing of switch points, no heel blocks or switch machine; frog is a solid wedge (length scaled from No. 8 - ESTIMATED).",
+    "Ties: UP 5008 positions/lengths for No. 8 (positions read from the sheet image); rule-based lengths and 0.50 m spacing for No. 15/20 (ESTIMATED).",
+    "No cant, no rail fasteners except tie plates at LOD0, no ballast detail, no signals/switch stands.",
+    "Estimates: frog_length: No. 8 frog total length 8'-11\" (UP 5008 sheet 4) scaled in proportion to the frog number; guard_rail_length: 3.0 m, typical visual length; no sheet value; switch_rod_positions: rod #1 17\" and rod #2 35\" further, from UP 5008 sheet 1 (No. 8), reused for other numbers; tie_spacing_no15_no20: 0.50 m, within the 18-22 in spacings printed on the No. 8 sheet; tie_lengths_no15_no20: rule: next whole foot covering the rails plus 0.45 m each side (checked against the No. 8 sheet)"
+  ],
+  "generated_utc": "2026-12-07T01:14:29+00:00",
+  "blender": "5.3.0"
+}

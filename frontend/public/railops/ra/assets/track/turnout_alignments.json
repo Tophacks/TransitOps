@@ -1,0 +1,370 @@
+{
+ "schema": "railwayassets.turnout-alignments/1.0.0",
+ "frame": "x along the straight route (facing direction), y left, P.S. at the origin; elements in the viewer/data/tracks.json format",
+ "turnouts": {
+  "up.no8-136lb": {
+   "number": 8,
+   "frog_angle_rad": 0.12483952288570553,
+   "switch_angle_rad": 0.030926264717977298,
+   "lead": 21.0439,
+   "curve_length": 20.226801281455298,
+   "curve_end_heading_rad": 0.12483952288570552,
+   "heading_residual_rad": 1.3877787807814457e-17,
+   "sources": [
+    "up-std-5008"
+   ],
+   "source_discrepancy": "",
+   "diverging_speed": {
+    "min_radius": 161.82594,
+    "computed_m_s": 8.966967043620937,
+    "limit_km_h": 32,
+    "limit_m_s": 8.88888888888889,
+    "status": "ASSUMED (computed, not published)",
+    "basis": "specifications/track/diverging_speed.json"
+   },
+   "through": {
+    "name": "up.no8-136lb.through",
+    "length": 71.04390000000001,
+    "closed": false,
+    "elements": [
+     {
+      "kind": "straight",
+      "s0": 0.0,
+      "length": 71.04390000000001,
+      "k0": 0.0,
+      "k1": 0.0,
+      "x0": 0.0,
+      "y0": 0.0,
+      "h0": 0.0
+     }
+    ]
+   },
+   "left": {
+    "diverging": {
+     "name": "up.no8-136lb.left.diverging",
+     "length": 70.2268012814553,
+     "closed": false,
+     "elements": [
+      {
+       "kind": "straight",
+       "s0": 0.0,
+       "length": 5.0292,
+       "k0": 0.0,
+       "k1": 0.0,
+       "x0": -0.022186057957680434,
+       "y0": -0.00034309329666326605,
+       "h0": 0.030926264717977298
+      },
+      {
+       "kind": "arc",
+       "s0": 5.0292,
+       "length": 15.197601281455297,
+       "k0": 0.006179479013067991,
+       "k1": 0.006179479013067991,
+       "x0": 5.004609085167646,
+       "y0": 0.15516648535248856,
+       "h0": 0.030926264717977298
+      },
+      {
+       "kind": "straight",
+       "s0": 20.226801281455298,
+       "length": 50.0,
+       "k0": 0.0,
+       "k1": 0.0,
+       "x0": 20.150573887623196,
+       "y0": 1.3371689291145965,
+       "h0": 0.12483952288570552
+      }
+     ]
+    },
+    "frog_chainage_diverging": 21.127134088141027,
+    "frog_point": [
+     21.0439,
+     1.4492743247936104
+    ],
+    "centre_separation_at_frog": 1.4492743247936104
+   },
+   "right": {
+    "diverging": {
+     "name": "up.no8-136lb.right.diverging",
+     "length": 70.2268012814553,
+     "closed": false,
+     "elements": [
+      {
+       "kind": "straight",
+       "s0": 0.0,
+       "length": 5.0292,
+       "k0": 0.0,
+       "k1": 0.0,
+       "x0": -0.022186057957680434,
+       "y0": 0.00034309329666326605,
+       "h0": -0.030926264717977298
+      },
+      {
+       "kind": "arc",
+       "s0": 5.0292,
+       "length": 15.197601281455297,
+       "k0": -0.006179479013067991,
+       "k1": -0.006179479013067991,
+       "x0": 5.004609085167646,
+       "y0": -0.15516648535248856,
+       "h0": -0.030926264717977298
+      },
+      {
+       "kind": "straight",
+       "s0": 20.226801281455298,
+       "length": 50.0,
+       "k0": 0.0,
+       "k1": 0.0,
+       "x0": 20.150573887623196,
+       "y0": -1.3371689291145965,
+       "h0": -0.12483952288570552
+      }
+     ]
+    },
+    "frog_chainage_diverging": 21.127134088141027,
+    "frog_point": [
+     21.0439,
+     -1.4492743247936104
+    ],
+    "centre_separation_at_frog": 1.4492743247936104
+   }
+  },
+  "up.no15-136-141lb": {
+   "number": 15,
+   "frog_angle_rad": 0.06664248860531681,
+   "switch_angle_rad": 0.013026943611413232,
+   "lead": 33.90265,
+   "curve_length": 30.28040674963145,
+   "curve_end_heading_rad": 0.06662794419488352,
+   "heading_residual_rad": 1.45444104332898e-05,
+   "sources": [
+    "up-std-5015a"
+   ],
+   "source_discrepancy": "",
+   "diverging_speed": {
+    "min_radius": 564.922416,
+    "computed_m_s": 16.753899590360973,
+    "limit_km_h": 60,
+    "limit_m_s": 16.666666666666668,
+    "status": "ASSUMED (computed, not published)",
+    "basis": "specifications/track/diverging_speed.json"
+   },
+   "through": {
+    "name": "up.no15-136-141lb.through",
+    "length": 83.90265,
+    "closed": false,
+    "elements": [
+     {
+      "kind": "straight",
+      "s0": 0.0,
+      "length": 83.90265,
+      "k0": 0.0,
+      "k1": 0.0,
+      "x0": 0.0,
+      "y0": 0.0,
+      "h0": 0.0
+     }
+    ]
+   },
+   "left": {
+    "diverging": {
+     "name": "up.no15-136-141lb.left.diverging",
+     "length": 80.28040674963145,
+     "closed": false,
+     "elements": [
+      {
+       "kind": "arc",
+       "s0": 0.0,
+       "length": 30.28040674963145,
+       "k0": 0.001770154576411781,
+       "k1": 0.001770154576411781,
+       "x0": -0.009346567681903268,
+       "y0": -6.087946602206795e-05,
+       "h0": 0.013026943611413232
+      },
+      {
+       "kind": "straight",
+       "s0": 30.28040674963145,
+       "length": 50.0,
+       "k0": 0.0,
+       "k1": 0.0,
+       "x0": 30.24342568562326,
+       "y0": 1.2054671908195456,
+       "h0": 0.06662794419488352
+      }
+     ]
+    },
+    "frog_chainage_diverging": 33.947768280809996,
+    "frog_point": [
+     33.902649999999994,
+     1.449635201505603
+    ],
+    "centre_separation_at_frog": 1.449635201505603
+   },
+   "right": {
+    "diverging": {
+     "name": "up.no15-136-141lb.right.diverging",
+     "length": 80.28040674963145,
+     "closed": false,
+     "elements": [
+      {
+       "kind": "arc",
+       "s0": 0.0,
+       "length": 30.28040674963145,
+       "k0": -0.001770154576411781,
+       "k1": -0.001770154576411781,
+       "x0": -0.009346567681903268,
+       "y0": 6.087946602206795e-05,
+       "h0": -0.013026943611413232
+      },
+      {
+       "kind": "straight",
+       "s0": 30.28040674963145,
+       "length": 50.0,
+       "k0": 0.0,
+       "k1": 0.0,
+       "x0": 30.24342568562326,
+       "y0": -1.2054671908195456,
+       "h0": -0.06662794419488352
+      }
+     ]
+    },
+    "frog_chainage_diverging": 33.947768280809996,
+    "frog_point": [
+     33.902649999999994,
+     -1.449635201505603
+    ],
+    "centre_separation_at_frog": 1.449635201505603
+   }
+  },
+  "up.no20-136-141lb": {
+   "number": 20,
+   "frog_angle_rad": 0.049989138659204256,
+   "switch_angle_rad": 0.009526588833802382,
+   "lead": 47.5662625,
+   "curve_length": 43.57636711310042,
+   "curve_end_heading_rad": 0.04839410164835388,
+   "heading_residual_rad": 0.0015950370108503767,
+   "sources": [
+    "up-std-5020a"
+   ],
+   "source_discrepancy": "Switch angle 0-32-45 + switch-curve angle 0-26-16 + closure angle 1-47-21 = 2-46-22 on the sheet, 5'29\" short of the published frog angle 2-51-51; the spread table beyond the frog follows the frog angle. The model keeps the published central angles; residuals against the spread table are reported by the tests.",
+   "diverging_speed": {
+    "min_radius": 1014.880368,
+    "computed_m_s": 22.455820605867974,
+    "limit_km_h": 80,
+    "limit_m_s": 22.22222222222222,
+    "status": "ASSUMED (computed, not published)",
+    "basis": "specifications/track/diverging_speed.json"
+   },
+   "through": {
+    "name": "up.no20-136-141lb.through",
+    "length": 97.5662625,
+    "closed": false,
+    "elements": [
+     {
+      "kind": "straight",
+      "s0": 0.0,
+      "length": 97.5662625,
+      "k0": 0.0,
+      "k1": 0.0,
+      "x0": 0.0,
+      "y0": 0.0,
+      "h0": 0.0
+     }
+    ]
+   },
+   "left": {
+    "diverging": {
+     "name": "up.no20-136-141lb.left.diverging",
+     "length": 93.57636711310042,
+     "closed": false,
+     "elements": [
+      {
+       "kind": "arc",
+       "s0": 0.0,
+       "length": 11.884850905254757,
+       "k0": 0.0006428909941906003,
+       "k1": 0.0006428909941906003,
+       "x0": -0.006835224097678626,
+       "y0": -3.255843102223377e-05,
+       "h0": 0.009526588833802382
+      },
+      {
+       "kind": "arc",
+       "s0": 11.884850905254757,
+       "length": 31.691516207845662,
+       "k0": 0.000985337810771407,
+       "k1": 0.000985337810771407,
+       "x0": 11.876928204299482,
+       "y0": 0.15858850800969737,
+       "h0": 0.017167252448088668
+      },
+      {
+       "kind": "straight",
+       "s0": 43.57636711310042,
+       "length": 50.0,
+       "k0": 0.0,
+       "k1": 0.0,
+       "x0": 43.55013160267531,
+       "y0": 1.197229618173299,
+       "h0": 0.04839410164835388
+      }
+     ]
+    },
+    "frog_chainage_diverging": 47.5972054713347,
+    "frog_point": [
+     47.56626249999999,
+     1.3917385346840236
+    ],
+    "centre_separation_at_frog": 1.3917385346840236
+   },
+   "right": {
+    "diverging": {
+     "name": "up.no20-136-141lb.right.diverging",
+     "length": 93.57636711310042,
+     "closed": false,
+     "elements": [
+      {
+       "kind": "arc",
+       "s0": 0.0,
+       "length": 11.884850905254757,
+       "k0": -0.0006428909941906003,
+       "k1": -0.0006428909941906003,
+       "x0": -0.006835224097678626,
+       "y0": 3.255843102223377e-05,
+       "h0": -0.009526588833802382
+      },
+      {
+       "kind": "arc",
+       "s0": 11.884850905254757,
+       "length": 31.691516207845662,
+       "k0": -0.000985337810771407,
+       "k1": -0.000985337810771407,
+       "x0": 11.876928204299482,
+       "y0": -0.15858850800969737,
+       "h0": -0.017167252448088668
+      },
+      {
+       "kind": "straight",
+       "s0": 43.57636711310042,
+       "length": 50.0,
+       "k0": 0.0,
+       "k1": 0.0,
+       "x0": 43.55013160267531,
+       "y0": -1.197229618173299,
+       "h0": -0.04839410164835388
+      }
+     ]
+    },
+    "frog_chainage_diverging": 47.5972054713347,
+    "frog_point": [
+     47.56626249999999,
+     -1.3917385346840236
+    ],
+    "centre_separation_at_frog": 1.3917385346840236
+   }
+  }
+ }
+}

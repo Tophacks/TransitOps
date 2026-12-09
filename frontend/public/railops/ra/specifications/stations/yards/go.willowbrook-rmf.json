@@ -1,0 +1,333 @@
+{
+ "schema_version": "1",
+ "id": "go.willowbrook-rmf",
+ "name": "Willowbrook Rail Maintenance Facility - GENERIC LAYOUT, PLANNING MODEL",
+ "kind": "yard",
+ "yard_kind": "maintenance",
+ "operators": [
+  "GO Transit"
+ ],
+ "municipality": "Greater Toronto Area, ON",
+ "status": "IN PROGRESS",
+ "status_values": [
+  "sourced",
+  "estimated",
+  "assumed",
+  "blocked"
+ ],
+ "status_note": "Facts about what the facility has and does come from the cited pages. The track plan is a generic ladder yard with ASSUMED track counts, spacing and lengths; it is NOT a survey of the real yard and no photograph or map was used.",
+ "recency_caveat": "Yards change (GO Expansion, VIA modernization); check dates before relying on this.",
+ "facts": {
+  "storage_capacity": {
+   "value": 21,
+   "unit": "trains",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-willowbrook-rmf"
+   ],
+   "note": ""
+  },
+  "trains_serviced_per_day": {
+   "value": 28,
+   "unit": "trains",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-willowbrook-rmf"
+   ],
+   "note": "As of 2021."
+  },
+  "fuelling_positions": {
+   "value": 4,
+   "unit": "locomotives",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-willowbrook-rmf"
+   ],
+   "note": "Up to four locomotives, 200 gal/min."
+  },
+  "diesel_shop_capacity": {
+   "value": "4-6",
+   "unit": "locomotives",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-willowbrook-rmf"
+   ],
+   "note": ""
+  },
+  "inspection_cycle": {
+   "value": 8,
+   "unit": "days",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-willowbrook-rmf"
+   ],
+   "note": "Regulatory inspection and preventative maintenance bay."
+  },
+  "buildings": {
+   "value": 7,
+   "unit": "count",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-willowbrook-rmf"
+   ],
+   "note": ""
+  },
+  "opened": {
+   "value": "1980-11-07",
+   "unit": "date",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-willowbrook-rmf"
+   ],
+   "note": "The Mimico Yard article gives 1978 (construction start); the Willowbrook article gives the opening."
+  },
+  "address": {
+   "value": "125 Judson Street, Toronto",
+   "unit": "-",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-willowbrook-rmf"
+   ],
+   "note": ""
+  },
+  "site_area": {
+   "value": 18600,
+   "unit": "m2",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-willowbrook-rmf"
+   ],
+   "note": ""
+  }
+ },
+ "functions": [
+  {
+   "id": "storage",
+   "track_role": "stabling",
+   "description": "Overnight storage of trains (21).",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-willowbrook-rmf",
+    "metrolinx-layover-article-2025"
+   ],
+   "note": ""
+  },
+  {
+   "id": "daily-service",
+   "track_role": "inspection",
+   "description": "Services, cleans and fuels about 28 trains a day.",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-willowbrook-rmf"
+   ],
+   "note": ""
+  },
+  {
+   "id": "inspection",
+   "track_role": "inspection",
+   "description": "Regulatory inspections and preventative maintenance on an eight-day cycle.",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-willowbrook-rmf"
+   ],
+   "note": ""
+  },
+  {
+   "id": "fuelling",
+   "track_role": "fuelling",
+   "description": "Fuelling station for up to four locomotives.",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-willowbrook-rmf"
+   ],
+   "note": ""
+  },
+  {
+   "id": "washing",
+   "track_role": "wash",
+   "description": "Semi-automatic wash bay for tall passenger coaches.",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-willowbrook-rmf"
+   ],
+   "note": ""
+  },
+  {
+   "id": "heavy-maintenance",
+   "track_role": "maintenance",
+   "description": "Diesel shop (4-6 locomotives) and a coach shop with a drop pit.",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-willowbrook-rmf"
+   ],
+   "note": ""
+  }
+ ],
+ "layout": {
+  "groups": {
+   "value": [
+    [
+     "inspection",
+     1
+    ],
+    [
+     "fuelling",
+     1
+    ],
+    [
+     "wash",
+     1
+    ],
+    [
+     "maintenance",
+     2
+    ],
+    [
+     "stabling",
+     11
+    ]
+   ],
+   "unit": "sequence outward from the lead",
+   "status": "assumed",
+   "sources": [],
+   "note": "Counts per track role, in order outward from the lead (alternating south, north). Assumed unless a fact above fixes the capacity they were sized to."
+  },
+  "frog_number": {
+   "value": 8.0,
+   "unit": "-",
+   "status": "assumed",
+   "sources": [],
+   "note": "Typical yard turnout number; not taken from a source."
+  },
+  "lead_radius": {
+   "value": 150.0,
+   "unit": "m",
+   "status": "assumed",
+   "sources": [],
+   "note": "Diverging curve radius of each S-curve; not taken from a source."
+  },
+  "track_spacing": {
+   "value": 7.35,
+   "unit": "m",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-rmf-std-001"
+   ],
+   "note": "Centre-to-centre with a one-way service road between tracks (MX-RMF-STD-001 4.2.3 b); applied to every track here."
+  },
+  "turnout_pitch": {
+   "value": 45.0,
+   "unit": "m",
+   "status": "assumed",
+   "sources": [],
+   "note": "Distance between successive turnouts on the lead."
+  },
+  "x_first_turnout": {
+   "value": 40.0,
+   "unit": "m",
+   "status": "assumed",
+   "sources": [],
+   "note": ""
+  },
+  "unit_length": {
+   "value": 353.321,
+   "unit": "m",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-rmf-std-001"
+   ],
+   "note": "Maximum length of a 2L + 12-car train."
+  },
+  "unit_gap": {
+   "value": 5.0,
+   "unit": "m",
+   "status": "assumed",
+   "sources": [],
+   "note": "Gap between units and at the clearance point."
+  },
+  "units_per_track": {
+   "value": 2,
+   "unit": "-",
+   "status": "assumed",
+   "sources": [],
+   "note": "Whole train units a track is sized to hold."
+  },
+  "track_length": {
+   "value": 721.642,
+   "unit": "m",
+   "status": "assumed",
+   "sources": [],
+   "note": "units_per_track x unit_length + (units_per_track+1) x gap."
+  },
+  "fence_offset": {
+   "value": 3.8,
+   "unit": "m",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-rmf-std-001"
+   ],
+   "note": "Minimum fence distance from the adjacent layover track centre (4.8.1); used for the perimeter fence."
+  },
+  "maintenance_bay_length": {
+   "value": 364.0,
+   "unit": "m",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-rmf-std-001"
+   ],
+   "note": "Minimum progressive maintenance bay length for a 12-car train (5.9.1); used for the shed length when the unit is that long."
+  }
+ },
+ "service": {
+  "dwell": {
+   "inspection": {
+    "value": 1800.0,
+    "unit": "s",
+    "status": "assumed",
+    "sources": [],
+    "note": ""
+   },
+   "fuelling": {
+    "value": 900.0,
+    "unit": "s",
+    "status": "assumed",
+    "sources": [],
+    "note": ""
+   },
+   "wash": {
+    "value": 600.0,
+    "unit": "s",
+    "status": "assumed",
+    "sources": [],
+    "note": ""
+   },
+   "maintenance": {
+    "value": 7200.0,
+    "unit": "s",
+    "status": "assumed",
+    "sources": [],
+    "note": ""
+   }
+  },
+  "speed": {
+   "value": 4.0,
+   "unit": "m/s",
+   "status": "assumed",
+   "sources": [],
+   "note": "Yard move speed, ~14 km/h; not from a source."
+  }
+ },
+ "features": {},
+ "not_modelled": [
+  "control centre and administration building",
+  "the drop pit",
+  "which of the seven buildings is which",
+  "signalling and interlocking",
+  "crossovers and the real turnout ladder",
+  "buildings other than generic sheds",
+  "roads, parking and the exact yard outline",
+  "grades and drainage",
+  "overhead/wayside power equipment details"
+ ],
+ "branding": "No trademarks, wordmarks or logos reproduced; blank signage only."
+}

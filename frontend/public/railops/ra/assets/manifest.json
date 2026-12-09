@@ -1,0 +1,3775 @@
+{
+  "schema_version": "0.2.0",
+  "generated_by": "scripts/build_manifest.py",
+  "classification_axes": [
+    "visual",
+    "approval_digest",
+    "mathematical_verification",
+    "software_tests",
+    "engineering",
+    "empirical_validation"
+  ],
+  "not_real": "Generic, unbranded models; engineering values are PROVISIONAL and nothing is empirically validated.",
+  "assets": [
+    {
+      "id": "via-rail.siemens-scv42",
+      "kind": "locomotive",
+      "metadata": "assets/vehicles/via-rail.siemens-scv42/metadata.json",
+      "spec": "specifications/vehicles/via-rail.siemens-scv42.json",
+      "glb": [
+        "exports/glb/via-rail.siemens-scv42.lod0.glb",
+        "exports/glb/via-rail.siemens-scv42.lod1.glb",
+        "exports/glb/via-rail.siemens-scv42.lod2.glb"
+      ],
+      "status": "FOUNDER APPROVED",
+      "approval": "assets/vehicles/via-rail.siemens-scv42/approval.json",
+      "name": "Siemens Charger SCV-42 (VIA Rail) - procedural, unbranded",
+      "classification": {
+        "visual": "FOUNDER APPROVED",
+        "approval_digest": "MATCH",
+        "mathematical_verification": "PASS (5/5 dimension checks)",
+        "software_tests": [
+          "tests/assets/test_glb.py",
+          "tests/assets/test_go_assets.py",
+          "tests/assets/test_approvals.py"
+        ],
+        "engineering": "PROVISIONAL: manufacturer/secondary-source dimensions; some physical parameters ESTIMATED or BLOCKED",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/via-rail.siemens-scv42.lod0.glb": "5b99d40cc009db858ca2358d7c83be96b146e31d755e1c7fcfac34f45645ec29",
+        "exports/glb/via-rail.siemens-scv42.lod1.glb": "e5c9555f4a733b9e5a812b7bdbfde659e245271c4262b72663e568f4db89ea25",
+        "exports/glb/via-rail.siemens-scv42.lod2.glb": "cd8128a29f918ef3efb36b7a57f26965e5565ff9049bad34eafe1165c603f61d"
+      }
+    },
+    {
+      "id": "via-rail.siemens-venture-coach",
+      "kind": "coach",
+      "spec": "specifications/vehicles/via-rail.siemens-venture-coach.json",
+      "status": "FOUNDER APPROVED",
+      "metadata": "assets/vehicles/via-rail.siemens-venture-coach/metadata.json",
+      "glb": [
+        "exports/glb/via-rail.siemens-venture-coach.lod0.glb",
+        "exports/glb/via-rail.siemens-venture-coach.lod1.glb",
+        "exports/glb/via-rail.siemens-venture-coach.lod2.glb"
+      ],
+      "review": "renders/venture-coach/REVIEW.md",
+      "approval": "assets/vehicles/via-rail.siemens-venture-coach/approval.json",
+      "variants": {
+        "doors": {
+          "glb": [
+            "exports/glb/via-rail.siemens-venture-coach.doors.lod0.glb",
+            "exports/glb/via-rail.siemens-venture-coach.doors.lod1.glb",
+            "exports/glb/via-rail.siemens-venture-coach.doors.lod2.glb"
+          ],
+          "status": "AWAITING VISUAL REVIEW",
+          "review": "renders/venture-doors/"
+        }
+      },
+      "name": "Siemens Venture coach (VIA Rail) - procedural, unbranded",
+      "classification": {
+        "visual": "FOUNDER APPROVED",
+        "approval_digest": "MATCH",
+        "mathematical_verification": "PASS (6/6 dimension checks)",
+        "software_tests": [
+          "tests/assets/test_glb.py",
+          "tests/assets/test_go_assets.py",
+          "tests/assets/test_doors.py",
+          "tests/assets/test_bilevel_doors.py",
+          "tests/assets/test_consist_door_compatibility.py"
+        ],
+        "engineering": "PROVISIONAL: secondary-source dimensions; door positions and some parameters ESTIMATED",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/via-rail.siemens-venture-coach.lod0.glb": "bf40e3782f10d550fc9b22297e01cc5ec442e2496468e686d9607a31b9edce63",
+        "exports/glb/via-rail.siemens-venture-coach.lod1.glb": "386e02faab6734e0b72a7e97255888e4fb9d4ef744227978050eeea71cc5b7b5",
+        "exports/glb/via-rail.siemens-venture-coach.lod2.glb": "a7ec77a67214d2140229f57775f451fde402b759a09bc1a1cfc3cdb07426d69c"
+      }
+    },
+    {
+      "id": "via-rail.siemens-venture-cab-car",
+      "kind": "cab_car",
+      "spec": "specifications/vehicles/via-rail.siemens-venture-cab-car.json",
+      "status": "FOUNDER APPROVED",
+      "metadata": "assets/vehicles/via-rail.siemens-venture-cab-car/metadata.json",
+      "glb": [
+        "exports/glb/via-rail.siemens-venture-cab-car.lod0.glb",
+        "exports/glb/via-rail.siemens-venture-cab-car.lod1.glb",
+        "exports/glb/via-rail.siemens-venture-cab-car.lod2.glb"
+      ],
+      "review": "renders/venture-cab-car/REVIEW.md",
+      "approval": "assets/vehicles/via-rail.siemens-venture-cab-car/approval.json",
+      "variants": {
+        "doors": {
+          "glb": [
+            "exports/glb/via-rail.siemens-venture-cab-car.doors.lod0.glb",
+            "exports/glb/via-rail.siemens-venture-cab-car.doors.lod1.glb",
+            "exports/glb/via-rail.siemens-venture-cab-car.doors.lod2.glb"
+          ],
+          "status": "AWAITING VISUAL REVIEW",
+          "review": "renders/venture-doors/"
+        }
+      },
+      "name": "Siemens Venture cab car (VIA Rail) - procedural, unbranded",
+      "classification": {
+        "visual": "FOUNDER APPROVED",
+        "approval_digest": "MATCH",
+        "mathematical_verification": "PASS (6/6 dimension checks)",
+        "software_tests": [
+          "tests/assets/test_glb.py",
+          "tests/assets/test_go_assets.py",
+          "tests/assets/test_doors.py",
+          "tests/assets/test_consist_door_compatibility.py"
+        ],
+        "engineering": "PROVISIONAL: secondary-source dimensions; cab front ESTIMATED from photographs",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/via-rail.siemens-venture-cab-car.lod0.glb": "74d8ed6ed4516acdbb24f3a8b4d11f8565c5c655a3289244779c1e8cecf326c4",
+        "exports/glb/via-rail.siemens-venture-cab-car.lod1.glb": "e7d4050917b1a217affaff9b42625b2979f67c318af3a9c2931fdc50c5864e6a",
+        "exports/glb/via-rail.siemens-venture-cab-car.lod2.glb": "2822412d7e845a7c101c4eef76383c5ce7c1ecef40668928ae39086d952dee91"
+      }
+    },
+    {
+      "id": "go-transit.mp40ph-3c",
+      "kind": "locomotive",
+      "spec": "specifications/vehicles/go-transit.mp40ph-3c.json",
+      "status": "FOUNDER APPROVED",
+      "metadata": "assets/vehicles/go-transit.mp40ph-3c/metadata.json",
+      "glb": [
+        "exports/glb/go-transit.mp40ph-3c.lod0.glb",
+        "exports/glb/go-transit.mp40ph-3c.lod1.glb",
+        "exports/glb/go-transit.mp40ph-3c.lod2.glb"
+      ],
+      "review": "renders/go-mp40ph-3c/REVIEW.md",
+      "approval": "assets/vehicles/go-transit.mp40ph-3c/approval.json",
+      "name": "MPI MP40PH-3C (GO Transit) - procedural, unbranded",
+      "classification": {
+        "visual": "FOUNDER APPROVED",
+        "approval_digest": "MATCH",
+        "mathematical_verification": "PASS (7/7 dimension checks)",
+        "software_tests": [
+          "tests/assets/test_glb.py",
+          "tests/assets/test_go_assets.py",
+          "tests/assets/test_approvals.py"
+        ],
+        "engineering": "PROVISIONAL: manufacturer/secondary-source dimensions; some physical parameters ESTIMATED or BLOCKED",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/go-transit.mp40ph-3c.lod0.glb": "cf60be0659a3ca4a7d52819fb0d75ab5cdf40e649717a6605c6ccbe6cd65ae42",
+        "exports/glb/go-transit.mp40ph-3c.lod1.glb": "f6dae8433ac64480dc99b01914ffcaa2d11d66db67d6c82fc301037c0fd4f267",
+        "exports/glb/go-transit.mp40ph-3c.lod2.glb": "5a634bba90a61001dbdb005b24dd445bf427c989ffebebb861e886cbc59feced"
+      }
+    },
+    {
+      "id": "go-transit.bilevel-coach",
+      "kind": "coach",
+      "spec": "specifications/vehicles/go-transit.bilevel-coach.json",
+      "status": "FOUNDER APPROVED",
+      "metadata": "assets/vehicles/go-transit.bilevel-coach/metadata.json",
+      "glb": [
+        "exports/glb/go-transit.bilevel-coach.lod0.glb",
+        "exports/glb/go-transit.bilevel-coach.lod1.glb",
+        "exports/glb/go-transit.bilevel-coach.lod2.glb"
+      ],
+      "review": "renders/go-bilevel-coach/REVIEW.md",
+      "variants": {
+        "doors": {
+          "glb": [
+            "exports/glb/go-transit.bilevel-coach.doors.lod0.glb",
+            "exports/glb/go-transit.bilevel-coach.doors.lod1.glb",
+            "exports/glb/go-transit.bilevel-coach.doors.lod2.glb"
+          ],
+          "status": "AWAITING VISUAL REVIEW",
+          "review": "renders/go-bilevel-doors/"
+        }
+      },
+      "approval": "assets/vehicles/go-transit.bilevel-coach/approval.json",
+      "name": "Bombardier BiLevel coach (GO Transit) - procedural, unbranded",
+      "classification": {
+        "visual": "FOUNDER APPROVED",
+        "approval_digest": "MATCH",
+        "mathematical_verification": "PASS (7/7 dimension checks)",
+        "software_tests": [
+          "tests/assets/test_glb.py",
+          "tests/assets/test_go_assets.py",
+          "tests/assets/test_doors.py",
+          "tests/assets/test_bilevel_doors.py",
+          "tests/assets/test_consist_door_compatibility.py"
+        ],
+        "engineering": "PROVISIONAL: secondary-source dimensions; door positions and some parameters ESTIMATED",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/go-transit.bilevel-coach.lod0.glb": "af3165d5b580293f6f75e5f432ae8d74018474e60dceeee471950f65c4c1a97a",
+        "exports/glb/go-transit.bilevel-coach.lod1.glb": "7b15d189c4b0f1ad1bfe792a40e88c258ea6f80bcdc11b6a1f54dd8804ded465",
+        "exports/glb/go-transit.bilevel-coach.lod2.glb": "9eb16e1a422e7f949115fc953c133f3815416ae5af96b762b7f5c86fb7a099be"
+      }
+    },
+    {
+      "id": "go-transit.bilevel-cab-car",
+      "kind": "cab_car",
+      "spec": "specifications/vehicles/go-transit.bilevel-cab-car.json",
+      "status": "FOUNDER APPROVED",
+      "metadata": "assets/vehicles/go-transit.bilevel-cab-car/metadata.json",
+      "glb": [
+        "exports/glb/go-transit.bilevel-cab-car.lod0.glb",
+        "exports/glb/go-transit.bilevel-cab-car.lod1.glb",
+        "exports/glb/go-transit.bilevel-cab-car.lod2.glb"
+      ],
+      "review": "renders/go-bilevel-cab-car/REVIEW.md",
+      "approval": "assets/vehicles/go-transit.bilevel-cab-car/approval.json",
+      "name": "Bombardier BiLevel cab car (GO Transit) - procedural, unbranded",
+      "classification": {
+        "visual": "FOUNDER APPROVED",
+        "approval_digest": "MATCH",
+        "mathematical_verification": "PASS (7/7 dimension checks)",
+        "software_tests": [
+          "tests/assets/test_glb.py",
+          "tests/assets/test_go_assets.py",
+          "tests/assets/test_doors.py",
+          "tests/assets/test_consist_door_compatibility.py"
+        ],
+        "engineering": "PROVISIONAL: secondary-source dimensions; cab front ESTIMATED from photographs",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/go-transit.bilevel-cab-car.lod0.glb": "050e611a06ef5f5a2925dbae9ed48f87fd24fa022c8df590e28fed148e97b535",
+        "exports/glb/go-transit.bilevel-cab-car.lod1.glb": "1ae27e95ca96ab7662bf98e4402b1cf28d55af09ace860ad6e360a36d09b4139",
+        "exports/glb/go-transit.bilevel-cab-car.lod2.glb": "07e3eb631f255fd37a883e7099f506db49f7a53f0e546859050acec745bf5a88"
+      }
+    },
+    {
+      "id": "via-rail.ottawa-station-generic",
+      "kind": "station",
+      "spec": "specifications/stations/via-rail.ottawa-station-generic.json",
+      "status": "FOUNDER APPROVED",
+      "metadata": "assets/stations/via-rail.ottawa-station-generic/metadata.json",
+      "glb": [
+        "exports/glb/via-rail.ottawa-station-generic.lod0.glb",
+        "exports/glb/via-rail.ottawa-station-generic.lod1.glb",
+        "exports/glb/via-rail.ottawa-station-generic.lod2.glb"
+      ],
+      "review": "renders/ottawa-station/REVIEW.md",
+      "approval": "assets/stations/via-rail.ottawa-station-generic/approval.json",
+      "name": "Ottawa station (VIA Rail, Tremblay Road) - generic parametric model, unbranded",
+      "classification": {
+        "visual": "FOUNDER APPROVED",
+        "approval_digest": "MATCH",
+        "mathematical_verification": "PASS (7/7 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/via-rail.ottawa-station-generic.lod0.glb": "cddb20965f350fe387036c9133c7e051d1ad78b851e2373e36fc8ae04be9b8db",
+        "exports/glb/via-rail.ottawa-station-generic.lod1.glb": "5c243c0e1a076148767fe183c7a6c35d741ec7d93da2e0bc6f5119497ceb161a",
+        "exports/glb/via-rail.ottawa-station-generic.lod2.glb": "a391e948c68527848e5c17a88b326de9eedb518018fc43133998e19596fd2fda"
+      }
+    },
+    {
+      "id": "track.turnout-up-no8-136lb-lh",
+      "kind": "turnout",
+      "metadata": "assets/track/track.turnout-up-no8-136lb-lh/metadata.json",
+      "spec": "specifications/track/turnouts.json#up.no8-136lb",
+      "glb": [
+        "exports/glb/track/track.turnout-up-no8-136lb-lh.lod0.glb",
+        "exports/glb/track/track.turnout-up-no8-136lb-lh.lod1.glb",
+        "exports/glb/track/track.turnout-up-no8-136lb-lh.lod2.glb"
+      ],
+      "status": "FOUNDER APPROVED",
+      "review": "renders/track/track.turnout-up-no8-136lb-lh/",
+      "approval": "assets/track/track.turnout-up-no8-136lb-lh/approval.json",
+      "name": "Turnout up.no8-136lb (left hand; right hand = mirror in Y) - generic, unbranded",
+      "classification": {
+        "visual": "FOUNDER APPROVED",
+        "approval_digest": "MATCH",
+        "mathematical_verification": "PASS (3/3 dimension checks)",
+        "software_tests": [
+          "tests/geometry",
+          "tests/assets/test_approvals.py"
+        ],
+        "engineering": "PROVISIONAL: UP standard drawings (not AREMA); some values ESTIMATED",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/track/track.turnout-up-no8-136lb-lh.lod0.glb": "f412679541fe287ce65fec91cc70a6cba6ad1fb99df00178f4554835e6cf5f79",
+        "exports/glb/track/track.turnout-up-no8-136lb-lh.lod1.glb": "ebab15cb0fafc381ea09cf5ea37e17bca68e178c60d1934cf6849ecd190e1780",
+        "exports/glb/track/track.turnout-up-no8-136lb-lh.lod2.glb": "a522c8e807b1b74f66a7c2ffd003d5c4276754e542b033c78aa4f7c46316b0a8"
+      }
+    },
+    {
+      "id": "track.turnout-up-no15-136-141lb-lh",
+      "kind": "turnout",
+      "metadata": "assets/track/track.turnout-up-no15-136-141lb-lh/metadata.json",
+      "spec": "specifications/track/turnouts.json#up.no15-136-141lb",
+      "glb": [
+        "exports/glb/track/track.turnout-up-no15-136-141lb-lh.lod0.glb",
+        "exports/glb/track/track.turnout-up-no15-136-141lb-lh.lod1.glb",
+        "exports/glb/track/track.turnout-up-no15-136-141lb-lh.lod2.glb"
+      ],
+      "status": "FOUNDER APPROVED",
+      "review": "renders/track/track.turnout-up-no15-136-141lb-lh/",
+      "approval": "assets/track/track.turnout-up-no15-136-141lb-lh/approval.json",
+      "name": "Turnout up.no15-136-141lb (left hand; right hand = mirror in Y) - generic, unbranded",
+      "classification": {
+        "visual": "FOUNDER APPROVED",
+        "approval_digest": "MATCH",
+        "mathematical_verification": "PASS (3/3 dimension checks)",
+        "software_tests": [
+          "tests/geometry",
+          "tests/assets/test_approvals.py"
+        ],
+        "engineering": "PROVISIONAL: UP standard drawings (not AREMA); some values ESTIMATED",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/track/track.turnout-up-no15-136-141lb-lh.lod0.glb": "ed95e14fbd9c57f247280681e6d870c8247b4c320dd4424d156915546b709ec4",
+        "exports/glb/track/track.turnout-up-no15-136-141lb-lh.lod1.glb": "c9562ba15b5cf69544838cdbf7dc9f9d24c848fb016f4c40f0657eb6bf69fc5c",
+        "exports/glb/track/track.turnout-up-no15-136-141lb-lh.lod2.glb": "3bf7f59a97f0dc2d2358fe775448a72ce3f484f3554acf9f533849ee5302d051"
+      }
+    },
+    {
+      "id": "track.turnout-up-no20-136-141lb-lh",
+      "kind": "turnout",
+      "metadata": "assets/track/track.turnout-up-no20-136-141lb-lh/metadata.json",
+      "spec": "specifications/track/turnouts.json#up.no20-136-141lb",
+      "glb": [
+        "exports/glb/track/track.turnout-up-no20-136-141lb-lh.lod0.glb",
+        "exports/glb/track/track.turnout-up-no20-136-141lb-lh.lod1.glb",
+        "exports/glb/track/track.turnout-up-no20-136-141lb-lh.lod2.glb"
+      ],
+      "status": "FOUNDER APPROVED",
+      "review": "renders/track/track.turnout-up-no20-136-141lb-lh/",
+      "approval": "assets/track/track.turnout-up-no20-136-141lb-lh/approval.json",
+      "name": "Turnout up.no20-136-141lb (left hand; right hand = mirror in Y) - generic, unbranded",
+      "classification": {
+        "visual": "FOUNDER APPROVED",
+        "approval_digest": "MATCH",
+        "mathematical_verification": "PASS (3/3 dimension checks)",
+        "software_tests": [
+          "tests/geometry",
+          "tests/assets/test_approvals.py"
+        ],
+        "engineering": "PROVISIONAL: UP standard drawings (not AREMA); some values ESTIMATED",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/track/track.turnout-up-no20-136-141lb-lh.lod0.glb": "99d1428894eb70ee2ee54af839ea6a9a4507d171892a4787e73927d982b65cc4",
+        "exports/glb/track/track.turnout-up-no20-136-141lb-lh.lod1.glb": "aea1fe2e20c30fe263338921c91066ea35d743a8a483881d40594dc73001974a",
+        "exports/glb/track/track.turnout-up-no20-136-141lb-lh.lod2.glb": "a782bd659860bd2698a6963b30fa12bba814c50f3e7ebf57d8c11aaaf8b4511a"
+      }
+    },
+    {
+      "id": "signal.generic-mast-3",
+      "kind": "signal",
+      "metadata": "assets/track/signal.generic-mast-3/metadata.json",
+      "spec": "signalling/ (aspects: signalling/aspects.py)",
+      "glb": [
+        "exports/glb/track/signal.generic-mast-3.lod0.glb",
+        "exports/glb/track/signal.generic-mast-3.lod1.glb",
+        "exports/glb/track/signal.generic-mast-3.lod2.glb"
+      ],
+      "status": "FOUNDER APPROVED",
+      "review": "renders/track/signal.generic-mast-3/",
+      "approval": "assets/track/signal.generic-mast-3/approval.json",
+      "name": "Generic colour-light signal (mast, 3 lamps) - unbranded",
+      "classification": {
+        "visual": "FOUNDER APPROVED",
+        "approval_digest": "MATCH",
+        "mathematical_verification": "PASS (2/2 dimension checks)",
+        "software_tests": [
+          "tests/signalling",
+          "tests/assets/test_approvals.py"
+        ],
+        "engineering": "PROVISIONAL: generic, unbranded; dimensions ESTIMATED",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/track/signal.generic-mast-3.lod0.glb": "c2a42254beb62103e9626475b77866478c930793df6d2b656697e779cac77b01",
+        "exports/glb/track/signal.generic-mast-3.lod1.glb": "ff32c6234df103e24909bbb472af1308c811b8640b2e472133b2365b18b3953b",
+        "exports/glb/track/signal.generic-mast-3.lod2.glb": "43da7a772eb6c65f3e599a39b02608dd9f4a58d8b395167ab6b92259134bdf89"
+      }
+    },
+    {
+      "id": "signal.generic-dwarf-2",
+      "kind": "signal",
+      "metadata": "assets/track/signal.generic-dwarf-2/metadata.json",
+      "spec": "signalling/ (aspects: signalling/aspects.py)",
+      "glb": [
+        "exports/glb/track/signal.generic-dwarf-2.lod0.glb",
+        "exports/glb/track/signal.generic-dwarf-2.lod1.glb",
+        "exports/glb/track/signal.generic-dwarf-2.lod2.glb"
+      ],
+      "status": "FOUNDER APPROVED",
+      "review": "renders/track/signal.generic-dwarf-2/",
+      "approval": "assets/track/signal.generic-dwarf-2/approval.json",
+      "name": "Generic colour-light signal (dwarf, 2 lamps) - unbranded",
+      "classification": {
+        "visual": "FOUNDER APPROVED",
+        "approval_digest": "MATCH",
+        "mathematical_verification": "PASS (2/2 dimension checks)",
+        "software_tests": [
+          "tests/signalling",
+          "tests/assets/test_approvals.py"
+        ],
+        "engineering": "PROVISIONAL: generic, unbranded; dimensions ESTIMATED",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/track/signal.generic-dwarf-2.lod0.glb": "7f7a9665c0cc125c5397da84f2f31e83c09a313baa9f2b70f650fb4bda5f952d",
+        "exports/glb/track/signal.generic-dwarf-2.lod1.glb": "e184d1a1a40cc0c959a958a42259d86bdbaba75815664c4c27c912c9cbf603df",
+        "exports/glb/track/signal.generic-dwarf-2.lod2.glb": "cd1f39c605d90817bf9d7fcb73e9dd549dc8fbf13cd5027f4b195b96f05b4716"
+      }
+    },
+    {
+      "id": "gta.brampton",
+      "kind": "station",
+      "metadata": "assets/stations/gta.brampton/metadata.json",
+      "spec": "specifications/stations/gta.brampton.json",
+      "glb": [
+        "exports/glb/stations/gta.brampton.lod0.glb",
+        "exports/glb/stations/gta.brampton.lod1.glb",
+        "exports/glb/stations/gta.brampton.lod2.glb"
+      ],
+      "status": "FOUNDER APPROVED",
+      "approval": "assets/stations/gta.brampton/approval.json",
+      "review": "renders/stations/gta.brampton/",
+      "name": "Brampton GO / VIA station (Brampton Innovation District GO) - procedural, unbranded",
+      "classification": {
+        "visual": "FOUNDER APPROVED",
+        "approval_digest": "MATCH",
+        "mathematical_verification": "PASS (6/6 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.brampton.lod0.glb": "b657c955cf9e3bd973b329a80908c75152722a62c23f9ab802ff304e477b0f40",
+        "exports/glb/stations/gta.brampton.lod1.glb": "832b148ae0bdaa222ee5ba39972128e7f9e50c7e62de54483a98fdd78c2c0091",
+        "exports/glb/stations/gta.brampton.lod2.glb": "f67cdf51a25dd684a2cf18012b39aa0ea9008c32932579b39be9a561a0068c33"
+      }
+    },
+    {
+      "id": "via-rail.ottawa-station-generic-rev2",
+      "kind": "station",
+      "metadata": "assets/stations/via-rail.ottawa-station-generic-rev2/metadata.json",
+      "spec": "specifications/stations/via-rail.ottawa-station-generic-rev2.json",
+      "glb": [
+        "exports/glb/via-rail.ottawa-station-generic-rev2.lod0.glb",
+        "exports/glb/via-rail.ottawa-station-generic-rev2.lod1.glb",
+        "exports/glb/via-rail.ottawa-station-generic-rev2.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "name": "Ottawa station (VIA Rail, Tremblay Road) - generic parametric model rev2, provisional 500 m platforms, unbranded",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (7/7 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/via-rail.ottawa-station-generic-rev2.lod0.glb": "3f464e0c839fcef9e4363d91f7c96c4fc968e4597b9f25c540ed515a4519e4ec",
+        "exports/glb/via-rail.ottawa-station-generic-rev2.lod1.glb": "736514ea071d3de04b53d04a00defbd0f5b7eb960ab7b3f60fa9135c5886ca13",
+        "exports/glb/via-rail.ottawa-station-generic-rev2.lod2.glb": "de53c3d7391a8d967e340d70668356cca9bb89fa997c040a7c7da93e3cdc5157"
+      }
+    },
+    {
+      "id": "via-rail.smiths-falls-station-generic",
+      "kind": "station",
+      "metadata": "assets/stations/via-rail.smiths-falls-station-generic/metadata.json",
+      "spec": "specifications/stations/via-rail.smiths-falls-station-generic.json",
+      "glb": [
+        "exports/glb/stations/via-rail.smiths-falls-station-generic.lod0.glb",
+        "exports/glb/stations/via-rail.smiths-falls-station-generic.lod1.glb",
+        "exports/glb/stations/via-rail.smiths-falls-station-generic.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "name": "Smiths Falls station (VIA Rail) - generic parametric model, unbranded",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (4/4 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/via-rail.smiths-falls-station-generic.lod0.glb": "ad09a6dd0057b389fbb658e01c9fe29bce673462ec01ae3205175972edf6a40c",
+        "exports/glb/stations/via-rail.smiths-falls-station-generic.lod1.glb": "4747704da61a29ec443fea42c64ab7870a4ffe95c9b3fbabcfaf7ace55d5ba56",
+        "exports/glb/stations/via-rail.smiths-falls-station-generic.lod2.glb": "372101d4fa784d29f93bde406ba6f6863fc1d44e5fd7cd07582caa3af0ddc321"
+      }
+    },
+    {
+      "id": "via-rail.fallowfield-station-generic",
+      "kind": "station",
+      "metadata": "assets/stations/via-rail.fallowfield-station-generic/metadata.json",
+      "spec": "specifications/stations/via-rail.fallowfield-station-generic.json",
+      "glb": [
+        "exports/glb/stations/via-rail.fallowfield-station-generic.lod0.glb",
+        "exports/glb/stations/via-rail.fallowfield-station-generic.lod1.glb",
+        "exports/glb/stations/via-rail.fallowfield-station-generic.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "name": "Fallowfield station (VIA Rail) - generic parametric model, unbranded",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (5/5 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/via-rail.fallowfield-station-generic.lod0.glb": "226cce88afe7c0054e2b69b8059865623dee99d3efb91d1b0a3f48c0165ba221",
+        "exports/glb/stations/via-rail.fallowfield-station-generic.lod1.glb": "8a012d17852d6762fcb9a72d750f7e3ff7f9357e6aeb1f678577237d333436ed",
+        "exports/glb/stations/via-rail.fallowfield-station-generic.lod2.glb": "d1b5caa7e300e49105ea2affbfe093a860a1a8de6d947c4ac9082529d6bb019f"
+      }
+    },
+    {
+      "id": "equipment.departure-board",
+      "kind": "equipment",
+      "name": "equipment.departure-board",
+      "metadata": "assets/equipment/equipment.departure-board/metadata.json",
+      "glb": [
+        "exports/glb/equipment/equipment.departure-board.glb"
+      ],
+      "review": "renders/station-equipment/",
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "NONE RECORDED",
+        "software_tests": [
+          "tests/passengers/test_people_equipment.py"
+        ],
+        "engineering": "PROVISIONAL: generic equipment with ASSUMED dimensions",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/equipment/equipment.departure-board.glb": "87a0eea47590feb1040f792ba60ff1e2cb5d2a4435de37ae0100073b9e534c6d"
+      }
+    },
+    {
+      "id": "equipment.pa-speaker",
+      "kind": "equipment",
+      "name": "equipment.pa-speaker",
+      "metadata": "assets/equipment/equipment.pa-speaker/metadata.json",
+      "glb": [
+        "exports/glb/equipment/equipment.pa-speaker.glb"
+      ],
+      "review": "renders/station-equipment/",
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "NONE RECORDED",
+        "software_tests": [
+          "tests/passengers/test_people_equipment.py"
+        ],
+        "engineering": "PROVISIONAL: generic equipment with ASSUMED dimensions",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/equipment/equipment.pa-speaker.glb": "dde591a1f7898f8d5a2f01e1432d69082d579cce154a63919ced5ee8f6c13de1"
+      }
+    },
+    {
+      "id": "equipment.platform-display",
+      "kind": "equipment",
+      "name": "equipment.platform-display",
+      "metadata": "assets/equipment/equipment.platform-display/metadata.json",
+      "glb": [
+        "exports/glb/equipment/equipment.platform-display.glb"
+      ],
+      "review": "renders/station-equipment/",
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "NONE RECORDED",
+        "software_tests": [
+          "tests/passengers/test_people_equipment.py"
+        ],
+        "engineering": "PROVISIONAL: generic equipment with ASSUMED dimensions",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/equipment/equipment.platform-display.glb": "0361f6170e93bd996f39169959afb90fbdaf29769e23a34126360cf7086e1aec"
+      }
+    },
+    {
+      "id": "equipment.staff-post",
+      "kind": "equipment",
+      "name": "equipment.staff-post",
+      "metadata": "assets/equipment/equipment.staff-post/metadata.json",
+      "glb": [
+        "exports/glb/equipment/equipment.staff-post.glb"
+      ],
+      "review": "renders/station-equipment/",
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "NONE RECORDED",
+        "software_tests": [
+          "tests/passengers/test_people_equipment.py"
+        ],
+        "engineering": "PROVISIONAL: generic equipment with ASSUMED dimensions",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/equipment/equipment.staff-post.glb": "9c343f7f332c6d7cc06132a614d0a86c9776258ba7fc570f9107e1de52dbfa78"
+      }
+    },
+    {
+      "id": "equipment.wayfinding-sign",
+      "kind": "equipment",
+      "name": "equipment.wayfinding-sign",
+      "metadata": "assets/equipment/equipment.wayfinding-sign/metadata.json",
+      "glb": [
+        "exports/glb/equipment/equipment.wayfinding-sign.glb"
+      ],
+      "review": "renders/station-equipment/",
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "NONE RECORDED",
+        "software_tests": [
+          "tests/passengers/test_people_equipment.py"
+        ],
+        "engineering": "PROVISIONAL: generic equipment with ASSUMED dimensions",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/equipment/equipment.wayfinding-sign.glb": "b55df081e22d93ff0ce01ab7fa8eea81206a57dac3a58468863f568204f155e6"
+      }
+    },
+    {
+      "id": "track.standard-ballasted",
+      "kind": "track",
+      "name": "track.standard-ballasted",
+      "metadata": "assets/infrastructure/track.standard-ballasted/metadata.json",
+      "spec": "specifications/track/standard_track_section.json",
+      "glb": [
+        "exports/glb/track/track.standard-ballasted.straight-50m.glb"
+      ],
+      "status": "GENERATED",
+      "classification": {
+        "visual": "GENERATED (no visual review requested)",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "NONE RECORDED",
+        "software_tests": [
+          "tests/geometry"
+        ],
+        "engineering": "PROVISIONAL: generic 115RE-class section; dimensions from the section spec",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/track/track.standard-ballasted.straight-50m.glb": "209bc3b1e84ea0ca0a01a81d11511d45b13a64b75e99fa935fac8addebb39322"
+      }
+    },
+    {
+      "id": "person.generic",
+      "kind": "person",
+      "name": "Simple person (generic)",
+      "metadata": "assets/people/person.generic/metadata.json",
+      "glb": [
+        "exports/glb/people/person.generic.glb"
+      ],
+      "review": "renders/people/",
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "NONE RECORDED",
+        "software_tests": [
+          "tests/passengers/test_people_equipment.py"
+        ],
+        "engineering": "PROVISIONAL: simple figures with ASSUMED proportions",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/people/person.generic.glb": "c58c2da38d56f4af3f9a19be788167e91511f4d3d8d71b26c90eebedd79876d3"
+      }
+    },
+    {
+      "id": "person.generic-backpack",
+      "kind": "person",
+      "name": "Simple person (generic-backpack)",
+      "metadata": "assets/people/person.generic-backpack/metadata.json",
+      "glb": [
+        "exports/glb/people/person.generic-backpack.glb"
+      ],
+      "review": "renders/people/",
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "NONE RECORDED",
+        "software_tests": [
+          "tests/passengers/test_people_equipment.py"
+        ],
+        "engineering": "PROVISIONAL: simple figures with ASSUMED proportions",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/people/person.generic-backpack.glb": "98ca5e6b6c6268a733e63d6fb2ce4b3e2db8b7c391adf73d35f22fb8607c0940"
+      }
+    },
+    {
+      "id": "person.generic-suitcase",
+      "kind": "person",
+      "name": "Simple person (generic-suitcase)",
+      "metadata": "assets/people/person.generic-suitcase/metadata.json",
+      "glb": [
+        "exports/glb/people/person.generic-suitcase.glb"
+      ],
+      "review": "renders/people/",
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "NONE RECORDED",
+        "software_tests": [
+          "tests/passengers/test_people_equipment.py"
+        ],
+        "engineering": "PROVISIONAL: simple figures with ASSUMED proportions",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/people/person.generic-suitcase.glb": "4d0e0d9d101b2405233deafdbd5be6a3cc4c207b5b0a7456318f3fee5aebcc52"
+      }
+    },
+    {
+      "id": "person.staff",
+      "kind": "person",
+      "name": "Simple person (staff)",
+      "metadata": "assets/people/person.staff/metadata.json",
+      "glb": [
+        "exports/glb/people/person.staff.glb"
+      ],
+      "review": "renders/people/",
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "NONE RECORDED",
+        "software_tests": [
+          "tests/passengers/test_people_equipment.py"
+        ],
+        "engineering": "PROVISIONAL: simple figures with ASSUMED proportions",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/people/person.staff.glb": "2fd113e5b77037993d01635b3d38fe3940eb7334374de418158b95a3630e2a9a"
+      }
+    },
+    {
+      "id": "gta.acton",
+      "kind": "station",
+      "name": "Acton GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.acton/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.acton.lod0.glb",
+        "exports/glb/stations/gta.acton.lod1.glb",
+        "exports/glb/stations/gta.acton.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (3/3 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.acton.lod0.glb": "30b5bb2ff523dc216ee306cb01d0ecd1b58130cd7e21db6e8dee32bb65f87b75",
+        "exports/glb/stations/gta.acton.lod1.glb": "6aae5a4984fbdde45eee658adfb39e41b99e9309f62116aa427d11c89634d93b",
+        "exports/glb/stations/gta.acton.lod2.glb": "b3e6225e18a9568a6e209093df7b57daabc20e2a75c22a8cc4b417e2c6c5cfc8"
+      }
+    },
+    {
+      "id": "gta.agincourt",
+      "kind": "station",
+      "name": "Agincourt GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.agincourt/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.agincourt.lod0.glb",
+        "exports/glb/stations/gta.agincourt.lod1.glb",
+        "exports/glb/stations/gta.agincourt.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (4/4 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.agincourt.lod0.glb": "446ceeea9a35a5e83617310c8e26584a029cce350533209ee17e7451b973598c",
+        "exports/glb/stations/gta.agincourt.lod1.glb": "b80b19ea8d20022021c29aa2d44fecbfc301d07211c613fcb93b2ac1e5739ef5",
+        "exports/glb/stations/gta.agincourt.lod2.glb": "be98a1e385bad61e405c17955e142053d54148583da104dc8a0cad19d0811916"
+      }
+    },
+    {
+      "id": "gta.ajax",
+      "kind": "station",
+      "name": "Ajax GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.ajax/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.ajax.lod0.glb",
+        "exports/glb/stations/gta.ajax.lod1.glb",
+        "exports/glb/stations/gta.ajax.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (4/4 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.ajax.lod0.glb": "252ff87e6c8b4203aeca310ee9f7909f66630bc1ffd7a8a7a77e2590758dd71c",
+        "exports/glb/stations/gta.ajax.lod1.glb": "a74963f9f953fb5ca1662f57ff1815a29e1a07d8f48e972fca1737a92a346c0a",
+        "exports/glb/stations/gta.ajax.lod2.glb": "166989f5d06a21c7449b697f4735e309f7284e5d323960dd88d022e21ca8804c"
+      }
+    },
+    {
+      "id": "gta.aldershot",
+      "kind": "station",
+      "name": "Aldershot GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.aldershot/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.aldershot.lod0.glb",
+        "exports/glb/stations/gta.aldershot.lod1.glb",
+        "exports/glb/stations/gta.aldershot.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (7/7 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.aldershot.lod0.glb": "c3ad201c82cc704c044ff14bb1ffc4e8a5826d327670f6b5bae717c00c6f93b6",
+        "exports/glb/stations/gta.aldershot.lod1.glb": "1d86a3ad7a060a4821c7cd6641e4dbaec4a921bef00c1284a6eae53e6c6e8ef9",
+        "exports/glb/stations/gta.aldershot.lod2.glb": "ff91ab50798ffdf0be07139afac1846dfeed4fdfc175692e0988f9c73a3072b5"
+      }
+    },
+    {
+      "id": "gta.appleby",
+      "kind": "station",
+      "name": "Appleby GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.appleby/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.appleby.lod0.glb",
+        "exports/glb/stations/gta.appleby.lod1.glb",
+        "exports/glb/stations/gta.appleby.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (6/6 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.appleby.lod0.glb": "8d80a1a216d4d34ead61baa9cf1330c10c47cd1faf4f8ac1d9ad9d5c9e23ec96",
+        "exports/glb/stations/gta.appleby.lod1.glb": "63bb260e51470e498408686e2a2e1de13d4620c365e79380c6de413436dc4963",
+        "exports/glb/stations/gta.appleby.lod2.glb": "84db07e0f0b2b0351ad86f4254f67ee8d477416d849a5e09cfcd4fdee37e060a"
+      }
+    },
+    {
+      "id": "gta.aurora",
+      "kind": "station",
+      "name": "Aurora GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.aurora/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.aurora.lod0.glb",
+        "exports/glb/stations/gta.aurora.lod1.glb",
+        "exports/glb/stations/gta.aurora.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (3/3 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.aurora.lod0.glb": "30b5bb2ff523dc216ee306cb01d0ecd1b58130cd7e21db6e8dee32bb65f87b75",
+        "exports/glb/stations/gta.aurora.lod1.glb": "6aae5a4984fbdde45eee658adfb39e41b99e9309f62116aa427d11c89634d93b",
+        "exports/glb/stations/gta.aurora.lod2.glb": "b3e6225e18a9568a6e209093df7b57daabc20e2a75c22a8cc4b417e2c6c5cfc8"
+      }
+    },
+    {
+      "id": "gta.bloor",
+      "kind": "station",
+      "name": "Bloor GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.bloor/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.bloor.lod0.glb",
+        "exports/glb/stations/gta.bloor.lod1.glb",
+        "exports/glb/stations/gta.bloor.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (6/6 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.bloor.lod0.glb": "6a0e19e71e205d4d863f34af861fc5e83d52876de6f8c519f81fd9462630f288",
+        "exports/glb/stations/gta.bloor.lod1.glb": "1d15733be5c61a169a9f4872a5d9ff7ec27c9e11dfe98108a6cf9b5f7498bc6d",
+        "exports/glb/stations/gta.bloor.lod2.glb": "bcc23eca126e757c33f2439ed328e4d8ab671102bb9f4b5bad28f886ba04e08d"
+      }
+    },
+    {
+      "id": "gta.bowmanville",
+      "kind": "station",
+      "name": "Bowmanville GO (planned) station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.bowmanville/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.bowmanville.lod0.glb",
+        "exports/glb/stations/gta.bowmanville.lod1.glb",
+        "exports/glb/stations/gta.bowmanville.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (4/4 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.bowmanville.lod0.glb": "915b5b6a1156af99febd10d1a5944e7fbe0a343438ebfff6906f0cb7675a2dc7",
+        "exports/glb/stations/gta.bowmanville.lod1.glb": "3dd8671400668c479b787e71d12ba4c62edfbfe9acfa86c4489b7648302aa330",
+        "exports/glb/stations/gta.bowmanville.lod2.glb": "b9b1c07ee18c71242997a868195c131a98f156100504d1d78fa002492b9a0d21"
+      }
+    },
+    {
+      "id": "gta.bradford",
+      "kind": "station",
+      "name": "Bradford GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.bradford/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.bradford.lod0.glb",
+        "exports/glb/stations/gta.bradford.lod1.glb",
+        "exports/glb/stations/gta.bradford.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (4/4 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.bradford.lod0.glb": "a876646e3f527d90201097840c9c201ab5032c01c134bf745a425c8c787ee82b",
+        "exports/glb/stations/gta.bradford.lod1.glb": "5312e66356bccbccd60cce7aa56c5849d29eff3f4f1a0394043046f90e4f0953",
+        "exports/glb/stations/gta.bradford.lod2.glb": "2dd823f153c33c1e2f3b6cd58ce365c66c047df9afff56070ade132250bea706"
+      }
+    },
+    {
+      "id": "gta.bramalea",
+      "kind": "station",
+      "name": "Bramalea GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.bramalea/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.bramalea.lod0.glb",
+        "exports/glb/stations/gta.bramalea.lod1.glb",
+        "exports/glb/stations/gta.bramalea.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (6/6 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.bramalea.lod0.glb": "80bcbd070395809bcf45186de588863b08d6b79963069236c6fdd0d7fab80376",
+        "exports/glb/stations/gta.bramalea.lod1.glb": "1061d00e83847ecf79271c7be23e630f72c0c6dc708c65faf95e93ce51fc4383",
+        "exports/glb/stations/gta.bramalea.lod2.glb": "df80160ccb9ad5833a444ae362d15fece0b295fd9300266552fff14c9a3e948e"
+      }
+    },
+    {
+      "id": "gta.bronte",
+      "kind": "station",
+      "name": "Bronte GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.bronte/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.bronte.lod0.glb",
+        "exports/glb/stations/gta.bronte.lod1.glb",
+        "exports/glb/stations/gta.bronte.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (6/6 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.bronte.lod0.glb": "6bbbd212b489766ea286f867069bdc549da2df844e1e4d475e856bd63ab1ee24",
+        "exports/glb/stations/gta.bronte.lod1.glb": "0c6fd182a3084d0c024d9dbd9d3ded4724269222370539d9e37e755f9f8c2dd7",
+        "exports/glb/stations/gta.bronte.lod2.glb": "c361f584cba7abdd4878ee3cee47b6e14ccecd05b9a94dbc07991807784ab222"
+      }
+    },
+    {
+      "id": "gta.burlington",
+      "kind": "station",
+      "name": "Burlington GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.burlington/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.burlington.lod0.glb",
+        "exports/glb/stations/gta.burlington.lod1.glb",
+        "exports/glb/stations/gta.burlington.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (6/6 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.burlington.lod0.glb": "cc7f5002a76ffcd758ff4d5e0954c5e5b927e6de186dcc057aa3897b228ae8aa",
+        "exports/glb/stations/gta.burlington.lod1.glb": "1664ea3c5e529cb74ecec56eae639984394a860c0126b30fb5fedb0c03c2bd8c",
+        "exports/glb/stations/gta.burlington.lod2.glb": "4f4ab559bc5a1d1b388c2500e7074f4421d26036588402a87e6bad0a1f1c7feb"
+      }
+    },
+    {
+      "id": "gta.centennial",
+      "kind": "station",
+      "name": "Centennial GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.centennial/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.centennial.lod0.glb",
+        "exports/glb/stations/gta.centennial.lod1.glb",
+        "exports/glb/stations/gta.centennial.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (3/3 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.centennial.lod0.glb": "30b5bb2ff523dc216ee306cb01d0ecd1b58130cd7e21db6e8dee32bb65f87b75",
+        "exports/glb/stations/gta.centennial.lod1.glb": "6aae5a4984fbdde45eee658adfb39e41b99e9309f62116aa427d11c89634d93b",
+        "exports/glb/stations/gta.centennial.lod2.glb": "b3e6225e18a9568a6e209093df7b57daabc20e2a75c22a8cc4b417e2c6c5cfc8"
+      }
+    },
+    {
+      "id": "gta.clarkson",
+      "kind": "station",
+      "name": "Clarkson GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.clarkson/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.clarkson.lod0.glb",
+        "exports/glb/stations/gta.clarkson.lod1.glb",
+        "exports/glb/stations/gta.clarkson.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (6/6 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.clarkson.lod0.glb": "8d80a1a216d4d34ead61baa9cf1330c10c47cd1faf4f8ac1d9ad9d5c9e23ec96",
+        "exports/glb/stations/gta.clarkson.lod1.glb": "63bb260e51470e498408686e2a2e1de13d4620c365e79380c6de413436dc4963",
+        "exports/glb/stations/gta.clarkson.lod2.glb": "84db07e0f0b2b0351ad86f4254f67ee8d477416d849a5e09cfcd4fdee37e060a"
+      }
+    },
+    {
+      "id": "gta.cooksville",
+      "kind": "station",
+      "name": "Cooksville GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.cooksville/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.cooksville.lod0.glb",
+        "exports/glb/stations/gta.cooksville.lod1.glb",
+        "exports/glb/stations/gta.cooksville.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (3/3 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.cooksville.lod0.glb": "c6fa458eea26d7e6db5e98c2136f5ef1b1d354f42f54e9a4e803a41c2ca1eefb",
+        "exports/glb/stations/gta.cooksville.lod1.glb": "84a65720848ed448c43122d2582321525bb66afd0b5a2114b63482e1614461b9",
+        "exports/glb/stations/gta.cooksville.lod2.glb": "2cb8ac86d1594c317420f45ab4621fcff2977f03d49444f21bf905652c56d5e6"
+      }
+    },
+    {
+      "id": "gta.courtice",
+      "kind": "station",
+      "name": "Courtice GO (planned) station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.courtice/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.courtice.lod0.glb",
+        "exports/glb/stations/gta.courtice.lod1.glb",
+        "exports/glb/stations/gta.courtice.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (4/4 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.courtice.lod0.glb": "915b5b6a1156af99febd10d1a5944e7fbe0a343438ebfff6906f0cb7675a2dc7",
+        "exports/glb/stations/gta.courtice.lod1.glb": "3dd8671400668c479b787e71d12ba4c62edfbfe9acfa86c4489b7648302aa330",
+        "exports/glb/stations/gta.courtice.lod2.glb": "b9b1c07ee18c71242997a868195c131a98f156100504d1d78fa002492b9a0d21"
+      }
+    },
+    {
+      "id": "gta.danforth",
+      "kind": "station",
+      "name": "Danforth GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.danforth/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.danforth.lod0.glb",
+        "exports/glb/stations/gta.danforth.lod1.glb",
+        "exports/glb/stations/gta.danforth.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (6/6 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.danforth.lod0.glb": "8d80a1a216d4d34ead61baa9cf1330c10c47cd1faf4f8ac1d9ad9d5c9e23ec96",
+        "exports/glb/stations/gta.danforth.lod1.glb": "63bb260e51470e498408686e2a2e1de13d4620c365e79380c6de413436dc4963",
+        "exports/glb/stations/gta.danforth.lod2.glb": "84db07e0f0b2b0351ad86f4254f67ee8d477416d849a5e09cfcd4fdee37e060a"
+      }
+    },
+    {
+      "id": "gta.dixie",
+      "kind": "station",
+      "name": "Dixie GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.dixie/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.dixie.lod0.glb",
+        "exports/glb/stations/gta.dixie.lod1.glb",
+        "exports/glb/stations/gta.dixie.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (3/3 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.dixie.lod0.glb": "18b118230d3154195ad3a0c3030e9cca2e319f1f14a62c2ac00f700f79192216",
+        "exports/glb/stations/gta.dixie.lod1.glb": "aca9e89ce31139e14d8f790ea59792c83036dfc510a366bf490424fed7873dd6",
+        "exports/glb/stations/gta.dixie.lod2.glb": "6766e7b12b96d9720371ef4e6fe471486b26754eb263dc57de3587c9d0fe63ce"
+      }
+    },
+    {
+      "id": "gta.downsview-park",
+      "kind": "station",
+      "name": "Downsview Park GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.downsview-park/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.downsview-park.lod0.glb",
+        "exports/glb/stations/gta.downsview-park.lod1.glb",
+        "exports/glb/stations/gta.downsview-park.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (3/3 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.downsview-park.lod0.glb": "30b5bb2ff523dc216ee306cb01d0ecd1b58130cd7e21db6e8dee32bb65f87b75",
+        "exports/glb/stations/gta.downsview-park.lod1.glb": "6aae5a4984fbdde45eee658adfb39e41b99e9309f62116aa427d11c89634d93b",
+        "exports/glb/stations/gta.downsview-park.lod2.glb": "b3e6225e18a9568a6e209093df7b57daabc20e2a75c22a8cc4b417e2c6c5cfc8"
+      }
+    },
+    {
+      "id": "gta.east-gwillimbury",
+      "kind": "station",
+      "name": "East Gwillimbury GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.east-gwillimbury/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.east-gwillimbury.lod0.glb",
+        "exports/glb/stations/gta.east-gwillimbury.lod1.glb",
+        "exports/glb/stations/gta.east-gwillimbury.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (3/3 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.east-gwillimbury.lod0.glb": "30b5bb2ff523dc216ee306cb01d0ecd1b58130cd7e21db6e8dee32bb65f87b75",
+        "exports/glb/stations/gta.east-gwillimbury.lod1.glb": "6aae5a4984fbdde45eee658adfb39e41b99e9309f62116aa427d11c89634d93b",
+        "exports/glb/stations/gta.east-gwillimbury.lod2.glb": "b3e6225e18a9568a6e209093df7b57daabc20e2a75c22a8cc4b417e2c6c5cfc8"
+      }
+    },
+    {
+      "id": "gta.eglinton",
+      "kind": "station",
+      "name": "Eglinton GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.eglinton/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.eglinton.lod0.glb",
+        "exports/glb/stations/gta.eglinton.lod1.glb",
+        "exports/glb/stations/gta.eglinton.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (4/4 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.eglinton.lod0.glb": "d42fc3fa461d92e9f080897ae7bc07e9725149f1639140c849f19187c8775fc6",
+        "exports/glb/stations/gta.eglinton.lod1.glb": "859f2fb1bf18d8a7e51b9130d0ed04575d9eaa759ddbd4e13691127bbcc14372",
+        "exports/glb/stations/gta.eglinton.lod2.glb": "3c2bda9b19613018a6988b408813052bc92ef31dda1be6792a8194998f6ecc3f"
+      }
+    },
+    {
+      "id": "gta.erindale",
+      "kind": "station",
+      "name": "Erindale GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.erindale/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.erindale.lod0.glb",
+        "exports/glb/stations/gta.erindale.lod1.glb",
+        "exports/glb/stations/gta.erindale.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (4/4 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.erindale.lod0.glb": "0d8125ea39b7075360644351a35875a14f1d6951f8d2f2b864f8c3f38fc7b9e4",
+        "exports/glb/stations/gta.erindale.lod1.glb": "2bf4960ce1e3dd040d752cfcb8ec177730e60ee02813faabcdf83c77d8800ebb",
+        "exports/glb/stations/gta.erindale.lod2.glb": "e81c51a624e8316b018cbe06c0a03f088790c4d62125b98dada2fb836219f721"
+      }
+    },
+    {
+      "id": "gta.etobicoke-north",
+      "kind": "station",
+      "name": "Etobicoke North GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.etobicoke-north/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.etobicoke-north.lod0.glb",
+        "exports/glb/stations/gta.etobicoke-north.lod1.glb",
+        "exports/glb/stations/gta.etobicoke-north.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (3/3 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.etobicoke-north.lod0.glb": "b47f1a9aa0c1f77e8f00b5690ad4d37c9622360b85eb6c267a032a930a00d74b",
+        "exports/glb/stations/gta.etobicoke-north.lod1.glb": "03024eff633c5c04a862e2615fa8b1afb34d16f6141268ea582a74485649c19c",
+        "exports/glb/stations/gta.etobicoke-north.lod2.glb": "1f7e47465f47dc13473023a12b0417d7c7695ceac920d50a5ab1803638d42713"
+      }
+    },
+    {
+      "id": "gta.exhibition",
+      "kind": "station",
+      "name": "Exhibition GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.exhibition/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.exhibition.lod0.glb",
+        "exports/glb/stations/gta.exhibition.lod1.glb",
+        "exports/glb/stations/gta.exhibition.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (4/4 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.exhibition.lod0.glb": "7c982c648a80d17792aa3a2e76a3de276a155e756501ed8e9c3e3d88b9ddb531",
+        "exports/glb/stations/gta.exhibition.lod1.glb": "b2df0b514b48074713f76925db7b4be03f9707a4163ae5dbdb3bbc6a30b9acc6",
+        "exports/glb/stations/gta.exhibition.lod2.glb": "2c08d6d87b8907ec06d1776cf97f6c5a444fcf45cc8c92d4022bd4c7ff4590ce"
+      }
+    },
+    {
+      "id": "gta.georgetown",
+      "kind": "station",
+      "name": "Georgetown GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.georgetown/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.georgetown.lod0.glb",
+        "exports/glb/stations/gta.georgetown.lod1.glb",
+        "exports/glb/stations/gta.georgetown.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (4/4 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.georgetown.lod0.glb": "a876646e3f527d90201097840c9c201ab5032c01c134bf745a425c8c787ee82b",
+        "exports/glb/stations/gta.georgetown.lod1.glb": "5312e66356bccbccd60cce7aa56c5849d29eff3f4f1a0394043046f90e4f0953",
+        "exports/glb/stations/gta.georgetown.lod2.glb": "2dd823f153c33c1e2f3b6cd58ce365c66c047df9afff56070ade132250bea706"
+      }
+    },
+    {
+      "id": "gta.gormley",
+      "kind": "station",
+      "name": "Gormley GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.gormley/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.gormley.lod0.glb",
+        "exports/glb/stations/gta.gormley.lod1.glb",
+        "exports/glb/stations/gta.gormley.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (3/3 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.gormley.lod0.glb": "18b118230d3154195ad3a0c3030e9cca2e319f1f14a62c2ac00f700f79192216",
+        "exports/glb/stations/gta.gormley.lod1.glb": "aca9e89ce31139e14d8f790ea59792c83036dfc510a366bf490424fed7873dd6",
+        "exports/glb/stations/gta.gormley.lod2.glb": "6766e7b12b96d9720371ef4e6fe471486b26754eb263dc57de3587c9d0fe63ce"
+      }
+    },
+    {
+      "id": "gta.guelph-central",
+      "kind": "station",
+      "name": "Guelph Central station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.guelph-central/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.guelph-central.lod0.glb",
+        "exports/glb/stations/gta.guelph-central.lod1.glb",
+        "exports/glb/stations/gta.guelph-central.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (3/3 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.guelph-central.lod0.glb": "2b112c833a55db7caeb0e7a252a2aec5b4b6cebfc660ec6ac0b73aee9703f8f7",
+        "exports/glb/stations/gta.guelph-central.lod1.glb": "60a60813c44d22699c7f2f81f151e342cdb74bea35d8b7b3fe8f2160e7028289",
+        "exports/glb/stations/gta.guelph-central.lod2.glb": "e0d5264661919727b47a5e302c19ecbeae669375c9a688c53e20094c6d9cd8df"
+      }
+    },
+    {
+      "id": "gta.guildwood",
+      "kind": "station",
+      "name": "Guildwood GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.guildwood/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.guildwood.lod0.glb",
+        "exports/glb/stations/gta.guildwood.lod1.glb",
+        "exports/glb/stations/gta.guildwood.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (6/6 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.guildwood.lod0.glb": "d59e77b8a3a1591f1f6b570fa4a1658887855dd9e7b54ae86dc74f36625339d4",
+        "exports/glb/stations/gta.guildwood.lod1.glb": "1d4f10cbd087eb4019eaf44da4518366e9d14c1312d21073cfd97ed4035442e2",
+        "exports/glb/stations/gta.guildwood.lod2.glb": "a8dd0a1c9cf6162c927c8ac7b48e9da58116a8ba0404c82b8ff2446be43b22f0"
+      }
+    },
+    {
+      "id": "gta.kennedy",
+      "kind": "station",
+      "name": "Kennedy GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.kennedy/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.kennedy.lod0.glb",
+        "exports/glb/stations/gta.kennedy.lod1.glb",
+        "exports/glb/stations/gta.kennedy.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (3/3 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.kennedy.lod0.glb": "30b5bb2ff523dc216ee306cb01d0ecd1b58130cd7e21db6e8dee32bb65f87b75",
+        "exports/glb/stations/gta.kennedy.lod1.glb": "6aae5a4984fbdde45eee658adfb39e41b99e9309f62116aa427d11c89634d93b",
+        "exports/glb/stations/gta.kennedy.lod2.glb": "b3e6225e18a9568a6e209093df7b57daabc20e2a75c22a8cc4b417e2c6c5cfc8"
+      }
+    },
+    {
+      "id": "gta.king-city",
+      "kind": "station",
+      "name": "King City GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.king-city/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.king-city.lod0.glb",
+        "exports/glb/stations/gta.king-city.lod1.glb",
+        "exports/glb/stations/gta.king-city.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (3/3 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.king-city.lod0.glb": "30b5bb2ff523dc216ee306cb01d0ecd1b58130cd7e21db6e8dee32bb65f87b75",
+        "exports/glb/stations/gta.king-city.lod1.glb": "6aae5a4984fbdde45eee658adfb39e41b99e9309f62116aa427d11c89634d93b",
+        "exports/glb/stations/gta.king-city.lod2.glb": "b3e6225e18a9568a6e209093df7b57daabc20e2a75c22a8cc4b417e2c6c5cfc8"
+      }
+    },
+    {
+      "id": "gta.kipling",
+      "kind": "station",
+      "name": "Kipling GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.kipling/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.kipling.lod0.glb",
+        "exports/glb/stations/gta.kipling.lod1.glb",
+        "exports/glb/stations/gta.kipling.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (4/4 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.kipling.lod0.glb": "0d8125ea39b7075360644351a35875a14f1d6951f8d2f2b864f8c3f38fc7b9e4",
+        "exports/glb/stations/gta.kipling.lod1.glb": "2bf4960ce1e3dd040d752cfcb8ec177730e60ee02813faabcdf83c77d8800ebb",
+        "exports/glb/stations/gta.kipling.lod2.glb": "e81c51a624e8316b018cbe06c0a03f088790c4d62125b98dada2fb836219f721"
+      }
+    },
+    {
+      "id": "gta.kitchener",
+      "kind": "station",
+      "name": "Kitchener station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.kitchener/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.kitchener.lod0.glb",
+        "exports/glb/stations/gta.kitchener.lod1.glb",
+        "exports/glb/stations/gta.kitchener.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (3/3 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.kitchener.lod0.glb": "329e0a4103eff47725a8c2d3594d80825b1a93249a89fe5e33fb748c946d6645",
+        "exports/glb/stations/gta.kitchener.lod1.glb": "6530ee8810950dbb8a722262bc1fae3bc73d24678582ea1de9bb80254922b87a",
+        "exports/glb/stations/gta.kitchener.lod2.glb": "43ded8a6bb486ad585a9f0a817efda2e4c0f7660689a4d00000de2ea1ba2c339"
+      }
+    },
+    {
+      "id": "gta.langstaff",
+      "kind": "station",
+      "name": "Langstaff GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.langstaff/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.langstaff.lod0.glb",
+        "exports/glb/stations/gta.langstaff.lod1.glb",
+        "exports/glb/stations/gta.langstaff.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (3/3 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.langstaff.lod0.glb": "18b118230d3154195ad3a0c3030e9cca2e319f1f14a62c2ac00f700f79192216",
+        "exports/glb/stations/gta.langstaff.lod1.glb": "aca9e89ce31139e14d8f790ea59792c83036dfc510a366bf490424fed7873dd6",
+        "exports/glb/stations/gta.langstaff.lod2.glb": "6766e7b12b96d9720371ef4e6fe471486b26754eb263dc57de3587c9d0fe63ce"
+      }
+    },
+    {
+      "id": "gta.lisgar",
+      "kind": "station",
+      "name": "Lisgar GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.lisgar/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.lisgar.lod0.glb",
+        "exports/glb/stations/gta.lisgar.lod1.glb",
+        "exports/glb/stations/gta.lisgar.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (4/4 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.lisgar.lod0.glb": "915b5b6a1156af99febd10d1a5944e7fbe0a343438ebfff6906f0cb7675a2dc7",
+        "exports/glb/stations/gta.lisgar.lod1.glb": "3dd8671400668c479b787e71d12ba4c62edfbfe9acfa86c4489b7648302aa330",
+        "exports/glb/stations/gta.lisgar.lod2.glb": "b9b1c07ee18c71242997a868195c131a98f156100504d1d78fa002492b9a0d21"
+      }
+    },
+    {
+      "id": "gta.long-branch",
+      "kind": "station",
+      "name": "Long Branch GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.long-branch/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.long-branch.lod0.glb",
+        "exports/glb/stations/gta.long-branch.lod1.glb",
+        "exports/glb/stations/gta.long-branch.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (6/6 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.long-branch.lod0.glb": "8d80a1a216d4d34ead61baa9cf1330c10c47cd1faf4f8ac1d9ad9d5c9e23ec96",
+        "exports/glb/stations/gta.long-branch.lod1.glb": "63bb260e51470e498408686e2a2e1de13d4620c365e79380c6de413436dc4963",
+        "exports/glb/stations/gta.long-branch.lod2.glb": "84db07e0f0b2b0351ad86f4254f67ee8d477416d849a5e09cfcd4fdee37e060a"
+      }
+    },
+    {
+      "id": "gta.malton",
+      "kind": "station",
+      "name": "Malton GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.malton/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.malton.lod0.glb",
+        "exports/glb/stations/gta.malton.lod1.glb",
+        "exports/glb/stations/gta.malton.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (6/6 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.malton.lod0.glb": "ce0f8f03f9d2ee2c5fc1f8bf5671430b80b2487b29eeecbc601400741d1af921",
+        "exports/glb/stations/gta.malton.lod1.glb": "4fbdfbce6dbf89d4b1c66433d4b565daef2fcf687ac4e2cc3db65ee718d0fa4c",
+        "exports/glb/stations/gta.malton.lod2.glb": "394cb1094ad8f9c0afdc65bbd73e1d425cd933579f7ea6b358cf14fe6ad77b92"
+      }
+    },
+    {
+      "id": "gta.maple",
+      "kind": "station",
+      "name": "Maple GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.maple/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.maple.lod0.glb",
+        "exports/glb/stations/gta.maple.lod1.glb",
+        "exports/glb/stations/gta.maple.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (3/3 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.maple.lod0.glb": "30b5bb2ff523dc216ee306cb01d0ecd1b58130cd7e21db6e8dee32bb65f87b75",
+        "exports/glb/stations/gta.maple.lod1.glb": "6aae5a4984fbdde45eee658adfb39e41b99e9309f62116aa427d11c89634d93b",
+        "exports/glb/stations/gta.maple.lod2.glb": "b3e6225e18a9568a6e209093df7b57daabc20e2a75c22a8cc4b417e2c6c5cfc8"
+      }
+    },
+    {
+      "id": "gta.markham",
+      "kind": "station",
+      "name": "Markham GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.markham/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.markham.lod0.glb",
+        "exports/glb/stations/gta.markham.lod1.glb",
+        "exports/glb/stations/gta.markham.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (4/4 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.markham.lod0.glb": "39ef24c9aa1c54ea4a8ecddfa26a2ceeab583509aa42b66f99dd491d1aad199d",
+        "exports/glb/stations/gta.markham.lod1.glb": "2926fb198d344a5e7e196a55f4362335be7531daefe5a4ce01e53c36a1af35d0",
+        "exports/glb/stations/gta.markham.lod2.glb": "ffd2800725d974f4d905cc30d6d61cfca045c3859cf0f64ecf5910b5d85f53b1"
+      }
+    },
+    {
+      "id": "gta.meadowvale",
+      "kind": "station",
+      "name": "Meadowvale GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.meadowvale/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.meadowvale.lod0.glb",
+        "exports/glb/stations/gta.meadowvale.lod1.glb",
+        "exports/glb/stations/gta.meadowvale.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (3/3 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.meadowvale.lod0.glb": "18b118230d3154195ad3a0c3030e9cca2e319f1f14a62c2ac00f700f79192216",
+        "exports/glb/stations/gta.meadowvale.lod1.glb": "aca9e89ce31139e14d8f790ea59792c83036dfc510a366bf490424fed7873dd6",
+        "exports/glb/stations/gta.meadowvale.lod2.glb": "6766e7b12b96d9720371ef4e6fe471486b26754eb263dc57de3587c9d0fe63ce"
+      }
+    },
+    {
+      "id": "gta.milliken",
+      "kind": "station",
+      "name": "Milliken GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.milliken/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.milliken.lod0.glb",
+        "exports/glb/stations/gta.milliken.lod1.glb",
+        "exports/glb/stations/gta.milliken.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (4/4 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.milliken.lod0.glb": "2a1fb4ba346ce2154414e2373a156bf1ec1c35053ad143a2bd3b040eac8c7386",
+        "exports/glb/stations/gta.milliken.lod1.glb": "58dbb1ff916d2c710c1a81f9cd9455a00a0cc4c9830402a5f8a0bae4174b38e1",
+        "exports/glb/stations/gta.milliken.lod2.glb": "64caea93e185b7f7e2501c17c5209dbff60cb45dd90882d4ff6d71e817cb685a"
+      }
+    },
+    {
+      "id": "gta.milton",
+      "kind": "station",
+      "name": "Milton GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.milton/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.milton.lod0.glb",
+        "exports/glb/stations/gta.milton.lod1.glb",
+        "exports/glb/stations/gta.milton.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (3/3 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.milton.lod0.glb": "7c6f9cb6d61c341126cd9b0f091e510bfa1f76df02e1ba41d8c74027e70bf23c",
+        "exports/glb/stations/gta.milton.lod1.glb": "3f5b1fff9e46d7f8b1592cd716d5ee4eb4ac17e8b986508238aae897c09460a0",
+        "exports/glb/stations/gta.milton.lod2.glb": "a8be1ceed265851fe14d23355f298a0d3871a898bf6681b043c5efdcc3d0f713"
+      }
+    },
+    {
+      "id": "gta.mimico",
+      "kind": "station",
+      "name": "Mimico GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.mimico/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.mimico.lod0.glb",
+        "exports/glb/stations/gta.mimico.lod1.glb",
+        "exports/glb/stations/gta.mimico.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (6/6 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.mimico.lod0.glb": "6bbbd212b489766ea286f867069bdc549da2df844e1e4d475e856bd63ab1ee24",
+        "exports/glb/stations/gta.mimico.lod1.glb": "0c6fd182a3084d0c024d9dbd9d3ded4724269222370539d9e37e755f9f8c2dd7",
+        "exports/glb/stations/gta.mimico.lod2.glb": "c361f584cba7abdd4878ee3cee47b6e14ccecd05b9a94dbc07991807784ab222"
+      }
+    },
+    {
+      "id": "gta.mount-joy",
+      "kind": "station",
+      "name": "Mount Joy GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.mount-joy/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.mount-joy.lod0.glb",
+        "exports/glb/stations/gta.mount-joy.lod1.glb",
+        "exports/glb/stations/gta.mount-joy.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (3/3 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.mount-joy.lod0.glb": "30b5bb2ff523dc216ee306cb01d0ecd1b58130cd7e21db6e8dee32bb65f87b75",
+        "exports/glb/stations/gta.mount-joy.lod1.glb": "6aae5a4984fbdde45eee658adfb39e41b99e9309f62116aa427d11c89634d93b",
+        "exports/glb/stations/gta.mount-joy.lod2.glb": "b3e6225e18a9568a6e209093df7b57daabc20e2a75c22a8cc4b417e2c6c5cfc8"
+      }
+    },
+    {
+      "id": "gta.mount-pleasant",
+      "kind": "station",
+      "name": "Mount Pleasant GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.mount-pleasant/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.mount-pleasant.lod0.glb",
+        "exports/glb/stations/gta.mount-pleasant.lod1.glb",
+        "exports/glb/stations/gta.mount-pleasant.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (7/7 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.mount-pleasant.lod0.glb": "7055f5f0e08a17b39787a485962fc438d1a88007f1f05fcc282c11c59a4675ff",
+        "exports/glb/stations/gta.mount-pleasant.lod1.glb": "5371c418a5da005b4e1e87d0ec052a8b334f3ff4c60b602bfb17bc5059d68c34",
+        "exports/glb/stations/gta.mount-pleasant.lod2.glb": "2f6e2410af6e1a54fea385efbfc3354dc470510aed202be130340261d5027811"
+      }
+    },
+    {
+      "id": "gta.newmarket",
+      "kind": "station",
+      "name": "Newmarket GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.newmarket/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.newmarket.lod0.glb",
+        "exports/glb/stations/gta.newmarket.lod1.glb",
+        "exports/glb/stations/gta.newmarket.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (3/3 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.newmarket.lod0.glb": "30b5bb2ff523dc216ee306cb01d0ecd1b58130cd7e21db6e8dee32bb65f87b75",
+        "exports/glb/stations/gta.newmarket.lod1.glb": "6aae5a4984fbdde45eee658adfb39e41b99e9309f62116aa427d11c89634d93b",
+        "exports/glb/stations/gta.newmarket.lod2.glb": "b3e6225e18a9568a6e209093df7b57daabc20e2a75c22a8cc4b417e2c6c5cfc8"
+      }
+    },
+    {
+      "id": "gta.oakville",
+      "kind": "station",
+      "name": "Oakville GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.oakville/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.oakville.lod0.glb",
+        "exports/glb/stations/gta.oakville.lod1.glb",
+        "exports/glb/stations/gta.oakville.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (8/8 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.oakville.lod0.glb": "f375489a3965c9dc150d557ed17bbf5e69cb71df6e98bd092a900a2d95d59302",
+        "exports/glb/stations/gta.oakville.lod1.glb": "556cd6fe30866a2acc7ca41687321c5c3af74d52b4242c8697dec71de6ee314e",
+        "exports/glb/stations/gta.oakville.lod2.glb": "326fa244f78d26553d3ea6c01295d7fde0839227fa987febc5cd35c35475c3be"
+      }
+    },
+    {
+      "id": "gta.old-cummer",
+      "kind": "station",
+      "name": "Old Cummer GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.old-cummer/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.old-cummer.lod0.glb",
+        "exports/glb/stations/gta.old-cummer.lod1.glb",
+        "exports/glb/stations/gta.old-cummer.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (3/3 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.old-cummer.lod0.glb": "30b5bb2ff523dc216ee306cb01d0ecd1b58130cd7e21db6e8dee32bb65f87b75",
+        "exports/glb/stations/gta.old-cummer.lod1.glb": "6aae5a4984fbdde45eee658adfb39e41b99e9309f62116aa427d11c89634d93b",
+        "exports/glb/stations/gta.old-cummer.lod2.glb": "b3e6225e18a9568a6e209093df7b57daabc20e2a75c22a8cc4b417e2c6c5cfc8"
+      }
+    },
+    {
+      "id": "gta.old-elm",
+      "kind": "station",
+      "name": "Old Elm GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.old-elm/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.old-elm.lod0.glb",
+        "exports/glb/stations/gta.old-elm.lod1.glb",
+        "exports/glb/stations/gta.old-elm.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (3/3 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.old-elm.lod0.glb": "30b5bb2ff523dc216ee306cb01d0ecd1b58130cd7e21db6e8dee32bb65f87b75",
+        "exports/glb/stations/gta.old-elm.lod1.glb": "6aae5a4984fbdde45eee658adfb39e41b99e9309f62116aa427d11c89634d93b",
+        "exports/glb/stations/gta.old-elm.lod2.glb": "b3e6225e18a9568a6e209093df7b57daabc20e2a75c22a8cc4b417e2c6c5cfc8"
+      }
+    },
+    {
+      "id": "gta.oriole",
+      "kind": "station",
+      "name": "Oriole GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.oriole/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.oriole.lod0.glb",
+        "exports/glb/stations/gta.oriole.lod1.glb",
+        "exports/glb/stations/gta.oriole.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (3/3 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.oriole.lod0.glb": "30b5bb2ff523dc216ee306cb01d0ecd1b58130cd7e21db6e8dee32bb65f87b75",
+        "exports/glb/stations/gta.oriole.lod1.glb": "6aae5a4984fbdde45eee658adfb39e41b99e9309f62116aa427d11c89634d93b",
+        "exports/glb/stations/gta.oriole.lod2.glb": "b3e6225e18a9568a6e209093df7b57daabc20e2a75c22a8cc4b417e2c6c5cfc8"
+      }
+    },
+    {
+      "id": "gta.oshawa",
+      "kind": "station",
+      "name": "Oshawa GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.oshawa/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.oshawa.lod0.glb",
+        "exports/glb/stations/gta.oshawa.lod1.glb",
+        "exports/glb/stations/gta.oshawa.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (8/8 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.oshawa.lod0.glb": "d4996befbb8458817c895b9e8cabbee5d2611b117a24ea04d688de2d4aa4cb8b",
+        "exports/glb/stations/gta.oshawa.lod1.glb": "0a14ac0426150c10c2b2a5e2eae34bef00a6e0ee5c214819339fbf63d84a38c3",
+        "exports/glb/stations/gta.oshawa.lod2.glb": "01f62bd4a455a8343950a0c1c34338c33aea90568fbf06736418caf7af5d270c"
+      }
+    },
+    {
+      "id": "gta.pickering",
+      "kind": "station",
+      "name": "Pickering GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.pickering/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.pickering.lod0.glb",
+        "exports/glb/stations/gta.pickering.lod1.glb",
+        "exports/glb/stations/gta.pickering.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (5/5 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.pickering.lod0.glb": "20ce973cd498b11138e199af1a2e66ea4fb8fd2893d39dc739d235448e6aa75a",
+        "exports/glb/stations/gta.pickering.lod1.glb": "1819bf18c70ab94117c41c73d9e47098240dce6d8d7b35a1806835cc45041304",
+        "exports/glb/stations/gta.pickering.lod2.glb": "62b225c007748588508691e18f0fffc43485be1dd1d7b40b3eddc43641691c41"
+      }
+    },
+    {
+      "id": "gta.port-credit",
+      "kind": "station",
+      "name": "Port Credit GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.port-credit/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.port-credit.lod0.glb",
+        "exports/glb/stations/gta.port-credit.lod1.glb",
+        "exports/glb/stations/gta.port-credit.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (6/6 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.port-credit.lod0.glb": "8d80a1a216d4d34ead61baa9cf1330c10c47cd1faf4f8ac1d9ad9d5c9e23ec96",
+        "exports/glb/stations/gta.port-credit.lod1.glb": "63bb260e51470e498408686e2a2e1de13d4620c365e79380c6de413436dc4963",
+        "exports/glb/stations/gta.port-credit.lod2.glb": "84db07e0f0b2b0351ad86f4254f67ee8d477416d849a5e09cfcd4fdee37e060a"
+      }
+    },
+    {
+      "id": "gta.richmond-hill",
+      "kind": "station",
+      "name": "Richmond Hill GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.richmond-hill/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.richmond-hill.lod0.glb",
+        "exports/glb/stations/gta.richmond-hill.lod1.glb",
+        "exports/glb/stations/gta.richmond-hill.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (3/3 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.richmond-hill.lod0.glb": "7c6f9cb6d61c341126cd9b0f091e510bfa1f76df02e1ba41d8c74027e70bf23c",
+        "exports/glb/stations/gta.richmond-hill.lod1.glb": "3f5b1fff9e46d7f8b1592cd716d5ee4eb4ac17e8b986508238aae897c09460a0",
+        "exports/glb/stations/gta.richmond-hill.lod2.glb": "a8be1ceed265851fe14d23355f298a0d3871a898bf6681b043c5efdcc3d0f713"
+      }
+    },
+    {
+      "id": "gta.rouge-hill",
+      "kind": "station",
+      "name": "Rouge Hill GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.rouge-hill/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.rouge-hill.lod0.glb",
+        "exports/glb/stations/gta.rouge-hill.lod1.glb",
+        "exports/glb/stations/gta.rouge-hill.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (4/4 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.rouge-hill.lod0.glb": "a876646e3f527d90201097840c9c201ab5032c01c134bf745a425c8c787ee82b",
+        "exports/glb/stations/gta.rouge-hill.lod1.glb": "5312e66356bccbccd60cce7aa56c5849d29eff3f4f1a0394043046f90e4f0953",
+        "exports/glb/stations/gta.rouge-hill.lod2.glb": "2dd823f153c33c1e2f3b6cd58ce365c66c047df9afff56070ade132250bea706"
+      }
+    },
+    {
+      "id": "gta.rutherford",
+      "kind": "station",
+      "name": "Rutherford GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.rutherford/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.rutherford.lod0.glb",
+        "exports/glb/stations/gta.rutherford.lod1.glb",
+        "exports/glb/stations/gta.rutherford.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (4/4 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.rutherford.lod0.glb": "a876646e3f527d90201097840c9c201ab5032c01c134bf745a425c8c787ee82b",
+        "exports/glb/stations/gta.rutherford.lod1.glb": "5312e66356bccbccd60cce7aa56c5849d29eff3f4f1a0394043046f90e4f0953",
+        "exports/glb/stations/gta.rutherford.lod2.glb": "2dd823f153c33c1e2f3b6cd58ce365c66c047df9afff56070ade132250bea706"
+      }
+    },
+    {
+      "id": "gta.scarborough",
+      "kind": "station",
+      "name": "Scarborough GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.scarborough/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.scarborough.lod0.glb",
+        "exports/glb/stations/gta.scarborough.lod1.glb",
+        "exports/glb/stations/gta.scarborough.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (6/6 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.scarborough.lod0.glb": "5d215ff3089d48cbca48f64e1f7fe08392b455f336e64505dd6addd007d05e59",
+        "exports/glb/stations/gta.scarborough.lod1.glb": "fdf0f0e6c7cc01891372c8385346149eccf45e00e42dbeb4912a037d9bd803d2",
+        "exports/glb/stations/gta.scarborough.lod2.glb": "dd0a35c750b3e13e71f946bc802ac1d751e273b3676c0f5f575c97fc566a41b6"
+      }
+    },
+    {
+      "id": "gta.stouffville",
+      "kind": "station",
+      "name": "Stouffville GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.stouffville/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.stouffville.lod0.glb",
+        "exports/glb/stations/gta.stouffville.lod1.glb",
+        "exports/glb/stations/gta.stouffville.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (3/3 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.stouffville.lod0.glb": "30b5bb2ff523dc216ee306cb01d0ecd1b58130cd7e21db6e8dee32bb65f87b75",
+        "exports/glb/stations/gta.stouffville.lod1.glb": "6aae5a4984fbdde45eee658adfb39e41b99e9309f62116aa427d11c89634d93b",
+        "exports/glb/stations/gta.stouffville.lod2.glb": "b3e6225e18a9568a6e209093df7b57daabc20e2a75c22a8cc4b417e2c6c5cfc8"
+      }
+    },
+    {
+      "id": "gta.streetsville",
+      "kind": "station",
+      "name": "Streetsville GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.streetsville/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.streetsville.lod0.glb",
+        "exports/glb/stations/gta.streetsville.lod1.glb",
+        "exports/glb/stations/gta.streetsville.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (4/4 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.streetsville.lod0.glb": "252ff87e6c8b4203aeca310ee9f7909f66630bc1ffd7a8a7a77e2590758dd71c",
+        "exports/glb/stations/gta.streetsville.lod1.glb": "a74963f9f953fb5ca1662f57ff1815a29e1a07d8f48e972fca1737a92a346c0a",
+        "exports/glb/stations/gta.streetsville.lod2.glb": "166989f5d06a21c7449b697f4735e309f7284e5d323960dd88d022e21ca8804c"
+      }
+    },
+    {
+      "id": "gta.unionville",
+      "kind": "station",
+      "name": "Unionville GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.unionville/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.unionville.lod0.glb",
+        "exports/glb/stations/gta.unionville.lod1.glb",
+        "exports/glb/stations/gta.unionville.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (6/6 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.unionville.lod0.glb": "d59e77b8a3a1591f1f6b570fa4a1658887855dd9e7b54ae86dc74f36625339d4",
+        "exports/glb/stations/gta.unionville.lod1.glb": "1d4f10cbd087eb4019eaf44da4518366e9d14c1312d21073cfd97ed4035442e2",
+        "exports/glb/stations/gta.unionville.lod2.glb": "a8dd0a1c9cf6162c927c8ac7b48e9da58116a8ba0404c82b8ff2446be43b22f0"
+      }
+    },
+    {
+      "id": "gta.weston",
+      "kind": "station",
+      "name": "Weston GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.weston/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.weston.lod0.glb",
+        "exports/glb/stations/gta.weston.lod1.glb",
+        "exports/glb/stations/gta.weston.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (7/7 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.weston.lod0.glb": "77490190759a3be1d1dc7acadd5d5d1249a894967187d8d1a5d899b28f961845",
+        "exports/glb/stations/gta.weston.lod1.glb": "86547fd180798ce8aecf3ec70512db72635e267c2af8336b6a30fdcea2f568be",
+        "exports/glb/stations/gta.weston.lod2.glb": "2d644b0e8de50f76ed9e29bab1aed879e2bd6c512990d0a2977bed3e4313e3c4"
+      }
+    },
+    {
+      "id": "gta.whitby",
+      "kind": "station",
+      "name": "Whitby GO station - GENERIC LAYOUT FROM PLATFORM/TRACK COUNTS",
+      "metadata": "assets/stations/gta.whitby/metadata.json",
+      "glb": [
+        "exports/glb/stations/gta.whitby.lod0.glb",
+        "exports/glb/stations/gta.whitby.lod1.glb",
+        "exports/glb/stations/gta.whitby.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (4/4 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.whitby.lod0.glb": "915b5b6a1156af99febd10d1a5944e7fbe0a343438ebfff6906f0cb7675a2dc7",
+        "exports/glb/stations/gta.whitby.lod1.glb": "3dd8671400668c479b787e71d12ba4c62edfbfe9acfa86c4489b7648302aa330",
+        "exports/glb/stations/gta.whitby.lod2.glb": "b9b1c07ee18c71242997a868195c131a98f156100504d1d78fa002492b9a0d21"
+      }
+    },
+    {
+      "id": "via-rail.brockville-station-generic",
+      "kind": "station",
+      "name": "Brockville station (VIA Rail) - generic parametric model, unbranded",
+      "metadata": "assets/stations/via-rail.brockville-station-generic/metadata.json",
+      "glb": [
+        "exports/glb/stations/via-rail.brockville-station-generic.lod0.glb",
+        "exports/glb/stations/via-rail.brockville-station-generic.lod1.glb",
+        "exports/glb/stations/via-rail.brockville-station-generic.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (4/4 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: platform values from standards or ESTIMATED; arrangement and lengths largely ASSUMED (OI-9, OI-11)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/via-rail.brockville-station-generic.lod0.glb": "a05c453df30e60b1a434180d16e056a23bca565d1a5c0a7c07177c47f5993121",
+        "exports/glb/stations/via-rail.brockville-station-generic.lod1.glb": "872a33d47b414a17d01ab52a9a92d5f79650d9f4e0ed23c31d45acaaa304a00b",
+        "exports/glb/stations/via-rail.brockville-station-generic.lod2.glb": "5692a1fcf10df43d4f2b7b1435813f44f946caca5e345ffac6509a27f75c8cfc"
+      }
+    },
+    {
+      "id": "go.barrie-layover",
+      "kind": "yard",
+      "name": "Barrie Layover (Allandale) - GENERIC LAYOUT, PLANNING MODEL",
+      "metadata": "assets/stations/yards/go.barrie-layover/metadata.json",
+      "glb": [
+        "exports/glb/stations/yards/go.barrie-layover.lod0.glb",
+        "exports/glb/stations/yards/go.barrie-layover.lod1.glb",
+        "exports/glb/stations/yards/go.barrie-layover.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (19/19 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure/test_yards.py",
+          "tests/infrastructure/test_yard_integration_defects.py"
+        ],
+        "engineering": "PROVISIONAL: track plan, counts and dwell ASSUMED; some facts sourced (OI-12)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/yards/go.barrie-layover.lod0.glb": "d3e7f45f9422f5079d6a6894617901f5c17f54f6cec14523d923717b3fb71363",
+        "exports/glb/stations/yards/go.barrie-layover.lod1.glb": "6412211ba14572016e2ffa24e3537195372bcb94976ec1304cc86b4a0a7fac34",
+        "exports/glb/stations/yards/go.barrie-layover.lod2.glb": "f54159a2d1b788d57f8cfc7ebe6bb85beeeb362295d3804f172f69fb4f464f57"
+      }
+    },
+    {
+      "id": "go.bathurst-north-yard",
+      "kind": "yard",
+      "name": "Bathurst North Yard - GENERIC LAYOUT, PLANNING MODEL",
+      "metadata": "assets/stations/yards/go.bathurst-north-yard/metadata.json",
+      "glb": [
+        "exports/glb/stations/yards/go.bathurst-north-yard.lod0.glb",
+        "exports/glb/stations/yards/go.bathurst-north-yard.lod1.glb",
+        "exports/glb/stations/yards/go.bathurst-north-yard.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (22/22 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure/test_yards.py",
+          "tests/infrastructure/test_yard_integration_defects.py"
+        ],
+        "engineering": "PROVISIONAL: track plan, counts and dwell ASSUMED; some facts sourced (OI-12)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/yards/go.bathurst-north-yard.lod0.glb": "a8107728d4d61868ce7bf4c96f734978fa2b475076c77d21170dffaa43d0221c",
+        "exports/glb/stations/yards/go.bathurst-north-yard.lod1.glb": "75a4cddf3f4e2b3c4b67fd2620cd0ac9ce23dd372163183ab2bfbb9bed008078",
+        "exports/glb/stations/yards/go.bathurst-north-yard.lod2.glb": "71599753434315063839a46f38be721076b9aca4f71c190034b117af24dd2b3e"
+      }
+    },
+    {
+      "id": "go.bradford-layover",
+      "kind": "yard",
+      "name": "Bradford Layover (temporary) - GENERIC LAYOUT, PLANNING MODEL",
+      "metadata": "assets/stations/yards/go.bradford-layover/metadata.json",
+      "glb": [
+        "exports/glb/stations/yards/go.bradford-layover.lod0.glb",
+        "exports/glb/stations/yards/go.bradford-layover.lod1.glb",
+        "exports/glb/stations/yards/go.bradford-layover.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (10/10 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure/test_yards.py",
+          "tests/infrastructure/test_yard_integration_defects.py"
+        ],
+        "engineering": "PROVISIONAL: track plan, counts and dwell ASSUMED; some facts sourced (OI-12)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/yards/go.bradford-layover.lod0.glb": "6a1e85e27558aae7ff381eccfea61151ab8193599f9d8496cbb67fff016effcc",
+        "exports/glb/stations/yards/go.bradford-layover.lod1.glb": "a6bd6473ba7396929be7dc8b08a4a3683c864c88d4bc30faba2b407a1264e055",
+        "exports/glb/stations/yards/go.bradford-layover.lod2.glb": "d616949a8917786767930e82bdd646010350b873e37b20900fb3b93822af1993"
+      }
+    },
+    {
+      "id": "go.don-yard",
+      "kind": "yard",
+      "name": "Don Yard - GENERIC LAYOUT, PLANNING MODEL",
+      "metadata": "assets/stations/yards/go.don-yard/metadata.json",
+      "glb": [
+        "exports/glb/stations/yards/go.don-yard.lod0.glb",
+        "exports/glb/stations/yards/go.don-yard.lod1.glb",
+        "exports/glb/stations/yards/go.don-yard.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (31/31 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure/test_yards.py",
+          "tests/infrastructure/test_yard_integration_defects.py"
+        ],
+        "engineering": "PROVISIONAL: track plan, counts and dwell ASSUMED; some facts sourced (OI-12)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/yards/go.don-yard.lod0.glb": "afb27ea5580873b3223a3eef3c6215dd48f16ff6c2d0132bb826439b5d30df84",
+        "exports/glb/stations/yards/go.don-yard.lod1.glb": "c001ce38080731bcdda5b8fba5c9dbd5deb08973eaf57a62959f2ba08a5c3cae",
+        "exports/glb/stations/yards/go.don-yard.lod2.glb": "93216aa03a738cad729fe7654e7633c279b27b6c0c26ca3d6cba01dee41536de"
+      }
+    },
+    {
+      "id": "go.georgetown-layover",
+      "kind": "yard",
+      "name": "Georgetown Layover - GENERIC LAYOUT, PLANNING MODEL",
+      "metadata": "assets/stations/yards/go.georgetown-layover/metadata.json",
+      "glb": [
+        "exports/glb/stations/yards/go.georgetown-layover.lod0.glb",
+        "exports/glb/stations/yards/go.georgetown-layover.lod1.glb",
+        "exports/glb/stations/yards/go.georgetown-layover.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (13/13 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure/test_yards.py",
+          "tests/infrastructure/test_yard_integration_defects.py"
+        ],
+        "engineering": "PROVISIONAL: track plan, counts and dwell ASSUMED; some facts sourced (OI-12)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/yards/go.georgetown-layover.lod0.glb": "b5c724e6ab844f9726088db0854d2544c1e508845cf70586e7d0e1f4e460d6a9",
+        "exports/glb/stations/yards/go.georgetown-layover.lod1.glb": "81b343f2f5f587ddaf580ce166da4dc7a753d5de278b670ff82943a0b6a4151b",
+        "exports/glb/stations/yards/go.georgetown-layover.lod2.glb": "9710c6131fbe58efd2cc41f7200416e03fc4be143963df7e870b5e45673e4fed"
+      }
+    },
+    {
+      "id": "go.hamilton-go-centre-layover",
+      "kind": "yard",
+      "name": "Hamilton GO Centre Layover - GENERIC LAYOUT, PLANNING MODEL",
+      "metadata": "assets/stations/yards/go.hamilton-go-centre-layover/metadata.json",
+      "glb": [
+        "exports/glb/stations/yards/go.hamilton-go-centre-layover.lod0.glb",
+        "exports/glb/stations/yards/go.hamilton-go-centre-layover.lod1.glb",
+        "exports/glb/stations/yards/go.hamilton-go-centre-layover.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (13/13 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure/test_yards.py",
+          "tests/infrastructure/test_yard_integration_defects.py"
+        ],
+        "engineering": "PROVISIONAL: track plan, counts and dwell ASSUMED; some facts sourced (OI-12)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/yards/go.hamilton-go-centre-layover.lod0.glb": "fe135437c5c405e9ddd309073f5fcb9d36c433b0e0b19fdec43829dfef6eb566",
+        "exports/glb/stations/yards/go.hamilton-go-centre-layover.lod1.glb": "467c440cf25d66ee97018b3d7381b3ee7687fbe88dfe464b82d54c3c3c4bb3a4",
+        "exports/glb/stations/yards/go.hamilton-go-centre-layover.lod2.glb": "87a32b5984f4cbddfa0a2013c16488d4f203a7c5ffaff560dd78df3bf4826308"
+      }
+    },
+    {
+      "id": "go.heritage-road-layover",
+      "kind": "yard",
+      "name": "Heritage Road Layover (under construction) - GENERIC LAYOUT, PLANNING MODEL",
+      "metadata": "assets/stations/yards/go.heritage-road-layover/metadata.json",
+      "glb": [
+        "exports/glb/stations/yards/go.heritage-road-layover.lod0.glb",
+        "exports/glb/stations/yards/go.heritage-road-layover.lod1.glb",
+        "exports/glb/stations/yards/go.heritage-road-layover.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (16/16 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure/test_yards.py",
+          "tests/infrastructure/test_yard_integration_defects.py"
+        ],
+        "engineering": "PROVISIONAL: track plan, counts and dwell ASSUMED; some facts sourced (OI-12)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/yards/go.heritage-road-layover.lod0.glb": "e6a698e4c740ec66028a8d0582370b3cb41bb0ca4356b8fbe2cf9b7425a66653",
+        "exports/glb/stations/yards/go.heritage-road-layover.lod1.glb": "ee641ecc536dcf1403c4ed491b329e5f74ba7889bfd754aa758ce03bfaa2ccd9",
+        "exports/glb/stations/yards/go.heritage-road-layover.lod2.glb": "1c39d674725a20278b37bc6b9f0af2b5a4621c90c636e3e90cf63328d4c9171c"
+      }
+    },
+    {
+      "id": "go.kitchener-park-street-layover",
+      "kind": "yard",
+      "name": "Kitchener (Park Street) Layover - GENERIC LAYOUT, PLANNING MODEL",
+      "metadata": "assets/stations/yards/go.kitchener-park-street-layover/metadata.json",
+      "glb": [
+        "exports/glb/stations/yards/go.kitchener-park-street-layover.lod0.glb",
+        "exports/glb/stations/yards/go.kitchener-park-street-layover.lod1.glb",
+        "exports/glb/stations/yards/go.kitchener-park-street-layover.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (7/7 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure/test_yards.py",
+          "tests/infrastructure/test_yard_integration_defects.py"
+        ],
+        "engineering": "PROVISIONAL: track plan, counts and dwell ASSUMED; some facts sourced (OI-12)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/yards/go.kitchener-park-street-layover.lod0.glb": "5940f84a5772e3468faa74c6ee80470ad5b18bec2b674cf87634e5f89856e2d1",
+        "exports/glb/stations/yards/go.kitchener-park-street-layover.lod1.glb": "0e611e69dfb656c1dbb0e821a1d770579393c6527925ee90f8dfdc810f7780dc",
+        "exports/glb/stations/yards/go.kitchener-park-street-layover.lod2.glb": "2faf1960d78adda5666009b470ea9a778b486a6b5e8cfbc64ae2b2e7bb6fa42a"
+      }
+    },
+    {
+      "id": "go.kitchener-shirley-layover",
+      "kind": "yard",
+      "name": "Kitchener (Shirley Avenue) Layover - GENERIC LAYOUT, PLANNING MODEL",
+      "metadata": "assets/stations/yards/go.kitchener-shirley-layover/metadata.json",
+      "glb": [
+        "exports/glb/stations/yards/go.kitchener-shirley-layover.lod0.glb",
+        "exports/glb/stations/yards/go.kitchener-shirley-layover.lod1.glb",
+        "exports/glb/stations/yards/go.kitchener-shirley-layover.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (13/13 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure/test_yards.py",
+          "tests/infrastructure/test_yard_integration_defects.py"
+        ],
+        "engineering": "PROVISIONAL: track plan, counts and dwell ASSUMED; some facts sourced (OI-12)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/yards/go.kitchener-shirley-layover.lod0.glb": "fe135437c5c405e9ddd309073f5fcb9d36c433b0e0b19fdec43829dfef6eb566",
+        "exports/glb/stations/yards/go.kitchener-shirley-layover.lod1.glb": "467c440cf25d66ee97018b3d7381b3ee7687fbe88dfe464b82d54c3c3c4bb3a4",
+        "exports/glb/stations/yards/go.kitchener-shirley-layover.lod2.glb": "87a32b5984f4cbddfa0a2013c16488d4f203a7c5ffaff560dd78df3bf4826308"
+      }
+    },
+    {
+      "id": "go.lakeshore-east-layover-planned",
+      "kind": "yard",
+      "name": "Lakeshore East layover (planned, 5 trains) - GENERIC LAYOUT, PLANNING MODEL",
+      "metadata": "assets/stations/yards/go.lakeshore-east-layover-planned/metadata.json",
+      "glb": [
+        "exports/glb/stations/yards/go.lakeshore-east-layover-planned.lod0.glb",
+        "exports/glb/stations/yards/go.lakeshore-east-layover-planned.lod1.glb",
+        "exports/glb/stations/yards/go.lakeshore-east-layover-planned.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (16/16 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure/test_yards.py",
+          "tests/infrastructure/test_yard_integration_defects.py"
+        ],
+        "engineering": "PROVISIONAL: track plan, counts and dwell ASSUMED; some facts sourced (OI-12)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/yards/go.lakeshore-east-layover-planned.lod0.glb": "649e3c269f61ff8a32c231612645837523a85aeb0f15fefb6a3c4a6fc0c2d2ef",
+        "exports/glb/stations/yards/go.lakeshore-east-layover-planned.lod1.glb": "be89d8ec95417ebe685acf3431699a7fc69d1ceda76e480819b38bf7c56ae2d9",
+        "exports/glb/stations/yards/go.lakeshore-east-layover-planned.lod2.glb": "565d40669bf82967758567a8bec3d2fa2cf3dc6d3ea473ad702db7ce015a78c4"
+      }
+    },
+    {
+      "id": "go.lewis-road-layover",
+      "kind": "yard",
+      "name": "Lewis Road Layover - GENERIC LAYOUT, PLANNING MODEL",
+      "metadata": "assets/stations/yards/go.lewis-road-layover/metadata.json",
+      "glb": [
+        "exports/glb/stations/yards/go.lewis-road-layover.lod0.glb",
+        "exports/glb/stations/yards/go.lewis-road-layover.lod1.glb",
+        "exports/glb/stations/yards/go.lewis-road-layover.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (13/13 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure/test_yards.py",
+          "tests/infrastructure/test_yard_integration_defects.py"
+        ],
+        "engineering": "PROVISIONAL: track plan, counts and dwell ASSUMED; some facts sourced (OI-12)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/yards/go.lewis-road-layover.lod0.glb": "fe135437c5c405e9ddd309073f5fcb9d36c433b0e0b19fdec43829dfef6eb566",
+        "exports/glb/stations/yards/go.lewis-road-layover.lod1.glb": "467c440cf25d66ee97018b3d7381b3ee7687fbe88dfe464b82d54c3c3c4bb3a4",
+        "exports/glb/stations/yards/go.lewis-road-layover.lod2.glb": "87a32b5984f4cbddfa0a2013c16488d4f203a7c5ffaff560dd78df3bf4826308"
+      }
+    },
+    {
+      "id": "go.milton-yard",
+      "kind": "yard",
+      "name": "Milton Yard - GENERIC LAYOUT, PLANNING MODEL",
+      "metadata": "assets/stations/yards/go.milton-yard/metadata.json",
+      "glb": [
+        "exports/glb/stations/yards/go.milton-yard.lod0.glb",
+        "exports/glb/stations/yards/go.milton-yard.lod1.glb",
+        "exports/glb/stations/yards/go.milton-yard.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (31/31 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure/test_yards.py",
+          "tests/infrastructure/test_yard_integration_defects.py"
+        ],
+        "engineering": "PROVISIONAL: track plan, counts and dwell ASSUMED; some facts sourced (OI-12)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/yards/go.milton-yard.lod0.glb": "afb27ea5580873b3223a3eef3c6215dd48f16ff6c2d0132bb826439b5d30df84",
+        "exports/glb/stations/yards/go.milton-yard.lod1.glb": "c001ce38080731bcdda5b8fba5c9dbd5deb08973eaf57a62959f2ba08a5c3cae",
+        "exports/glb/stations/yards/go.milton-yard.lod2.glb": "93216aa03a738cad729fe7654e7633c279b27b6c0c26ca3d6cba01dee41536de"
+      }
+    },
+    {
+      "id": "go.richmond-hill-storage-planned",
+      "kind": "yard",
+      "name": "Richmond Hill line storage facility (planned) - GENERIC LAYOUT, PLANNING MODEL",
+      "metadata": "assets/stations/yards/go.richmond-hill-storage-planned/metadata.json",
+      "glb": [
+        "exports/glb/stations/yards/go.richmond-hill-storage-planned.lod0.glb",
+        "exports/glb/stations/yards/go.richmond-hill-storage-planned.lod1.glb",
+        "exports/glb/stations/yards/go.richmond-hill-storage-planned.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (13/13 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure/test_yards.py",
+          "tests/infrastructure/test_yard_integration_defects.py"
+        ],
+        "engineering": "PROVISIONAL: track plan, counts and dwell ASSUMED; some facts sourced (OI-12)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/yards/go.richmond-hill-storage-planned.lod0.glb": "fe135437c5c405e9ddd309073f5fcb9d36c433b0e0b19fdec43829dfef6eb566",
+        "exports/glb/stations/yards/go.richmond-hill-storage-planned.lod1.glb": "467c440cf25d66ee97018b3d7381b3ee7687fbe88dfe464b82d54c3c3c4bb3a4",
+        "exports/glb/stations/yards/go.richmond-hill-storage-planned.lod2.glb": "87a32b5984f4cbddfa0a2013c16488d4f203a7c5ffaff560dd78df3bf4826308"
+      }
+    },
+    {
+      "id": "go.stouffville-yard",
+      "kind": "yard",
+      "name": "Stouffville Yard (Old Elm) - GENERIC LAYOUT, PLANNING MODEL",
+      "metadata": "assets/stations/yards/go.stouffville-yard/metadata.json",
+      "glb": [
+        "exports/glb/stations/yards/go.stouffville-yard.lod0.glb",
+        "exports/glb/stations/yards/go.stouffville-yard.lod1.glb",
+        "exports/glb/stations/yards/go.stouffville-yard.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (19/19 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure/test_yards.py",
+          "tests/infrastructure/test_yard_integration_defects.py"
+        ],
+        "engineering": "PROVISIONAL: track plan, counts and dwell ASSUMED; some facts sourced (OI-12)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/yards/go.stouffville-yard.lod0.glb": "d3e7f45f9422f5079d6a6894617901f5c17f54f6cec14523d923717b3fb71363",
+        "exports/glb/stations/yards/go.stouffville-yard.lod1.glb": "6412211ba14572016e2ffa24e3537195372bcb94976ec1304cc86b4a0a7fac34",
+        "exports/glb/stations/yards/go.stouffville-yard.lod2.glb": "f54159a2d1b788d57f8cfc7ebe6bb85beeeb362295d3804f172f69fb4f464f57"
+      }
+    },
+    {
+      "id": "go.whitby-layover-yard",
+      "kind": "yard",
+      "name": "Whitby Layover Yard - GENERIC LAYOUT, PLANNING MODEL",
+      "metadata": "assets/stations/yards/go.whitby-layover-yard/metadata.json",
+      "glb": [
+        "exports/glb/stations/yards/go.whitby-layover-yard.lod0.glb",
+        "exports/glb/stations/yards/go.whitby-layover-yard.lod1.glb",
+        "exports/glb/stations/yards/go.whitby-layover-yard.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (10/10 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure/test_yards.py",
+          "tests/infrastructure/test_yard_integration_defects.py"
+        ],
+        "engineering": "PROVISIONAL: track plan, counts and dwell ASSUMED; some facts sourced (OI-12)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/yards/go.whitby-layover-yard.lod0.glb": "6a1e85e27558aae7ff381eccfea61151ab8193599f9d8496cbb67fff016effcc",
+        "exports/glb/stations/yards/go.whitby-layover-yard.lod1.glb": "a6bd6473ba7396929be7dc8b08a4a3683c864c88d4bc30faba2b407a1264e055",
+        "exports/glb/stations/yards/go.whitby-layover-yard.lod2.glb": "d616949a8917786767930e82bdd646010350b873e37b20900fb3b93822af1993"
+      }
+    },
+    {
+      "id": "go.whitby-rmf",
+      "kind": "yard",
+      "name": "Whitby Rail Maintenance Facility - GENERIC LAYOUT, PLANNING MODEL",
+      "metadata": "assets/stations/yards/go.whitby-rmf/metadata.json",
+      "glb": [
+        "exports/glb/stations/yards/go.whitby-rmf.lod0.glb",
+        "exports/glb/stations/yards/go.whitby-rmf.lod1.glb",
+        "exports/glb/stations/yards/go.whitby-rmf.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (53/53 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure/test_yards.py",
+          "tests/infrastructure/test_yard_integration_defects.py"
+        ],
+        "engineering": "PROVISIONAL: track plan, counts and dwell ASSUMED; some facts sourced (OI-12)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/yards/go.whitby-rmf.lod0.glb": "f042fccb72bca3dcb5a8358a3d6e56af0518a54cd69bdbab8ea820cd333c6b38",
+        "exports/glb/stations/yards/go.whitby-rmf.lod1.glb": "bb96160aa807c88c10d69c9310b848a481947f4ce4de19d6446a993c5569a43c",
+        "exports/glb/stations/yards/go.whitby-rmf.lod2.glb": "a4783ca344e7789e2487e3f2998fa4e7caaf5223c918b22a4e7f7473fe938885"
+      }
+    },
+    {
+      "id": "go.willowbrook-rmf",
+      "kind": "yard",
+      "name": "Willowbrook Rail Maintenance Facility - GENERIC LAYOUT, PLANNING MODEL",
+      "metadata": "assets/stations/yards/go.willowbrook-rmf/metadata.json",
+      "glb": [
+        "exports/glb/stations/yards/go.willowbrook-rmf.lod0.glb",
+        "exports/glb/stations/yards/go.willowbrook-rmf.lod1.glb",
+        "exports/glb/stations/yards/go.willowbrook-rmf.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (50/50 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure/test_yards.py",
+          "tests/infrastructure/test_yard_integration_defects.py"
+        ],
+        "engineering": "PROVISIONAL: track plan, counts and dwell ASSUMED; some facts sourced (OI-12)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/yards/go.willowbrook-rmf.lod0.glb": "5bd65230c3eac09b2ac088c27ad0349347c169a97e6c876df6b1a2b7e6fb28ef",
+        "exports/glb/stations/yards/go.willowbrook-rmf.lod1.glb": "e1a34a119efff646bca5ea449754b8aa25fb7fa37486f54a0cb7c7a496f461c1",
+        "exports/glb/stations/yards/go.willowbrook-rmf.lod2.glb": "d86364b3165c9465ea851e910ce2b430404687e62cbaef2f20be7c643b943b10"
+      }
+    },
+    {
+      "id": "up.express-storage-track",
+      "kind": "yard",
+      "name": "UP Express Storage Track - GENERIC LAYOUT, PLANNING MODEL",
+      "metadata": "assets/stations/yards/up.express-storage-track/metadata.json",
+      "glb": [
+        "exports/glb/stations/yards/up.express-storage-track.lod0.glb",
+        "exports/glb/stations/yards/up.express-storage-track.lod1.glb",
+        "exports/glb/stations/yards/up.express-storage-track.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (4/4 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure/test_yards.py",
+          "tests/infrastructure/test_yard_integration_defects.py"
+        ],
+        "engineering": "PROVISIONAL: track plan, counts and dwell ASSUMED; some facts sourced (OI-12)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/yards/up.express-storage-track.lod0.glb": "fed7d3e22dc60bbb6bc4f014e39b46ea23c796dc7ba2acf787962b470c104b60",
+        "exports/glb/stations/yards/up.express-storage-track.lod1.glb": "00b62eae433f72ff55b0c1c03387d6818e3a3c252058338c14cc544cb6277e7e",
+        "exports/glb/stations/yards/up.express-storage-track.lod2.glb": "aa1adece87f357f0b88a605ed2fa77142130bf38327f7211a0e480675144a905"
+      }
+    },
+    {
+      "id": "via.toronto-maintenance-centre",
+      "kind": "yard",
+      "name": "VIA Rail Toronto Maintenance Centre - GENERIC LAYOUT, PLANNING MODEL",
+      "metadata": "assets/stations/yards/via.toronto-maintenance-centre/metadata.json",
+      "glb": [
+        "exports/glb/stations/yards/via.toronto-maintenance-centre.lod0.glb",
+        "exports/glb/stations/yards/via.toronto-maintenance-centre.lod1.glb",
+        "exports/glb/stations/yards/via.toronto-maintenance-centre.lod2.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "PASS (46/46 dimension checks)",
+        "software_tests": [
+          "tests/infrastructure/test_yards.py",
+          "tests/infrastructure/test_yard_integration_defects.py"
+        ],
+        "engineering": "PROVISIONAL: track plan, counts and dwell ASSUMED; some facts sourced (OI-12)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/yards/via.toronto-maintenance-centre.lod0.glb": "c6a834ae32aa8cee034bee99291b1f694b0febeac1ac5c021c5802927f545798",
+        "exports/glb/stations/yards/via.toronto-maintenance-centre.lod1.glb": "11817338823fcbb2437d18b2086a492978522e87ef10e5d2af24d524adc4ea40",
+        "exports/glb/stations/yards/via.toronto-maintenance-centre.lod2.glb": "87325357f39583b2f62d984460ed2181756ba8043cad5f2b24e9c069fbbe85ce"
+      }
+    },
+    {
+      "id": "surroundings.gta.aldershot",
+      "kind": "surroundings",
+      "name": "Generic surroundings of gta.aldershot",
+      "metadata": "passengers/data/surroundings.json",
+      "glb": [
+        "exports/glb/surroundings/gta.aldershot.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "station": "gta.aldershot",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "NONE RECORDED",
+        "software_tests": [
+          "tests/passengers/test_people_equipment.py"
+        ],
+        "engineering": "PROVISIONAL: generic plaza, parking and street, ASSUMED",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/surroundings/gta.aldershot.glb": "efe1412dba51fa1eaedd28bdc889012393596467f32e6ae420e013454802f3b8"
+      }
+    },
+    {
+      "id": "surroundings.gta.bloor",
+      "kind": "surroundings",
+      "name": "Generic surroundings of gta.bloor",
+      "metadata": "passengers/data/surroundings.json",
+      "glb": [
+        "exports/glb/surroundings/gta.bloor.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "station": "gta.bloor",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "NONE RECORDED",
+        "software_tests": [
+          "tests/passengers/test_people_equipment.py"
+        ],
+        "engineering": "PROVISIONAL: generic plaza, parking and street, ASSUMED",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/surroundings/gta.bloor.glb": "09987dce92a43ab326d5c139121b2118303423abd82e8a5eca33cf56aef257b6"
+      }
+    },
+    {
+      "id": "surroundings.gta.bramalea",
+      "kind": "surroundings",
+      "name": "Generic surroundings of gta.bramalea",
+      "metadata": "passengers/data/surroundings.json",
+      "glb": [
+        "exports/glb/surroundings/gta.bramalea.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "station": "gta.bramalea",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "NONE RECORDED",
+        "software_tests": [
+          "tests/passengers/test_people_equipment.py"
+        ],
+        "engineering": "PROVISIONAL: generic plaza, parking and street, ASSUMED",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/surroundings/gta.bramalea.glb": "48251413d9ef3f2e3e841605d221aeea90cfab02a76eb78d3060c1f0d97c2e43"
+      }
+    },
+    {
+      "id": "surroundings.gta.brampton",
+      "kind": "surroundings",
+      "name": "Generic surroundings of gta.brampton",
+      "metadata": "passengers/data/surroundings.json",
+      "glb": [
+        "exports/glb/surroundings/gta.brampton.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "station": "gta.brampton",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "NONE RECORDED",
+        "software_tests": [
+          "tests/passengers/test_people_equipment.py"
+        ],
+        "engineering": "PROVISIONAL: generic plaza, parking and street, ASSUMED",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/surroundings/gta.brampton.glb": "90b0e3ecdacedb619bb8aaa02a9f9d859ec33b05e07665b07f0c4786d4b70c3b"
+      }
+    },
+    {
+      "id": "surroundings.gta.burlington",
+      "kind": "surroundings",
+      "name": "Generic surroundings of gta.burlington",
+      "metadata": "passengers/data/surroundings.json",
+      "glb": [
+        "exports/glb/surroundings/gta.burlington.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "station": "gta.burlington",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "NONE RECORDED",
+        "software_tests": [
+          "tests/passengers/test_people_equipment.py"
+        ],
+        "engineering": "PROVISIONAL: generic plaza, parking and street, ASSUMED",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/surroundings/gta.burlington.glb": "09987dce92a43ab326d5c139121b2118303423abd82e8a5eca33cf56aef257b6"
+      }
+    },
+    {
+      "id": "surroundings.gta.etobicoke-north",
+      "kind": "surroundings",
+      "name": "Generic surroundings of gta.etobicoke-north",
+      "metadata": "passengers/data/surroundings.json",
+      "glb": [
+        "exports/glb/surroundings/gta.etobicoke-north.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "station": "gta.etobicoke-north",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "NONE RECORDED",
+        "software_tests": [
+          "tests/passengers/test_people_equipment.py"
+        ],
+        "engineering": "PROVISIONAL: generic plaza, parking and street, ASSUMED",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/surroundings/gta.etobicoke-north.glb": "c17539e6c3d0885b4df8707007f29658df52b7858d5fa970677f93ad70107302"
+      }
+    },
+    {
+      "id": "surroundings.gta.georgetown",
+      "kind": "surroundings",
+      "name": "Generic surroundings of gta.georgetown",
+      "metadata": "passengers/data/surroundings.json",
+      "glb": [
+        "exports/glb/surroundings/gta.georgetown.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "station": "gta.georgetown",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "NONE RECORDED",
+        "software_tests": [
+          "tests/passengers/test_people_equipment.py"
+        ],
+        "engineering": "PROVISIONAL: generic plaza, parking and street, ASSUMED",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/surroundings/gta.georgetown.glb": "ec95937976c9dd313120db23245e5c146af0bd60982c2f980acc5cf2f9c375df"
+      }
+    },
+    {
+      "id": "surroundings.gta.guelph-central",
+      "kind": "surroundings",
+      "name": "Generic surroundings of gta.guelph-central",
+      "metadata": "passengers/data/surroundings.json",
+      "glb": [
+        "exports/glb/surroundings/gta.guelph-central.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "station": "gta.guelph-central",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "NONE RECORDED",
+        "software_tests": [
+          "tests/passengers/test_people_equipment.py"
+        ],
+        "engineering": "PROVISIONAL: generic plaza, parking and street, ASSUMED",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/surroundings/gta.guelph-central.glb": "dbf54ea658746c84e07524c6f853d570b041c9ff3b17b66cc1c409df3671780c"
+      }
+    },
+    {
+      "id": "surroundings.gta.guildwood",
+      "kind": "surroundings",
+      "name": "Generic surroundings of gta.guildwood",
+      "metadata": "passengers/data/surroundings.json",
+      "glb": [
+        "exports/glb/surroundings/gta.guildwood.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "station": "gta.guildwood",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "NONE RECORDED",
+        "software_tests": [
+          "tests/passengers/test_people_equipment.py"
+        ],
+        "engineering": "PROVISIONAL: generic plaza, parking and street, ASSUMED",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/surroundings/gta.guildwood.glb": "ca3981e5912a68b93e898acd0a05c5fc6ae40b9660e4f9f37a38f799c8127af7"
+      }
+    },
+    {
+      "id": "surroundings.gta.kitchener",
+      "kind": "surroundings",
+      "name": "Generic surroundings of gta.kitchener",
+      "metadata": "passengers/data/surroundings.json",
+      "glb": [
+        "exports/glb/surroundings/gta.kitchener.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "station": "gta.kitchener",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "NONE RECORDED",
+        "software_tests": [
+          "tests/passengers/test_people_equipment.py"
+        ],
+        "engineering": "PROVISIONAL: generic plaza, parking and street, ASSUMED",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/surroundings/gta.kitchener.glb": "f480ca8b979bbddcb2679600e555e5106dedc38225a7d3db7295b7a213d74e27"
+      }
+    },
+    {
+      "id": "surroundings.gta.malton",
+      "kind": "surroundings",
+      "name": "Generic surroundings of gta.malton",
+      "metadata": "passengers/data/surroundings.json",
+      "glb": [
+        "exports/glb/surroundings/gta.malton.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "station": "gta.malton",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "NONE RECORDED",
+        "software_tests": [
+          "tests/passengers/test_people_equipment.py"
+        ],
+        "engineering": "PROVISIONAL: generic plaza, parking and street, ASSUMED",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/surroundings/gta.malton.glb": "ca3981e5912a68b93e898acd0a05c5fc6ae40b9660e4f9f37a38f799c8127af7"
+      }
+    },
+    {
+      "id": "surroundings.gta.mount-pleasant",
+      "kind": "surroundings",
+      "name": "Generic surroundings of gta.mount-pleasant",
+      "metadata": "passengers/data/surroundings.json",
+      "glb": [
+        "exports/glb/surroundings/gta.mount-pleasant.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "station": "gta.mount-pleasant",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "NONE RECORDED",
+        "software_tests": [
+          "tests/passengers/test_people_equipment.py"
+        ],
+        "engineering": "PROVISIONAL: generic plaza, parking and street, ASSUMED",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/surroundings/gta.mount-pleasant.glb": "aef0f0df9ba3905cd06df7f7de41b802eeb66859f8595fef07c2ff2626786d84"
+      }
+    },
+    {
+      "id": "surroundings.gta.oakville",
+      "kind": "surroundings",
+      "name": "Generic surroundings of gta.oakville",
+      "metadata": "passengers/data/surroundings.json",
+      "glb": [
+        "exports/glb/surroundings/gta.oakville.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "station": "gta.oakville",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "NONE RECORDED",
+        "software_tests": [
+          "tests/passengers/test_people_equipment.py"
+        ],
+        "engineering": "PROVISIONAL: generic plaza, parking and street, ASSUMED",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/surroundings/gta.oakville.glb": "d022277606b57b54e51cf99724b16cacab428819b1a9772afb2afdc40fcf85ce"
+      }
+    },
+    {
+      "id": "surroundings.gta.oshawa",
+      "kind": "surroundings",
+      "name": "Generic surroundings of gta.oshawa",
+      "metadata": "passengers/data/surroundings.json",
+      "glb": [
+        "exports/glb/surroundings/gta.oshawa.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "station": "gta.oshawa",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "NONE RECORDED",
+        "software_tests": [
+          "tests/passengers/test_people_equipment.py"
+        ],
+        "engineering": "PROVISIONAL: generic plaza, parking and street, ASSUMED",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/surroundings/gta.oshawa.glb": "4195a6dd3ebde2db6750f9829410344cd83e5983737bd3becdbd60f3f8b2667d"
+      }
+    },
+    {
+      "id": "surroundings.gta.pickering",
+      "kind": "surroundings",
+      "name": "Generic surroundings of gta.pickering",
+      "metadata": "passengers/data/surroundings.json",
+      "glb": [
+        "exports/glb/surroundings/gta.pickering.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "station": "gta.pickering",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "NONE RECORDED",
+        "software_tests": [
+          "tests/passengers/test_people_equipment.py"
+        ],
+        "engineering": "PROVISIONAL: generic plaza, parking and street, ASSUMED",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/surroundings/gta.pickering.glb": "2d1b0ab3af77a8ee8f9d89fcde023c8379dde4218e4bea98412bfbfd0ddec7f6"
+      }
+    },
+    {
+      "id": "surroundings.gta.weston",
+      "kind": "surroundings",
+      "name": "Generic surroundings of gta.weston",
+      "metadata": "passengers/data/surroundings.json",
+      "glb": [
+        "exports/glb/surroundings/gta.weston.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "station": "gta.weston",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "NONE RECORDED",
+        "software_tests": [
+          "tests/passengers/test_people_equipment.py"
+        ],
+        "engineering": "PROVISIONAL: generic plaza, parking and street, ASSUMED",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/surroundings/gta.weston.glb": "efe1412dba51fa1eaedd28bdc889012393596467f32e6ae420e013454802f3b8"
+      }
+    },
+    {
+      "id": "surroundings.terminal.generic-union-style",
+      "kind": "surroundings",
+      "name": "Generic surroundings of terminal.generic-union-style",
+      "metadata": "passengers/data/surroundings.json",
+      "glb": [
+        "exports/glb/surroundings/terminal.generic-union-style.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "station": "terminal.generic-union-style",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "NONE RECORDED",
+        "software_tests": [
+          "tests/passengers/test_people_equipment.py"
+        ],
+        "engineering": "PROVISIONAL: generic plaza, parking and street, ASSUMED",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/surroundings/terminal.generic-union-style.glb": "7b35674404a3096dac8bed59f5cda825ad674bb88b95bfa7a85e5e2f0a6ddac8"
+      }
+    },
+    {
+      "id": "surroundings.corridor.SF",
+      "kind": "surroundings",
+      "name": "Generic surroundings of corridor.SF",
+      "metadata": "passengers/data/surroundings.json",
+      "glb": [
+        "exports/glb/surroundings/corridor.SF.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "station": "corridor.SF",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "NONE RECORDED",
+        "software_tests": [
+          "tests/passengers/test_people_equipment.py"
+        ],
+        "engineering": "PROVISIONAL: generic plaza, parking and street, ASSUMED",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/surroundings/corridor.SF.glb": "8ce1b92b60f8444f398fa06c8662e111650d7bcfc2f817878e840a40850c6156"
+      }
+    },
+    {
+      "id": "surroundings.corridor.FF",
+      "kind": "surroundings",
+      "name": "Generic surroundings of corridor.FF",
+      "metadata": "passengers/data/surroundings.json",
+      "glb": [
+        "exports/glb/surroundings/corridor.FF.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "station": "corridor.FF",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "NONE RECORDED",
+        "software_tests": [
+          "tests/passengers/test_people_equipment.py"
+        ],
+        "engineering": "PROVISIONAL: generic plaza, parking and street, ASSUMED",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/surroundings/corridor.FF.glb": "6a9e7ec4d6b42597adc4a5f891a06b87a8cfe300bb1dce5a9c8698868f73eec0"
+      }
+    },
+    {
+      "id": "surroundings.corridor.OTT",
+      "kind": "surroundings",
+      "name": "Generic surroundings of corridor.OTT",
+      "metadata": "passengers/data/surroundings.json",
+      "glb": [
+        "exports/glb/surroundings/corridor.OTT.glb"
+      ],
+      "status": "AWAITING VISUAL REVIEW",
+      "station": "corridor.OTT",
+      "classification": {
+        "visual": "AWAITING VISUAL REVIEW",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "NONE RECORDED",
+        "software_tests": [
+          "tests/passengers/test_people_equipment.py"
+        ],
+        "engineering": "PROVISIONAL: generic plaza, parking and street, ASSUMED",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/surroundings/corridor.OTT.glb": "af7b304575fd1289506fe89fef6e7ca722be5a2a13601eee27cd704e6330aae2"
+      }
+    },
+    {
+      "id": "platform.generic-side",
+      "kind": "platform",
+      "name": "platform.generic-side",
+      "metadata": null,
+      "data": [
+        "assets/stations/platform.generic-side/"
+      ],
+      "glb": [
+        "exports/glb/stations/platform.generic-side.metrolinx-127.glb",
+        "exports/glb/stations/platform.generic-side.level-610.glb"
+      ],
+      "status": "GENERATED (no visual review requested)",
+      "classification": {
+        "visual": "GENERATED (no visual review requested)",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "NONE RECORDED",
+        "software_tests": [
+          "tests/infrastructure"
+        ],
+        "engineering": "PROVISIONAL: standalone generic side platform, category baselines (ED-1)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/platform.generic-side.metrolinx-127.glb": "8ff71e4d37b9ed40187c8f133a6da00d57ca19de1f911a0f15c757987cd05987",
+        "exports/glb/stations/platform.generic-side.level-610.glb": "f7058e17b182494354ef8824131b2d044e5003d0c9db0572126deab4c43bb863"
+      }
+    },
+    {
+      "id": "terminal.generic-union-style",
+      "kind": "station",
+      "name": "terminal.generic-union-style",
+      "metadata": null,
+      "data": [
+        "assets/stations/terminal.generic-union-style/"
+      ],
+      "glb": [
+        "exports/glb/stations/terminal.generic-union-style.n6.glb"
+      ],
+      "status": "GENERATED (no visual review requested)",
+      "classification": {
+        "visual": "GENERATED (no visual review requested)",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "NONE RECORDED",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: N-track generic terminal; not a real station",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/terminal.generic-union-style.n6.glb": "0712477ada4817e7fd7b0869ecfa619f7be14f9289c3e466003773f5231d9338"
+      }
+    },
+    {
+      "id": "gta.toronto-union.schematic",
+      "kind": "station",
+      "name": "gta.toronto-union.schematic",
+      "metadata": null,
+      "data": [
+        "specifications/stations/gta.toronto-union.json"
+      ],
+      "glb": [
+        "exports/glb/stations/gta.toronto-union.schematic.lod0.glb"
+      ],
+      "status": "IN PROGRESS (schematic)",
+      "classification": {
+        "visual": "IN PROGRESS (schematic)",
+        "approval_digest": "NO APPROVAL",
+        "mathematical_verification": "NONE RECORDED",
+        "software_tests": [
+          "tests/infrastructure",
+          "tests/stations",
+          "tests/passengers/test_passengers.py"
+        ],
+        "engineering": "PROVISIONAL: assumed dimensions; as-built unknown (OI-5)",
+        "empirical_validation": "NOT VALIDATED"
+      },
+      "glb_content_digest": {
+        "exports/glb/stations/gta.toronto-union.schematic.lod0.glb": "7b155f54b8cf298fc5cfaa931d6a79719d3daa943fec6c051c1c7d93b6da6509"
+      }
+    }
+  ],
+  "consists": [
+    {
+      "id": "go-transit.mp40-10-bilevel",
+      "name": "GO Transit push-pull train: MP40PH-3C + 9 BiLevel coaches + BiLevel cab car (10 BiLevels)",
+      "spec": "specifications/consists/go-transit.mp40-10-bilevel.json",
+      "vehicles": [
+        "go-transit.mp40ph-3c",
+        "go-transit.bilevel-coach",
+        "go-transit.bilevel-cab-car"
+      ],
+      "positioning": "viewer/data/go-transit.mp40-10-bilevel.positioning.json",
+      "status": "estimated"
+    },
+    {
+      "id": "go-transit.mp40-12-bilevel",
+      "name": "GO Transit push-pull train: MP40PH-3C + 11 BiLevel coaches + BiLevel cab car (12 BiLevels)",
+      "spec": "specifications/consists/go-transit.mp40-12-bilevel.json",
+      "vehicles": [
+        "go-transit.mp40ph-3c",
+        "go-transit.bilevel-coach",
+        "go-transit.bilevel-cab-car"
+      ],
+      "positioning": "viewer/data/go-transit.mp40-12-bilevel.positioning.json",
+      "status": "estimated"
+    },
+    {
+      "id": "go-transit.mp40-bilevel-10",
+      "name": "GO Transit style train: MP40PH-3C locomotive + 10 BiLevel coaches (illustrative)",
+      "spec": "specifications/consists/go-transit.mp40-bilevel-10.json",
+      "vehicles": [
+        "go-transit.mp40ph-3c",
+        "go-transit.bilevel-coach"
+      ],
+      "positioning": "viewer/data/go-transit.mp40-bilevel-10.positioning.json",
+      "status": "estimated"
+    },
+    {
+      "id": "via-rail.venture-standard-6-cab-leading",
+      "name": "VIA Rail Venture standard trainset, push-pull with cab car controlling",
+      "spec": "specifications/consists/via-rail.venture-standard-6-cab-leading.json",
+      "vehicles": [
+        "via-rail.siemens-scv42",
+        "via-rail.siemens-venture-coach",
+        "via-rail.siemens-venture-cab-car"
+      ],
+      "positioning": "viewer/data/via-rail.venture-standard-6-cab-leading.positioning.json",
+      "status": "independently_documented"
+    },
+    {
+      "id": "via-rail.venture-standard-6",
+      "name": "VIA Rail Siemens Venture standard trainset (locomotive + 4 coaches + cab car)",
+      "spec": "specifications/consists/via-rail.venture-standard-6.json",
+      "vehicles": [
+        "via-rail.siemens-scv42",
+        "via-rail.siemens-venture-coach",
+        "via-rail.siemens-venture-cab-car"
+      ],
+      "positioning": "viewer/data/via-rail.venture-standard-6.positioning.json",
+      "status": "independently_documented"
+    }
+  ],
+  "data_products": {
+    "station_navigation": {
+      "index": "passengers/data/stations/index.json",
+      "schema": "railwayassets.station-nav/1.0.0"
+    },
+    "corridor_tracks_routes": {
+      "index": "corridor/data/transitops/index.json",
+      "schema": "railwayassets.track-routes/1.0.0"
+    },
+    "corridor_runs": {
+      "index": "corridor_demo/data/runs.json",
+      "geometry": "corridor_demo/data/geometry.json"
+    },
+    "yard_specs": {
+      "dir": "specifications/stations/yards",
+      "planner": "generators/infrastructure/yard_layout.py"
+    },
+    "evidence_registry": {
+      "file": "specifications/stations/evidence_registry.json"
+    },
+    "interface": {
+      "doc": "docs/INTERFACE.md",
+      "version": "1.0.0"
+    }
+  },
+  "unregistered_glb": []
+}

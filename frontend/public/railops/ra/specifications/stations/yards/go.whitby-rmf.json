@@ -1,0 +1,297 @@
+{
+ "schema_version": "1",
+ "id": "go.whitby-rmf",
+ "name": "Whitby Rail Maintenance Facility - GENERIC LAYOUT, PLANNING MODEL",
+ "kind": "yard",
+ "yard_kind": "maintenance",
+ "operators": [
+  "GO Transit"
+ ],
+ "municipality": "Greater Toronto Area, ON",
+ "status": "IN PROGRESS",
+ "status_values": [
+  "sourced",
+  "estimated",
+  "assumed",
+  "blocked"
+ ],
+ "status_note": "Facts about what the facility has and does come from the cited pages. The track plan is a generic ladder yard with ASSUMED track counts, spacing and lengths; it is NOT a survey of the real yard and no photograph or map was used.",
+ "recency_caveat": "Yards change (GO Expansion, VIA modernization); check dates before relying on this.",
+ "facts": {
+  "storage_capacity": {
+   "value": 22,
+   "unit": "twelve-car trains",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-whitby-rmf"
+   ],
+   "note": "Capacity; 13 were expected at opening."
+  },
+  "storage_bays": {
+   "value": 13,
+   "unit": "bays",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-whitby-rmf"
+   ],
+   "note": "2 preventative-maintenance bays + 11 canopy tracks."
+  },
+  "locomotive_repair_bays": {
+   "value": 11,
+   "unit": "bays",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-whitby-rmf"
+   ],
+   "note": ""
+  },
+  "coach_repair_bays": {
+   "value": 12,
+   "unit": "bays",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-whitby-rmf"
+   ],
+   "note": ""
+  },
+  "switches": {
+   "value": 68,
+   "unit": "count",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-whitby-rmf"
+   ],
+   "note": ""
+  },
+  "track_length_total": {
+   "value": 13,
+   "unit": "mi (over)",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-whitby-rmf"
+   ],
+   "note": ""
+  },
+  "address": {
+   "value": "625 Victoria Street East, Whitby",
+   "unit": "-",
+   "status": "assumed",
+   "sources": [],
+   "note": "From earlier notes; not re-verified this session."
+  },
+  "substantial_completion": {
+   "value": "2018-03-14",
+   "unit": "date",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-whitby-rmf"
+   ],
+   "note": ""
+  }
+ },
+ "functions": [
+  {
+   "id": "storage",
+   "track_role": "stabling",
+   "description": "Storage of up to 22 twelve-car trains.",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-whitby-rmf"
+   ],
+   "note": ""
+  },
+  {
+   "id": "preventative-maintenance",
+   "track_role": "inspection",
+   "description": "Two preventative-maintenance bays.",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-whitby-rmf"
+   ],
+   "note": ""
+  },
+  {
+   "id": "train-wash",
+   "track_role": "wash",
+   "description": "Passenger train wash and locomotive wash.",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-whitby-rmf"
+   ],
+   "note": ""
+  },
+  {
+   "id": "repair",
+   "track_role": "maintenance",
+   "description": "Locomotive repair (11 bays) and coach repair (12 bays); paint shop and wheel shop.",
+   "status": "sourced",
+   "sources": [
+    "wikipedia-whitby-rmf"
+   ],
+   "note": ""
+  }
+ ],
+ "layout": {
+  "groups": {
+   "value": [
+    [
+     "inspection",
+     2
+    ],
+    [
+     "wash",
+     2
+    ],
+    [
+     "maintenance",
+     2
+    ],
+    [
+     "stabling",
+     11
+    ]
+   ],
+   "unit": "sequence outward from the lead",
+   "status": "assumed",
+   "sources": [],
+   "note": "Counts per track role, in order outward from the lead (alternating south, north). Assumed unless a fact above fixes the capacity they were sized to."
+  },
+  "frog_number": {
+   "value": 8.0,
+   "unit": "-",
+   "status": "assumed",
+   "sources": [],
+   "note": "Typical yard turnout number; not taken from a source."
+  },
+  "lead_radius": {
+   "value": 150.0,
+   "unit": "m",
+   "status": "assumed",
+   "sources": [],
+   "note": "Diverging curve radius of each S-curve; not taken from a source."
+  },
+  "track_spacing": {
+   "value": 7.35,
+   "unit": "m",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-rmf-std-001"
+   ],
+   "note": "Centre-to-centre with a one-way service road between tracks (MX-RMF-STD-001 4.2.3 b); applied to every track here."
+  },
+  "turnout_pitch": {
+   "value": 45.0,
+   "unit": "m",
+   "status": "assumed",
+   "sources": [],
+   "note": "Distance between successive turnouts on the lead."
+  },
+  "x_first_turnout": {
+   "value": 40.0,
+   "unit": "m",
+   "status": "assumed",
+   "sources": [],
+   "note": ""
+  },
+  "unit_length": {
+   "value": 353.321,
+   "unit": "m",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-rmf-std-001"
+   ],
+   "note": "Maximum length of a 2L + 12-car train."
+  },
+  "unit_gap": {
+   "value": 5.0,
+   "unit": "m",
+   "status": "assumed",
+   "sources": [],
+   "note": "Gap between units and at the clearance point."
+  },
+  "units_per_track": {
+   "value": 2,
+   "unit": "-",
+   "status": "assumed",
+   "sources": [],
+   "note": "Whole train units a track is sized to hold."
+  },
+  "track_length": {
+   "value": 721.642,
+   "unit": "m",
+   "status": "assumed",
+   "sources": [],
+   "note": "units_per_track x unit_length + (units_per_track+1) x gap."
+  },
+  "fence_offset": {
+   "value": 3.8,
+   "unit": "m",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-rmf-std-001"
+   ],
+   "note": "Minimum fence distance from the adjacent layover track centre (4.8.1); used for the perimeter fence."
+  },
+  "maintenance_bay_length": {
+   "value": 364.0,
+   "unit": "m",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-rmf-std-001"
+   ],
+   "note": "Minimum progressive maintenance bay length for a 12-car train (5.9.1); used for the shed length when the unit is that long."
+  }
+ },
+ "service": {
+  "dwell": {
+   "inspection": {
+    "value": 1800.0,
+    "unit": "s",
+    "status": "assumed",
+    "sources": [],
+    "note": ""
+   },
+   "fuelling": {
+    "value": 900.0,
+    "unit": "s",
+    "status": "assumed",
+    "sources": [],
+    "note": ""
+   },
+   "wash": {
+    "value": 600.0,
+    "unit": "s",
+    "status": "assumed",
+    "sources": [],
+    "note": ""
+   },
+   "maintenance": {
+    "value": 7200.0,
+    "unit": "s",
+    "status": "assumed",
+    "sources": [],
+    "note": ""
+   }
+  },
+  "speed": {
+   "value": 4.0,
+   "unit": "m/s",
+   "status": "assumed",
+   "sources": [],
+   "note": "Yard move speed, ~14 km/h; not from a source."
+  }
+ },
+ "features": {},
+ "not_modelled": [
+  "paint shop, wheel shop and track-maintenance buildings as separate buildings",
+  "the 11 + 12 individual repair bays (modelled as two shop tracks)",
+  "fuelling (not stated in the sources read)",
+  "signalling and interlocking",
+  "crossovers and the real turnout ladder",
+  "buildings other than generic sheds",
+  "roads, parking and the exact yard outline",
+  "grades and drainage",
+  "overhead/wayside power equipment details"
+ ],
+ "branding": "No trademarks, wordmarks or logos reproduced; blank signage only."
+}

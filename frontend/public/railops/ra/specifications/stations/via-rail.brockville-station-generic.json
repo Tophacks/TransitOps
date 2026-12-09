@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "id": "via-rail.brockville-station-generic",
+  "name": "Brockville station (VIA Rail) - generic parametric model, unbranded",
+  "kind": "station",
+  "operators": [
+    "VIA Rail Canada"
+  ],
+  "municipality": "Brockville, Ontario",
+  "status": "AWAITING VISUAL REVIEW",
+  "status_values": [
+    "sourced",
+    "estimated",
+    "assumed",
+    "blocked"
+  ],
+  "status_note": "Generic model from platform/track counts stated in one encyclopedia article. 'sourced' = read in the cited document; 'estimated' = method stated; 'assumed' = placeholder; 'blocked' = unknown.",
+  "recency_caveat": "Station layouts change; the platform count is sourced, the platform type and track count come from the founder. Nothing was measured from imagery.",
+  "geo": {
+    "lat": 44.59222,
+    "lon": -75.69278,
+    "position_source": "wikipedia-brockville-station (article coordinates)"
+  },
+  "layout": {
+    "arrangement": {
+      "value": [
+        "P:side",
+        "T",
+        "T",
+        "T"
+      ],
+      "unit": "1",
+      "status": "assumed",
+      "sources": [],
+      "note": "Side platform on the building side next to track 1 (founder's photo: platform between the brick building and the track); order and spacing of the other two tracks assumed."
+    },
+    "platform_counts": {
+      "value": {
+        "side": 1
+      },
+      "unit": "1",
+      "status": "sourced",
+      "sources": [
+        "wikipedia-brockville-station"
+      ],
+      "note": "Article infobox: Platforms 1. Its type (side) is from the founder's photo."
+    },
+    "track_count": {
+      "value": 3,
+      "unit": "1",
+      "status": "estimated",
+      "sources": [
+        "founder-brockville-photos-2026-12-09"
+      ],
+      "method": "Founder statement (2026-12): Brockville has 3 tracks and trains wait there to pass. The article gives no track count; the founder's photo shows at least two tracks at the platform. Not sourced."
+    },
+    "track_spacing": {
+      "value": 4.5,
+      "unit": "m",
+      "status": "assumed",
+      "sources": [],
+      "note": "No source or measurement."
+    },
+    "platform_length": {
+      "value": 160.0,
+      "unit": "m",
+      "status": "estimated",
+      "sources": [
+        "siemens-via-venture-datasheet-2024",
+        "siemens-marc-charger-datasheet-2024"
+      ],
+      "method": "Covers one six-unit VIA set: 21.793 m Charger + 5 x 25.908 m coaches = 151.3 m over couplers (sourced, Siemens data sheets), rounded up to 160 m. NOT the real platform length (blocked)."
+    },
+    "side_platform_width": {
+      "value": 4.0,
+      "unit": "m",
+      "status": "assumed",
+      "sources": [],
+      "note": "Placeholder for a generic model."
+    },
+    "island_platform_width": {
+      "value": 6.0,
+      "unit": "m",
+      "status": "assumed",
+      "sources": [],
+      "note": "Placeholder for a generic model."
+    },
+    "actual_platform_length": {
+      "status": "blocked",
+      "sources": [
+        "wikipedia-brockville-station"
+      ],
+      "notes": "Real platform length not stated by the source found."
+    }
+  },
+  "platform": {
+    "height_atr": {
+      "value": 0.127,
+      "unit": "m above top of rail",
+      "status": "estimated",
+      "sources": [],
+      "method": "Generic low-level placeholder equal to the kit default used by the existing island-platform builder (generators/infrastructure/union_layout.py), so side and island platforms agree. It is NOT a VIA value; no measurement or source. Real height BLOCKED."
+    },
+    "edge_offset_tangent": {
+      "value": 1.76,
+      "unit": "m",
+      "status": "estimated",
+      "sources": [
+        "siemens-via-venture-datasheet-2024"
+      ],
+      "method": "Venture coach half-width 3.201/2 = 1.6005 m (sourced) + 0.15 m assumed margin, rounded up to 0.01 m."
+    },
+    "edge_strip_width": {
+      "value": 0.6,
+      "unit": "m",
+      "status": "assumed",
+      "sources": [],
+      "note": "Generic edge band, no markings."
+    }
+  },
+  "furniture": {
+    "shelter_spacing": {
+      "value": 40.0,
+      "unit": "m",
+      "status": "assumed",
+      "sources": []
+    },
+    "light_pole_spacing": {
+      "value": 25.0,
+      "unit": "m",
+      "status": "assumed",
+      "sources": []
+    }
+  },
+  "features": {},
+  "not_modelled": [
+    "the 1872 brick station building (seen in the founder's photo), parking, signals, level crossings, sidings",
+    "real platform length/height (blocked); the layout is generic, not a copy of the real station"
+  ],
+  "branding": "No VIA logos or wordmarks; unbranded by construction."
+}
