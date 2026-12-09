@@ -118,13 +118,13 @@ export default function RailOpsMap({ engine, snap, selectedTrain, selectedStatio
         map.addLayer({ id: "track-casing", type: "line", source: "blocks", paint: { "line-color": "#071018", "line-width": 7, "line-opacity": fadeOut(14, 15.5) } }, firstSymbol);
         map.addLayer({ id: "blocks", type: "line", source: "blocks", layout: { "line-cap": "butt" }, paint: { "line-color": ["get", "color"], "line-width": ["case", ["==", ["get", "tracks"], 2], 4.5, 3], "line-opacity": fadeOut(14, 15.5) } }, firstSymbol);
         map.addLayer({ id: "tsr", type: "line", source: "tsr", paint: { "line-color": "#f0a77a", "line-width": ["interpolate", ["linear"], ["zoom"], 9, 9, 16, 26], "line-opacity": 0.35 } });
-        map.addLayer({ id: "trains", type: "line", source: "trains", layout: { "line-cap": "round" }, paint: { "line-color": ["case", ["get", "selected"], "#f6d24a", "#75e0bd"], "line-width": ["case", ["get", "selected"], 9, 6], "line-opacity": fadeOut(14, 15) } });
+        map.addLayer({ id: "trains", type: "line", source: "trains", layout: { "line-cap": "round" }, paint: { "line-color": ["case", ["get", "selected"], "#f6d24a", "#75e0bd"], "line-width": ["case", ["get", "selected"], 9, 6], "line-offset": ["get", "lo"], "line-opacity": fadeOut(14, 15) } });
         map.addLayer({ id: "trains-hit", type: "line", source: "trains", layout: { "line-cap": "round" }, paint: { "line-color": "#000", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 16, 16, 30, 19, 90], "line-opacity": 0.01 } });
         map.addLayer({ id: "stations", type: "circle", source: "stations", paint: { "circle-radius": ["case", ["get", "selected"], 8, 6], "circle-color": ["case", ["get", "selected"], "#f6d24a", "#edf4f7"], "circle-stroke-width": 2, "circle-stroke-color": "#071018", "circle-opacity": fadeOut(13.5, 15), "circle-stroke-opacity": fadeOut(13.5, 15) } });
         map.addLayer({ id: "station-labels", type: "symbol", source: "stations", layout: { "text-field": ["get", "name"], "text-size": 13, "text-offset": [0, 1.3], "text-font": ["Noto Sans Bold"], "text-anchor": "top", "text-allow-overlap": true }, paint: { "text-color": "#edf4f7", "text-halo-color": "#071018", "text-halo-width": 1.8 } });
         map.addLayer({ id: "place-labels", type: "symbol", source: "places", filter: ["any", ["!", ["get", "station"]], ["get", "crossing"]], minzoom: 9, layout: { "text-field": ["get", "text"], "text-size": 11.5, "text-font": ["Noto Sans Regular"], "text-anchor": "bottom", "text-offset": [0, -0.8], "text-allow-overlap": true }, paint: { "text-color": ["case", ["get", "crossing"], "#ffb08a", "#9fb4c2"], "text-halo-color": "#071018", "text-halo-width": 1.8 } });
-        map.addLayer({ id: "heads", type: "symbol", source: "heads", layout: { "icon-image": "train", "icon-size": ["case", ["get", "selected"], 1.2, 0.95], "icon-allow-overlap": true }, paint: { "icon-opacity": fadeOut(ICON_MAX_ZOOM - 0.6, ICON_MAX_ZOOM) } });
-        map.addLayer({ id: "train-labels", type: "symbol", source: "heads", layout: { "text-field": ["get", "label"], "text-size": 12, "text-offset": [0, -1.7], "text-font": ["Noto Sans Bold"], "text-allow-overlap": true, "text-anchor": "bottom" }, paint: { "text-color": ["case", ["get", "selected"], "#f6d24a", "#edf4f7"], "text-halo-color": "#071018", "text-halo-width": 2 } });
+        map.addLayer({ id: "heads", type: "symbol", source: "heads", layout: { "icon-image": "train", "icon-size": ["case", ["get", "selected"], 1.2, 0.95], "icon-offset": ["get", "io"], "icon-allow-overlap": true }, paint: { "icon-opacity": fadeOut(ICON_MAX_ZOOM - 0.6, ICON_MAX_ZOOM) } });
+        map.addLayer({ id: "train-labels", type: "symbol", source: "heads", layout: { "text-field": ["get", "label"], "text-size": 12, "text-offset": ["get", "to"], "text-font": ["Noto Sans Bold"], "text-allow-overlap": true, "text-anchor": "bottom" }, paint: { "text-color": ["case", ["get", "selected"], "#f6d24a", "#edf4f7"], "text-halo-color": "#071018", "text-halo-width": 2 } });
 
         const pick = (layer: string, fn: (id: string) => void) => {
           map.on("click", layer, (ev) => { const id = ev.features?.[0]?.properties?.id; if (id) fn(String(id)); });
@@ -149,14 +149,27 @@ export default function RailOpsMap({ engine, snap, selectedTrain, selectedStatio
           if (now - lastData > 80) {
             lastData = now;
             const sn = e.snapshot(), line = e.network.line, sel = live.current.selectedTrain;
+            // Trains close together on screen (side by side at a station, passing at a siding) would draw on top of
+            // each other on the centre line: spread their icons apart, stack their labels, offset their lines.
+            const scr = sn.trains.map((t) => ({ id: t.id, p: map.project([t.lon, t.lat]), s: (t.noseS + t.tailS) / 2 }));
+            scr.sort((a, b) => a.s - b.s);
+            const spread = new Map<string, { k: number; n: number }>();
+            for (let i = 0; i < scr.length; ) {
+              let j = i + 1;
+              while (j < scr.length && Math.hypot(scr[j].p.x - scr[j - 1].p.x, scr[j].p.y - scr[j - 1].p.y) < 34) j++;
+              for (let k = i; k < j; k++) spread.set(scr[k].id, { k: k - i, n: j - i });
+              i = j;
+            }
+            const off = (id: string) => { const g = spread.get(id) ?? { k: 0, n: 1 }; return g.k - (g.n - 1) / 2; };
             (map.getSource("trains") as GeoJSONSource).setData({ type: "FeatureCollection", features: sn.trains.map((t) => {
               const a = Math.min(t.noseS, t.tailS), b = Math.max(t.noseS, t.tailS), pts: number[][] = [];
               for (let s = a; s < b; s += 40) { const p = line.at(s); pts.push([p.lon, p.lat]); }
               const pb = line.at(b); pts.push([pb.lon, pb.lat]); if (pts.length < 2) pts.push(pts[0]);
-              return { type: "Feature", properties: { id: t.id, selected: t.id === sel }, geometry: { type: "LineString", coordinates: pts } };
+              return { type: "Feature", properties: { id: t.id, selected: t.id === sel, lo: off(t.id) * 7 }, geometry: { type: "LineString", coordinates: pts } };
             }) } as never);
             (map.getSource("heads") as GeoJSONSource).setData({ type: "FeatureCollection", features: sn.trains.map((t) => ({
-              type: "Feature", properties: { id: t.id, selected: t.id === sel, label: `${t.serviceId} · ${Math.round(t.speedMps * 3.6)} km/h` },
+              type: "Feature", properties: { id: t.id, selected: t.id === sel, label: `${t.serviceId} · ${Math.round(t.speedMps * 3.6)} km/h`,
+                io: [off(t.id) * 30, 0], to: [0, -1.7 - (spread.get(t.id)?.k ?? 0) * 1.3] },
               geometry: { type: "Point", coordinates: [t.lon, t.lat] },
             })) } as never);
             const byId = new Map(sn.trains.map((t) => [t.id, t]));
@@ -197,7 +210,7 @@ export default function RailOpsMap({ engine, snap, selectedTrain, selectedStatio
     if (!ready || !m || !network) return;
     const pts = network.line.points;
     const lons = pts.map((p) => p.lon), lats = pts.map((p) => p.lat);
-    m.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], { padding: 50, duration: 0 });
+    m.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], { padding: { top: 90, bottom: 50, left: 50, right: 50 }, duration: 0 });
   }, [ready, network]);
 
   // block states and restrictions (from the hook's snapshot, ~10 Hz)
@@ -227,7 +240,7 @@ export default function RailOpsMap({ engine, snap, selectedTrain, selectedStatio
     overview: () => {
       const m = mapRef.current, net = live.current.engine?.network; if (!m || !net) return;
       const lons = net.line.points.map((p) => p.lon), lats = net.line.points.map((p) => p.lat);
-      m.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], { padding: 50, pitch: 0, bearing: 0, duration: 1800 });
+      m.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], { padding: { top: 90, bottom: 50, left: 50, right: 50 }, pitch: 0, bearing: 0, duration: 1800 });
     },
     world: () => worldRef.current,
   };

@@ -47,3 +47,16 @@ test("dispatch: two opposing trains meet at a passing place and both arrive; sen
   assert.equal(e.snapshot().trains.some((t) => t.id === "D1"), false);
   assert.ok(e.snapshot().blocks.every((blk) => !blk.trainIds.includes("D1")));
 });
+
+test("dispatch: three trains one way and one the other never lock up at a passing place", () => {
+  // Regression: two followers once filled both Smiths Falls platforms while an opposing train waited on the
+  // single line for one of them. A train now only enters a single-track section if the far end is secured.
+  const e = new RailOpsEngine(buildCorridorDispatchScenario(data), bundle, {});
+  for (const [from, to] of [["brockville", "ottawa"], ["brockville", "ottawa"], ["brockville", "ottawa"], ["ottawa", "brockville"]])
+    e.command({ type: "dispatch", from, to });
+  run(e, 4 * 3600);
+  const snap = e.snapshot();
+  for (const t of snap.trains) assert.equal(t.state, "arrived", `${t.id} ${t.state} ${t.waitReason ?? ""}`);
+  const ott = snap.blocks.find((b) => b.id === "OTT");
+  assert.equal(new Set(ott.platforms.map((p) => p.id)).size, 3, "each train has its own platform at Ottawa");
+});

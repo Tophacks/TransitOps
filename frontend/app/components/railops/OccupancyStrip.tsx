@@ -6,8 +6,16 @@ const STATE_COLOR: Record<string, string> = { free: "#233340", reserved: "#e8c27
 /** Linear track-occupancy diagram: every block, coloured by state; single-track blocks are drawn thinner. */
 export default function OccupancyStrip({ snap, length, onSelectTrain }: { snap: EngineSnapshot | null; length: number; onSelectTrain: (id: string) => void }) {
   if (!snap) return null;
-  const W = 1000, H = 64;
+  const W = 1000;
   const x = (s: number) => (s / length) * W;
+  // labels of trains close together go on separate rows so they never print over each other
+  const rows = new Map<string, number>(), lastX: number[] = [];
+  for (const t of [...snap.trains].sort((a, b) => a.noseS - b.noseS)) {
+    const lx = x(t.noseS); let r = 0;
+    while (lastX[r] !== undefined && lx - lastX[r] < 52) r++;
+    lastX[r] = lx; rows.set(t.id, r);
+  }
+  const H = 64 + 11 * Math.max(0, lastX.length - 1);
   return (
     <svg className="roStrip" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Track occupancy by block">
       {snap.blocks.map((b) => (
@@ -21,7 +29,7 @@ export default function OccupancyStrip({ snap, length, onSelectTrain }: { snap: 
       {snap.trains.map((t) => (
         <g key={t.id} onClick={() => onSelectTrain(t.id)} style={{ cursor: "pointer" }}>
           <rect x={Math.min(x(t.noseS), x(t.tailS))} y={40} width={Math.max(3, Math.abs(x(t.noseS) - x(t.tailS)))} height={6} fill="#75e0bd" />
-          <text x={x(t.noseS)} y={58} textAnchor="middle" fontSize="10" fill="#edf4f7">{t.serviceId}</text>
+          <text x={x(t.noseS)} y={58 + 11 * (rows.get(t.id) ?? 0)} textAnchor="middle" fontSize="10" fill="#edf4f7">{t.dir > 0 ? `${t.serviceId} ▸` : `◂ ${t.serviceId}`}</text>
         </g>
       ))}
     </svg>

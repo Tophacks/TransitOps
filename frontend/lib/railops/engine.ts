@@ -6,7 +6,7 @@
 //
 // Determinism: no wall-clock, no Math.random, fixed dt, trains processed in a stable order. The same scenario,
 // upstream version and command sequence always reproduce the same run (tested).
-import type { PlatformServiceDef,
+import type { BlockDef, PlatformServiceDef,
   DispatchCommand, Dir, EventLogEntry, Scenario, ScenarioEvent, ServiceDef, StopTime, TrainState, TrainsetDef,
 } from "./core/types.ts";
 import type { PhysicsOptions, TrainPhysics, UpstreamBundle } from "./upstream/adapter.ts";
@@ -605,8 +605,18 @@ export class RailOpsEngine {
         const stId = b.stationId;
         const pref = this.preferredPlatform(tr, stId);
         const strict = stId ? tr.platformOverride.has(stId) : false;
-        const denial = this.blocks.canReserve(b, tr.id, dir, pref, strict);
-        if (denial) { tr.authorityEnd = entry; blockedBy = { blockId: b.id, reason: denial.reason, by: denial.by }; break; }
+        let denial = this.blocks.canReserve(b, tr.id, dir, pref, strict);
+        let deniedAt = b;
+        // Never enter a single-track section without securing its exit (a platform or double track at the far end).
+        // Otherwise two trains can fill a passing place while a third waits on the single line for it: a deadlock.
+        const exit = !denial ? this.sectionExit(tr, i, dir) : null;
+        if (exit) {
+          const exitStrict = exit.stationId ? tr.platformOverride.has(exit.stationId) : false;
+          const d2 = this.blocks.canReserve(exit, tr.id, dir, this.preferredPlatform(tr, exit.stationId), exitStrict);
+          if (d2) { denial = d2; deniedAt = exit; }
+        }
+        if (denial) { tr.authorityEnd = entry; blockedBy = { blockId: deniedAt.id, reason: denial.reason, by: denial.by }; break; }
+        if (exit) this.blocks.reserve(exit, tr.id, dir, this.preferredPlatform(tr, exit.stationId));
         const h = this.blocks.reserve(b, tr.id, dir, pref);
         if (stId && h.platformId) {
           const planned = tr.svc.stops.find((s) => s.stationId === stId)?.platformId;
@@ -615,6 +625,18 @@ export class RailOpsEngine {
       }
     }
     this.trackWait(tr, blockedBy);
+  }
+
+  /** If block i starts a single-track section the train does not yet hold, the first block after that section. */
+  private sectionExit(tr: Train, i: number, dir: Dir): BlockDef | null {
+    const blocks = this.network.blocks;
+    const b = blocks[i];
+    if (b.tracks !== 1 || !b.sectionId) return null;
+    if (blocks.some((x) => x.sectionId === b.sectionId && this.blocks.holds(x.id, tr.id))) return null;
+    let j = i;
+    while (j >= 0 && j < blocks.length && blocks[j].sectionId === b.sectionId) j += dir;
+    const exit = blocks[j];
+    return exit && !this.blocks.holds(exit.id, tr.id) ? exit : null;
   }
 
   /** Route is set once the nose is within PLATFORM_ROUTE_LOCK_M of the stopping mark (or the train is already at the station). */
