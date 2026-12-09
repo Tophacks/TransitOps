@@ -1,0 +1,585 @@
+{
+  "schema_version": "0.1.0",
+  "asset_id": "via-rail.siemens-venture-coach",
+  "name": "Siemens Venture coach (VIA Rail) - procedural, unbranded",
+  "category": "passenger-coach",
+  "prototype_manufacturer": "Siemens Mobility",
+  "operator": "VIA Rail Canada",
+  "model_version": "0.1.0",
+  "status": "FOUNDER APPROVED",
+  "status_note": "Founder approved 2026-12-06 (approval.json).",
+  "dimensions": {
+    "length": 25.908,
+    "width": 3.2542,
+    "height": 4.252
+  },
+  "track_gauge": 1.435,
+  "coordinate_system": {
+    "units": "m",
+    "forward": "+X (Blender) = No. 1 end; glTF +X",
+    "up": "+Z (Blender); glTF +Y",
+    "origin": "top of rail, vehicle centre (midway between bogie centres)",
+    "reference": "docs/COORDINATES.md"
+  },
+  "lods": [
+    {
+      "level": 0,
+      "triangles": 123548,
+      "objects": 10,
+      "per_object_triangles": {
+        "VCOACH_body": 79480,
+        "VCOACH_bogie_A_frame": 11328,
+        "VCOACH_bogie_A_wheelset1": 3980,
+        "VCOACH_bogie_A_wheelset2": 3980,
+        "VCOACH_bogie_B_frame": 11328,
+        "VCOACH_bogie_B_wheelset1": 3980,
+        "VCOACH_bogie_B_wheelset2": 3980,
+        "VCOACH_details": 1320,
+        "VCOACH_interior": 324,
+        "VCOACH_underframe": 3848
+      },
+      "materials": [
+        "accent",
+        "accent_line",
+        "axle",
+        "bogie_frame",
+        "brake",
+        "chrome",
+        "coupler",
+        "damper",
+        "glass",
+        "grille",
+        "handrail",
+        "hose",
+        "interior",
+        "lamp_housing",
+        "mask",
+        "paint_primary",
+        "paint_secondary",
+        "rear_end",
+        "roof",
+        "roof_equipment",
+        "rubber",
+        "seam",
+        "skirt",
+        "spring",
+        "underframe",
+        "wheel",
+        "wheel_tread"
+      ],
+      "bbox_min": [
+        -12.954,
+        -1.6271,
+        -0.028
+      ],
+      "bbox_max": [
+        12.954,
+        1.6271,
+        4.252
+      ],
+      "file": "exports/glb/via-rail.siemens-venture-coach.lod0.glb",
+      "bytes": 2683716,
+      "sha256": "f8d19ad751306c11e3c94acafe6edd38b027da1023bc1f52fba5b5bbb74390d5",
+      "content_digest": "bf40e3782f10d550fc9b22297e01cc5ec442e2496468e686d9607a31b9edce63"
+    },
+    {
+      "level": 1,
+      "triangles": 43056,
+      "objects": 10,
+      "per_object_triangles": {
+        "VCOACH_body": 23236,
+        "VCOACH_bogie_A_frame": 5096,
+        "VCOACH_bogie_A_wheelset1": 1790,
+        "VCOACH_bogie_A_wheelset2": 1790,
+        "VCOACH_bogie_B_frame": 5096,
+        "VCOACH_bogie_B_wheelset1": 1790,
+        "VCOACH_bogie_B_wheelset2": 1790,
+        "VCOACH_details": 594,
+        "VCOACH_interior": 144,
+        "VCOACH_underframe": 1730
+      },
+      "materials": [
+        "accent",
+        "accent_line",
+        "axle",
+        "bogie_frame",
+        "brake",
+        "chrome",
+        "coupler",
+        "damper",
+        "glass",
+        "grille",
+        "handrail",
+        "hose",
+        "interior",
+        "lamp_housing",
+        "mask",
+        "paint_primary",
+        "paint_secondary",
+        "rear_end",
+        "roof",
+        "roof_equipment",
+        "rubber",
+        "seam",
+        "skirt",
+        "spring",
+        "underframe",
+        "wheel",
+        "wheel_tread"
+      ],
+      "bbox_min": [
+        -12.954,
+        -1.6185,
+        -0.0278
+      ],
+      "bbox_max": [
+        12.954,
+        1.6185,
+        4.2453
+      ],
+      "file": "exports/glb/via-rail.siemens-venture-coach.lod1.glb",
+      "bytes": 968196,
+      "sha256": "7595b5ab87d29766948166f3abc49c5f22bc0a6536a6cf4e93a08543a9af59df",
+      "content_digest": "386e02faab6734e0b72a7e97255888e4fb9d4ef744227978050eeea71cc5b7b5"
+    },
+    {
+      "level": 2,
+      "triangles": 11902,
+      "objects": 9,
+      "per_object_triangles": {
+        "VCOACH_body": 6664,
+        "VCOACH_bogie_A_frame": 1358,
+        "VCOACH_bogie_A_wheelset1": 476,
+        "VCOACH_bogie_A_wheelset2": 476,
+        "VCOACH_bogie_B_frame": 1358,
+        "VCOACH_bogie_B_wheelset1": 476,
+        "VCOACH_bogie_B_wheelset2": 476,
+        "VCOACH_details": 158,
+        "VCOACH_underframe": 460
+      },
+      "materials": [
+        "accent",
+        "accent_line",
+        "axle",
+        "bogie_frame",
+        "brake",
+        "chrome",
+        "coupler",
+        "damper",
+        "glass",
+        "grille",
+        "handrail",
+        "hose",
+        "lamp_housing",
+        "mask",
+        "paint_primary",
+        "paint_secondary",
+        "rear_end",
+        "roof",
+        "roof_equipment",
+        "rubber",
+        "seam",
+        "skirt",
+        "spring",
+        "underframe",
+        "wheel",
+        "wheel_tread"
+      ],
+      "bbox_min": [
+        -12.9476,
+        -1.6187,
+        -0.0304
+      ],
+      "bbox_max": [
+        12.9476,
+        1.6187,
+        4.2453
+      ],
+      "file": "exports/glb/via-rail.siemens-venture-coach.lod2.glb",
+      "bytes": 289140,
+      "sha256": "5c4afd56942afd733b6483bf85af5bdc0555de21939ee5ed229846f954dac06f",
+      "content_digest": "a7ec77a67214d2140229f57775f451fde402b759a09bc1a1cfc3cdb07426d69c"
+    }
+  ],
+  "materials": [
+    "accent",
+    "accent_line",
+    "axle",
+    "bogie_frame",
+    "brake",
+    "chrome",
+    "coupler",
+    "damper",
+    "glass",
+    "grille",
+    "handrail",
+    "hose",
+    "interior",
+    "lamp_housing",
+    "lamp_red",
+    "lamp_white",
+    "mask",
+    "paint_primary",
+    "paint_secondary",
+    "pilot",
+    "plastic",
+    "rear_end",
+    "roof",
+    "roof_equipment",
+    "rubber",
+    "seam",
+    "skirt",
+    "spring",
+    "underframe",
+    "wheel",
+    "wheel_tread"
+  ],
+  "liveries": [
+    "via-rail-venture-2022-inspired",
+    "generic-unbranded"
+  ],
+  "components": [
+    {
+      "id": "VCOACH_body",
+      "kind": "carbody"
+    },
+    {
+      "id": "VCOACH_details",
+      "kind": "body_details"
+    },
+    {
+      "id": "VCOACH_underframe",
+      "kind": "underframe_couplers_gangways"
+    },
+    {
+      "id": "VCOACH_interior",
+      "kind": "interior_proxy",
+      "lods": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "VCOACH_bogie_A",
+      "kind": "bogie_pivot",
+      "rotation_axis": "Blender Z / glTF Y"
+    },
+    {
+      "id": "VCOACH_bogie_B",
+      "kind": "bogie_pivot",
+      "rotation_axis": "Blender Z / glTF Y"
+    },
+    {
+      "id": "VCOACH_door_L_1",
+      "kind": "door_leaf",
+      "variant": "doors",
+      "side": "L",
+      "index": 1,
+      "animation": "translation; see doors.leaves"
+    },
+    {
+      "id": "VCOACH_door_R_1",
+      "kind": "door_leaf",
+      "variant": "doors",
+      "side": "R",
+      "index": 1,
+      "animation": "translation; see doors.leaves"
+    },
+    {
+      "id": "VCOACH_bogie_A_axle1",
+      "kind": "wheelset_pivot",
+      "rotation_axis": "Blender Y / glTF -Z",
+      "rolling_radius": 0.457
+    },
+    {
+      "id": "VCOACH_bogie_A_axle2",
+      "kind": "wheelset_pivot",
+      "rotation_axis": "Blender Y / glTF -Z",
+      "rolling_radius": 0.457
+    },
+    {
+      "id": "VCOACH_bogie_B_axle1",
+      "kind": "wheelset_pivot",
+      "rotation_axis": "Blender Y / glTF -Z",
+      "rolling_radius": 0.457
+    },
+    {
+      "id": "VCOACH_bogie_B_axle2",
+      "kind": "wheelset_pivot",
+      "rotation_axis": "Blender Y / glTF -Z",
+      "rolling_radius": 0.457
+    }
+  ],
+  "sockets": [
+    {
+      "id": "coupler_front",
+      "position": [
+        12.954,
+        0.0,
+        0.876
+      ]
+    },
+    {
+      "id": "coupler_rear",
+      "position": [
+        -12.954,
+        0.0,
+        0.876
+      ]
+    },
+    {
+      "id": "bogie_A_pivot",
+      "position": [
+        9.068,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "bogie_B_pivot",
+      "position": [
+        -9.068,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "door_left",
+      "position": [
+        -11.452,
+        1.6,
+        1.296
+      ]
+    },
+    {
+      "id": "door_right",
+      "position": [
+        -11.452,
+        -1.6,
+        1.296
+      ]
+    }
+  ],
+  "physical_spec": "specifications/vehicles/via-rail.siemens-venture-coach.json",
+  "generator": "generators/vehicles/venture.py",
+  "build_script": "scripts/build_venture.py",
+  "dimension_checks": [
+    {
+      "name": "length_over_couplers",
+      "spec": 25.908,
+      "model": 25.908,
+      "tolerance": 0.02,
+      "passed": true
+    },
+    {
+      "name": "width_envelope",
+      "spec": 3.201,
+      "model": 3.2542,
+      "tolerance": 0.1,
+      "note": "handrails, door steps and (cab car) mirror boxes included; must not exceed spec width + 0.10 m",
+      "passed": true
+    },
+    {
+      "name": "body_width",
+      "spec": 3.201,
+      "model": 3.113,
+      "tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "name": "height_above_rail",
+      "spec": 4.268,
+      "model": 4.252,
+      "tolerance": 0.05,
+      "passed": true
+    },
+    {
+      "name": "truck_centres",
+      "spec": 18.136,
+      "model": 18.136,
+      "tolerance": 0.001,
+      "passed": true
+    },
+    {
+      "name": "body_side_bottom_below_floor",
+      "spec": 1.296,
+      "model": 1.1,
+      "tolerance": 0.0,
+      "note": "painted body side must start below the data-sheet floor height",
+      "passed": true
+    }
+  ],
+  "sources": [
+    "siemens-via-venture-datasheet-2024",
+    "wikipedia-siemens-venture",
+    "commons-scv42-category"
+  ],
+  "licence": "CC-BY-NC-SA-4.0",
+  "copyright": "(c) 2026 Tophacks",
+  "attribution": "RailwayAssets by Tophacks - https://github.com/Tophacks/railwayassets (CC BY-NC-SA 4.0)",
+  "commercial_use": "Not permitted without a separate written licence from Tophacks (COMMERCIAL-LICENSING.md).",
+  "branding": "No trademarks, wordmarks or logos reproduced; operator colours only (livery file).",
+  "validation": {
+    "visual": "FOUNDER APPROVED",
+    "geometric": "GENERATED",
+    "physical": "NOT STARTED"
+  },
+  "known_limitations": [
+    "Window count, size and pitch, door position and livery boundaries are estimated from photographs (no drawings).",
+    "One door per side at the No. 2 end is inferred from photographs of coupled cars; not confirmed by a drawing.",
+    "Interior is a dark proxy volume with seat-back silhouettes only.",
+    "Bogie type unconfirmed: generic air-spring passenger bogie with disc brakes; wheelbase and wheel diameter are estimates.",
+    "Underframe equipment layout and skirts are generic approximations.",
+    "Gangway diaphragm is a simplified bellows block.",
+    "Livery colours are visual estimates, not operator paint codes; wordmarks, maple leaf and class lettering omitted."
+  ],
+  "doors": {
+    "contract_version": "1.0.0",
+    "status": "AWAITING VISUAL REVIEW (doors variant); kinematics and timings ESTIMATED/ASSUMED (see spec doors group)",
+    "glb": [
+      "exports/glb/via-rail.siemens-venture-coach.doors.lod0.glb",
+      "exports/glb/via-rail.siemens-venture-coach.doors.lod1.glb",
+      "exports/glb/via-rail.siemens-venture-coach.doors.lod2.glb"
+    ],
+    "passenger_door_sides": [
+      "L",
+      "R"
+    ],
+    "side_convention": "L = +Y Blender / -Z glTF = left when facing the No. 1 (+X) end; R = the other side",
+    "parameter": "open fraction p in [0, 1]: 0 = closed (node at rest_translation), 1 = fully open",
+    "motion": "translation = rest + plug_delta * min(p / f, 1) + (open_delta - plug_delta) * max(0, (p - f) / (1 - f)), f = plug_phase_fraction: the leaf first moves straight out, then slides along +X",
+    "plug_phase_fraction": 0.2,
+    "nominal_open_time_s": 3.0,
+    "nominal_close_time_s": 3.5,
+    "timing_status": "ASSUMED (no published value)",
+    "clear_width": 0.864,
+    "sill_height_above_rail": 1.296,
+    "leaf_height": 2.0,
+    "spec": "specifications/vehicles/via-rail.siemens-venture-coach.json#doors",
+    "leaves": [
+      {
+        "node": "VCOACH_door_L_1",
+        "side": "L",
+        "index": 1,
+        "socket": "door_left",
+        "x_range": [
+          -11.884,
+          -11.02
+        ],
+        "z_range": [
+          1.3,
+          3.3
+        ],
+        "rest_translation_blender": [
+          -11.452,
+          1.5549,
+          2.3
+        ],
+        "rest_translation_gltf": [
+          -11.452,
+          2.3,
+          -1.5549
+        ],
+        "plug_delta_blender": [
+          0.0,
+          0.05,
+          0.0
+        ],
+        "plug_delta_gltf": [
+          0.0,
+          0.0,
+          -0.05
+        ],
+        "open_delta_blender": [
+          0.864,
+          0.05,
+          0.0
+        ],
+        "open_delta_gltf": [
+          0.864,
+          0.0,
+          -0.05
+        ]
+      },
+      {
+        "node": "VCOACH_door_R_1",
+        "side": "R",
+        "index": 1,
+        "socket": "door_right",
+        "x_range": [
+          -11.884,
+          -11.02
+        ],
+        "z_range": [
+          1.3,
+          3.3
+        ],
+        "rest_translation_blender": [
+          -11.452,
+          -1.5549,
+          2.3
+        ],
+        "rest_translation_gltf": [
+          -11.452,
+          2.3,
+          1.5549
+        ],
+        "plug_delta_blender": [
+          0.0,
+          -0.05,
+          0.0
+        ],
+        "plug_delta_gltf": [
+          0.0,
+          0.0,
+          0.05
+        ],
+        "open_delta_blender": [
+          0.864,
+          -0.05,
+          0.0
+        ],
+        "open_delta_gltf": [
+          0.864,
+          0.0,
+          0.05
+        ]
+      }
+    ]
+  },
+  "variants": [
+    {
+      "id": "doors",
+      "status": "AWAITING VISUAL REVIEW",
+      "description": "Same car with passenger door leaves as separate animatable nodes; closed pose matches the approved model except at the leaf edges.",
+      "lods": [
+        {
+          "level": 0,
+          "file": "exports/glb/via-rail.siemens-venture-coach.doors.lod0.glb",
+          "triangles": 128100,
+          "bytes": 2782472,
+          "sha256": "241c24b64ce3b07f9d31a5545f806bd3d3fbe190f672037a8991e064997c952f",
+          "content_digest": "f6b2f4f755491bea5ce473891a468be5c56663d98e6f340abb1e07f262e25313"
+        },
+        {
+          "level": 1,
+          "file": "exports/glb/via-rail.siemens-venture-coach.doors.lod1.glb",
+          "triangles": 45174,
+          "bytes": 1019212,
+          "sha256": "df939d2c0adecdd17323eff09e8c144e0bfb4a1d5f667e99bed30390cb24004f",
+          "content_digest": "e41292d63811b3369ec1999f8df93c8fa69592f45a9d895448b51a9871fb922b"
+        },
+        {
+          "level": 2,
+          "file": "exports/glb/via-rail.siemens-venture-coach.doors.lod2.glb",
+          "triangles": 12874,
+          "bytes": 318468,
+          "sha256": "801d9f725b69f1dc739460254e642a109b99949af94d572d0db67870658b916a",
+          "content_digest": "7808ad945d0ed28f114855faebf7c7d8b966908ab9758e117bc23192fb56b68a"
+        }
+      ]
+    }
+  ],
+  "generated_utc": "2026-12-07T14:39:58+00:00",
+  "blender": "5.3.0"
+}

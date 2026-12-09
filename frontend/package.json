@@ -8,27 +8,31 @@
     "prebuild": "node scripts/copy-maplibre-worker.mjs && node scripts/copy-worker-runtimes.mjs",
     "build": "next build",
     "start": "next start",
-    "test:motion": "node --test tests/motion.test.mjs tests/live.test.mjs tests/grt-feed.test.mjs tests/atmosphere.test.mjs"
+    "test:motion": "node --test tests/motion.test.mjs tests/live.test.mjs tests/grt-feed.test.mjs tests/atmosphere.test.mjs",
+    "railops:verify": "node scripts/railops-vendor.mjs check",
+    "test:railops": "node --no-warnings --test tests/railops/interlocking.test.mjs tests/railops/world.test.mjs"
   },
   "dependencies": {
     "@deck.gl/core": "^9.2.2",
     "@deck.gl/layers": "^9.2.2",
     "@deck.gl/maplibre": "^9.2.2",
+    "csv-parse": "^7.0.3",
+    "fflate": "^0.8.3",
+    "gtfs-realtime-bindings": "^2.2.0",
+    "leaflet": "^1.9.4",
     "maplibre-gl": "^6.12.0",
     "next": "^16.3.6",
     "pyodide": "0.29.3",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "leaflet": "^1.9.4",
-    "csv-parse": "^7.0.3",
-    "fflate": "^0.8.3",
-    "gtfs-realtime-bindings": "^2.2.0"
+    "three": "^0.170.0"
   },
   "devDependencies": {
+    "@types/leaflet": "^1.9.16",
     "@types/node": "^24.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "typescript": "^5.9.0",
-    "@types/leaflet": "^1.9.16"
+    "@types/three": "^0.187.0",
+    "typescript": "^5.9.0"
   }
 }

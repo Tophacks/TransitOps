@@ -1,0 +1,150 @@
+{
+ "schema": "railwayassets.passenger-params/1.0.0",
+ "params": {
+  "dt_s": {
+   "value": 0.5,
+   "status": "numerical",
+   "note": "Fixed time step."
+  },
+  "record_dt_s": {
+   "value": 1.0,
+   "status": "numerical",
+   "note": "Position frames are recorded at this interval."
+  },
+  "walk_speed_mean": {
+   "value": 1.2,
+   "status": "estimated",
+   "note": "Ottawa spec operations.walking_speed."
+  },
+  "walk_speed_spread": {
+   "value": 0.2,
+   "status": "assumed",
+   "note": "Each passenger's speed is uniform in mean +- spread."
+  },
+  "reduced_mobility_share": {
+   "value": 0.05,
+   "status": "assumed",
+   "note": "Share of passengers who use only accessible routes (no stairs)."
+  },
+  "reduced_mobility_speed": {
+   "value": 0.8,
+   "status": "assumed",
+   "note": "Walking speed of those passengers, m/s."
+  },
+  "luggage_share": {
+   "value": 0.3,
+   "status": "assumed",
+   "note": "Share carrying a suitcase."
+  },
+  "luggage_speed_factor": {
+   "value": 0.9,
+   "status": "assumed",
+   "note": "Walking speed factor with a suitcase."
+  },
+  "luggage_door_factor": {
+   "value": 1.3,
+   "status": "assumed",
+   "note": "Door time factor with a suitcase."
+  },
+  "stairs_speed_factor": {
+   "value": 0.5,
+   "status": "assumed",
+   "note": "Speed along the stair slope relative to level walking."
+  },
+  "ramp_speed_factor": {
+   "value": 0.9,
+   "status": "assumed",
+   "note": "Speed on ramps relative to level walking."
+  },
+  "elevator_dwell_s": {
+   "value": 25.0,
+   "status": "estimated",
+   "note": "Ottawa spec operations.elevator_dwell (wait plus doors)."
+  },
+  "elevator_speed": {
+   "value": 0.5,
+   "status": "estimated",
+   "note": "Ottawa spec operations.elevator_speed, m/s."
+  },
+  "familiar_share": {
+   "value": 0.3,
+   "status": "assumed",
+   "note": "Regular riders who head for the scheduled track without looking it up."
+  },
+  "board_read_s": {
+   "value": 5.0,
+   "status": "assumed",
+   "note": "Time to read a departure board or platform display."
+  },
+  "pa_hear_p": {
+   "value": 0.85,
+   "status": "assumed",
+   "note": "Chance that a passenger inside a PA zone takes in one announcement."
+  },
+  "pa_repeat_s": {
+   "value": 120.0,
+   "status": "assumed",
+   "note": "Track announcements repeat at this interval until departure."
+  },
+  "announce_lead_s": {
+   "value": 600.0,
+   "status": "assumed",
+   "note": "Track announced this long before departure when the scenario gives no time."
+  },
+  "staff_ask_before_s": {
+   "value": 300.0,
+   "status": "assumed",
+   "note": "A passenger who still does not know the track this close to departure asks staff."
+  },
+  "staff_service_s": {
+   "value": 30.0,
+   "status": "assumed",
+   "note": "Time staff take per question."
+  },
+  "pax_s_level": {
+   "value": 2.0,
+   "status": "assumed",
+   "note": "Seconds per passenger per door, level boarding. Same placeholder as corridor/engine.py PARAMS (no source)."
+  },
+  "pax_s_step": {
+   "value": 3.5,
+   "status": "assumed",
+   "note": "Seconds per passenger per door with steps. Same placeholder as corridor/engine.py PARAMS (no source)."
+  },
+  "door_open_delay_s": {
+   "value": 5.0,
+   "status": "assumed",
+   "note": "corridor/engine.py PARAMS."
+  },
+  "door_opening_s": {
+   "value": 3.0,
+   "status": "assumed",
+   "note": "Door leaf opening time when the scenario gives none."
+  },
+  "door_close_lead_s": {
+   "value": 8.0,
+   "status": "assumed",
+   "note": "corridor/engine.py PARAMS: doors close this long before departure."
+  },
+  "wait_back_m": {
+   "value": 1.5,
+   "status": "assumed",
+   "note": "Waiting passengers stand at least this far back from the platform edge."
+  },
+  "queue_spacing_m": {
+   "value": 0.6,
+   "status": "assumed",
+   "note": "Spacing of people queuing at a door."
+  },
+  "arrive_early_s": {
+   "value": 1200.0,
+   "status": "assumed",
+   "note": "Boarding passengers arrive uniformly between this long and arrive_late_s before departure."
+  },
+  "arrive_late_s": {
+   "value": 180.0,
+   "status": "assumed",
+   "note": "See arrive_early_s."
+  }
+ }
+}

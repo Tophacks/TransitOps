@@ -1,0 +1,417 @@
+{
+  "schema_version": "0.1.0",
+  "asset_id": "via-rail.siemens-scv42",
+  "name": "Siemens Charger SCV-42 (VIA Rail) - procedural, unbranded",
+  "category": "locomotive",
+  "prototype_manufacturer": "Siemens Mobility",
+  "operator": "VIA Rail Canada",
+  "model_version": "0.1.0",
+  "status": "FOUNDER APPROVED",
+  "status_note": "Founder approved 2026-12-06 (approval.json). Geometry is reference-derived, not manufacturer CAD.",
+  "dimensions": {
+    "length": 21.793,
+    "width": 3.131,
+    "height": 4.5
+  },
+  "track_gauge": 1.435,
+  "coordinate_system": {
+    "units": "m",
+    "forward": "+X (Blender) = cab / No. 1 end; glTF +X",
+    "up": "+Z (Blender); glTF +Y",
+    "origin": "top of rail, vehicle centre (midway between bogie centres)",
+    "reference": "docs/COORDINATES.md"
+  },
+  "lods": [
+    {
+      "level": 0,
+      "triangles": 134750,
+      "objects": 11,
+      "per_object_triangles": {
+        "SCV42_body": 67870,
+        "SCV42_bogie_A_frame": 17888,
+        "SCV42_bogie_A_wheelset1": 3668,
+        "SCV42_bogie_A_wheelset2": 3668,
+        "SCV42_bogie_B_frame": 17888,
+        "SCV42_bogie_B_wheelset1": 3668,
+        "SCV42_bogie_B_wheelset2": 3668,
+        "SCV42_cab_furniture": 324,
+        "SCV42_cab_interior": 4556,
+        "SCV42_details": 7804,
+        "SCV42_underframe": 3748
+      },
+      "materials": [
+        "accent",
+        "accent_line",
+        "axle",
+        "bogie_frame",
+        "brake",
+        "chrome",
+        "coupler",
+        "damper",
+        "fuel_tank",
+        "glass",
+        "grille",
+        "handrail",
+        "hose",
+        "interior",
+        "lamp_housing",
+        "lamp_red",
+        "lamp_white",
+        "mask",
+        "paint_primary",
+        "paint_secondary",
+        "pilot",
+        "plastic",
+        "rear_end",
+        "roof",
+        "roof_equipment",
+        "seam",
+        "spring",
+        "underframe",
+        "wheel",
+        "wheel_tread"
+      ],
+      "bbox_min": [
+        -10.8965,
+        -1.5655,
+        -0.028
+      ],
+      "bbox_max": [
+        10.8965,
+        1.5655,
+        4.5
+      ],
+      "file": "exports/glb/via-rail.siemens-scv42.lod0.glb",
+      "bytes": 3218112,
+      "sha256": "2afb7eb12efa9b87310f2fb712d4d7b41239b3932b9fd8e27d28124edd3d7e9e",
+      "content_digest": "5b99d40cc009db858ca2358d7c83be96b146e31d755e1c7fcfac34f45645ec29"
+    },
+    {
+      "level": 1,
+      "triangles": 49583,
+      "objects": 11,
+      "per_object_triangles": {
+        "SCV42_body": 20586,
+        "SCV42_bogie_A_frame": 8048,
+        "SCV42_bogie_A_wheelset1": 1650,
+        "SCV42_bogie_A_wheelset2": 1650,
+        "SCV42_bogie_B_frame": 8048,
+        "SCV42_bogie_B_wheelset1": 1650,
+        "SCV42_bogie_B_wheelset2": 1650,
+        "SCV42_cab_furniture": 144,
+        "SCV42_cab_interior": 2050,
+        "SCV42_details": 2421,
+        "SCV42_underframe": 1686
+      },
+      "materials": [
+        "accent",
+        "accent_line",
+        "axle",
+        "bogie_frame",
+        "brake",
+        "chrome",
+        "coupler",
+        "damper",
+        "fuel_tank",
+        "glass",
+        "grille",
+        "handrail",
+        "hose",
+        "interior",
+        "lamp_housing",
+        "lamp_red",
+        "lamp_white",
+        "mask",
+        "paint_primary",
+        "paint_secondary",
+        "pilot",
+        "plastic",
+        "rear_end",
+        "roof",
+        "roof_equipment",
+        "seam",
+        "spring",
+        "underframe",
+        "wheel",
+        "wheel_tread"
+      ],
+      "bbox_min": [
+        -10.8965,
+        -1.5655,
+        -0.028
+      ],
+      "bbox_max": [
+        10.8965,
+        1.5654,
+        4.5
+      ],
+      "file": "exports/glb/via-rail.siemens-scv42.lod1.glb",
+      "bytes": 1240884,
+      "sha256": "f0055ec0384a3479e1fbba2f6e91e5ca036fd58a00cbbbcc08fcfad06fbfa64a",
+      "content_digest": "e5c9555f4a733b9e5a812b7bdbfde659e245271c4262b72663e568f4db89ea25"
+    },
+    {
+      "level": 2,
+      "triangles": 13205,
+      "objects": 9,
+      "per_object_triangles": {
+        "SCV42_body": 5870,
+        "SCV42_bogie_A_frame": 2146,
+        "SCV42_bogie_A_wheelset1": 440,
+        "SCV42_bogie_A_wheelset2": 440,
+        "SCV42_bogie_B_frame": 2146,
+        "SCV42_bogie_B_wheelset1": 440,
+        "SCV42_bogie_B_wheelset2": 440,
+        "SCV42_details": 835,
+        "SCV42_underframe": 448
+      },
+      "materials": [
+        "accent",
+        "accent_line",
+        "axle",
+        "bogie_frame",
+        "brake",
+        "chrome",
+        "coupler",
+        "damper",
+        "fuel_tank",
+        "glass",
+        "grille",
+        "handrail",
+        "hose",
+        "lamp_housing",
+        "lamp_red",
+        "lamp_white",
+        "mask",
+        "paint_primary",
+        "paint_secondary",
+        "pilot",
+        "plastic",
+        "rear_end",
+        "roof",
+        "roof_equipment",
+        "seam",
+        "spring",
+        "underframe",
+        "wheel",
+        "wheel_tread"
+      ],
+      "bbox_min": [
+        -10.8901,
+        -1.5613,
+        -0.0271
+      ],
+      "bbox_max": [
+        10.8901,
+        1.5617,
+        4.5
+      ],
+      "file": "exports/glb/via-rail.siemens-scv42.lod2.glb",
+      "bytes": 305020,
+      "sha256": "0eeaf4e773898e2a663d7d66f088bce38966f713876a2311e969f931dc6d6bba",
+      "content_digest": "cd8128a29f918ef3efb36b7a57f26965e5565ff9049bad34eafe1165c603f61d"
+    }
+  ],
+  "materials": [
+    "accent",
+    "accent_line",
+    "axle",
+    "bogie_frame",
+    "brake",
+    "chrome",
+    "coupler",
+    "damper",
+    "fuel_tank",
+    "glass",
+    "grille",
+    "handrail",
+    "hose",
+    "interior",
+    "lamp_housing",
+    "lamp_red",
+    "lamp_white",
+    "mask",
+    "paint_primary",
+    "paint_secondary",
+    "pilot",
+    "plastic",
+    "rear_end",
+    "roof",
+    "roof_equipment",
+    "rubber",
+    "seam",
+    "spring",
+    "underframe",
+    "wheel",
+    "wheel_tread"
+  ],
+  "liveries": [
+    "via-rail-venture-2022-inspired",
+    "generic-unbranded"
+  ],
+  "components": [
+    {
+      "id": "SCV42_body",
+      "kind": "carbody"
+    },
+    {
+      "id": "SCV42_details",
+      "kind": "body_details"
+    },
+    {
+      "id": "SCV42_underframe",
+      "kind": "underframe_pilots_couplers"
+    },
+    {
+      "id": "SCV42_cab_interior",
+      "kind": "interior_proxy",
+      "lods": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "SCV42_bogie_A",
+      "kind": "bogie_pivot",
+      "rotation_axis": "Blender Z / glTF Y"
+    },
+    {
+      "id": "SCV42_bogie_B",
+      "kind": "bogie_pivot",
+      "rotation_axis": "Blender Z / glTF Y"
+    },
+    {
+      "id": "SCV42_bogie_A_axle1",
+      "kind": "wheelset_pivot",
+      "rotation_axis": "Blender Y / glTF -Z",
+      "rolling_radius": 0.5585
+    },
+    {
+      "id": "SCV42_bogie_A_axle2",
+      "kind": "wheelset_pivot",
+      "rotation_axis": "Blender Y / glTF -Z",
+      "rolling_radius": 0.5585
+    },
+    {
+      "id": "SCV42_bogie_B_axle1",
+      "kind": "wheelset_pivot",
+      "rotation_axis": "Blender Y / glTF -Z",
+      "rolling_radius": 0.5585
+    },
+    {
+      "id": "SCV42_bogie_B_axle2",
+      "kind": "wheelset_pivot",
+      "rotation_axis": "Blender Y / glTF -Z",
+      "rolling_radius": 0.5585
+    }
+  ],
+  "sockets": [
+    {
+      "id": "coupler_front",
+      "position": [
+        10.8965,
+        0.0,
+        0.876
+      ]
+    },
+    {
+      "id": "coupler_rear",
+      "position": [
+        -10.8965,
+        0.0,
+        0.876
+      ]
+    },
+    {
+      "id": "bogie_A_pivot",
+      "position": [
+        6.22,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "bogie_B_pivot",
+      "position": [
+        -6.22,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "driver_eye_estimated",
+      "position": [
+        8.6,
+        0.55,
+        3.45
+      ]
+    }
+  ],
+  "physical_spec": "specifications/vehicles/via-rail.siemens-scv42.json",
+  "generator": "generators/vehicles/charger.py",
+  "build_script": "scripts/build_charger.py",
+  "dimension_checks": [
+    {
+      "name": "length_over_couplers",
+      "spec": 21.793,
+      "model": 21.793,
+      "tolerance": 0.02,
+      "passed": true
+    },
+    {
+      "name": "width_envelope",
+      "spec": 3.048,
+      "model": 3.131,
+      "tolerance": 0.0,
+      "note": "mirrors/handrails included; must not exceed spec width + 0.10 m (mirror boxes)",
+      "passed": true
+    },
+    {
+      "name": "body_width",
+      "spec": 3.048,
+      "model": 2.96,
+      "tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "name": "height_above_rail",
+      "spec": 4.48,
+      "model": 4.5,
+      "tolerance": 0.05,
+      "passed": true
+    },
+    {
+      "name": "truck_centres",
+      "spec": 12.44,
+      "model": 12.44,
+      "tolerance": 0.001,
+      "passed": true
+    }
+  ],
+  "sources": [
+    "siemens-via-venture-datasheet-2024",
+    "siemens-charger-brochure",
+    "wikipedia-siemens-charger",
+    "railfans-ca-via-charger",
+    "commons-scv42-category"
+  ],
+  "licence": "CC-BY-NC-SA-4.0",
+  "copyright": "(c) 2026 Tophacks",
+  "attribution": "RailwayAssets by Tophacks - https://github.com/Tophacks/railwayassets (CC BY-NC-SA 4.0)",
+  "commercial_use": "Not permitted without a separate written licence from Tophacks (COMMERCIAL-LICENSING.md).",
+  "branding": "No trademarks, wordmarks or logos reproduced; operator colours only (livery file).",
+  "validation": {
+    "visual": "FOUNDER APPROVED",
+    "geometric": "GENERATED",
+    "physical": "NOT STARTED"
+  },
+  "known_limitations": [
+    "Nose surface, livery boundaries and detail positions are estimated from photographs (no CAD/drawings).",
+    "Roof equipment layout, bogie internals and underframe equipment are generic approximations.",
+    "Cab interior is a dark proxy volume only.",
+    "Wipers, number boards, horns and antennae are simplified.",
+    "Livery colours are visual estimates, not operator paint codes."
+  ],
+  "generated_utc": "2026-12-06T21:28:03+00:00",
+  "blender": "5.3.0"
+}
