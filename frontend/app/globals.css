@@ -1800,3 +1800,14 @@ footer {
 .railopsEntry small { color:var(--muted); font-weight:400; font-size:.7rem; }
 .railopsEntry:hover, .railopsEntry:focus-visible { border-color:var(--accent); }
 @media (max-width:640px) { .railopsEntry small { display:none; } .railopsEntry { margin-right:0; } }
+
+.homeShell { min-height:100vh; display:grid; grid-template-rows:auto 1fr; padding:0 clamp(18px,5vw,64px) 48px; background:radial-gradient(ellipse at 50% -10%, #12202c, var(--bg) 60%); }
+.homeBrand { min-height:58px; display:flex; align-items:center; gap:10px; border-bottom:1px solid var(--line); }
+.homeBrand div:last-child { display:grid; gap:2px; } .homeBrand strong { letter-spacing:-.02em; } .homeBrand span { color:var(--muted); font-size:.76rem; }
+.homeChoices { align-self:center; display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:20px; max-width:880px; width:100%; margin:0 auto; padding-top:40px; }
+.homeCard { display:grid; gap:10px; align-content:start; padding:26px 26px 22px; border:1px solid var(--line-strong); border-radius:14px; background:var(--surface); color:var(--text); text-decoration:none; min-height:210px; transition:border-color .2s, transform .2s, background .2s; }
+.homeCard:hover, .homeCard:focus-visible { border-color:var(--accent); background:var(--surface-2); transform:translateY(-2px); }
+.homeCard small { color:var(--accent); letter-spacing:.06em; text-transform:uppercase; font-size:.68rem; }
+.homeCard h2 { margin:0; font-size:1.5rem; letter-spacing:-.02em; }
+.homeCard p { margin:0; color:var(--muted); line-height:1.5; font-size:.9rem; }
+.homeCard span { margin-top:auto; color:var(--accent); font-size:.85rem; font-weight:600; }

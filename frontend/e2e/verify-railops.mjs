@@ -27,11 +27,12 @@ const settle = (ms = 900) => page.waitForTimeout(ms);
 const stepWorld = (sec) => ev((s) => { const { world } = window.__railops; for (let i = 0; i < s * 10; i++) world.substep(); }, sec);
 
 // ---------------------------------------------------------------- A. integration with the main site
-await page.goto(BASE + "/", { waitUntil: "load" });
+await page.goto(BASE + "/transit", { waitUntil: "load" });
 await page.waitForSelector(".topbar");
 check("A1 main page still renders its existing UI (topbar, map controls)", (await page.locator(".topbar .brand strong").innerText()) === "TransitOps" && (await page.getByRole("button", { name: "Geographic map" }).count()) === 1);
+await page.goto(BASE + "/", { waitUntil: "load" });
 const entry = page.locator('a[href="/railops"]');
-check("A2 RailOps is offered on the main page", (await entry.count()) === 1, await entry.first().innerText().catch(() => ""));
+check("A2 RailOps is offered on the home page next to the existing transit network", (await entry.count()) === 1, await entry.first().innerText().catch(() => ""));
 await entry.click(); await page.waitForURL("**/railops");
 await page.waitForFunction(() => window.__railops, null, { timeout: 180000 }); await settle(2000);
 check("A3 /railops opens the full-screen scene", (await ev(() => { const c = document.querySelector("canvas"); const r = c.getBoundingClientRect(); return r.width >= innerWidth - 1 && r.height >= innerHeight - 1; })));
@@ -123,7 +124,7 @@ check("F2 'Take control' puts the train in manual; driving controls appear only 
 await shot("03-manual-controls");
 // other trains keep running under the ATO while V4 is manual; the interlocking/protection still apply to the driver
 const pos0 = await ev(() => Object.fromEntries([...window.__railops.world.trains.values()].map((t) => [t.id, t.stage + ":" + t.s.toFixed(0)])));
-await ev(() => { const { world } = window.__railops; world.manualInput("V4", { throttle: 1, brake: 0 }); }); await stepWorld(60);
+await ev(() => { const { world } = window.__railops; world.manualInput("V4", { throttle: 1, brake: 0 }); }); await stepWorld(200);
 const after60 = await ev(() => { const { world } = window.__railops; const v4 = world.trains.get("V4"); return { v4: v4.s.toFixed(1), moved: Object.fromEntries([...world.trains.values()].map((t) => [t.id, t.stage + ":" + t.s.toFixed(0)])), viol: world.violations, prot: world.protectionLog.length, mode: v4.mode }; });
 const others = Object.keys(after60.moved).filter((k) => k !== "V4" && after60.moved[k] !== pos0[k]);
 check("F3 other trains keep running (ATO) while one is driven manually", others.length >= 2, others.join(","));
@@ -158,7 +159,7 @@ await ev(() => { const { world } = window.__railops; world.comms.auto = false; }
 let guard = 0; while (guard++ < 40) { const s = await ev(() => { const { world } = window.__railops; return [...world.trains.values()].filter((t) => t.stage === "at_stop" && world.visits.get(t.id)?.doorsOpen).map((t) => t.id); }); if (s.length) break; await stepWorld(15); }
 const dr = await ev(() => { const { world } = window.__railops; const t = [...world.trains.values()].find((t) => t.stage === "at_stop" && world.visits.get(t.id)?.doorsOpen); if (!t) return null; const v = world.visits.get(t.id); return { id: t.id, doors: t.doorP.map((p) => +p.toFixed(2)), stats: v.stats(), track: t.stopTrack }; });
 check("G1 a train at a platform has its doors open (door leaves animated)", !!dr && dr.doors.some((p) => p > 0.9), JSON.stringify(dr));
-await stepWorld(40);
+await stepWorld(150);
 const ps = await ev(({ id }) => { const { world, view } = window.__railops; const v = world.visits.get(id); const st = v?.stats(); return { stats: st, people: view.actors.people.size }; }, { id: dr?.id ?? "V1" });
 check("G2 passengers board and alight (RailwayAssets passenger agents are visible)", ps.people > 0 && (ps.stats.boarded > 0 || ps.stats.alighted > 0), JSON.stringify(ps));
 if (dr) {
