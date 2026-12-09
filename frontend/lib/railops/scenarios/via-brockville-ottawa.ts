@@ -216,3 +216,13 @@ export function buildCorridorScenario(data: CorridorData, day: CorridorDay): Sce
 }
 
 export const CORRIDOR_STATION_FOR_CP = STATION_CP;
+
+/** Display names of the passing sidings (upstream cp names without their notes), keyed by block id. */
+export function corridorPlaceNames(data: CorridorData): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const id of data.geometry.order) {
+    const cp = data.geometry.cps[id];
+    if (cp.tracks >= 2 && !STATIONS[id]) out[id] = `${cp.name.replace(/\s*\(.*$/, "")} siding`.replace(/siding siding$/i, "siding");
+  }
+  return out;
+}

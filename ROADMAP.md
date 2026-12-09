@@ -16,6 +16,7 @@
 | 7 | Brockville – Smiths Falls – Ottawa: RailwayAssets corridor data (separate pin, unmerged branch) as RailOps scenarios for three VIA timetable days; scheduled entry/exit of trains at the model boundaries | Done (map, chart, dispatch; no 3D corridor or Ottawa station scene yet) |
 | 7b | Corridor 3D: whole Brockville – Ottawa line loaded at once, every train always drawn (vehicle LOD + labels), upstream station models (Smiths Falls, Fallowfield, Ottawa), camera modes (whole line, follow, cab, trackside, station jumps), illustrative trees/fields, winter/summer, sun from the sim clock | Done |
 | 7b-2 | Corridor 3D next: doors and platform-side logic, signals, real turnout paths between tracks (upstream edge graph), Brockville station model (upstream) | Next |
+| 7b-3 | Where trains cross: meet forecast per day (engine run, checked by test), live crossing detection, labels and rings at sidings, meets list with Show / Skip to (runs to 3 min before, then 5×), meets on the time–distance chart | Done |
 | 7d | Re-pin: move the corridor channel into the main channel now that upstream merged it (`b9f45cf`); evaluate the main channel from `d63dfc4`; consider upstream per-track routes and block signals (`9e0b7b5`) for the Corridor 3D | Next |
 | 7e | Passengers demo hosted from the landing page (demo channel, `4595eab`); later: passengers inside RailOps stations | Done (first step) |
 | 7c | Toronto – Brockville (Kingston Sub) once upstream has it; join to the Kitchener line at Union | Blocked upstream |

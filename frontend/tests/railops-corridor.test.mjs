@@ -3,7 +3,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { RailOpsEngine } from "../lib/railops/engine.ts";
-import { buildCorridorNetwork, buildCorridorScenario, CORRIDOR_DAYS } from "../lib/railops/scenarios/via-brockville-ottawa.ts";
+import { buildCorridorNetwork, buildCorridorScenario, corridorPlaceNames, CORRIDOR_DAYS } from "../lib/railops/scenarios/via-brockville-ottawa.ts";
+import { findMeets } from "../lib/railops/meets.ts";
+import { readFileSync } from "node:fs";
 import { loadCorridorData } from "./helpers/corridor.mjs";
 import { bundle } from "./helpers/engine.mjs";
 
@@ -64,4 +66,11 @@ test("weekday simulation: every VIA train enters, runs and leaves; no conflict; 
   assert.ok(worst < 25 * 60, `worst arrival ${Math.round(worst / 60)} min late`);
   // most trains (timetable padding) arrive no more than 5 min late
   assert.ok(late.filter((x) => x <= 300).length >= sc.services.length - 3);
+  // crossings: only where there are two tracks, and the shipped forecast (Corridor 3D, time-distance) is current
+  const meets = findMeets(e, corridorPlaceNames(data));
+  assert.ok(meets.length >= 3, "trains cross somewhere");
+  for (const m of meets) assert.notEqual(m.kind, "line", `${m.a} x ${m.b} crossed on single line ${m.blockId}`);
+  const shipped = JSON.parse(readFileSync(new URL("../lib/railops/scenarios/corridor-meets.json", import.meta.url), "utf8")).days["2026-12-09"];
+  assert.deepEqual(meets.map((m) => `${m.clock} ${m.a} ${m.b} ${m.blockId}`), shipped.map((m) => `${m.clock} ${m.a} ${m.b} ${m.blockId}`),
+    "corridor-meets.json is stale: run node tools/railops/forecast-meets.mjs");
 });

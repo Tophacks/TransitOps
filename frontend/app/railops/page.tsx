@@ -93,10 +93,10 @@ export default function RailOpsPage() {
           {bottom === "schedule" && selStation && <button type="button" className="linkBtn" onClick={() => setSelStation(null)}>Showing {engine?.network.stations.get(selStation)?.name} · show all</button>}
         </div>
         <div className="roTabBody wide" role="tabpanel">
-          {bottom === "chart" && (<><TimeDistance engine={engine} tick={tick} /><p className="roMuted small">Dashed: timetable. Solid: actual. Horizontal bands: stations; shaded band: active speed restriction.</p></>)}
+          {bottom === "chart" && (<><TimeDistance engine={engine} tick={tick} /><p className="roMuted small">Dashed: timetable. Solid: actual. Horizontal lines: stations; blue bands: passing sidings; orange band: active speed restriction. Orange circles: where opposing trains cross (hollow = forecast, filled = happened).</p></>)}
           {bottom === "schedule" && <ScheduleBoard engine={engine} snap={snap} station={selStation} tick={tick} />}
           {bottom === "events" && <EventLog engine={engine} tick={tick} />}
-          {bottom === "corridor" && <CorridorScene engine={engine} playing={ro.playing} speed={ro.speed} />}
+          {bottom === "corridor" && <CorridorScene engine={engine} playing={ro.playing} speed={ro.speed} onStep={ro.stepBy} onWatch={() => { ro.setSpeed(5); ro.setPlaying(true); }} />}
           {bottom === "union" && <UnionScene engine={engine} onCommand={ro.command} playing={ro.playing} speed={ro.speed} />}
           {bottom === "inspector" && <Inspector3D speedMps={train?.speedMps ?? 0} label={train?.label ?? null} />}
           {bottom === "upstream" && <UpstreamPanel engine={engine} />}

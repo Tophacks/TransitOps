@@ -18,3 +18,5 @@ See `ROADMAP.md` for phase status.
 `/railops?scenario=union-terminal` opens the Union Station tab at T+66 min. Verified in headless Chromium: sets standing on platforms, a departure through the throat, an inbound set re-assigned to platform 3 by the dispatcher UI and arriving there, doors opening on the platform side only while stopped. No page errors.
 
 Union build-out verified in headless Chromium: six tracks and three islands render; inbound sets arrive on platforms 1 and 2 with door markers at each car's door; no page errors.
+
+- Where trains cross: meet forecast (engine run, test-checked), live crossing labels and rings at sidings in Corridor 3D, meets list with Show / Skip to, meets on the time–distance chart.

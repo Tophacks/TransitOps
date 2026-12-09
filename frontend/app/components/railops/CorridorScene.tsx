@@ -13,6 +13,8 @@ import type { RailOpsEngine, TrainSnapshot } from "../../../lib/railops/engine.t
 import { getUpstreamBundle, glbUrl } from "../../../lib/railops/upstream/browserBundle.ts";
 import { getCorridorData } from "../../../lib/railops/upstream/corridorBundle.ts";
 import { buildCorridorNetwork, type CorridorCp } from "../../../lib/railops/scenarios/via-brockville-ottawa.ts";
+import { forecastMeets } from "../../../lib/railops/scenarios/corridor-meets.ts";
+import { fmtClock, type Meet } from "../../../lib/railops/meets.ts";
 
 type Cp = CorridorCp & { origin: [number, number]; heading: number; lateral: number[]; frame_u0?: number;
   station?: { asset: string; glb: string; u: number; v: number; mirror: boolean } | null;
@@ -34,10 +36,11 @@ function mulberry32(seed: number) {
   return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 
-export interface CorridorSceneProps { engine: RailOpsEngine | null; playing: boolean; speed: number }
+export interface CorridorSceneProps { engine: RailOpsEngine | null; playing: boolean; speed: number; onStep?: (s: number) => void; onWatch?: () => void }
+interface LiveMeet { a: string; b: string; blockId: string; clockS: number }
 interface TrainRow { id: string; label: string; kmh: number; state: string; next: string | null; delayMin: number | null }
 
-export default function CorridorScene({ engine, playing, speed }: CorridorSceneProps) {
+export default function CorridorScene({ engine, playing, speed, onStep, onWatch }: CorridorSceneProps) {
   const host = useRef<HTMLDivElement>(null);
   const engineRef = useRef(engine); engineRef.current = engine;
   const [status, setStatus] = useState("Building the corridor…");
@@ -46,7 +49,13 @@ export default function CorridorScene({ engine, playing, speed }: CorridorSceneP
   const [mode, setMode] = useState<CamMode>("overview");
   const [season, setSeason] = useState<"summer" | "winter">("winter");
   const [sun, setSun] = useState<"day" | "clock">("day");
-  const api = useRef<{ setMode: (m: CamMode, id?: string | null) => void; jump: (cp: string) => void; setSeason: (s: "summer" | "winter") => void; setSun: (s: "day" | "clock") => void } | null>(null);
+  const [nowClock, setNowClock] = useState(0);
+  const [crossing, setCrossing] = useState<string[]>([]);       // block ids where opposing trains are crossing now
+  const [seen, setSeen] = useState<LiveMeet[]>([]);              // crossings seen in this run (live, any dispatcher input)
+  const [skipping, setSkipping] = useState<string | null>(null);
+  const meets = forecastMeets(engine?.scenario.id);
+  const meetsRef = useRef<Meet[]>(meets); meetsRef.current = meets;
+  const api = useRef<{ setMode: (m: CamMode, id?: string | null) => void; jump: (cp: string) => void; watch: (cp: string) => void; setSeason: (s: "summer" | "winter") => void; setSun: (s: "day" | "clock") => void } | null>(null);
   const selRef = useRef<string | null>(null);
   const lastJson = useRef("");
 
@@ -374,23 +383,35 @@ export default function CorridorScene({ engine, playing, speed }: CorridorSceneP
 
       // ---------- labels (always on top, constant screen size: a far train never disappears)
       const makeLabel = (text: string, bg: string, fg: string) => {
-        const cv = document.createElement("canvas"); cv.width = 512; cv.height = 96;
+        const cv = document.createElement("canvas"); cv.width = 768; cv.height = 96;
         const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, sizeAttenuation: false, transparent: true }));
         sp.renderOrder = 10; sp.center.set(0.5, 0);
         const draw = (t: string, b: string, f: string) => {
-          const c = cv.getContext("2d")!; c.clearRect(0, 0, 512, 96); c.font = "bold 40px system-ui, sans-serif";
-          const w = Math.min(500, c.measureText(t).width + 36);
-          c.fillStyle = b; c.beginPath(); c.roundRect((512 - w) / 2, 6, w, 62, 14); c.fill();
-          c.beginPath(); c.moveTo(246, 68); c.lineTo(266, 68); c.lineTo(256, 90); c.fill();
-          c.fillStyle = f; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(t, 256, 38); tex.needsUpdate = true;
+          const c = cv.getContext("2d")!; c.clearRect(0, 0, 768, 96); c.font = "bold 40px system-ui, sans-serif";
+          const w = Math.min(756, c.measureText(t).width + 36);
+          c.fillStyle = b; c.beginPath(); c.roundRect((768 - w) / 2, 6, w, 62, 14); c.fill();
+          c.beginPath(); c.moveTo(374, 68); c.lineTo(394, 68); c.lineTo(384, 90); c.fill();
+          c.fillStyle = f; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(t, 384, 38, 740); tex.needsUpdate = true;
         };
         draw(text, bg, fg); return { sp, draw };
       };
-      const labelScale = (sp: Sprite, k: number) => sp.scale.set(0.2 * k, 0.0375 * k, 1);
+      const labelScale = (sp: Sprite, k: number) => sp.scale.set(0.3 * k, 0.0375 * k, 1);
+      const cpLabels = new Map<string, { draw: (t: string, b: string, f: string) => void; base: string; text: string; sp: Sprite }>();
+      const ringMat = new THREE.MeshBasicMaterial({ color: 0xff8a5c, transparent: true, opacity: 0.0, depthWrite: false, side: THREE.DoubleSide });
+      const rings = new Map<string, Mesh>();
       for (const key of g.order) {
         const cp = g.cps[key]; if (cp.tracks < 2) continue;
-        const { sp } = makeLabel((cp.name ?? key).replace(/\s*\(.*$/, ""), CP_STATION[key] ? "#12202bdd" : "#2b3440bb", "#e8f1f7");
+        { // ground ring around the passing place: lights up while two opposing trains are in it
+          const half = cp.length / 2 + 40, w = Math.max(...cp.lateral.map(Math.abs)) / 2 + 30;
+          const ring = new THREE.Mesh(new THREE.RingGeometry(1, 1.06, 64), ringMat.clone()); ring.rotation.x = -Math.PI / 2;
+          ring.scale.set(half, w, 1); const mid = posAt(cp.s0 + cp.length / 2);
+          const grp = new THREE.Group(); grp.add(ring); grp.position.copy(W3(mid.x, mid.y, 0.4)); grp.rotation.y = cp.heading; scene.add(grp);
+          rings.set(key, ring);
+        }
+        const base = (cp.name ?? key).replace(/\s*\(.*$/, "");
+        const made = makeLabel(base, CP_STATION[key] ? "#12202bdd" : "#2b3440bb", "#e8f1f7"); cpLabels.set(key, { draw: made.draw, base, text: base, sp: made.sp });
+        const { sp } = made;
         const c = posAt(cp.s0 + cp.length / 2); sp.position.copy(W3(c.x, c.y, 40)); labelScale(sp, CP_STATION[key] ? 0.8 : 0.6); scene.add(sp);
       }
 
@@ -502,6 +523,13 @@ export default function CorridorScene({ engine, playing, speed }: CorridorSceneP
           }
         },
         jump: (key) => { camMode = "free"; controls.enabled = true; startFly(() => stationGoal(key), 2.2); },
+        watch: (key) => {   // high enough to see both tracks of the passing place and the trains approaching it
+          camMode = "free"; controls.enabled = true;
+          const cp = g.cps[key], mid = posAt(cp.s0 + cp.length / 2), c = Math.cos(cp.heading), sn = Math.sin(cp.heading);
+          const tx = mid.x - sn * (cp.lateral.reduce((x, y) => x + y, 0) / cp.lateral.length), ty = mid.y + c * (cp.lateral.reduce((x, y) => x + y, 0) / cp.lateral.length);
+          const dist = Math.max(260, cp.length * 0.5);   // close enough to tell the two tracks apart
+          startFly(() => ({ p: W3(tx - sn * dist * 0.6 - c * dist * 0.35, ty + c * dist * 0.6 - sn * dist * 0.35, dist * 0.75), t: W3(tx, ty, 0) }), 2.2);
+        },
         setSeason: (s) => applySeason(s),
         setSun: (s) => { sunMode = s; if (s === "day") applySun(0.42, (200 * Math.PI) / 180); },
       };
@@ -511,11 +539,12 @@ export default function CorridorScene({ engine, playing, speed }: CorridorSceneP
       const ro = new ResizeObserver(resize); ro.observe(el); resize();
 
       let lastEngine: RailOpsEngine | null = null, lastUi = 0, raf = 0;
+      const pairSign = new Map<string, number>(), liveMeets: LiveMeet[] = [];
       const tmpA = new THREE.Vector3();
       const frame = (now: number) => {
         raf = requestAnimationFrame(frame);
         const e = engineRef.current;
-        if (e !== lastEngine) { for (const c of consists.values()) { scene.remove(c.group, c.label.sp); } consists.clear(); lastEngine = e; }
+        if (e !== lastEngine) { for (const c of consists.values()) { scene.remove(c.group, c.label.sp); } consists.clear(); lastEngine = e; pairSign.clear(); liveMeets.length = 0; }
         const rowsOut: TrainRow[] = [];
         if (e) {
           const snap = e.snapshot();
@@ -559,6 +588,34 @@ export default function CorridorScene({ engine, playing, speed }: CorridorSceneP
           }
           for (const [id, c] of consists) if (!seen.has(id)) { scene.remove(c.group, c.label.sp); consists.delete(id); }
 
+          // crossings: opposing trains inside one two-track place now, and order swaps (a meet happened)
+          const byId = new Map(snap.trains.map((t) => [t.id, t]));
+          const crossNow: Record<string, string> = {};
+          for (const b of snap.blocks) {
+            if (b.tracks !== 2) continue;
+            const ups = b.trainIds.map((i) => byId.get(i)).filter((t) => t && t.dir > 0), dns = b.trainIds.map((i) => byId.get(i)).filter((t) => t && t.dir < 0);
+            if (ups.length && dns.length) crossNow[b.id] = `${ups[0]!.serviceId} × ${dns[0]!.serviceId}`;
+          }
+          const ups = snap.trains.filter((t) => t.dir > 0), dns = snap.trains.filter((t) => t.dir < 0);
+          for (const u of ups) for (const d of dns) {
+            const k = `${u.id}|${d.id}`, sgn = Math.sign((u.noseS + u.tailS) / 2 - (d.noseS + d.tailS) / 2), was = pairSign.get(k);
+            if (was !== undefined && was < 0 && sgn >= 0) {
+              const blk = snap.blocks.find((b) => (u.noseS + u.tailS) / 2 >= b.s0 && (u.noseS + u.tailS) / 2 <= b.s1);
+              liveMeets.push({ a: u.serviceId, b: d.serviceId, blockId: blk?.id ?? "?", clockS: snap.clockS });
+            }
+            pairSign.set(k, sgn);
+          }
+          const pulse = 0.55 + 0.45 * Math.sin(now / 220);
+          for (const [key, lab] of cpLabels) {
+            const next = meetsRef.current.find((m) => m.blockId === key && m.t >= e.t - 120 && m.t <= e.t + 5400);
+            const txt = crossNow[key] ? `${lab.base} · crossing now ${crossNow[key]}` : next ? `${lab.base} · meet ${next.clock} ${next.a} × ${next.b}` : lab.base;
+            if (txt !== lab.text) {
+              lab.text = txt; lab.draw(txt, crossNow[key] ? "#c4422add" : next ? "#7a3d1edd" : CP_STATION[key] ? "#12202bdd" : "#2b3440bb", "#fff4ea");
+              labelScale(lab.sp, txt === lab.base ? (CP_STATION[key] ? 0.8 : 0.6) : 1.05);
+            }
+            const ring = rings.get(key)!; (ring.material as import("three").MeshBasicMaterial).opacity = crossNow[key] ? 0.35 + 0.5 * pulse : next ? 0.3 : 0;
+          }
+
           // camera that depends on a train
           const ft = followId ? snap.trains.find((t) => t.id === followId) : undefined;
           const fc = followId ? consists.get(followId) : undefined;
@@ -581,8 +638,8 @@ export default function CorridorScene({ engine, playing, speed }: CorridorSceneP
           if (camMode !== "follow" && camMode !== "cab" && camMode !== "trackside") haveLastFollow = false;
           if (now - lastUi > 300) {
             lastUi = now;
-            const json = JSON.stringify(rowsOut);
-            if (json !== lastJson.current) { lastJson.current = json; setRows(rowsOut); }
+            const json = JSON.stringify([rowsOut, Object.keys(crossNow), liveMeets.length, Math.floor(snap.clockS / 30)]);
+            if (json !== lastJson.current) { lastJson.current = json; setRows(rowsOut); setCrossing(Object.keys(crossNow)); setSeen([...liveMeets]); setNowClock(snap.clockS); }
           }
         }
         if (fly) {
@@ -620,6 +677,28 @@ export default function CorridorScene({ engine, playing, speed }: CorridorSceneP
     setMode(m); api.current?.setMode(m, target);
   };
   const selRow = rows.find((r) => r.id === sel);
+  const engineT = engine ? nowClock - engine.scenario.clockStart : 0;
+  /** Fly to the passing place; with skip, also run the simulation forward to 3 min before the meet (in small steps). */
+  const watchMeet = (m: Meet, skip: boolean) => {
+    setMode("free"); api.current?.watch(m.blockId);
+    const e = engine; if (!skip || !e || !onStep) return;
+    const target = m.t - 180;
+    if (e.t >= target) return;
+    const from = e.t, label = fmtClock(e.scenario.clockStart + target);
+    setSkipping(`Running forward to ${label}…`);
+    // run the engine in ~150 ms bursts and refresh the page between bursts (a re-render per step would dominate)
+    const go = () => {
+      if (!engineRef.current || engineRef.current !== e) { setSkipping(null); return; }
+      const t0 = performance.now();
+      while (e.t < target - 1 && performance.now() - t0 < 150) e.advanceTo(Math.min(target, e.t + 60));
+      onStep(0);
+      if (e.t >= target - 1) { setSkipping(null); api.current?.watch(m.blockId); onWatch?.(); return; }
+      setSkipping(`Running forward to ${label}… ${Math.round((100 * (e.t - from)) / (target - from))}%`);
+      setTimeout(go, 0);
+    };
+    setTimeout(go, 50);
+  };
+  const seenFor = (m: Meet) => seen.find((x) => x.a === m.a && x.b === m.b);
 
   return (
     <div className="roUnion">
@@ -646,6 +725,29 @@ export default function CorridorScene({ engine, playing, speed }: CorridorSceneP
           {status && <div className="roOverlay">{status}</div>}
         </div>
         <aside className="roUnionSide" aria-label="Trains on the corridor">
+          <h4>Where trains cross ({meets.length})</h4>
+          <p className="roMuted small">Single track: opposing trains can only pass at a siding or a two-track station. Times are the forecast for this run with no dispatcher changes. Skip to runs the simulation to 3 minutes before the meet, then plays at 5× from above the siding.</p>
+          {skipping && <p className="small" role="status">{skipping}</p>}
+          <ul className="roList small roMeets">
+            {meets.map((m) => {
+              const sw = seenFor(m), live = crossing.includes(m.blockId) && Math.abs(m.t - engineT) < 900;
+              const mins = Math.round((m.t - engineT) / 60);
+              return (
+                <li key={`${m.t}${m.a}`} className={live ? "now" : sw || mins < -5 ? "done" : ""}>
+                  <div><b>{m.clock}</b> · {m.place}</div>
+                  <div>{m.a} × {m.b}<span className="roMuted"> · {live ? "crossing now" : sw ? `seen ${fmtClock(sw.clockS)}` : mins > 0 ? `in ${mins >= 60 ? `${Math.floor(mins / 60)} h ${mins % 60} min` : `${mins} min`}` : mins < -5 ? "passed" : "now"}</span>
+                  </div>
+                  <span className="roBtns">
+                    <button type="button" onClick={() => watchMeet(m, false)}>Show</button>
+                    {mins > 4 && onStep && <button type="button" onClick={() => watchMeet(m, true)} disabled={Boolean(skipping)}>Skip to</button>}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          {seen.filter((x) => !meets.some((m) => m.a === x.a && m.b === x.b)).length > 0 && (
+            <p className="small">Also seen (not in the forecast, after dispatcher changes): {seen.filter((x) => !meets.some((m) => m.a === x.a && m.b === x.b)).map((x) => `${fmtClock(x.clockS)} ${x.a} × ${x.b}`).join("; ")}</p>
+          )}
           <h4>Trains in the model ({rows.length})</h4>
           {rows.length === 0 && <p className="roMuted small">No train has entered yet. Press play.</p>}
           {selRow && <p className="small"><b>{selRow.label}</b><br />{selRow.state.replace("_", " ")} · {selRow.kmh} km/h{selRow.next ? ` · next ${selRow.next}` : ""}{selRow.delayMin !== null ? ` · ${selRow.delayMin > 0 ? "+" : ""}${selRow.delayMin} min` : ""}</p>}
