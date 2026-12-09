@@ -20,3 +20,4 @@ See `ROADMAP.md` for phase status.
 Union build-out verified in headless Chromium: six tracks and three islands render; inbound sets arrive on platforms 1 and 2 with door markers at each car's door; no page errors.
 
 - Where trains cross: meet forecast (engine run, test-checked), live crossing labels and rings at sidings in Corridor 3D, meets list with Show / Skip to, meets on the time–distance chart.
+- One map and you dispatch: single MapLibre map with the 3D corridor inside it when zoomed in (icons and labels when zoomed out), train and station cards with actions, cab view over the map, scrolling sections instead of tabs; engine `dispatch` / `send` / `remove` commands and a no-timetable Brockville – Ottawa scenario (tests/railops-dispatch.test.mjs).

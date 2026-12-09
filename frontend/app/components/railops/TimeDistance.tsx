@@ -11,7 +11,9 @@ export default function TimeDistance({ engine, tick }: { engine: RailOpsEngine |
   const W = 760, H = 300, L = 92, R = 12, T = 12, B = 26;
   const data = useMemo(() => {
     if (!engine) return null;
-    const sc = engine.scenario, len = engine.network.length, dur = sc.durationS;
+    const sc = engine.scenario, len = engine.network.length;
+    // no timetable: show from the start to a little past now (whole hours), so the first trips are not a sliver
+    const dur = sc.sandbox ? Math.min(sc.durationS, Math.max(2 * 3600, Math.ceil((engine.t + 1800) / 3600) * 3600)) : sc.durationS;
     const x = (t: number) => L + (t / dur) * (W - L - R);
     const y = (s: number) => T + (s / len) * (H - T - B);
     const sched = sc.services.map((svc, i) => {
@@ -30,7 +32,7 @@ export default function TimeDistance({ engine, tick }: { engine: RailOpsEngine |
     const tsr = engine.network.activeTsrs().map((z) => ({ id: z.id, y0: y(z.s0), y1: y(z.s1) }));
     // where opposing trains cross: forecast (hollow, default run) and actual so far (filled); passing sidings as bands
     const forecast = forecastMeets(sc.id).map((m) => ({ key: `f${m.t}${m.a}`, x: x(m.t), y: y(m.s), title: `${m.clock} ${m.a} × ${m.b} at ${m.place} (forecast)` }));
-    const seen = forecast.length ? findMeets(engine).map((m) => ({ key: `m${m.t}${m.a}`, x: x(m.t), y: y(m.s), title: `${m.clock} ${m.a} × ${m.b} at ${m.place}` })) : [];
+    const seen = forecast.length || sc.sandbox ? findMeets(engine).map((m) => ({ key: `m${m.t}${m.a}`, x: x(m.t), y: y(m.s), title: `${m.clock} ${m.a} × ${m.b} at ${m.place}` })) : [];
     const sidings = engine.network.blocks.filter((b) => b.tracks === 2 && b.kind === "loop").map((b) => ({ id: b.id, y0: y(b.s0), y1: y(b.s1) }));
     return { sched, actual, now, hours, x, stations, tsr, clock0: sc.clockStart, forecast, seen, sidings };
     // eslint-disable-next-line react-hooks/exhaustive-deps

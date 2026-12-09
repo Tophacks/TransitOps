@@ -75,3 +75,35 @@
 .roMeets .roBtns button { padding:1px 8px; font-size:.75rem; }
 .roUnionTrain { border:1px solid var(--line); border-radius:8px; padding:8px; display:grid; gap:6px; }
 @media (max-width: 900px) { .roUnionGrid { grid-template-columns:1fr; } }
+
+/* ---- one map + scrolling sections */
+.roOneMap .roMap { height:min(72vh,760px); min-height:420px; }
+.roOneMap.roLoading { height:min(72vh,760px); }
+.roMapHint { position:absolute; left:50%; transform:translateX(-50%); top:10px; padding:4px 10px; border-radius:999px; background:#071018cc; color:var(--muted); pointer-events:none; white-space:nowrap; }
+.roCard { position:absolute; left:10px; top:10px; width:min(330px, calc(100% - 20px)); max-height:calc(100% - 20px); overflow:auto; padding:12px 14px; border-radius:10px; background:#0b161ee8; border:1px solid var(--line); backdrop-filter:blur(6px); display:grid; gap:6px; }
+.roCard h3 { margin:0; font-size:1.02rem; }
+.roCard p { margin:0; }
+.roCardHead { display:flex; justify-content:space-between; align-items:start; gap:8px; }
+.roForm { display:grid; gap:6px; }
+.roForm label { display:flex; gap:8px; align-items:center; justify-content:space-between; }
+.roForm select { flex:1; max-width:200px; }
+.roMapBtn { position:absolute; left:10px; bottom:12px; }
+.roStage { display:grid; gap:8px; margin-top:10px; }
+.roSection { margin-top:22px; padding-top:14px; border-top:1px solid var(--line); }
+.roSection h2 { font-size:1.08rem; margin:0 0 8px; }
+.roSection summary { cursor:pointer; list-style:none; }
+.roSection summary h2 { display:inline; }
+.roSection summary::before { content:"▸ "; color:var(--muted); }
+.roSection details[open] summary::before { content:"▾ "; }
+.roRows { list-style:none; margin:0; padding:0; display:grid; gap:6px; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); }
+.roRows li { border:1px solid var(--line); border-radius:8px; }
+.roRows li.sel { border-color:#f6d24a; }
+.roRows li.now { border-color:#ff8a5c; background:#ff8a5c14; }
+.roRowBtn { all:unset; box-sizing:border-box; cursor:pointer; display:grid; gap:2px; width:100%; padding:8px 10px; font-size:.9rem; }
+.roRowBtn span { color:var(--muted); font-size:.85rem; }
+.roRowBtn:focus-visible { outline:2px solid #f6d24a; border-radius:8px; }
+.roCab { position:absolute; inset:0; z-index:5; background:#000; }
+.roCabCanvas { position:absolute; inset:0; }
+.roCabBar { position:absolute; left:10px; right:10px; bottom:10px; display:flex; gap:10px; align-items:center; justify-content:space-between; padding:8px 12px; border-radius:10px; background:#071018d9; }
+@media (max-width:640px) { .roCard { position:static; width:auto; max-height:none; border-radius:0; } }
+.roBanner a { color:var(--warning); text-decoration:underline; }

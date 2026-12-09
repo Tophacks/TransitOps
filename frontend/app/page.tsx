@@ -19,8 +19,8 @@ const ENVIRONMENTS = [
   },
   {
     key: "rail", href: "/railops", tag: "Experimental", title: "RailOps",
-    body: "Intercity railway operations on Toronto–Kitchener and Brockville–Ottawa: dispatching, block reservations, passenger dwell and delay propagation with physics-driven trains.",
-    points: ["Upstream RailwayAssets physics and 3D rolling stock", "Whole-corridor 3D view with every train", "Operational analytics and event log"], cta: "Open RailOps",
+    body: "Brockville–Ottawa: send trains yourself and watch them board, wait at signals and cross at sidings, with physics-driven trains on one map that turns into 3D when you zoom in.",
+    points: ["You dispatch: no timetable", "One map: icons far out, 3D up close", "Cab view, event log and analytics"], cta: "Open RailOps",
   },
   {
     key: "pax", href: "/demos/railwayassets-passengers/viewer/passengers.html", tag: "Demo · RailwayAssets", title: "Passengers at stations", external: true,
@@ -71,7 +71,7 @@ export default function Landing() {
           <h3>Built on RailwayAssets</h3>
           <p>
             RailOps consumes a version-pinned import of the RailwayAssets project (physics, rolling stock, geometry) through an
-            adapter. <Link href="/railops?panel=upstream">See the pinned version and open requirements</Link>.
+            adapter. <Link href="/railops#assumptions">See the pinned version and open requirements</Link>.
           </p>
         </div>
         <div>

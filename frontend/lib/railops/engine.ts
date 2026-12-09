@@ -7,7 +7,7 @@
 // Determinism: no wall-clock, no Math.random, fixed dt, trains processed in a stable order. The same scenario,
 // upstream version and command sequence always reproduce the same run (tested).
 import type { PlatformServiceDef,
-  DispatchCommand, Dir, EventLogEntry, Scenario, ScenarioEvent, ServiceDef, TrainState, TrainsetDef,
+  DispatchCommand, Dir, EventLogEntry, Scenario, ScenarioEvent, ServiceDef, StopTime, TrainState, TrainsetDef,
 } from "./core/types.ts";
 import type { PhysicsOptions, TrainPhysics, UpstreamBundle } from "./upstream/adapter.ts";
 import { Network } from "./model/network.ts";
@@ -46,6 +46,8 @@ interface Train {
   set: TrainsetDef;
   services: ServiceDef[];
   runIdx: number;
+  /** Times the consist has reversed (push-pull): even = locomotive leading. */
+  reversals: number;
   svc: ServiceDef;
   dir: Dir;
   physics: TrainPhysics;
@@ -148,6 +150,7 @@ export class RailOpsEngine {
   private pendingServiceDelay = new Map<string, number>();
   private openHolds = new Map<string, HoldRecord>();
   private tsrCounter = 0;
+  private dispatchCounter = 0;
   private lastTraceT = -1e9;
   private stepCount = 0;
   private readonly controlEvery: number;
@@ -167,7 +170,8 @@ export class RailOpsEngine {
     this.network = new Network(scenario.network);
     this.blocks = new BlockSystem(this.network.blocks, this.network.stations);
     this.cal = options.calibration ?? calibrateBraking(bundle);
-    const tr0 = scenario.trainsets[0];
+    const tr0 = scenario.trainsets[0] ?? scenario.dispatchTemplate;
+    if (!tr0) throw new Error("scenario has no trainsets and no dispatch template");
     this.pax = {
       flowPerSecond: numAssumption(scenario, "paxFlowPerSecond", 3),
       fixedDwellS: numAssumption(scenario, "fixedDwellS", 30),
@@ -200,7 +204,7 @@ export class RailOpsEngine {
     const origin = svc.stops[0];
     const noseMark = this.network.stopMark(origin.stationId, svc.dir, physics.lengthM);
     const tr: Train = {
-      id: set.id, set, services, runIdx: 0, svc, dir: svc.dir, physics, originS: noseMark,
+      id: set.id, set, services, runIdx: 0, reversals: 0, svc, dir: svc.dir, physics, originS: noseMark,
       state: "boarding", stopIdx: 0, alightEndsAt: 0, alightStationId: null, availAt: this.t, boardedAt: null, dwellNeededS: 0, arrivedAt: 0,
       manualHold: false, delayInjectedS: this.pendingServiceDelay.get(svc.id) ?? 0, failedUntil: 0, priority: svc.priority,
       onboard: new Map(), platformOverride: new Map(), authorityEnd: null, waitReason: null, waitSince: null, waitLogKey: null,
@@ -308,7 +312,57 @@ export class RailOpsEngine {
         if (!this.network.removeTsr(cmd.id)) return "unknown restriction";
         this.log("dispatch", `Restriction ${cmd.id} lifted`); return "ok";
       }
+      case "dispatch": {
+        const tpl = this.scenario.dispatchTemplate ?? this.scenario.trainsets[0];
+        if (!tpl) return "this scenario cannot dispatch trains";
+        const n = ++this.dispatchCounter;
+        const setId = `D${n}`, name = `Train ${n}`;
+        const svc = this.makeService(`${name}`, setId, cmd.from, cmd.to, cmd.stops ?? "all", 1);
+        if (typeof svc === "string") { this.dispatchCounter--; return svc; }
+        const set: TrainsetDef = { id: setId, name, consistId: tpl.consistId, seatsPerPassengerCar: tpl.seatsPerPassengerCar, passengerCars: tpl.passengerCars, enterAtS: this.t, leavesAtEnd: false };
+        this.scenario.trainsets.push(set); this.scenario.services.push(svc);
+        this.pendingSets.push(set);
+        this.pendingSets.sort((a, b) => (a.enterAtS ?? 0) - (b.enterAtS ?? 0) || (a.id < b.id ? -1 : 1));
+        this.log("dispatch", `Dispatcher orders ${svc.label}${(cmd.stops ?? "all") === "express" ? " (express)" : ""}`, { trainId: setId, stationId: cmd.from });
+        return setId;
+      }
+      case "send": {
+        const tr = this.findTrain(cmd.trainId); if (!tr) return "unknown train";
+        if (tr.state !== "arrived") return `${tr.svc.label} is still on its way; send it once it has arrived`;
+        const from = tr.svc.stops[tr.svc.stops.length - 1].stationId;
+        const n = tr.runIdx + 2;
+        const svc = this.makeService(`${tr.set.name}`, tr.id, from, cmd.to, cmd.stops ?? "all", n);
+        if (typeof svc === "string") return svc;
+        tr.services.push(svc); this.scenario.services.push(svc);
+        // Changing ends takes the crew a few minutes (ASSUMED); continuing the same way does not.
+        const ready = Math.max(this.t, tr.alightEndsAt) + (svc.dir !== tr.dir ? numAssumption(this.scenario, "changeEndsS", 300) : 0);
+        this.handOver(tr, svc, ready);
+        this.log("dispatch", `Dispatcher sends ${svc.label}`, { trainId: tr.id, stationId: from });
+        return "ok";
+      }
+      case "remove": {
+        const tr = this.findTrain(cmd.trainId); if (!tr) return "unknown train";
+        if (tr.state !== "arrived") return `${tr.svc.label} can only be taken off the line once it has arrived`;
+        for (const id of this.blocks.heldBlockIds(tr.id)) this.blocks.release(id, tr.id);
+        this.trains.splice(this.trains.indexOf(tr), 1); this.retiredCount++;
+        this.log("terminated", `${tr.set.name} taken off the line at ${this.stationName(tr.svc.stops[tr.svc.stops.length - 1].stationId)}`, { trainId: tr.id });
+        this.updateOccupancy();
+        return "ok";
+      }
     }
+  }
+
+  /** A service with no timetable: it departs as soon as it has boarded and runs as the line allows. */
+  private makeService(name: string, setId: string, from: string, to: string, stops: "all" | "express", run: number): ServiceDef | string {
+    const a = this.network.stations.get(from), b = this.network.stations.get(to);
+    if (!a || !b) return "unknown station";
+    if (from === to) return "the train is already there";
+    const dir: Dir = b.chainageM > a.chainageM ? 1 : -1;
+    const lo = Math.min(a.chainageM, b.chainageM), hi = Math.max(a.chainageM, b.chainageM);
+    const ids = stops === "express" ? [from, to] : [...this.network.stations.values()]
+      .filter((s) => s.chainageM >= lo && s.chainageM <= hi).sort((x, y) => (x.chainageM - y.chainageM) * dir).map((s) => s.id);
+    const st: StopTime[] = ids.map((id, i) => ({ stationId: id, arr: null, dep: i === 0 ? this.t : null }));
+    return { id: run === 1 ? name : `${name} #${run}`, label: `${name} ${a.name} → ${b.name}`, trainsetId: setId, dir, priority: 5, stops: st };
   }
 
   // ------------------------------------------------------------------------------------------------ main loop
@@ -410,7 +464,7 @@ export class RailOpsEngine {
   /** Chainage of a vehicle's passenger door while the train stands where it is (upstream door socket, consist orientation). */
   doorChainage(tr: Train, vehicleIndex: number, noseAt: number = this.noseS(tr)): number {
     const v = tr.physics.vehicles[vehicleIndex];
-    const locoLeading = tr.runIdx % 2 === 0;
+    const locoLeading = tr.reversals % 2 === 0;
     const face = locoLeading ? tr.dir : -tr.dir;              // +1: locomotive faces increasing chainage
     const front = locoLeading ? noseAt : noseAt - tr.dir * tr.physics.lengthM;
     const centre = front + face * v.centreM;                   // centreM is negative, measured from the locomotive's front
@@ -670,7 +724,7 @@ export class RailOpsEngine {
     const waited = tr.waitSince !== null ? this.t - tr.waitSince : 0;
     rec.limiter = waited > Math.max(30, this.t - ready.t - 1) && this.t - ready.t > 30 ? "authority/conflict" : ready.limiter;
     const delay = st.dep !== null ? this.t - st.dep : 0;
-    this.log("departure", `${tr.svc.label} departs ${this.stationName(st.stationId)}${delay > 60 ? ` ${Math.round(delay / 60)} min late` : " on time"}`, { trainId: tr.id, stationId: st.stationId });
+    this.log("departure", `${tr.svc.label} departs ${this.stationName(st.stationId)}${this.scenario.sandbox ? "" : delay > 60 ? ` ${Math.round(delay / 60)} min late` : " on time"}`, { trainId: tr.id, stationId: st.stationId });
     tr.state = "running";
     tr.delayInjectedS = 0;
     tr.waitSince = null;
@@ -696,7 +750,7 @@ export class RailOpsEngine {
     this.stopRecords.push(rec);
     const late = ns.arr !== null ? this.t - ns.arr : 0;
     const last = tr.stopIdx === tr.svc.stops.length - 1;
-    this.log("arrival", `${tr.svc.label} arrives ${this.stationName(ns.stationId)}${rec.platformId ? ` platform ${rec.platformId}` : ""}${late > 60 ? `, ${Math.round(late / 60)} min late` : late < -60 ? `, ${Math.round(-late / 60)} min early` : ", on time"}${overrun > 1 ? ` (overran mark by ${overrun.toFixed(1)} m)` : ""}`, { trainId: tr.id, stationId: ns.stationId });
+    this.log("arrival", `${tr.svc.label} arrives ${this.stationName(ns.stationId)}${rec.platformId ? ` platform ${rec.platformId}` : ""}${ns.arr === null ? "" : late > 60 ? `, ${Math.round(late / 60)} min late` : late < -60 ? `, ${Math.round(-late / 60)} min early` : ", on time"}${overrun > 1 ? ` (overran mark by ${overrun.toFixed(1)} m)` : ""}`, { trainId: tr.id, stationId: ns.stationId });
 
     const out = tr.dir > 0;
     const downstream = tr.svc.stops.slice(tr.stopIdx + 1).map((s) => s.stationId);
@@ -717,24 +771,31 @@ export class RailOpsEngine {
     const next = tr.services[tr.runIdx + 1];
     if (!next || next.stops[0].stationId !== tr.svc.stops[tr.svc.stops.length - 1].stationId) {
       tr.state = "arrived";
-      this.log("terminated", `${tr.svc.label} terminates; trainset ${tr.set.name} out of service`, { trainId: tr.id });
+      this.log("terminated", this.scenario.sandbox ? `${tr.svc.label} has arrived and waits for orders` : `${tr.svc.label} terminates; trainset ${tr.set.name} out of service`, { trainId: tr.id });
       return;
     }
-    // Hand over to the next service: the consist reverses, so the new front is the old tail.
-    const oldTail = this.tailS(tr);
-    const arrival = this.t;
+    this.handOver(tr, next, this.t + this.opts.minTurnaroundS);
+  }
+
+  /** Hand over to the next service. A reversal (push-pull) makes the old tail the new front; same direction keeps the front. */
+  private handOver(tr: Train, next: ServiceDef, availAt: number) {
+    const reverse = next.dir !== tr.dir;
+    const newOrigin = reverse ? this.tailS(tr) : this.noseS(tr);
     tr.runIdx++; tr.svc = next; tr.dir = next.dir;
+    if (reverse) tr.reversals++;
     tr.physics = this.bundle.createPhysics(this.physOpts);
-    tr.originS = oldTail;
+    tr.originS = newOrigin;
     tr.stopIdx = 0; tr.state = "boarding"; tr.boardedAt = null; tr.dwellNeededS = 0;
-    tr.availAt = arrival + this.opts.minTurnaroundS;
+    tr.availAt = availAt;
     tr.delayInjectedS = this.pendingServiceDelay.get(next.id) ?? 0;
     tr.priority = next.priority;
     tr.platformOverride.clear();
     tr.waitSince = null; tr.waitLogKey = null; tr.waitReason = null;
     for (const b of this.network.blocks) { const h = this.blocks.holds(b.id, tr.id); if (h) h.dir = tr.dir; }
     this.runRecords.push(this.newRunRecord(tr));
-    this.log("turnaround", `${tr.set.name} turns round: next ${next.label} (scheduled ${fmtClock(this.scenario.clockStart + (next.stops[0].dep ?? 0))})`, { trainId: tr.id });
+    this.log("turnaround", next.stops[0].dep !== null && !this.scenario.sandbox
+      ? `${tr.set.name} turns round: next ${next.label} (scheduled ${fmtClock(this.scenario.clockStart + (next.stops[0].dep ?? 0))})`
+      : `${tr.set.name} ${reverse ? "changes ends" : "is ready"}: next ${next.label}`, { trainId: tr.id });
   }
 
   private closeRunRecord(tr: Train, rr: RunRecord) {
@@ -778,13 +839,14 @@ export class RailOpsEngine {
       if (here && st.arr !== null && tr.arrivedAt !== null) delay = Math.round(tr.arrivedAt - st.arr);
       else if (ns && ns.arr !== null) delay = Math.round(Math.max(0, this.t - ns.arr));      // lower bound while running
       else if (tr.stopIdx === 0 && st.dep !== null && tr.boardedAt !== null) delay = Math.round(Math.max(0, this.t - st.dep));
+      if (this.scenario.sandbox) delay = null;      // no timetable, nothing to be late against
       const sn: TrainSnapshot = {
         id: tr.id, serviceId: tr.svc.id, label: tr.svc.label, dir: tr.dir,
         state: (tr.state === "running" || tr.state === "braking_for_stop") && tr.physics.velocityMps < 0.1 && tr.waitReason ? "waiting_authority" : tr.state,
         noseS: nose, tailS: tail, speedMps: tr.physics.velocityMps, accelMps2: tr.physics.accelerationMps2,
         lat: pos.lat, lon: pos.lon, bearing: heading,
         stopIdx: tr.stopIdx, nextStationId: ns?.stationId ?? null, atStationId: here, platformId: lastRec?.platformId ?? null,
-        platformNext: this.platformNextFor(tr, ns?.stationId ?? null), platformLocked: ns ? this.platformLocked(tr, ns.stationId) : false, locoLeading: tr.runIdx % 2 === 0, doorStops: this.doorStops(tr), doorsOpen: this.doorsOpen(tr),
+        platformNext: this.platformNextFor(tr, ns?.stationId ?? null), platformLocked: ns ? this.platformLocked(tr, ns.stationId) : false, locoLeading: tr.reversals % 2 === 0, doorStops: this.doorStops(tr), doorsOpen: this.doorsOpen(tr),
         delayS: delay, priority: tr.priority, holdReason: tr.waitReason, manualHold: tr.manualHold,
         onboard: onboardTotal(tr.onboard), seats: this.pax.seatsPerCar * this.pax.passengerCars,
         vEnvelopeMps: tr.lastDrive?.vEnvelope ?? null, binding: tr.lastDrive?.binding ?? null,
@@ -813,6 +875,7 @@ export class RailOpsEngine {
 
   /** Whether every service has terminated or the scenario horizon has been reached. */
   get finished(): boolean {
+    if (this.scenario.sandbox) return this.t >= this.scenario.durationS;
     return this.t >= this.scenario.durationS || (this.pendingSets.length === 0 && this.trains.every((t) => t.state === "arrived"));
   }
 

@@ -17,7 +17,7 @@ import { Polyline } from "../core/geo.ts";
 import { ASSUMPTIONS as BASE_ASSUMPTIONS } from "./via-toronto-kitchener.ts";
 
 const KMH = 1 / 3.6;
-const R_EARTH = 6371008.8;
+export const R_EARTH = 6371008.8;
 
 export interface CorridorCp {
   name: string; kind: string; s0: number; length: number; tracks: number; status?: string;
@@ -65,7 +65,7 @@ function platformTracks(cp: CorridorCp): number {
 }
 
 /** Local tangent plane (x east, y north, m) about origin_lonlat -> lat/lon (equirectangular; < 1 m error over this extent). */
-function toLatLon(g: CorridorGeometry, x: number, y: number) {
+export function toLatLon(g: CorridorGeometry, x: number, y: number) {
   const [lon0, lat0] = g.origin_lonlat;
   const lat = lat0 + (y / R_EARTH) * (180 / Math.PI);
   const lon = lon0 + (x / (R_EARTH * Math.cos((lat0 * Math.PI) / 180))) * (180 / Math.PI);
@@ -211,6 +211,27 @@ export function buildCorridorScenario(data: CorridorData, day: CorridorDay): Sce
       demand: A("Brockville 40/h, Smiths Falls 15/h, Fallowfield 30–40/h, Ottawa 120/h in", "ASSUMED", "Not ridership data; VIA publishes none per train"),
       timetable: A(`VIA GTFS, ${label}`, "UPSTREAM", "VIA's published schedule converted upstream; times are planned, not actual running; some Brockville pass times estimated"),
       brockville: A("model boundary ~2 km north of Brockville station", "UPSTREAM", "Trains enter and leave the model there; the CN Kingston Sub junction is not modelled"),
+    },
+  };
+}
+
+/** No timetable: the line starts empty and the user dispatches trains (Brockville, Smiths Falls, Fallowfield, Ottawa). */
+export function buildCorridorDispatchScenario(data: CorridorData): Scenario {
+  const { network } = buildCorridorNetwork(data);
+  const commit = data.lock.upstream.commit.slice(0, 7);
+  const base = buildCorridorScenario(data, "2026-12-09");
+  return {
+    id: "corridor-dispatch", title: "Brockville – Ottawa: you dispatch",
+    description: "The line starts empty. Send trains between Brockville, Smiths Falls, Fallowfield and Ottawa; the simulation runs them, gives them signals and makes opposing trains wait for each other at sidings and two-track stations.",
+    operatorId: "via", network, clockStart: 6 * 3600, durationS: 20 * 3600,
+    trainsets: [], services: [], events: [], sandbox: true,
+    dispatchTemplate: { consistId: "via-rail.venture-standard-6", seatsPerPassengerCar: 60, passengerCars: 5 },
+    notice: `Brockville – Ottawa on RailwayAssets corridor data @ ${commit}: estimated NRWN geometry, assumed sidings, blocks and platforms, timetable-fitted speeds, assumed demand. Trains are yours to dispatch; this is not VIA Rail operations.`,
+    dirLabels: base.dirLabels,
+    assumptions: {
+      ...Object.fromEntries(Object.entries(base.assumptions).filter(([k]) => k !== "timetable")),
+      changeEndsS: A(300, "ASSUMED", "Time for the crew to change ends before a train you send back the way it came can leave"),
+      dispatching: A("departs once boarded; first come, first served at sidings unless you change priority or hold a train", "ASSUMED", "No timetable: the simulation's own block signalling decides who waits"),
     },
   };
 }

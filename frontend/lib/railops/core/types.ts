@@ -88,6 +88,10 @@ export interface Scenario {
   notice?: string;
   /** Optional names for the two directions of travel (dir +1 / -1). */
   dirLabels?: { out: string; in: string };
+  /** Optional: no timetable; trains are dispatched by the user. The run does not end when every train has arrived. */
+  sandbox?: boolean;
+  /** Optional: trainset template used for user-dispatched trains (and passenger capacity when there are no trainsets). */
+  dispatchTemplate?: Omit<TrainsetDef, "id" | "name" | "enterAtS" | "leavesAtEnd">;
   /** All assumed operating parameters (also surfaced in the UI and docs). */
   assumptions: Record<string, Assumed<number | string>>;
 }
@@ -99,7 +103,13 @@ export type DispatchCommand =
   | { type: "priority"; trainId: string; priority: number }
   | { type: "delay"; trainId: string; seconds: number }
   | { type: "tsr"; s0: number; s1: number; limitMps: number; label: string }
-  | { type: "clear_tsr"; id: string };
+  | { type: "clear_tsr"; id: string }
+  /** New train enters the line at `from` and runs to `to` (no timetable: it leaves when boarded and runs as soon as the line allows). */
+  | { type: "dispatch"; from: string; to: string; stops?: "all" | "express" }
+  /** A train standing at a station after its last run is sent on to another station. */
+  | { type: "send"; trainId: string; to: string; stops?: "all" | "express" }
+  /** A train standing at a station after its last run leaves the model (blocks released). */
+  | { type: "remove"; trainId: string };
 
 export type TrainState =
   | "scheduled"   // not yet staged
