@@ -1,0 +1,39 @@
+RailwayAssets
+Copyright (c) 2026 Tophacks
+
+Licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+International licence (CC BY-NC-SA 4.0). Full text: LICENSE
+Summary: https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+This applies to all code, 3D models, renders, specifications and data in this
+repository, except the third-party material listed below.
+
+REQUIRED ATTRIBUTION
+Any use, copy or adaptation of this material, in whole or in part, must credit
+Tophacks. Use this text (or equivalent wording reasonable to the medium):
+
+    RailwayAssets by Tophacks - https://github.com/Tophacks/railwayassets
+    Licensed under CC BY-NC-SA 4.0. [State whether you made changes.]
+
+Keep the copyright and licence headers in every source file you copy, and keep
+the copyright field in exported 3D model files.
+
+COMMERCIAL USE
+Use for commercial advantage or monetary compensation is NOT permitted under
+CC BY-NC-SA 4.0. If you want to profit from this material, you must contact
+Tophacks first and obtain a separate written commercial licence.
+See COMMERCIAL-LICENSING.md.
+
+THIRD-PARTY MATERIAL (not covered by the above)
+- renders/charger/comparisons/*.png embed photographs by Milan Suvajac
+  (Wikimedia Commons, CC BY-SA 4.0). These sheets are distributed under
+  CC BY-SA 4.0 with the attribution printed on each sheet.
+- three.js is loaded at runtime from a CDN and is licensed under the MIT
+  licence by its authors; it is not redistributed here.
+- Facts and figures cited from manufacturer and other publications are credited
+  in references/sources.json; those publications are not redistributed.
+
+TRADEMARKS
+This licence grants no trademark rights. "VIA Rail", "Siemens", "Charger",
+"Venture" and other names identify the prototypes only and belong to their
+owners. No logos, wordmarks or registered graphics are reproduced.

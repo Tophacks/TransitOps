@@ -19,8 +19,13 @@ const ENVIRONMENTS = [
   },
   {
     key: "rail", href: "/railops", tag: "Experimental", title: "RailOps",
-    body: "Intercity railway operations on the Toronto–Kitchener corridor: dispatching, block reservations, passenger dwell and delay propagation with physics-driven trains.",
-    points: ["Upstream RailwayAssets physics and 3D rolling stock", "Multiple trains, platforms, speed restrictions", "Operational analytics and event log"], cta: "Open RailOps",
+    body: "Intercity railway operations on Toronto–Kitchener and Brockville–Ottawa: dispatching, block reservations, passenger dwell and delay propagation with physics-driven trains.",
+    points: ["Upstream RailwayAssets physics and 3D rolling stock", "Whole-corridor 3D view with every train", "Operational analytics and event log"], cta: "Open RailOps",
+  },
+  {
+    key: "pax", href: "/demos/railwayassets-passengers/viewer/passengers.html", tag: "Demo · RailwayAssets", title: "Passengers at stations", external: true,
+    body: "RailwayAssets' station passenger demo: people walk in, find their track, wait, queue and board trains, with live departure boards. Generic layouts with assumed access and demand.",
+    points: ["Opens at a generic Bramalea GO layout", "Follow one passenger, change demand and seed", "Pinned upstream copy; switching station is broken upstream (UR-14)"], cta: "Open the demo",
   },
 ];
 
@@ -39,22 +44,26 @@ export default function Landing() {
       </section>
 
       <section className="envGrid" aria-label="Environments">
-        {ENVIRONMENTS.map((e) => (
-          <Link key={e.key} href={e.href} className={`envCard env-${e.key}`}>
+        {ENVIRONMENTS.map((e) => {
+          const inner = (<>
             <span className="envTag">{e.tag}</span>
             <h2>{e.title}</h2>
             <p>{e.body}</p>
             <ul>{e.points.map((p) => <li key={p}>{p}</li>)}</ul>
             <span className="envCta">{e.cta} →</span>
-          </Link>
-        ))}
+          </>);
+          // the upstream demo is a static page, not a Next route: a plain link loads it directly
+          return "external" in e
+            ? <a key={e.key} href={e.href} className={`envCard env-${e.key}`}>{inner}</a>
+            : <Link key={e.key} href={e.href} className={`envCard env-${e.key}`}>{inner}</Link>;
+        })}
       </section>
 
       <section className="landingNotes">
         <div>
           <h3>Honest about its data</h3>
           <p>
-            GRT Live uses published feeds. The GRT simulator and RailOps are <strong>simulations with assumed operating
+            GRT Live uses published feeds. The GRT simulator, RailOps and the passengers demo are <strong>simulations with assumed operating
             parameters</strong>; they do not reproduce actual GRT or VIA Rail operations, timetables or ridership.
           </p>
         </div>

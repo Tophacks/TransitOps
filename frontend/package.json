@@ -9,7 +9,7 @@
     "build": "next build",
     "start": "next start",
     "test:motion": "node --test tests/motion.test.mjs tests/live.test.mjs tests/grt-feed.test.mjs tests/atmosphere.test.mjs",
-    "test:railops": "node --test tests/railops-upstream-compat.test.mjs tests/railops-engine.test.mjs tests/railops-timetable.test.mjs tests/railops-corridor.test.mjs",
+    "test:railops": "node --test tests/railops-upstream-compat.test.mjs tests/railops-engine.test.mjs tests/railops-timetable.test.mjs tests/railops-corridor.test.mjs tests/railops-demo.test.mjs",
     "upstream:verify": "node ../tools/railwayassets/sync.mjs verify",
     "upstream:status": "node ../tools/railwayassets/sync.mjs status"
   },

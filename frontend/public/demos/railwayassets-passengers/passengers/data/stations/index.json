@@ -1,0 +1,170 @@
+{
+ "schema": "railwayassets.station-nav-index/1.0.0",
+ "stations": [
+  {
+   "id": "gta.aldershot",
+   "file": "passengers/data/stations/gta.aldershot.nav.json",
+   "platforms": 3,
+   "tracks": 4,
+   "devices": 56,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.bloor",
+   "file": "passengers/data/stations/gta.bloor.nav.json",
+   "platforms": 2,
+   "tracks": 4,
+   "devices": 39,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.bramalea",
+   "file": "passengers/data/stations/gta.bramalea.nav.json",
+   "platforms": 2,
+   "tracks": 4,
+   "devices": 39,
+   "access": "tunnel"
+  },
+  {
+   "id": "gta.brampton",
+   "file": "passengers/data/stations/gta.brampton.nav.json",
+   "platforms": 2,
+   "tracks": 2,
+   "devices": 43,
+   "access": "tunnel"
+  },
+  {
+   "id": "gta.burlington",
+   "file": "passengers/data/stations/gta.burlington.nav.json",
+   "platforms": 2,
+   "tracks": 4,
+   "devices": 39,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.etobicoke-north",
+   "file": "passengers/data/stations/gta.etobicoke-north.nav.json",
+   "platforms": 1,
+   "tracks": 3,
+   "devices": 22,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.georgetown",
+   "file": "passengers/data/stations/gta.georgetown.nav.json",
+   "platforms": 2,
+   "tracks": 2,
+   "devices": 39,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.guelph-central",
+   "file": "passengers/data/stations/gta.guelph-central.nav.json",
+   "platforms": 1,
+   "tracks": 1,
+   "devices": 22,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.guildwood",
+   "file": "passengers/data/stations/gta.guildwood.nav.json",
+   "platforms": 2,
+   "tracks": 3,
+   "devices": 39,
+   "access": "tunnel"
+  },
+  {
+   "id": "gta.kitchener",
+   "file": "passengers/data/stations/gta.kitchener.nav.json",
+   "platforms": 1,
+   "tracks": 2,
+   "devices": 22,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.malton",
+   "file": "passengers/data/stations/gta.malton.nav.json",
+   "platforms": 2,
+   "tracks": 3,
+   "devices": 39,
+   "access": "tunnel"
+  },
+  {
+   "id": "gta.mount-pleasant",
+   "file": "passengers/data/stations/gta.mount-pleasant.nav.json",
+   "platforms": 3,
+   "tracks": 3,
+   "devices": 56,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.oakville",
+   "file": "passengers/data/stations/gta.oakville.nav.json",
+   "platforms": 3,
+   "tracks": 4,
+   "devices": 56,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.oshawa",
+   "file": "passengers/data/stations/gta.oshawa.nav.json",
+   "platforms": 3,
+   "tracks": 5,
+   "devices": 56,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "gta.pickering",
+   "file": "passengers/data/stations/gta.pickering.nav.json",
+   "platforms": 3,
+   "tracks": 3,
+   "devices": 56,
+   "access": "tunnel"
+  },
+  {
+   "id": "gta.weston",
+   "file": "passengers/data/stations/gta.weston.nav.json",
+   "platforms": 3,
+   "tracks": 4,
+   "devices": 56,
+   "access": "assumed underpass"
+  },
+  {
+   "id": "terminal.generic-union-style",
+   "file": "passengers/data/stations/terminal.generic-union-style.nav.json",
+   "platforms": 7,
+   "tracks": 6,
+   "devices": 130,
+   "access": "assumed concourse at the buffer-stop end"
+  },
+  {
+   "id": "corridor.SF",
+   "file": "passengers/data/stations/corridor.SF.nav.json",
+   "platforms": 2,
+   "tracks": 2,
+   "devices": 26,
+   "access": "assumed at-grade crossing"
+  },
+  {
+   "id": "corridor.FF",
+   "file": "passengers/data/stations/corridor.FF.nav.json",
+   "platforms": 2,
+   "tracks": 2,
+   "devices": 26,
+   "access": "assumed at-grade crossing"
+  },
+  {
+   "id": "corridor.OTT",
+   "file": "passengers/data/stations/corridor.OTT.nav.json",
+   "platforms": 4,
+   "tracks": 8,
+   "devices": 113,
+   "access": "assumed underpass"
+  }
+ ],
+ "not_covered": {
+  "gta.toronto-union": "Schematic model only: no platform faces in the data. The generic terminal (terminal.generic-union-style) is covered.",
+  "corridor.BRK": "No station model; its island P2 conflicts with the track spacing (docs/TRANSITOPS_INTERFACE.md \u00a78).",
+  "platform.generic-side": "A single platform asset without a station around it."
+ }
+}

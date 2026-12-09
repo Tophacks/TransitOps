@@ -1,0 +1,446 @@
+{
+  "$comment": "Demo channel: the RailwayAssets 'Passengers at stations' viewer (viewer/passengers.html), hosted verbatim as a static page under /demos/railwayassets-passengers/. Upstream directory layout is kept so the page's relative paths (ROOT = '..') work unchanged. Read-only use; never edit upstream or the copies. TransitOps adds only its own launcher page (not in this list).",
+  "upstream": "https://github.com/Tophacks/RailwayAssets",
+  "files": [
+    {
+      "src": "LICENSE",
+      "dest": "frontend/public/demos/railwayassets-passengers/LICENSE",
+      "role": "licence"
+    },
+    {
+      "src": "NOTICE",
+      "dest": "frontend/public/demos/railwayassets-passengers/NOTICE",
+      "role": "licence"
+    },
+    {
+      "src": "viewer/passengers.html",
+      "dest": "frontend/public/demos/railwayassets-passengers/viewer/passengers.html",
+      "role": "demo.page"
+    },
+    {
+      "src": "viewer/css/app.css",
+      "dest": "frontend/public/demos/railwayassets-passengers/viewer/css/app.css",
+      "role": "demo.page"
+    },
+    {
+      "src": "viewer/js/passengers.js",
+      "dest": "frontend/public/demos/railwayassets-passengers/viewer/js/passengers.js",
+      "role": "demo.page"
+    },
+    {
+      "src": "viewer/js/passengers_view.js",
+      "dest": "frontend/public/demos/railwayassets-passengers/viewer/js/passengers_view.js",
+      "role": "demo.page"
+    },
+    {
+      "src": "passengers/data/params.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/params.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "passengers/data/stations/index.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/index.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "passengers/data/stations/gta.aldershot.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/gta.aldershot.nav.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "passengers/data/scenarios/gta.aldershot.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/gta.aldershot.example.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "exports/glb/surroundings/gta.aldershot.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/gta.aldershot.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "exports/glb/stations/gta.aldershot.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/gta.aldershot.lod1.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "passengers/data/stations/gta.bloor.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/gta.bloor.nav.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "passengers/data/scenarios/gta.bloor.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/gta.bloor.example.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "exports/glb/surroundings/gta.bloor.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/gta.bloor.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "exports/glb/stations/gta.bloor.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/gta.bloor.lod1.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "passengers/data/stations/gta.bramalea.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/gta.bramalea.nav.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "passengers/data/scenarios/gta.bramalea.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/gta.bramalea.example.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "exports/glb/surroundings/gta.bramalea.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/gta.bramalea.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "exports/glb/stations/gta.bramalea.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/gta.bramalea.lod1.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "passengers/data/stations/gta.brampton.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/gta.brampton.nav.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "passengers/data/scenarios/gta.brampton.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/gta.brampton.example.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "exports/glb/surroundings/gta.brampton.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/gta.brampton.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "exports/glb/stations/gta.brampton.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/gta.brampton.lod1.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "passengers/data/stations/gta.burlington.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/gta.burlington.nav.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "passengers/data/scenarios/gta.burlington.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/gta.burlington.example.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "exports/glb/surroundings/gta.burlington.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/gta.burlington.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "exports/glb/stations/gta.burlington.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/gta.burlington.lod1.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "passengers/data/stations/gta.etobicoke-north.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/gta.etobicoke-north.nav.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "passengers/data/scenarios/gta.etobicoke-north.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/gta.etobicoke-north.example.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "exports/glb/surroundings/gta.etobicoke-north.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/gta.etobicoke-north.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "exports/glb/stations/gta.etobicoke-north.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/gta.etobicoke-north.lod1.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "passengers/data/stations/gta.georgetown.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/gta.georgetown.nav.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "passengers/data/scenarios/gta.georgetown.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/gta.georgetown.example.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "exports/glb/surroundings/gta.georgetown.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/gta.georgetown.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "exports/glb/stations/gta.georgetown.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/gta.georgetown.lod1.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "passengers/data/stations/gta.guelph-central.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/gta.guelph-central.nav.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "passengers/data/scenarios/gta.guelph-central.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/gta.guelph-central.example.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "exports/glb/surroundings/gta.guelph-central.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/gta.guelph-central.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "exports/glb/stations/gta.guelph-central.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/gta.guelph-central.lod1.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "passengers/data/stations/gta.guildwood.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/gta.guildwood.nav.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "passengers/data/scenarios/gta.guildwood.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/gta.guildwood.example.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "exports/glb/surroundings/gta.guildwood.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/gta.guildwood.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "exports/glb/stations/gta.guildwood.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/gta.guildwood.lod1.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "passengers/data/stations/gta.kitchener.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/gta.kitchener.nav.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "passengers/data/scenarios/gta.kitchener.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/gta.kitchener.example.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "exports/glb/surroundings/gta.kitchener.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/gta.kitchener.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "exports/glb/stations/gta.kitchener.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/gta.kitchener.lod1.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "passengers/data/stations/gta.malton.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/gta.malton.nav.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "passengers/data/scenarios/gta.malton.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/gta.malton.example.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "exports/glb/surroundings/gta.malton.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/gta.malton.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "exports/glb/stations/gta.malton.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/gta.malton.lod1.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "passengers/data/stations/gta.mount-pleasant.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/gta.mount-pleasant.nav.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "passengers/data/scenarios/gta.mount-pleasant.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/gta.mount-pleasant.example.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "exports/glb/surroundings/gta.mount-pleasant.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/gta.mount-pleasant.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "exports/glb/stations/gta.mount-pleasant.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/gta.mount-pleasant.lod1.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "passengers/data/stations/gta.oakville.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/gta.oakville.nav.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "passengers/data/scenarios/gta.oakville.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/gta.oakville.example.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "exports/glb/surroundings/gta.oakville.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/gta.oakville.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "exports/glb/stations/gta.oakville.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/gta.oakville.lod1.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "passengers/data/stations/gta.oshawa.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/gta.oshawa.nav.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "passengers/data/scenarios/gta.oshawa.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/gta.oshawa.example.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "exports/glb/surroundings/gta.oshawa.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/gta.oshawa.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "exports/glb/stations/gta.oshawa.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/gta.oshawa.lod1.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "passengers/data/stations/gta.pickering.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/gta.pickering.nav.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "passengers/data/scenarios/gta.pickering.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/gta.pickering.example.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "exports/glb/surroundings/gta.pickering.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/gta.pickering.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "exports/glb/stations/gta.pickering.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/gta.pickering.lod1.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "passengers/data/stations/gta.weston.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/gta.weston.nav.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "passengers/data/scenarios/gta.weston.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/gta.weston.example.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "exports/glb/surroundings/gta.weston.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/gta.weston.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "exports/glb/stations/gta.weston.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/gta.weston.lod1.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "passengers/data/stations/terminal.generic-union-style.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/terminal.generic-union-style.nav.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "passengers/data/scenarios/terminal.generic-union-style.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/terminal.generic-union-style.example.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "exports/glb/surroundings/terminal.generic-union-style.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/terminal.generic-union-style.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "exports/glb/stations/terminal.generic-union-style.n6.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/terminal.generic-union-style.n6.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "passengers/data/stations/corridor.SF.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/corridor.SF.nav.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "passengers/data/scenarios/corridor.SF.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/corridor.SF.example.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "exports/glb/surroundings/corridor.SF.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/corridor.SF.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "exports/glb/stations/via-rail.smiths-falls-station-generic.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/via-rail.smiths-falls-station-generic.lod1.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "passengers/data/stations/corridor.FF.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/corridor.FF.nav.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "passengers/data/scenarios/corridor.FF.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/corridor.FF.example.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "exports/glb/surroundings/corridor.FF.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/corridor.FF.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "exports/glb/stations/via-rail.fallowfield-station-generic.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/via-rail.fallowfield-station-generic.lod1.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "passengers/data/stations/corridor.OTT.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/corridor.OTT.nav.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "passengers/data/scenarios/corridor.OTT.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/corridor.OTT.example.json",
+      "role": "demo.data"
+    },
+    {
+      "src": "exports/glb/surroundings/corridor.OTT.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/corridor.OTT.glb",
+      "role": "demo.glb"
+    },
+    {
+      "src": "exports/glb/via-rail.ottawa-station-generic-rev2.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/via-rail.ottawa-station-generic-rev2.lod1.glb",
+      "role": "demo.glb"
+    }
+  ]
+}

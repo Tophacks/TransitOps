@@ -1,0 +1,22 @@
+/* SPDX-License-Identifier: CC-BY-NC-SA-4.0
+   Copyright (c) 2026 Tophacks - see NOTICE (attribution required; commercial use needs a licence) */
+:root { --bg:#0f1114; --panel:#171a1f; --fg:#e6e8eb; --mut:#9aa3ad; --acc:#e0a400; --line:#2a2f36; }
+* { box-sizing: border-box; }
+html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); font:13px/1.4 system-ui, sans-serif; }
+#scene { position:fixed; inset:0 360px 0 0; }
+#panel { position:fixed; top:0; right:0; width:360px; height:100%; overflow:auto; background:var(--panel); border-left:1px solid var(--line); padding:12px 14px; }
+h1 { font-size:16px; margin:0 0 8px; } .ver { color:var(--mut); font-weight:400; font-size:12px; }
+h2 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--mut); margin:14px 0 6px; }
+.row { display:grid; grid-template-columns:110px 1fr 46px; gap:6px; align-items:center; margin:4px 0; }
+.row select, .row input[type=number] { grid-column: span 2; background:#0f1114; color:var(--fg); border:1px solid var(--line); padding:3px; border-radius:3px; }
+output { text-align:right; color:var(--mut); font-variant-numeric:tabular-nums; }
+.buttons { display:flex; gap:6px; margin:8px 0; }
+button { background:#232830; color:var(--fg); border:1px solid var(--line); border-radius:3px; padding:5px 9px; cursor:pointer; }
+button.danger { border-color:#7a2b2b; } button.danger.on { background:#7a2b2b; }
+table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+td { padding:2px 0; border-bottom:1px solid var(--line); } td:last-child { text-align:right; }
+canvas { width:100%; background:#0f1114; border:1px solid var(--line); margin-top:8px; }
+.info { color:var(--mut); font-size:12px; white-space:pre-line; }
+.note { color:var(--mut); font-size:11px; }
+.badge { color:#111; background:var(--acc); padding:0 4px; border-radius:2px; font-size:11px; }
+.note a { color: var(--acc); }

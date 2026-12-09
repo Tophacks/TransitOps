@@ -52,9 +52,29 @@ node tools/railwayassets/sync.mjs verify   --channel corridor
 ```
 The corridor channel's compatibility test is `frontend/tests/railops-corridor.test.mjs` (builds the network and all three timetable days, runs the weekday to completion).
 
+*Note (2026-12-09):* upstream merged `claude/corridor-ottawa` into the integration branch (`b9f45cf`), so the exit above is now possible. Not done yet: it needs a main-channel evaluation from `d63dfc4` (see ROADMAP 7d).
+
+## Demo channel (hosted upstream demo pages)
+| | |
+|---|---|
+| Pinned commit | `4595eab` (2026-12-09) on the integration branch `claude/v0.1-engineering-foundation` |
+| Allow-list | `tools/railwayassets/imports.demo.json` (88 files, about 15 MB) |
+| Lock file | `frontend/vendor/railwayassets/demo/upstream.lock.json` |
+| Contents | The "Passengers at stations" viewer (`viewer/passengers.html`, its CSS and two JS modules), the passenger data for its 20 stations (nav graphs, example scenarios, parameters) and the station and surroundings GLBs it loads, plus LICENSE and NOTICE |
+| Served at | `/demos/railwayassets-passengers/viewer/passengers.html` (files under `frontend/public/demos/railwayassets-passengers/`, upstream directory layout kept so the page's relative paths work); linked from the landing page |
+| Verbatim | No file is edited. The page loads three.js 0.170.0 from cdn.jsdelivr.net through its own import map, so it needs that CDN at runtime (same version as TransitOps' own three). |
+| Known upstream issue | UR-14: changing station stops the 3D view; the page opens at Bramalea, which works. |
+
+```bash
+node tools/railwayassets/sync.mjs evaluate --channel demo --source <clone> --commit <sha>
+node tools/railwayassets/sync.mjs verify   --channel demo
+```
+Contract checks: the page still loads `js/passengers_view.js` with an import map, `ROOT` is still `".."`, every relative module and every station listed in the index is imported. Compatibility test: `frontend/tests/railops-demo.test.mjs` (all fetched files present; the passenger sim runs the Ottawa example headless).
+
 ## Upgrade log
 | date | from → to | verdict | what changed for TransitOps |
 |---|---|---|---|
+| 2026-12-09 | demo channel: (none) → `4595eab` | COMPATIBLE (contract checks and demo tests PASS) | Passengers viewer hosted and linked from the landing page. Station switching broken upstream (UR-14). |
 | 2026-12-08 | corridor channel: `5ac95d6` (same commit), +3 files | COMPATIBLE | Station LOD1 GLBs (Smiths Falls, Fallowfield, Ottawa rev2) imported for the Corridor 3D view. |
 | 2026-12-08 | corridor channel: (none) → `5ac95d6` | COMPATIBLE (contract checks and corridor tests PASS) | New Brockville – Ottawa scenarios (three VIA timetable days). UR-03 addressed for this corridor only. |
 | 2026-12-08 | `80bbbd8` → `d63dfc4` | COMPATIBLE (compat tests PASS; 7 vendored files changed additively: physics_l1.js options, lab data +2 optional keys, Venture specs/metadata `doors`, manifest) | +16 files imported. UR-13 resolved and integrated (doors). UR-01/02/04/06/09/10 addressed upstream and vendored; wiring tracked in ROADMAP 6d–6f. |

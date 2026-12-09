@@ -1,0 +1,633 @@
+{
+  "$comment": "Machine-written by tools/railwayassets/sync.mjs. Do not edit by hand. Vendored files are verbatim copies of committed RailwayAssets objects at this commit.",
+  "upstream": {
+    "repository": "https://github.com/Tophacks/RailwayAssets",
+    "version": "0.1.0.dev0",
+    "commit": "4595eab4c891a9ad3b52eacad4b9bd5178cedc5e",
+    "commit_date": "2026-12-09T02:20:01+00:00",
+    "subject": "Ottawa rev2: one roof over tracks 1 and 2, separate long island roofs",
+    "licence": "CC-BY-NC-SA-4.0",
+    "licence_notice": "frontend/vendor/railwayassets/NOTICE",
+    "channel": "demo"
+  },
+  "synced_at": "2026-12-09T02:41:12.407Z",
+  "files": [
+    {
+      "src": "LICENSE",
+      "dest": "frontend/public/demos/railwayassets-passengers/LICENSE",
+      "role": "licence",
+      "sha256": "600ca4e25fe11762b75a97e714707fab48bb778374e92d24c6ca068791661c11",
+      "bytes": 19018
+    },
+    {
+      "src": "NOTICE",
+      "dest": "frontend/public/demos/railwayassets-passengers/NOTICE",
+      "role": "licence",
+      "sha256": "625fe4819fccb28b0c2d38f5c8db2e7af1d9926ece1f51840335d818fd2d1345",
+      "bytes": 1849
+    },
+    {
+      "src": "viewer/passengers.html",
+      "dest": "frontend/public/demos/railwayassets-passengers/viewer/passengers.html",
+      "role": "demo.page",
+      "sha256": "01bd2184e5ff7a5d4d0337f1e7de2cc445e1976058953602ec01eb4fd3df5036",
+      "bytes": 2912
+    },
+    {
+      "src": "viewer/css/app.css",
+      "dest": "frontend/public/demos/railwayassets-passengers/viewer/css/app.css",
+      "role": "demo.page",
+      "sha256": "865828f6ef6a92bbfffef39762092cad8551d468794c39e7eb6f039c62985a21",
+      "bytes": 1919
+    },
+    {
+      "src": "viewer/js/passengers.js",
+      "dest": "frontend/public/demos/railwayassets-passengers/viewer/js/passengers.js",
+      "role": "demo.page",
+      "sha256": "dda37a00dc3bfce9d6c526dba2f21bf6ba4b5ead56a6f21c1d9c99f09af1b422",
+      "bytes": 20645
+    },
+    {
+      "src": "viewer/js/passengers_view.js",
+      "dest": "frontend/public/demos/railwayassets-passengers/viewer/js/passengers_view.js",
+      "role": "demo.page",
+      "sha256": "3c8dacc9b59b88487cd7b3f9d0b667d9113f3f6b210f89179703ff73f6d470e3",
+      "bytes": 21425
+    },
+    {
+      "src": "passengers/data/params.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/params.json",
+      "role": "demo.data",
+      "sha256": "290ca9affe58a5ddf72fef17e2606f0e6a629ad70bf03ac7c0d936163b286d03",
+      "bytes": 4034
+    },
+    {
+      "src": "passengers/data/stations/index.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/index.json",
+      "role": "demo.data",
+      "sha256": "927086c8c6786e6b82a899ca81a95fc272f69aafc7d92b3577f0a2559be92647",
+      "bytes": 4115
+    },
+    {
+      "src": "passengers/data/stations/gta.aldershot.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/gta.aldershot.nav.json",
+      "role": "demo.data",
+      "sha256": "17374fea2cfb8e1122bd0a28eb5b9711426d57cb51e19a7827ed60487a9a6638",
+      "bytes": 14871
+    },
+    {
+      "src": "passengers/data/scenarios/gta.aldershot.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/gta.aldershot.example.json",
+      "role": "demo.data",
+      "sha256": "c4dc6f5be9ec76dbe9bab14960c22094a5148edc93d73574ffa75e0ded2c62d6",
+      "bytes": 1738
+    },
+    {
+      "src": "exports/glb/surroundings/gta.aldershot.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/gta.aldershot.glb",
+      "role": "demo.glb",
+      "sha256": "0c88f4e6f00c6aa0a05afa4bc4d95fdc76985b303125accc739973a0eab6fd20",
+      "bytes": 285312
+    },
+    {
+      "src": "exports/glb/stations/gta.aldershot.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/gta.aldershot.lod1.glb",
+      "role": "demo.glb",
+      "sha256": "98b263e93ee1afff4c8ad62eea8b8fb1a88af9d3b4a85147875157fea0c3d09c",
+      "bytes": 671524
+    },
+    {
+      "src": "passengers/data/stations/gta.bloor.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/gta.bloor.nav.json",
+      "role": "demo.data",
+      "sha256": "2dc24dd59b3a75508be3273cff0b78ffb8480f3a92127c2996447961f9907351",
+      "bytes": 11621
+    },
+    {
+      "src": "passengers/data/scenarios/gta.bloor.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/gta.bloor.example.json",
+      "role": "demo.data",
+      "sha256": "9c745d28f51ea792d4d8cabbdb7cf5839fc348ae70467ef7479b5c43f49173ea",
+      "bytes": 1730
+    },
+    {
+      "src": "exports/glb/surroundings/gta.bloor.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/gta.bloor.glb",
+      "role": "demo.glb",
+      "sha256": "f833785a07710e46c2b2642b1be7228c955ecb4f12429ee6b40493ce48b8f66c",
+      "bytes": 280528
+    },
+    {
+      "src": "exports/glb/stations/gta.bloor.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/gta.bloor.lod1.glb",
+      "role": "demo.glb",
+      "sha256": "f855c6a74f1e1e7e69c57320a695a2d086d70f6294449ed4411230fadbe986b7",
+      "bytes": 467428
+    },
+    {
+      "src": "passengers/data/stations/gta.bramalea.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/gta.bramalea.nav.json",
+      "role": "demo.data",
+      "sha256": "0edbb9485e9fbd34a121f306904c895e5770df5fd463a53a9f095edfc8389baf",
+      "bytes": 11805
+    },
+    {
+      "src": "passengers/data/scenarios/gta.bramalea.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/gta.bramalea.example.json",
+      "role": "demo.data",
+      "sha256": "f73a3f214f710b336bc88819cf0cd5c6f2e01cb1ab40a46c714db22491c53d52",
+      "bytes": 1262
+    },
+    {
+      "src": "exports/glb/surroundings/gta.bramalea.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/gta.bramalea.glb",
+      "role": "demo.glb",
+      "sha256": "b04b6a4a336732b4bc02e6b444642ba07f481a39a716f5245d0a2644fd9c72b7",
+      "bytes": 280488
+    },
+    {
+      "src": "exports/glb/stations/gta.bramalea.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/gta.bramalea.lod1.glb",
+      "role": "demo.glb",
+      "sha256": "ce3d074b9b9b56cf96fcc03075573ec44cb0edadbdbdca94dd2ff8ce77cefbb5",
+      "bytes": 467612
+    },
+    {
+      "src": "passengers/data/stations/gta.brampton.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/gta.brampton.nav.json",
+      "role": "demo.data",
+      "sha256": "cc79b7da03ada0537a339cc1de379de6f7eaf70a0f0f461ff20aaafbd78416c7",
+      "bytes": 14027
+    },
+    {
+      "src": "passengers/data/scenarios/gta.brampton.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/gta.brampton.example.json",
+      "role": "demo.data",
+      "sha256": "e26a4917b767ad90e491f84239d7c9ec137cc238e254e55d762b74c6160c2452",
+      "bytes": 1262
+    },
+    {
+      "src": "exports/glb/surroundings/gta.brampton.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/gta.brampton.glb",
+      "role": "demo.glb",
+      "sha256": "afff46e1d6263183f3fc5f1d71dba71be1e7db4f07192a371b41eda4f627a12e",
+      "bytes": 150768
+    },
+    {
+      "src": "exports/glb/stations/gta.brampton.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/gta.brampton.lod1.glb",
+      "role": "demo.glb",
+      "sha256": "d97fd08f6a9f33f52df4dac5098910e1722a0e906b770d78162f677b9db28275",
+      "bytes": 537004
+    },
+    {
+      "src": "passengers/data/stations/gta.burlington.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/gta.burlington.nav.json",
+      "role": "demo.data",
+      "sha256": "08e5e4d780a5b180f4f9b3706c2c257f7e4a87079e1c6e7671ea9d97914d9470",
+      "bytes": 11636
+    },
+    {
+      "src": "passengers/data/scenarios/gta.burlington.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/gta.burlington.example.json",
+      "role": "demo.data",
+      "sha256": "d23112b409e166189d2561f800b0efb0cf972d0481d8c5c3a0552bf8db66b654",
+      "bytes": 1740
+    },
+    {
+      "src": "exports/glb/surroundings/gta.burlington.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/gta.burlington.glb",
+      "role": "demo.glb",
+      "sha256": "f833785a07710e46c2b2642b1be7228c955ecb4f12429ee6b40493ce48b8f66c",
+      "bytes": 280528
+    },
+    {
+      "src": "exports/glb/stations/gta.burlington.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/gta.burlington.lod1.glb",
+      "role": "demo.glb",
+      "sha256": "f29af59c8731c836f68c1d3e3e0aa59257e7a2d93369280c5cff83d4f6d0c795",
+      "bytes": 448660
+    },
+    {
+      "src": "passengers/data/stations/gta.etobicoke-north.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/gta.etobicoke-north.nav.json",
+      "role": "demo.data",
+      "sha256": "894664dec91d9b6c86aacb2639583a6b7293576cb72fbc09f96ea282bc7a65e5",
+      "bytes": 8093
+    },
+    {
+      "src": "passengers/data/scenarios/gta.etobicoke-north.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/gta.etobicoke-north.example.json",
+      "role": "demo.data",
+      "sha256": "1a7c2a28ff3d92deb88dd1ecad00baf8930116b8959e5b65f21ea9e04e4f06ad",
+      "bytes": 738
+    },
+    {
+      "src": "exports/glb/surroundings/gta.etobicoke-north.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/gta.etobicoke-north.glb",
+      "role": "demo.glb",
+      "sha256": "7a31bc077b8d781578ccae44ae73808ae36f008991506157c4c4d13ee6fce535",
+      "bytes": 276624
+    },
+    {
+      "src": "exports/glb/stations/gta.etobicoke-north.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/gta.etobicoke-north.lod1.glb",
+      "role": "demo.glb",
+      "sha256": "8d8aabc6c4628dbc83225880155c483b3dad7aeaef9f60da63c361fa9bcb346e",
+      "bytes": 230424
+    },
+    {
+      "src": "passengers/data/stations/gta.georgetown.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/gta.georgetown.nav.json",
+      "role": "demo.data",
+      "sha256": "ef15c460cf7ea8c3ee91f1d7f5ccc712a9c6b546911fa20bdf9d1de557a0a102",
+      "bytes": 11348
+    },
+    {
+      "src": "passengers/data/scenarios/gta.georgetown.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/gta.georgetown.example.json",
+      "role": "demo.data",
+      "sha256": "2add9b4cdfaef2d7acfc234365c973a0ca6017495c1111a7cf05ec8dc4108207",
+      "bytes": 1266
+    },
+    {
+      "src": "exports/glb/surroundings/gta.georgetown.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/gta.georgetown.glb",
+      "role": "demo.glb",
+      "sha256": "fd5c213ab79a0277e9adb5d5847a97da7bdabfbfa7ec4d70db2e8a58df9d45a1",
+      "bytes": 280852
+    },
+    {
+      "src": "exports/glb/stations/gta.georgetown.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/gta.georgetown.lod1.glb",
+      "role": "demo.glb",
+      "sha256": "707933f00e78a8ed4b7f9beeb747caf6cce140d3c42c4ace7d4cab2f431a28c2",
+      "bytes": 451400
+    },
+    {
+      "src": "passengers/data/stations/gta.guelph-central.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/gta.guelph-central.nav.json",
+      "role": "demo.data",
+      "sha256": "926cfa2e4081078b27d530969b69eb85c431b2d4d6d6aa969765003dd8d48a15",
+      "bytes": 7996
+    },
+    {
+      "src": "passengers/data/scenarios/gta.guelph-central.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/gta.guelph-central.example.json",
+      "role": "demo.data",
+      "sha256": "04f6a4eed0aa542c52f28c2719addf50e4d9e0047df20717fe4673f4b2f6938b",
+      "bytes": 736
+    },
+    {
+      "src": "exports/glb/surroundings/gta.guelph-central.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/gta.guelph-central.glb",
+      "role": "demo.glb",
+      "sha256": "65d17df190673959c35f4538abd279fdeb69abdcf490eb1d997a636ec37721ea",
+      "bytes": 276600
+    },
+    {
+      "src": "exports/glb/stations/gta.guelph-central.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/gta.guelph-central.lod1.glb",
+      "role": "demo.glb",
+      "sha256": "649131d5eb632e8cc8fc2b6c0e03796ea7ba7a48c47ec501aa6b1b327e418bfb",
+      "bytes": 230428
+    },
+    {
+      "src": "passengers/data/stations/gta.guildwood.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/gta.guildwood.nav.json",
+      "role": "demo.data",
+      "sha256": "e6b32eb103acbbd816f0059d03e8b99fa7ccafeb899782ce64f52ae4dfbf46ae",
+      "bytes": 11783
+    },
+    {
+      "src": "passengers/data/scenarios/gta.guildwood.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/gta.guildwood.example.json",
+      "role": "demo.data",
+      "sha256": "a4556952bc0013a27ffb5a32b33ff60fc16c9450c324bc7bb7629329b592c134",
+      "bytes": 1264
+    },
+    {
+      "src": "exports/glb/surroundings/gta.guildwood.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/gta.guildwood.glb",
+      "role": "demo.glb",
+      "sha256": "538ac6b313e6e8f39c39cda01e1a796f525862c623289c791f4309742fb827bb",
+      "bytes": 280488
+    },
+    {
+      "src": "exports/glb/stations/gta.guildwood.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/gta.guildwood.lod1.glb",
+      "role": "demo.glb",
+      "sha256": "41e09d52beef6f069872e030590d4afaf7bfbc423207a1fcde9f3b3b55925f19",
+      "bytes": 467612
+    },
+    {
+      "src": "passengers/data/stations/gta.kitchener.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/gta.kitchener.nav.json",
+      "role": "demo.data",
+      "sha256": "c4469a0ff19e82d51d7eeb8a9d7bca52bf0d5f06f22351cb97b5b9cada97f17b",
+      "bytes": 8020
+    },
+    {
+      "src": "passengers/data/scenarios/gta.kitchener.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/gta.kitchener.example.json",
+      "role": "demo.data",
+      "sha256": "a73f53d075425caeb37d3db8b4784b1f8044f4f9ee238298ec3d0755d28cd68d",
+      "bytes": 726
+    },
+    {
+      "src": "exports/glb/surroundings/gta.kitchener.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/gta.kitchener.glb",
+      "role": "demo.glb",
+      "sha256": "bc0c9c3b8e1e1a3926117d7ad35372cd5ba1f7d4d9231b6ebb6f1b65b686520d",
+      "bytes": 276608
+    },
+    {
+      "src": "exports/glb/stations/gta.kitchener.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/gta.kitchener.lod1.glb",
+      "role": "demo.glb",
+      "sha256": "31fa9f513085f4ed687b97050e2a42e7c4e26cd774145d7028146a2fa64478cb",
+      "bytes": 230416
+    },
+    {
+      "src": "passengers/data/stations/gta.malton.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/gta.malton.nav.json",
+      "role": "demo.data",
+      "sha256": "bf13e6841be0ec5aed21e04401af3e35b220ae294db1ff07178677a188fadd6c",
+      "bytes": 10075
+    },
+    {
+      "src": "passengers/data/scenarios/gta.malton.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/gta.malton.example.json",
+      "role": "demo.data",
+      "sha256": "ccea8ba20a1069a8df3a718b56cb030c6e54d4b5c542de4834c1572e11fea661",
+      "bytes": 1258
+    },
+    {
+      "src": "exports/glb/surroundings/gta.malton.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/gta.malton.glb",
+      "role": "demo.glb",
+      "sha256": "538ac6b313e6e8f39c39cda01e1a796f525862c623289c791f4309742fb827bb",
+      "bytes": 280488
+    },
+    {
+      "src": "exports/glb/stations/gta.malton.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/gta.malton.lod1.glb",
+      "role": "demo.glb",
+      "sha256": "c63e207d56a351cc2bf7085cd36774b810233d2c534ec17e4dc33e22fea7f81e",
+      "bytes": 303336
+    },
+    {
+      "src": "passengers/data/stations/gta.mount-pleasant.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/gta.mount-pleasant.nav.json",
+      "role": "demo.data",
+      "sha256": "41d4fed5337f7841a7c454c5b2bebf7a45af68765c16912bf8da624b6e53c184",
+      "bytes": 14862
+    },
+    {
+      "src": "passengers/data/scenarios/gta.mount-pleasant.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/gta.mount-pleasant.example.json",
+      "role": "demo.data",
+      "sha256": "9f76357b11c05515647a7b476c5df99a3698e0f52246c04f333b74a9cc6e951b",
+      "bytes": 1748
+    },
+    {
+      "src": "exports/glb/surroundings/gta.mount-pleasant.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/gta.mount-pleasant.glb",
+      "role": "demo.glb",
+      "sha256": "38557a5ddc19339459fdd43563fefdfb1424238215c27bb0662f0cc2f82e7162",
+      "bytes": 285308
+    },
+    {
+      "src": "exports/glb/stations/gta.mount-pleasant.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/gta.mount-pleasant.lod1.glb",
+      "role": "demo.glb",
+      "sha256": "eea018ce4d8f4668627e251d660a9c899ac2500b04ff54dda3f90eded27f0d08",
+      "bytes": 671524
+    },
+    {
+      "src": "passengers/data/stations/gta.oakville.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/gta.oakville.nav.json",
+      "role": "demo.data",
+      "sha256": "4770269c03936e0d2333589cd080c89a96bb6ddf2fbf1cfb0d9bc0e8bd525c5b",
+      "bytes": 14960
+    },
+    {
+      "src": "passengers/data/scenarios/gta.oakville.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/gta.oakville.example.json",
+      "role": "demo.data",
+      "sha256": "f8f67d2194dec3839e3608b3f3f358f4ece48942b45d12f408f4617d26ee7f17",
+      "bytes": 1736
+    },
+    {
+      "src": "exports/glb/surroundings/gta.oakville.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/gta.oakville.glb",
+      "role": "demo.glb",
+      "sha256": "1c9ac16ccb9b6a3ad85f5967d43228a6bd2e06b9634a4e8b13c23314059cee39",
+      "bytes": 284944
+    },
+    {
+      "src": "exports/glb/stations/gta.oakville.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/gta.oakville.lod1.glb",
+      "role": "demo.glb",
+      "sha256": "90418ffe27aae10d1ab4a9756bf04a767a708c70db6038b0f77afcfa2abfdaff",
+      "bytes": 670700
+    },
+    {
+      "src": "passengers/data/stations/gta.oshawa.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/gta.oshawa.nav.json",
+      "role": "demo.data",
+      "sha256": "848b6c7a521366036f7e4e120752849902efd318f8eec974ceaad52b867b5f86",
+      "bytes": 15012
+    },
+    {
+      "src": "passengers/data/scenarios/gta.oshawa.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/gta.oshawa.example.json",
+      "role": "demo.data",
+      "sha256": "11d255853828b6ec947621f9df86342328801409ed3c48670ecbee808780dc95",
+      "bytes": 2680
+    },
+    {
+      "src": "exports/glb/surroundings/gta.oshawa.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/gta.oshawa.glb",
+      "role": "demo.glb",
+      "sha256": "08fdb2bfc768aba7e2a2bf0c681fa576d58f423ee508c7589820d30140c98c49",
+      "bytes": 285368
+    },
+    {
+      "src": "exports/glb/stations/gta.oshawa.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/gta.oshawa.lod1.glb",
+      "role": "demo.glb",
+      "sha256": "83daac34de3eb4946b2243f2e3684d12f0a5c8ad64bd6da3aade4b326d814d2b",
+      "bytes": 670704
+    },
+    {
+      "src": "passengers/data/stations/gta.pickering.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/gta.pickering.nav.json",
+      "role": "demo.data",
+      "sha256": "8a8480ab291d7d622de434181c71b2814c6c48d10244b7955ebada13a0e1a1e7",
+      "bytes": 15181
+    },
+    {
+      "src": "passengers/data/scenarios/gta.pickering.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/gta.pickering.example.json",
+      "role": "demo.data",
+      "sha256": "e877630e6067967fc869032ebf53a8b0bb14e998c503a0a22797867020c7e78e",
+      "bytes": 1738
+    },
+    {
+      "src": "exports/glb/surroundings/gta.pickering.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/gta.pickering.glb",
+      "role": "demo.glb",
+      "sha256": "8aa2c49cfdf12c4074a75dc92199d27af730f0cd829472eeb2a349934f1090a0",
+      "bytes": 285992
+    },
+    {
+      "src": "exports/glb/stations/gta.pickering.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/gta.pickering.lod1.glb",
+      "role": "demo.glb",
+      "sha256": "d7328fa4d4e9170ccc8fd28fda2b244162ddc6cff12671bdd6a035598d967647",
+      "bytes": 695576
+    },
+    {
+      "src": "passengers/data/stations/gta.weston.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/gta.weston.nav.json",
+      "role": "demo.data",
+      "sha256": "a4e24af45c46edeabd436333fed9b49087af4363e7d131b8e7d1f3e826950770",
+      "bytes": 14862
+    },
+    {
+      "src": "passengers/data/scenarios/gta.weston.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/gta.weston.example.json",
+      "role": "demo.data",
+      "sha256": "ba7400cf2b20d9e7d79fea21515352cf8b684a5bb6c498c63ad59200ed6d158a",
+      "bytes": 1732
+    },
+    {
+      "src": "exports/glb/surroundings/gta.weston.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/gta.weston.glb",
+      "role": "demo.glb",
+      "sha256": "0c88f4e6f00c6aa0a05afa4bc4d95fdc76985b303125accc739973a0eab6fd20",
+      "bytes": 285312
+    },
+    {
+      "src": "exports/glb/stations/gta.weston.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/gta.weston.lod1.glb",
+      "role": "demo.glb",
+      "sha256": "387df1f188199b59c1b8c8e323b8cd762d64f3d1bb7992562fcae3333a6ca1d4",
+      "bytes": 690292
+    },
+    {
+      "src": "passengers/data/stations/terminal.generic-union-style.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/terminal.generic-union-style.nav.json",
+      "role": "demo.data",
+      "sha256": "68c2e9a8ec92967d2e3ac418407d7aa0812ec642bd516eda34fefaa301087a60",
+      "bytes": 24406
+    },
+    {
+      "src": "passengers/data/scenarios/terminal.generic-union-style.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/terminal.generic-union-style.example.json",
+      "role": "demo.data",
+      "sha256": "da9492502e5ddc4bac2b202060d6ecff0a5abf953cb755b63ea30fc89fe8a948",
+      "bytes": 3226
+    },
+    {
+      "src": "exports/glb/surroundings/terminal.generic-union-style.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/terminal.generic-union-style.glb",
+      "role": "demo.glb",
+      "sha256": "a4a2f2c61561779fe292c65833963bc421fcdf411d18bb4f388369d40b6b3c85",
+      "bytes": 136072
+    },
+    {
+      "src": "exports/glb/stations/terminal.generic-union-style.n6.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/terminal.generic-union-style.n6.glb",
+      "role": "demo.glb",
+      "sha256": "9d74f4297b489f038512e5ea9113c42dfc83d0c16e8618f3254134c233a7619d",
+      "bytes": 607592
+    },
+    {
+      "src": "passengers/data/stations/corridor.SF.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/corridor.SF.nav.json",
+      "role": "demo.data",
+      "sha256": "e32c28691cb492f57e74d0028c0705df575844172c2d61991c8300c44545612e",
+      "bytes": 12400
+    },
+    {
+      "src": "passengers/data/scenarios/corridor.SF.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/corridor.SF.example.json",
+      "role": "demo.data",
+      "sha256": "6e38698f90b85498a6e37d81c75c214995e6e15da1a648c41b87ea4ad94c2dde",
+      "bytes": 1014
+    },
+    {
+      "src": "exports/glb/surroundings/corridor.SF.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/corridor.SF.glb",
+      "role": "demo.glb",
+      "sha256": "cd426eb5712c5858116d58733763eaf59cf8411ab356d112a95af0503c4202fb",
+      "bytes": 206104
+    },
+    {
+      "src": "exports/glb/stations/via-rail.smiths-falls-station-generic.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/via-rail.smiths-falls-station-generic.lod1.glb",
+      "role": "demo.glb",
+      "sha256": "629ee19f5b0018a66b43f3ff4813820933bbe26155a3f5558382db07c42c569c",
+      "bytes": 123136
+    },
+    {
+      "src": "passengers/data/stations/corridor.FF.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/corridor.FF.nav.json",
+      "role": "demo.data",
+      "sha256": "37ecfd2651639c527dd4ee5cc16a09ab0ea118f950d4a45ed4937b4f235134a8",
+      "bytes": 15363
+    },
+    {
+      "src": "passengers/data/scenarios/corridor.FF.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/corridor.FF.example.json",
+      "role": "demo.data",
+      "sha256": "3aeb78114727cca8825f5655855403651a73890080478d027adfaf774847c69a",
+      "bytes": 1014
+    },
+    {
+      "src": "exports/glb/surroundings/corridor.FF.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/corridor.FF.glb",
+      "role": "demo.glb",
+      "sha256": "d486830f71dc83d61723621bb65aa780910c3199b917c7179005f9d9ccd7854e",
+      "bytes": 205928
+    },
+    {
+      "src": "exports/glb/stations/via-rail.fallowfield-station-generic.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/stations/via-rail.fallowfield-station-generic.lod1.glb",
+      "role": "demo.glb",
+      "sha256": "2aa1f791cd92d59d89d52c0383a6c7adc7eb7f7d103e73aa0ee3da333c3b647c",
+      "bytes": 237664
+    },
+    {
+      "src": "passengers/data/stations/corridor.OTT.nav.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/stations/corridor.OTT.nav.json",
+      "role": "demo.data",
+      "sha256": "4c1acacbdff52a89f1b4aa0db715c366b8679bc073e56b009ab6acb0546ae79d",
+      "bytes": 33655
+    },
+    {
+      "src": "passengers/data/scenarios/corridor.OTT.example.json",
+      "dest": "frontend/public/demos/railwayassets-passengers/passengers/data/scenarios/corridor.OTT.example.json",
+      "role": "demo.data",
+      "sha256": "862910da0f9bbf560f8ff6ae5c184780e755e9146b8f814535dddd0714cc27ab",
+      "bytes": 2759
+    },
+    {
+      "src": "exports/glb/surroundings/corridor.OTT.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/surroundings/corridor.OTT.glb",
+      "role": "demo.glb",
+      "sha256": "1ed53924cba1b08b2ed37d124db6f95656b61c687c4f013d38f198a8addfac64",
+      "bytes": 320856
+    },
+    {
+      "src": "exports/glb/via-rail.ottawa-station-generic-rev2.lod1.glb",
+      "dest": "frontend/public/demos/railwayassets-passengers/exports/glb/via-rail.ottawa-station-generic-rev2.lod1.glb",
+      "role": "demo.glb",
+      "sha256": "2fbb2b0b05d2a5799973b05711264167b438a0e2186369e5db13e8655dc565bd",
+      "bytes": 391668
+    }
+  ],
+  "not_imported": []
+}

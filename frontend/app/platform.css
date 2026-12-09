@@ -20,6 +20,7 @@
 .envCard ul { margin:4px 0 8px; padding-left:18px; color:var(--muted); font-size:.86rem; line-height:1.7; }
 .envTag { align-self:flex-start; font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; padding:3px 8px; border-radius:99px; border:1px solid var(--line-strong); color:var(--muted); }
 .env-rail .envTag { color:var(--warning); border-color:rgba(232,194,116,.45); }
+.env-pax .envTag { color:#9fb7ff; border-color:rgba(159,183,255,.45); }
 .env-live .envTag { color:var(--accent); border-color:rgba(117,224,189,.4); }
 .envCta { margin-top:auto; color:var(--accent); font-weight:600; font-size:.9rem; }
 .landingNotes { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:24px; border-top:1px solid var(--line); padding-top:24px; }

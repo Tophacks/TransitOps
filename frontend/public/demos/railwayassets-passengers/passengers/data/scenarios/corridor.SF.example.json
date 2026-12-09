@@ -1,0 +1,63 @@
+{
+ "schema": "railwayassets.passenger-scenario/1.0.0",
+ "id": "corridor.SF.example",
+ "station": "corridor.SF",
+ "seed": 7,
+ "status": "assumed",
+ "note": "Illustrative demand for testing; not ridership data.",
+ "trains": [
+  {
+   "id": "train1",
+   "track": 1,
+   "arrive_s": 900.0,
+   "depart_s": 1020.0,
+   "doors": [
+    233.902,
+    245.477,
+    259.81,
+    271.385,
+    285.718,
+    297.293,
+    311.626,
+    323.201,
+    337.534,
+    349.109
+   ],
+   "board": 60,
+   "alight": 40,
+   "consist": "go-transit.mp40-bilevel-10",
+   "front_x": 376.0,
+   "heading": 1
+  },
+  {
+   "id": "train2",
+   "track": 2,
+   "arrive_s": 1140.0,
+   "depart_s": 1260.0,
+   "doors": [
+    233.902,
+    245.477,
+    259.81,
+    271.385,
+    285.718,
+    297.293,
+    311.626,
+    323.201,
+    337.534,
+    349.109
+   ],
+   "board": 60,
+   "alight": 40,
+   "consist": "go-transit.mp40-bilevel-10",
+   "front_x": 376.0,
+   "heading": 1
+  }
+ ],
+ "track_changes": [
+  {
+   "train": "train1",
+   "at_s": 780.0,
+   "track": 2
+  }
+ ]
+}

@@ -5,7 +5,7 @@ Branch `claude/cool-faraday-ei15aa`. Upstream pinned: RailwayAssets `d63dfc49057
 ## Latest regression results
 - `npm run test:railops`: 35/35 pass (compat 12, engine 19, timetable 1, corridor 3)
 - `npm run test:motion` (GRT): 31/31 pass
-- `sync.mjs verify`: 46 files match the lock. `sync.mjs evaluate --commit d63dfc4`: COMPATIBLE (compat tests PASS). Corridor channel `5ac95d6` (unmerged upstream branch): 15 files match its lock
+- `sync.mjs verify`: 46 files match the lock. `sync.mjs evaluate --commit d63dfc4`: COMPATIBLE (compat tests PASS). Corridor channel `5ac95d6` (unmerged upstream branch): 15 files match its lock. Demo channel `4595eab`: 88 files match its lock
 - `tsc --noEmit` clean; `next build` OK (routes `/`, `/grt`, `/railops`, `/feeds/grt*`)
 - Python backend: untouched this session; baseline run 192 tests OK (3 skipped). Not re-run after the changes.
 - Browser checks (headless Chromium): landing page, GRT live/sim entry, RailOps map/trains/clock, 3D inspector with a moving consist, no page errors.

@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: CC-BY-NC-SA-4.0
+     Copyright (c) 2026 Tophacks - see NOTICE (attribution required; commercial use needs a licence) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RailwayAssets — passengers at stations</title>
+<link rel="stylesheet" href="css/app.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<style>
+  #events { font: 12px/1.35 ui-monospace, monospace; max-height: 220px; overflow: auto; white-space: pre-wrap; }
+  .legend span { display: inline-block; width: 10px; height: 10px; margin: 0 4px 0 8px; border-radius: 2px; }
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<aside id="panel">
+  <h1>Passengers <span class="ver">v0.1</span></h1>
+  <p class="info">Generic station layouts with <b>assumed</b> access, equipment and demand (docs/PASSENGERS.md).
+    Not real stations, ridership or operations.</p>
+  <section>
+    <h2>Station</h2>
+    <div class="row"><label for="station">Station</label><select id="station"></select></div>
+    <div class="row"><label for="seed">Seed</label><input id="seed" type="number" value="7" min="1" step="1"></div>
+    <div class="row"><label for="board">Board / train</label><input id="board" type="number" value="60" min="0" max="600" step="10"></div>
+    <div class="row"><label for="alight">Alight / train</label><input id="alight" type="number" value="40" min="0" max="600" step="10"></div>
+    <div class="row"><label for="glb">Station model</label><input id="glb" type="checkbox" checked></div>
+    <div id="stinfo" class="info"></div>
+  </section>
+  <section>
+    <h2>Time</h2>
+    <div class="row"><button id="play">Pause</button><button id="restart">Restart</button><button id="follow">Follow someone</button></div>
+    <div class="row"><label for="speed">Speed</label>
+      <select id="speed"><option>1</option><option>5</option><option selected>20</option><option>60</option></select></div>
+    <div id="clock" class="info"></div>
+  </section>
+  <section>
+    <h2>Now</h2>
+    <div id="stats" class="info"></div>
+    <div class="info legend">Colour of the ring under each person:
+      <span style="background:#888"></span>walking <span style="background:#e0b000"></span>looking for the track
+      <span style="background:#2d8cf0"></span>waiting <span style="background:#2bb24c"></span>queueing
+      <span style="background:#d23"></span>left behind <span style="background:#a050d0"></span>alighted</div>
+  </section>
+  <section>
+    <h2>Trains</h2>
+    <div id="trains" class="info"></div>
+  </section>
+  <section>
+    <h2>Events</h2>
+    <div id="events"></div>
+  </section>
+</aside>
+<script type="module" src="js/passengers_view.js"></script>
+</body>
+</html>

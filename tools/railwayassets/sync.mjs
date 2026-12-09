@@ -6,6 +6,7 @@
 //   node tools/railwayassets/sync.mjs evaluate --source <RailwayAssets clone> [--commit <ref>]
 //   node tools/railwayassets/sync.mjs sync     --source <RailwayAssets clone> [--commit <ref>]
 //   add --channel corridor to any command to work on the second, separately pinned import (see below)
+//   add --channel demo for the upstream demo pages hosted under frontend/public/demos/
 //
 // OWNERSHIP RULE: RailwayAssets is read-only for TransitOps. This tool only ever *reads* the upstream
 // clone, and only through `git show <commit>:<path>` (committed objects: no working-tree state, no writes,
@@ -35,9 +36,12 @@ const CHANNELS = {
           compat: "tests/railops-upstream-compat.test.mjs", envVar: "RAILOPS_UPSTREAM_DIR" },
   corridor: { imports: "tools/railwayassets/imports.corridor.json", lock: "frontend/vendor/railwayassets/corridor/upstream.lock.json",
               compat: "tests/railops-corridor.test.mjs", envVar: "RAILOPS_CORRIDOR_DIR" },
+  // "demo": upstream demo pages hosted verbatim as static files (frontend/public/demos/...); no engine code uses them.
+  demo: { imports: "tools/railwayassets/imports.demo.json", lock: "frontend/vendor/railwayassets/demo/upstream.lock.json",
+          compat: "tests/railops-demo.test.mjs", envVar: "RAILOPS_DEMO_DIR" },
 };
 const CHANNEL_ARG = (() => { const i = process.argv.indexOf("--channel"); return i > 0 ? process.argv[i + 1] : "main"; })();
-if (!CHANNELS[CHANNEL_ARG]) { console.error(`unknown channel ${CHANNEL_ARG} (main | corridor)`); process.exit(2); }
+if (!CHANNELS[CHANNEL_ARG]) { console.error(`unknown channel ${CHANNEL_ARG} (main | corridor | demo)`); process.exit(2); }
 const CH = CHANNELS[CHANNEL_ARG];
 const LOCK = join(ROOT, CH.lock);
 const IMPORTS = join(ROOT, CH.imports);
@@ -95,6 +99,7 @@ function stage(source, sha, dir) {
 // Static checks on the *staged* candidate (the behavioural checks are the compatibility tests).
 function contractChecks(dir) {
   if (CHANNEL_ARG === "corridor") return corridorChecks(dir);
+  if (CHANNEL_ARG === "demo") return demoChecks(dir);
   const problems = [];
   const read = (p) => readFileSync(join(dir, p), "utf8");
   try {
@@ -143,6 +148,23 @@ function corridorChecks(dir) {
   }
   try { const s = read("section_speeds.json"); if (!s.section_kmh) problems.push("section_speeds lost section_kmh"); }
   catch (e) { problems.push(`section_speeds.json unreadable: ${e.message}`); }
+  return problems;
+}
+
+// Demo channel: the Passengers viewer must still be a self-contained static page whose data paths we import.
+function demoChecks(dir) {
+  const problems = [], base = join(dir, "frontend/public/demos/railwayassets-passengers");
+  const read = (p) => readFileSync(join(base, p), "utf8");
+  try {
+    const html = read("viewer/passengers.html");
+    if (!html.includes('src="js/passengers_view.js"')) problems.push("passengers.html no longer loads js/passengers_view.js");
+    if (!html.includes('"importmap"')) problems.push("passengers.html lost its import map (launcher page relies on the same module names)");
+    const js = read("viewer/js/passengers_view.js");
+    if (!js.includes('const ROOT = "..";')) problems.push("passengers_view.js changed its ROOT (data paths would not resolve)");
+    for (const m of js.matchAll(/from "(\.[^"]+)"/g)) if (!existsSync(join(base, "viewer/js", m[1]))) problems.push(`module ${m[1]} not imported`);
+    const idx = JSON.parse(read("passengers/data/stations/index.json"));
+    for (const s of idx.stations ?? []) if (!existsSync(join(base, s.file))) problems.push(`station ${s.id}: ${s.file} not imported (add it to imports.demo.json)`);
+  } catch (e) { problems.push(`demo unreadable: ${e.message}`); }
   return problems;
 }
 
@@ -252,6 +274,6 @@ if (cmd === "status") {
     console.log("Next: npm --prefix frontend run test:railops, update docs/railops/UPSTREAM_DEPENDENCIES.md, commit.");
   } finally { rmSync(dir, { recursive: true, force: true }); }
 } else {
-  console.log("usage: sync.mjs status | verify | evaluate --source <clone> [--commit ref] | sync --source <clone> [--commit ref] [--force]   [--channel main|corridor]");
+  console.log("usage: sync.mjs status | verify | evaluate --source <clone> [--commit ref] | sync --source <clone> [--commit ref] [--force]   [--channel main|corridor|demo]");
   process.exit(cmd ? 2 : 0);
 }
