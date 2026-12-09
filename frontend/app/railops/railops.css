@@ -6,7 +6,7 @@
   border-radius:7px; color:var(--accent); font-weight:800; text-decoration:none; background:rgba(7,16,24,.45); backdrop-filter:blur(6px); opacity:.55; transition:opacity .2s; }
 .roBrand:hover, .roBrand:focus-visible { opacity:1; }
 
-.roHint { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:5; padding:8px 14px; border-radius:999px; background:rgba(7,16,24,.72);
+.roHint { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); z-index:5; padding:5px 12px; border-radius:999px; background:rgba(7,16,24,.72);
   border:1px solid var(--line); color:var(--muted); font-size:12.5px; pointer-events:none; animation:roFade 14s forwards; backdrop-filter:blur(6px); }
 @keyframes roFade { 0%,78% { opacity:1; } 100% { opacity:0; } }
 

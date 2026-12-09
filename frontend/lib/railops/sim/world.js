@@ -637,7 +637,7 @@ export class World {
   throwSwitch(node, pos) {
     const res = this.il.moveSwitch(node, pos, this.occupiedExcluding(null));
     if (res.granted) this.emit("switch", { node, pos });
-    return res;
+    return { ok: !!res.granted, granted: !!res.granted, reason: res.granted ? null : (res.reasons?.[0] ?? "not allowed").replace(/OTT\./g, ""), reasons: res.reasons };
   }
   tagSwitch(node, reason) { this.net.switches[node].blocked = reason || null; this.emit("switch_tag", { node, reason }); }
   holdSignal(id, on) { if (on) this.heldSignals.add(id); else this.heldSignals.delete(id); this.signalById(id).held = on; this.emit("signal_hold", { id, on }); }

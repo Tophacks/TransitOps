@@ -1,0 +1,116 @@
+# RailOps — immersive interactive railway environment
+
+RailOps is a full-screen 3D railway inside TransitOps, reached from the **RailOps ▶** entry in the main page's top bar
+(`/railops`). One scene, one authoritative simulation: the user can look around, select any train / car / signal / turnout /
+person / piece of equipment, drive a train, answer the radio and edit the layout, all at the same time, while the yard keeps
+running on its own. **It is a private preview** — see [Access](#access).
+
+> Station dimensions and operating rules are simulation assumptions, not verified real-world specifications.
+
+## Using it
+
+| Do | How |
+|---|---|
+| Look around | drag to rotate, right-drag to move, wheel to zoom, arrow keys to glide |
+| Select | click a locomotive, a *single car* of a set, a signal, a turnout, a staff member, equipment |
+| Dismiss | click empty space |
+| Follow a vehicle | select it → **Follow train** (→ **Free camera**) |
+| Drive | select a locomotive / the leading cab car → **Take control** (power / brake controls and W S Space Z appear only while you drive) → **Return to ATO** |
+| Doors, boarding | select a coach → open / close the doors, lock the car, see boarding status |
+| Place a Venture set | click a platform / yard track → **Place set → east / ← west** |
+| Place equipment | click a platform → pick a board, display, staff post, sign or PA speaker; select equipment to move or remove it |
+| Signals and turnouts | select → hold at danger / throw / send inspection / tag out (all through the interlocking) |
+| Radio | the small pill at the top centre. It pulses and chirps on an incoming message; expand it to answer requests |
+| Time | **T** cycles 1× / 2× / 4× / 8× |
+
+The default view contains only a tiny TransitOps mark (top-left, links back to the site), the collapsed radio pill and a hint
+that fades after 14 s. Nothing is labelled or measured unless it is selected.
+
+## What the simulation does
+
+`frontend/lib/railops/sim/` is one authoritative state (`World`) stepped at 10 Hz, also runnable under node (the tests).
+
+* **Network** — Ottawa's 8 tracks, 14 turnouts, crossovers and routes from RailwayAssets' `OTT.routes.json`, plus a
+  900 m single-track approach (`OTT.APP.*`) that stands for the main line towards Fallowfield (**assumption**).
+* **Interlocking** — rules R1–R7 and the aspect cascade (`signalling/interlocking.py`, `aspects.py`) ported to JS and checked
+  against Python reference values (`tests/railops/interlocking.test.mjs`). Routes lock turnouts and sections; a locked
+  turnout refuses to move; routes are released section by section as the train clears them; the approach carries one
+  direction of traffic at a time.
+* **Trains** — RailwayAssets' own `TrainL1JS` physics over stitched paths, positioned with `train_position.placeTrain`.
+  The automatic train operator and the protection check (overspeed, passing the end of movement authority → emergency brake)
+  are ports of `corridor/engine.py`. A manually driven train is subject to the same protection and authority.
+* **Passengers** — RailwayAssets' `PassengerSim`, one per station stop, re-timed to the real stop (the `open`/`close`
+  schedule entries are rewritten; the engine is untouched). Doors use `doors.js` (`doorTranslation`, `stepDoor`) on the door
+  leaf nodes of the `*.doors` vehicle GLBs.
+* **Dispatcher** — approach → platform assignment → route → berth (far, or the near half of an occupied track for **double
+  berthing**) → dwell, boarding and alighting → departure authority → exit; terminating sets go to the yard, are prepared, and
+  return as service sets. Single-track throughput is the limit; gridlock is prevented by reserving berths and by only
+  admitting an arrival when a berth is free.
+* **Communications** — every message is raised by a simulation event: operators request a platform / movement authority and
+  report delays and protection brakes; platform attendants and station staff report boarding progress, missed passengers and
+  departure readiness; the yard reports prepared sets; maintenance asks for possession of a turnout. Requests are decisions for
+  the user. If the user does not answer, the **automated controller** (toggle in the radio panel) answers after 12 s of
+  simulated time using the same rules a controller would.
+
+## Reuse of RailwayAssets (read-only)
+
+RailwayAssets is **never modified**. `frontend/scripts/railops-vendor.mjs sync <checkout>` copies an allow-list of files,
+byte for byte, to `frontend/public/railops/ra/` and writes `MANIFEST.json` (sha256 per file); `npm run railops:verify` checks
+them. The pinned revision is
+
+* repo `Tophacks/RailwayAssets`, branch `claude/v0.1-engineering-foundation`, commit `0266b5894430e4723836a1b229f4fefce3624642`
+  (`corridor-ottawa` is already merged into it). The interface contract is `docs/TRANSITOPS_INTERFACE.md` (vendored).
+* Reviewed and **not** needed for the Ottawa demonstration (not pinned): `stations-gta`, `go-rolling-stock`, `physics-advanced`,
+  `turnouts-signalling`, `stations-ottawa`.
+
+Reused as-is: the Ottawa station GLB (rev2, placed with its own `gltf_matrix`) and `corridor.OTT.glb` surroundings and equipment
+(live departure boards drawn onto the equipment screens), Venture SCV-42 / coach / cab-car GLBs with door leaf nodes, person and
+staff GLBs, equipment GLBs, signal mast and dwarf GLBs (lamp materials driven by the aspect), the Venture consist, positioning
+and door data, the passenger parameters and Ottawa navigation graph, the L1 physics, track geometry and platform faces.
+
+### Unavailable or incompatible — reported, not papered over
+
+* **No JS interlocking exists in RailwayAssets** (only Python). The rules were ported and are verified against Python output; the
+  port is TransitOps code, not a RailwayAssets module.
+* **Lineside-signal driving is not ported.** Trains run on movement authority (cab-signalling style); signals show the aspect of
+  the interlocking but trains are not driven by them. The home signal and starters are TransitOps assumptions.
+* **The turnout GLB (`track.turnout-up-no8-136lb-lh`) is a single static mesh with no moving blades**, and RailwayAssets has no
+  rule for placing it on the corridor network. Track, ties and ballast are drawn procedurally from RailwayAssets' track
+  geometry, and point blades plus a point-position lamp are drawn by RailOps so turnout operation is visible.
+* **The Ottawa station GLB is marked "AWAITING VISUAL REVIEW"** in RailwayAssets and fits the curved track within ~1.6 m at its
+  west end; it is used as delivered.
+* The passenger simulation opens doors on both sides of a train on island platforms (one train per platform face is not modelled).
+* Passengers aboard are reported per car from the door each boarded agent used; RailwayAssets does not seat passengers.
+* Arrivals appear on the approach at 60 m; trains are removed 900 m out (the line beyond is not modelled).
+
+## Access
+
+RailOps is closed by default outside development. `frontend/proxy.ts` covers `/railops` and its vendored assets:
+
+* production **without** `RAILOPS_ACCESS_KEY`: 404 for everyone;
+* with `RAILOPS_ACCESS_KEY` set (Vercel env var): open `/railops?key=<key>` once; an `httpOnly` cookie then admits that
+  browser for 12 h;
+* development: open.
+
+The page is `noindex`. To release publicly after approval: delete `frontend/proxy.ts`. The landing-page entry is a normal link and
+leads to the closed route (404) until then.
+
+## Deployment
+
+No new infrastructure: RailOps is part of the existing Next.js frontend service in the root `vercel.json`. The vendored assets
+(≈18 MB) are static files under `public/railops/ra/`; `three` is the only new dependency and is loaded only on `/railops`.
+
+## Verification
+
+```bash
+cd frontend
+npm run railops:verify       # vendored files match the pinned manifest
+npm run test:railops         # interlocking vs Python reference + headless world behaviour
+npm run build                # existing app + /railops build
+npm run dev &                # then:
+BASE_URL=http://localhost:3000 node e2e/verify-railops.mjs ./railops-verify
+```
+
+`e2e/verify-railops.mjs` drives a real browser: main-site access, existing UI intact, unobstructed default view, asset loading,
+selection of each car / signal / turnout / staff member, panel dismissal, contextual controls changing simulation state, manual
+and ATO together, spawning and placement, doors and boarding, radio messages and replies, camera control.

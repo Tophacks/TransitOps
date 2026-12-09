@@ -300,7 +300,7 @@ export default function RailOps() {
             )}
           </div>
           {sel && <div className="roPanel" ref={panelRef} role="dialog" aria-label="Selected object">{Panel()}</div>}
-          {hint && !sel && <div className="roHint">Click a train, signal, turnout or person · drag to look around · right-drag to move · scroll to zoom</div>}
+          {hint && !sel && <div className="roHint">Click anything · drag to look · scroll to zoom</div>}
           {moving && <div className="roHint" style={{ animation: "none" }}>Click a platform to place the equipment</div>}
           {toast && <div className="roToast" role="status">{toast}</div>}
         </>
