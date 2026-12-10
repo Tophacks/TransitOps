@@ -47,6 +47,7 @@ export class Actors {
       root.add(g); cars.push({ g, lod, leaves, hit });
     }
     this.scene.add(root); this.pickRoot.push(...cars.map((c) => c.hit));
+    this.world.fleet?.setRendered(tr.trainset, true);                     // fleet: a render object exists; the trainset's identity and state do not depend on it
     return { tr, root, cars, tail: 0 };
   }
   updateTrains() {
@@ -62,7 +63,7 @@ export class Actors {
         if (c.leaves.length) for (const { n, lf, doors } of c.leaves) n.position.fromArray(doorsMod.doorTranslation(doors, lf, tr.doorP[i] ?? 0));
       }
     }
-    for (const [id, tv] of this.trains) if (!seen.has(id)) { this.scene.remove(tv.root); for (const c of tv.cars) { const k = this.pickRoot.indexOf(c.hit); if (k >= 0) this.pickRoot.splice(k, 1); } this.trains.delete(id); }
+    for (const [id, tv] of this.trains) if (!seen.has(id)) { this.scene.remove(tv.root); this.world.fleet?.setRendered(tv.tr.trainset, false); for (const c of tv.cars) { const k = this.pickRoot.indexOf(c.hit); if (k >= 0) this.pickRoot.splice(k, 1); } this.trains.delete(id); }
   }
   carCentre(trainId, i, out = new THREE.Vector3()) { const tv = this.trains.get(trainId); if (!tv) return null; return out.copy(tv.cars[i].g.position).setY(2.0); }
   carHit(trainId, i) { return this.trains.get(trainId)?.cars[i].hit; }

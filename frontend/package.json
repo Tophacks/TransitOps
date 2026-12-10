@@ -10,7 +10,8 @@
     "start": "next start",
     "test:motion": "node --test tests/motion.test.mjs tests/live.test.mjs tests/grt-feed.test.mjs tests/atmosphere.test.mjs",
     "railops:verify": "node scripts/railops-vendor.mjs check",
-    "test:railops": "node --no-warnings --test tests/railops/interlocking.test.mjs tests/railops/world.test.mjs"
+    "test:railops": "node --no-warnings --test tests/railops/interlocking.test.mjs tests/railops/world.test.mjs tests/railops/fleet.test.mjs tests/railops/fleet-world.test.mjs",
+    "test:railops:long": "RAILOPS_HOURS=168 node --no-warnings --test tests/railops/fleet-world.test.mjs"
   },
   "dependencies": {
     "@deck.gl/core": "^9.2.2",
