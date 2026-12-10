@@ -108,3 +108,20 @@ npm run railops:audit           # regenerate docs/railops-topology-audit.md
 npm run test:railops            # all RailOps suites (incl. network.test.mjs)
 node e2e/verify-network-world.mjs   # browser test of the unified view (BASE_URL=http://localhost:3100)
 ```
+
+## Test results (2026-12-10, pin 2ff4ea9)
+
+| Check | Result | Kind |
+|---|---|---|
+| `npm run test:railops` (interlocking, world, fleet, fleet-world, infra, region, network) | 65 / 65 pass (≈6 min) | software test |
+| `tests/railops/network.test.mjs` | 14 / 14 pass: graph completeness, track routing, 26 h VIA+GO day with 0 violations and all trips complete, simultaneous VIA/GO, bidirectional through trips, meets in loops, identity, TMC round trip of one set, fleet conservation/capacity/snapshot, 2 day run, bounded history | software test |
+| `npm run railops:verify` | 233 files match RailwayAssets@2ff4ea9 | integrity |
+| `npm run test:motion` (GRT) | 31 / 31 pass | regression |
+| `npx tsc --noEmit` | clean | static |
+| `e2e/verify-network-world.mjs` (Chromium, SwiftShader) | R1–R10 pass: places span Ottawa→Union→Sarnia, clock monotonic, runtime never recreated, follow keeps running, no page errors, no failed assets | browser |
+| Vercel preview build of the branch | READY | build |
+
+Performance (headless, one core): ≈ 1.8–3 s CPU per simulated hour with 10 trains (≈ 1 ms per simulated second); in the browser the view
+stayed at 20–30 ms/frame average under software rendering (SwiftShader) with 70–110 draw calls away from stations.
+
+Known behaviour: the watchdog logged ≤ 2 "train stationary > 40 min" events per simulated day in the mixed scenario; each recovered and every trip completed (a possible meet-hold inefficiency, not a deadlock). The dense stress scenario can still gridlock (see Limitations).
