@@ -13,7 +13,7 @@ const errors = [], bad = []; page.on("pageerror", (e) => errors.push(String(e).s
 page.on("console", (m) => { if (m.type() === "error" && !/favicon/.test(m.text())) errors.push(m.text().slice(0, 300)); });
 page.on("response", (r) => { if (r.url().includes("/railops/ra/") && r.status() >= 400) bad.push(`${r.status()} ${r.url()}`); });
 const ev = (f, a) => page.evaluate(f, a), shot = (n) => page.screenshot({ path: path.join(OUT, `${n}.png`) });
-await page.goto(BASE + "/railops", { waitUntil: "load" });
+await page.goto(BASE + "/railops?debug=1", { waitUntil: "load" });
 await page.waitForFunction(() => window.__railops, null, { timeout: 240000 }); await page.waitForTimeout(2500); await shot("01-ottawa");
 const snap = () => ev(() => { const { world, rt } = window.__railops; return { uid: rt.uid, t: world.t, ids: [...world.trains.keys()].join(","), n: world.trains.size }; });
 const s0 = await snap(); check("R1 scene and runtime up", !!s0.uid && s0.n >= 3, JSON.stringify(s0));

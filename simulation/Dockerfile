@@ -21,6 +21,7 @@ COPY simulation/requirements.txt /app/requirements.txt
 RUN pip3 install --break-system-packages --no-cache-dir -r /app/requirements.txt
 
 COPY simulation /app/simulation
+COPY backend/security.py /app/simulation/security.py
 WORKDIR /app/simulation
 
 RUN chmod +x sumo/network/build_network.sh \

@@ -14,7 +14,7 @@ let failed = 0; const check = (n, ok, d = "") => { console.log(`${ok ? "PASS" : 
 const browser = await playwright.chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 const page = await browser.newPage({ viewport: { width: 1200, height: 720 } });
 const errors = []; page.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
-await page.goto(BASE + "/railops", { waitUntil: "load" });
+await page.goto(BASE + "/railops?debug=1", { waitUntil: "load" });
 await page.waitForFunction(() => window.__railops?.view?.perfAcc?.frames > 3, null, { timeout: 240000 });
 const ev = (f, a) => page.evaluate(f, a);
 await ev(() => {

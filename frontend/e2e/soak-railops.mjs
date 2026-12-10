@@ -13,7 +13,7 @@ const OUT = process.argv[2] ?? "soak-report.json";
 const browser = await playwright.chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--enable-precise-memory-info", "--js-flags=--expose-gc"] });
 const page = await browser.newPage({ viewport: { width: 1100, height: 650 } });
 const pageErrors = []; page.on("pageerror", (e) => pageErrors.push(String(e).slice(0, 200)));
-await page.goto(BASE + "/railops", { waitUntil: "load" });
+await page.goto(BASE + "/railops?debug=1", { waitUntil: "load" });
 await page.waitForFunction(() => window.__railops?.view?.tracks, null, { timeout: 240000 }); await page.waitForTimeout(1000);
 await page.evaluate(([start, scale]) => {
   const { view: v, world: w } = window.__railops; v.renderer.setAnimationLoop(null);
