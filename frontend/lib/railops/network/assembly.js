@@ -17,8 +17,10 @@ export class AssemblyPlanner {
   _emit(kind, d) { const e = { t: this.w.t, kind, ...d }; this.log.push(e); if (this.log.length > 500) this.log.shift(); this.w.emit?.(kind, d); }
 
   _pool(yardId) { return [...this.fleet.vehicles.values()].filter((v) => !v.consist && v.stock === "go" && v.loc?.kind === "node" && v.loc.node === yardId && v.condition === "serviceable" && !this.w._mobHold?.has(v.id)); }   // stock booked by a fleet mobilization is not ours to take
+  /** Free stabling tracks with room; never a build track of an active job (another job's rakes must not be placed on it). */
   _free(yard, { except = [], needM = 0, fresh = false } = {}) {
-    return yard.tracks.filter((t) => t.role === "stabling" && !except.includes(t.id) && !this.w._yardOccupant(t.id, null) && (!fresh || !this.sh.tracks.get(t.id).cuts.length) && this.sh.tracks.get(t.id).fits(needM));
+    const builds = new Set(this.jobs.filter((j) => j.build).map((j) => j.build));
+    return yard.tracks.filter((t) => t.role === "stabling" && !builds.has(t.id) && !except.includes(t.id) && !this.w._yardOccupant(t.id, null) && (!fresh || !this.sh.tracks.get(t.id).cuts.length) && this.sh.tracks.get(t.id).fits(needM));
   }
   /** Seconds a move between two tracks of a yard takes (six legs over the real ladder at 60 % of the shunter's governor speed). */
   estimateMove(yardId, a, b) {
@@ -26,16 +28,28 @@ export class AssemblyPlanner {
     const v = 0.6 * 25 / 3.6; return (len(a, "out") + len(b, "in") + len(b, "out") + len(a, "in") + len(a, "out") + len(a, "in")) / v;
   }
 
+  /** Does this yard have a shunter (so assembly there can be physical rather than the registry's instantaneous one)? */
+  shunted(yardId) { return [...this.sh.shunters.values()].some((s) => s.yard === yardId); }
+  /** Seconds a physical assembly at this yard takes (loco, coaches, cab car: three moves over the ladder plus coupling), from the real track lengths. */
+  estimateAssembly(yardId) {
+    this._est ??= {}; if (this._est[yardId] != null) return this._est[yardId];      // depends only on the (fixed) track plan
+    const y = this.w.yardRec(yardId), st = y.tracks.filter((t) => t.role === "stabling"); if (st.length < 2) return (this._est[yardId] = Infinity);
+    return (this._est[yardId] = Math.round(this.estimateMove(yardId, st[0].id, st.at(-1).id) * 3 * 1.2 + 300));
+  }
+  /** Abandon a job that is no longer wanted. Moves already under way finish; no stock is lost (rakes stay where they stand). */
+  cancel(job, why = "cancelled") { if (job.state === "active") { job.state = "cancelled"; job.reasons = [why]; this.jobs.splice(this.jobs.indexOf(job), 1); this.done.push(job); this._emit("assembly_cancelled", { job: job.id, why }); } }
+
   /** Request an extra GO consist: one locomotive, `coaches` coaches and a cab car, standing whole on a build track of `yard` by `readyBy`. */
-  requestAssembly({ yard, coaches = 9, readyBy = Infinity, id = null } = {}) {
+  requestAssembly({ yard, coaches = 9, readyBy = Infinity, id = null, vehicles = null } = {}) {
     const y = this.w.yardRec(yard); if (!y) throw new ShuntError("unknown-yard", String(yard));
     const jid = id ?? `GC-A${++this.seq}`; if (this.fleet.consists.has(jid)) throw new ShuntError("exists", jid);
-    const pool = this._pool(yard), loco = pool.find((v) => v.kind === "loco"), cab = pool.find((v) => v.kind === "cab"), cars = pool.filter((v) => v.kind === "coach");
+    const pool = vehicles ? vehicles.map((v) => this.fleet.vehicles.get(v)) : this._pool(yard), loco = pool.find((v) => v?.kind === "loco"), cab = pool.find((v) => v?.kind === "cab"), cars = pool.filter((v) => v?.kind === "coach");
+    if (vehicles && pool.some((v) => !v || v.consist || v.loc?.node !== yard || v.condition !== "serviceable")) throw new ShuntError("no-stock", "the booked vehicles are no longer all loose and serviceable at the yard");
     if (!loco || !cab || cars.length < coaches) throw new ShuntError("no-stock", `${yard} has ${cars.length} coaches, ${loco ? 1 : 0} locomotive, ${cab ? 1 : 0} cab car loose; needs ${coaches} + 1 + 1`);
     const need = (coaches + 2) * 26 + 3 * COUPLE_GAP_M + 40, build = this._free(y, { needM: need, fresh: true })[0];
     if (!build) throw new ShuntError("no-track", `no empty stabling track in ${yard} holds ${need.toFixed(0)} m`);
     if (![...this.sh.shunters.values()].some((s) => s.yard === yard)) throw new ShuntError("no-shunter", `no shunter assigned at ${yard}`);
-    const job = { id: jid, kind: "assemble", yard, coaches, readyBy, build: build.id, phase: "place", created: this.w.t, rakes: null, step: 0, mv: null, late: false, state: "active", reasons: [] };
+    const job = { id: jid, kind: "assemble", yard, coaches, vehicles, readyBy, build: build.id, phase: "place", created: this.w.t, rakes: null, step: 0, mv: null, late: false, state: "active", reasons: [] };
     const others = y.tracks.filter((t) => t.role === "stabling" && t.id !== build.id), est = this.estimateMove(yard, others[0]?.id ?? build.id, build.id) * 3;
     job.eta = this.w.t + est; if (job.eta > readyBy) { job.late = true; this._emit("ASSEMBLY_LATE", { job: jid, yard, eta: Math.round(job.eta), readyBy }); }
     this.jobs.push(job); this._emit("assembly_requested", { job: jid, yard, coaches, build: build.id, readyBy }); return job;
@@ -51,13 +65,17 @@ export class AssemblyPlanner {
   }
 
   // ------------------------------------------------------------------ execution
-  tick() { for (const job of [...this.jobs]) { try { this._advance(job); } catch (e) { this._fail(job, e); } } }
+  /** One shunter crew works one consist at a time: per yard, the job with the earliest deadline (then the oldest) is the one that moves; the rest queue. */
+  _head(yardId) { return this.jobs.filter((j) => j.yard === yardId).sort((a, b) => (a.readyBy - b.readyBy) || (a.created - b.created))[0]; }
+  _moving(id) { return this.sh.moves.some((m) => m.consist === id); }
+  tick() { for (const job of [...this.jobs]) { if (this._head(job.yard) !== job) { job.queued = true; continue; } job.queued = false; try { this._advance(job); } catch (e) { this._fail(job, e); } } }
   _fail(job, e) { job.state = "failed"; job.reasons = [e.message]; this.jobs.splice(this.jobs.indexOf(job), 1); this.done.push(job); this._emit("assembly_fail", { job: job.id, why: e.message, code: e.code }); }
   _finish(job) { job.state = "done"; job.t1 = this.w.t; this.jobs.splice(this.jobs.indexOf(job), 1); this.done.push(job); this._emit("assembly_done", { job: job.id, yard: job.yard, late: job.t1 > job.readyBy }); }
   _busy(job) { if (!job.mv) return false; if (this.sh.moves.includes(job.mv)) return true; job.mv = null; return false; }
 
   /** Move `consistId` to `track`: dig out whatever is on top of it first (LIFO). Returns "moving" | "dug" | "ready" (already there). */
   _bring(job, consistId, track, { couple = false } = {}) {
+    if (this._moving(consistId)) return "moving";
     const here = this.sh._cutOf(consistId); if (!here) throw new ShuntError("lost", `${consistId} is not on a track`);
     if (here.track.id === track) return "ready";
     if (here.track.outermost !== here.cut) {                                              // dig out: put the blocking cut on another track first
@@ -73,7 +91,7 @@ export class AssemblyPlanner {
     catch (e) { if (["no-shunter", "busy"].includes(e.code)) return null; throw e; }      // wait for a free shunter
   }
   _place(job) {                                                                          // pool stock -> three rakes on free stabling tracks (position becomes specific)
-    const y = this.w.yardRec(job.yard), pool = this._pool(job.yard), loco = pool.find((v) => v.kind === "loco"), cab = pool.find((v) => v.kind === "cab"), cars = pool.filter((v) => v.kind === "coach").slice(0, job.coaches);
+    const y = this.w.yardRec(job.yard), pool = job.vehicles ? job.vehicles.map((v) => this.fleet.vehicles.get(v)) : this._pool(job.yard), loco = pool.find((v) => v.kind === "loco"), cab = pool.find((v) => v.kind === "cab"), cars = pool.filter((v) => v.kind === "coach").slice(0, job.coaches);
     if (!loco || !cab || cars.length < job.coaches) throw new ShuntError("no-stock", "stock was taken since the request");
     const mk = (id, vs) => { const r = this.fleet.rake(id, vs.map((v) => v.id), job.yard); if (!r.ok) throw new ShuntError("rake", r.reason); return r.consist; };
     const parts = { loco: mk(job.id, [loco]), coach: mk(`${job.id}.c`, cars), cab: mk(`${job.id}.k`, [cab]) }, used = [job.build];
@@ -82,6 +100,7 @@ export class AssemblyPlanner {
       if (!t) { for (const p of Object.values(parts)) if (this.sh._cutOf(p.id)) this.sh._cutOf(p.id).track.cuts = this.sh._cutOf(p.id).track.cuts.filter((x) => x.consist !== p.id); for (const p of Object.values(parts)) this.fleet.dissolve(p.id, job.yard); throw new ShuntError("no-track", `no stabling track for the ${k} rake`); }
       this.sh.standOn(c.id, t.id); used.push(t.id);
     }
+    for (const v of job.vehicles ?? []) this.w._mobHold?.delete(v);                     // booked stock is now in rakes of this job
     job.rakes = { loco: parts.loco.id, coach: parts.coach.id, cab: parts.cab.id };
   }
   _advance(job) {
