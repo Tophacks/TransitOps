@@ -64,6 +64,7 @@ export class Train {
   limitAt(s) {
     const i = this.path.index(Math.min(Math.max(s, 0), this.path.length - 1e-6)), e = this.steps[i][0];
     let v = e.startsWith("OTT.APP") ? PARAMS.approach_kmh * KMH : PARAMS.station_kmh * KMH;
+    if (this.net.speedOf) v = this.net.speedOf(e);        // region graph: per-edge policy (section caps, station / diverging speeds)
     if (e.includes("diag")) v = Math.min(v, PARAMS.diverging_kmh * KMH);
     const k = Math.abs(this.path.at(s).curvature);
     if (k > 0) v = Math.min(v, Math.sqrt(PARAMS.lateral_accel_ms2 / k));

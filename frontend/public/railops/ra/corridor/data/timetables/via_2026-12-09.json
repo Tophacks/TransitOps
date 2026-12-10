@@ -1,0 +1,353 @@
+{
+ "schema": "corridor-timetable/0.1",
+ "line": "brockville-ottawa",
+ "status": "sourced",
+ "source": "via-rail-gtfs-2026-11",
+ "description": "VIA's published schedule for Wednesday 09 Dec 2026 (GTFS): 15 trains between Ottawa and Brockville. Times sourced; 4 Brockville pass times estimated.",
+ "attribution": "Contains information licensed under the Open Government Licence - Canada. VIA Rail Canada GTFS schedule.",
+ "service_date": "20261209",
+ "feed_start_date": "20261102",
+ "feed_end_date": "20270303",
+ "time_origin": "04:00:00",
+ "notes": [
+  "Times are VIA's published schedule, not actual running.",
+  "Brockville times marked estimated (trains that do not stop there): time at the nearest stop +/- the shortest scheduled time from BRK to that stop in the feed (SF 29 min, FF 56 min, OTT 76 min).",
+  "Platform tracks, consist and passenger counts are not in the feed.",
+  "Each trip is modelled on its own: trains appear at their first modelled stop and leave the model at the last."
+ ],
+ "trains": [
+  {
+   "id": "41",
+   "direction": "down",
+   "stops": [
+    {
+     "cp": "OTT",
+     "dep": "04:56:00"
+    },
+    {
+     "cp": "FF",
+     "arr": "05:13:00",
+     "dep": "05:15:00"
+    },
+    {
+     "cp": "SF",
+     "arr": "05:43:00",
+     "dep": "05:45:00"
+    },
+    {
+     "cp": "BRK",
+     "arr": "06:15:00"
+    }
+   ]
+  },
+  {
+   "id": "643",
+   "direction": "down",
+   "stops": [
+    {
+     "cp": "OTT",
+     "dep": "08:29:00"
+    },
+    {
+     "cp": "FF",
+     "arr": "08:45:00",
+     "dep": "08:50:00"
+    },
+    {
+     "cp": "SF",
+     "arr": "09:17:00",
+     "dep": "09:20:00"
+    },
+    {
+     "cp": "BRK",
+     "arr": "09:49:00"
+    }
+   ]
+  },
+  {
+   "id": "50",
+   "direction": "up",
+   "stops": [
+    {
+     "cp": "BRK",
+     "dep": "10:00:00"
+    },
+    {
+     "cp": "SF",
+     "arr": "10:29:00",
+     "dep": "10:31:00"
+    },
+    {
+     "cp": "FF",
+     "arr": "11:01:00",
+     "dep": "11:04:00"
+    },
+    {
+     "cp": "OTT",
+     "arr": "11:21:00"
+    }
+   ]
+  },
+  {
+   "id": "45",
+   "direction": "down",
+   "stops": [
+    {
+     "cp": "OTT",
+     "dep": "10:24:00"
+    },
+    {
+     "cp": "FF",
+     "arr": "10:40:00",
+     "dep": "10:44:00"
+    },
+    {
+     "cp": "BRK",
+     "arr": "11:40:00",
+     "estimated": true,
+     "estimated_from": "FF"
+    }
+   ]
+  },
+  {
+   "id": "53",
+   "direction": "down",
+   "stops": [
+    {
+     "cp": "OTT",
+     "dep": "11:43:00"
+    },
+    {
+     "cp": "FF",
+     "arr": "12:00:00",
+     "dep": "12:05:00"
+    },
+    {
+     "cp": "BRK",
+     "arr": "13:01:00"
+    }
+   ]
+  },
+  {
+   "id": "52",
+   "direction": "up",
+   "stops": [
+    {
+     "cp": "BRK",
+     "dep": "12:00:00"
+    },
+    {
+     "cp": "SF",
+     "arr": "12:35:00",
+     "dep": "12:37:00"
+    },
+    {
+     "cp": "FF",
+     "arr": "13:06:00",
+     "dep": "13:10:00"
+    },
+    {
+     "cp": "OTT",
+     "arr": "13:32:00"
+    }
+   ]
+  },
+  {
+   "id": "47",
+   "direction": "down",
+   "stops": [
+    {
+     "cp": "OTT",
+     "dep": "12:43:00"
+    },
+    {
+     "cp": "FF",
+     "arr": "13:00:00",
+     "dep": "13:04:00"
+    },
+    {
+     "cp": "SF",
+     "arr": "13:38:00",
+     "dep": "13:40:00"
+    },
+    {
+     "cp": "BRK",
+     "arr": "14:14:00"
+    }
+   ]
+  },
+  {
+   "id": "40",
+   "direction": "up",
+   "stops": [
+    {
+     "cp": "BRK",
+     "dep": "13:48:00",
+     "estimated": true,
+     "estimated_from": "FF"
+    },
+    {
+     "cp": "FF",
+     "arr": "14:44:00",
+     "dep": "14:48:00"
+    },
+    {
+     "cp": "OTT",
+     "arr": "15:08:00"
+    }
+   ]
+  },
+  {
+   "id": "645",
+   "direction": "down",
+   "stops": [
+    {
+     "cp": "OTT",
+     "dep": "14:29:00"
+    },
+    {
+     "cp": "FF",
+     "arr": "14:46:00",
+     "dep": "14:52:00"
+    },
+    {
+     "cp": "BRK",
+     "arr": "15:48:00",
+     "estimated": true,
+     "estimated_from": "FF"
+    }
+   ]
+  },
+  {
+   "id": "55",
+   "direction": "down",
+   "stops": [
+    {
+     "cp": "OTT",
+     "dep": "15:25:00"
+    },
+    {
+     "cp": "FF",
+     "arr": "15:42:00",
+     "dep": "15:45:00"
+    },
+    {
+     "cp": "BRK",
+     "arr": "16:43:00"
+    }
+   ]
+  },
+  {
+   "id": "644",
+   "direction": "up",
+   "stops": [
+    {
+     "cp": "BRK",
+     "dep": "16:40:00",
+     "estimated": true,
+     "estimated_from": "FF"
+    },
+    {
+     "cp": "FF",
+     "arr": "17:36:00",
+     "dep": "17:40:00"
+    },
+    {
+     "cp": "OTT",
+     "arr": "17:59:00"
+    }
+   ]
+  },
+  {
+   "id": "59",
+   "direction": "down",
+   "stops": [
+    {
+     "cp": "OTT",
+     "dep": "18:03:00"
+    },
+    {
+     "cp": "FF",
+     "arr": "18:20:00",
+     "dep": "18:23:00"
+    },
+    {
+     "cp": "SF",
+     "arr": "18:50:00",
+     "dep": "18:52:00"
+    },
+    {
+     "cp": "BRK",
+     "arr": "19:25:00"
+    }
+   ]
+  },
+  {
+   "id": "46",
+   "direction": "up",
+   "stops": [
+    {
+     "cp": "BRK",
+     "dep": "18:48:00"
+    },
+    {
+     "cp": "FF",
+     "arr": "19:46:00",
+     "dep": "19:49:00"
+    },
+    {
+     "cp": "OTT",
+     "arr": "20:06:00"
+    }
+   ]
+  },
+  {
+   "id": "54",
+   "direction": "up",
+   "stops": [
+    {
+     "cp": "BRK",
+     "dep": "21:02:00"
+    },
+    {
+     "cp": "SF",
+     "arr": "21:31:00",
+     "dep": "21:33:00"
+    },
+    {
+     "cp": "FF",
+     "arr": "21:58:00",
+     "dep": "22:01:00"
+    },
+    {
+     "cp": "OTT",
+     "arr": "22:19:00"
+    }
+   ]
+  },
+  {
+   "id": "48",
+   "direction": "up",
+   "stops": [
+    {
+     "cp": "BRK",
+     "dep": "22:46:00"
+    },
+    {
+     "cp": "SF",
+     "arr": "23:15:00",
+     "dep": "23:17:00"
+    },
+    {
+     "cp": "FF",
+     "arr": "23:42:00",
+     "dep": "23:45:00"
+    },
+    {
+     "cp": "OTT",
+     "arr": "24:02:00"
+    }
+   ]
+  }
+ ]
+}

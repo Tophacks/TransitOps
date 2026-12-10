@@ -17,9 +17,10 @@ const MANIFEST = path.join(OUT, "MANIFEST.json");
 export const PIN = {
   repo: "https://github.com/Tophacks/RailwayAssets",
   branch: "claude/v0.1-engineering-foundation",
-  commit: "0266b5894430e4723836a1b229f4fefce3624642",
+  commit: "673e5bf62fa616a38ee73d2dbda186701a39c230",
   // corridor-ottawa is already merged into this branch (b9f45cf); the other branches (stations-gta, go-rolling-stock,
-  // physics-advanced, turnouts-signalling, stations-ottawa) are not needed for Ottawa and are not pinned.
+  // physics-advanced, turnouts-signalling, stations-ottawa) are not needed for the Brockville - Ottawa corridor and are not pinned.
+  // Pin history: 0266b58 (Ottawa only) -> 673e5bf (whole Brockville - Smiths Falls - Ottawa corridor, lineside train control).
 };
 
 const lods = (stem, which = [0, 1, 2]) => which.map((n) => `${stem}.lod${n}.glb`);
@@ -37,10 +38,17 @@ export const ALLOW = [
   "specifications/vehicles/via-rail.siemens-scv42.json",
   // Ottawa corridor data: per-track geometry, switches, routes, platform faces, station placement
   "corridor/data/transitops/OTT.routes.json", "corridor/data/transitops/index.json", "corridor/data/section_speeds.json",
+  // the whole Brockville - Smiths Falls - Ottawa line (110.6 km): global geometry, fitted alignment, per-CP tracks/routes, block signals, timetables
+  "corridor_demo/data/geometry.json", "corridor/data/brockville_ottawa.alignment.json", "corridor/data/transitops/block_signals.json",
+  ...["BRK", "L0", "SF", "L1", "L2", "FF"].map((c) => `corridor/data/transitops/${c}.routes.json`),
+  "corridor/data/timetables/via_2026-12-09.json", "corridor/data/timetables/via_2026-12-12.json", "corridor/data/timetables/via_2026-12-13.json",
   // passengers
   "passengers/data/stations/corridor.OTT.nav.json", "passengers/data/params.json", "passengers/data/scenarios/corridor.OTT.example.json",
+  "passengers/data/stations/corridor.SF.nav.json", "passengers/data/stations/corridor.FF.nav.json",
   // GLB: station, surroundings, vehicles (doors variants), people, equipment, signals, turnout
   ...lods("exports/glb/via-rail.ottawa-station-generic-rev2"), "exports/glb/surroundings/corridor.OTT.glb",
+  "exports/glb/surroundings/corridor.SF.glb", "exports/glb/surroundings/corridor.FF.glb",
+  ...lods("exports/glb/stations/via-rail.smiths-falls-station-generic"), ...lods("exports/glb/stations/via-rail.fallowfield-station-generic"),
   ...lods("exports/glb/via-rail.siemens-venture-coach.doors"), ...lods("exports/glb/via-rail.siemens-venture-cab-car.doors"),
   ...lods("exports/glb/via-rail.siemens-scv42"),
   ...["generic", "generic-backpack", "generic-suitcase", "staff"].map((n) => `exports/glb/people/person.${n}.glb`),

@@ -13,9 +13,9 @@ const NECK_ENDS_S = 25;                                                         
 const DOOR_OPEN_DELAY = 5;
 
 export class World {
-  constructor({ RA, seed = 7, script = true, auto = true } = {}) {
+  constructor({ RA, seed = 7, script = true, auto = true, net = null } = {}) {
     this.RA = RA; this.dt = 0.1; this.t = 0; this.acc = 0; this.second = 0; this.seed = seed; this.scale = 1;
-    this.net = new Network(RA.data.ott, RA);
+    this.net = net ?? new Network(RA.data.ott, RA);
     this.geo = new Geo(this.net, RA.data.ott, RA.data.nav);
     this.il = new Interlocking(this.net);
     this.signals = this._makeSignals();
@@ -196,6 +196,8 @@ export class World {
       const a = goal.type === "home" ? A_HOME : goal.type === "neck" ? A_NECK : A_EXIT, k = Math.min(Math.floor(a / APP_PIECE), net.appPieces.length - 1);
       goalEdge = net.appPieces[k]; goalDir = goal.type === "home" ? 1 : -1;
       local = goalDir > 0 ? a - k * APP_PIECE : (k + 1) * APP_PIECE - a;
+    } else if (goal.type === "cpberth") {                 // line stations / passing places: {edge, dir, local} resolved by the region layer
+      goalEdge = goal.edge; goalDir = goal.dir; local = goal.local;
     } else {
       const tid = g.trackId(goal.track), u = goal.berth === "near" ? BERTH.near : BERTH.far, piece = g.pieceAtU(tid, u);
       goalEdge = piece.edge; goalDir = 1; local = g.uToTrackS(tid, u) - piece.s0;
@@ -204,6 +206,8 @@ export class World {
     if (!path) return null;
     return { iF, path, goalEdge, goalDir, local, goal };
   }
+  /** Edges where a train may be held mid-route (assumed block boundaries): the Ottawa approach pieces and, on the region graph, line blocks and sections. */
+  _isBlockEdge(e) { return e.startsWith("OTT.APP.") || (this.net.region && ["section", "block"].includes(this.net.edges[e].kind)); }
   _routeId(path) { return "R:" + path.map(([e, d]) => `${e}${d > 0 ? "+" : "-"}`).join(">"); }
   _entrySignal(tr, path, fromS) {
     let off = 0;
@@ -227,7 +231,7 @@ export class World {
     // partial hold points: end of an approach piece (assumed block sections), furthest first
     for (let j = plan.path.length - 1; j >= 1; j--) {
       const [e, d] = plan.path[j - 1];
-      if (e.startsWith("OTT.APP.")) cuts.push({ path: plan.path.slice(0, j), local: this.net.edges[e].length - 2, hold: true, full: false });
+      if (this._isBlockEdge(e) && cuts.length < 12) cuts.push({ path: plan.path.slice(0, j), local: this.net.edges[e].length - 2, hold: true, full: false });
     }
     for (const c of cuts) {
       const res = this._tryRoute(tr, plan, c);
@@ -254,6 +258,8 @@ export class World {
         if (dir !== appDir) return { granted: false, reasons: [`approach in use by ${o.id} running the other way`] };
       }
     }
+    const lock = this.extraRouteCheck?.(tr, path);
+    if (lock) return { granted: false, reasons: [lock] };
     const entry = this._entrySignal(tr, path, 0);
     try { if (!this.il.routes[rid]) this.il.defineRoute(rid, path, entry, null, PARAMS_DIV); }
     catch (e) { return { granted: false, reasons: [String(e.message)] }; }

@@ -3,7 +3,7 @@
  "pin": {
   "repo": "https://github.com/Tophacks/RailwayAssets",
   "branch": "claude/v0.1-engineering-foundation",
-  "commit": "0266b5894430e4723836a1b229f4fefce3624642"
+  "commit": "673e5bf62fa616a38ee73d2dbda186701a39c230"
  },
  "files": {
   "LICENSE": {
@@ -110,6 +110,54 @@
    "sha256": "f3544386604a998e9204e7116e91573ba1bc9d3e4b6cd8e58b06abb7dee722fb",
    "bytes": 1127
   },
+  "corridor_demo/data/geometry.json": {
+   "sha256": "6681534046fa37085d93b6af60a4c14c55bf36c08d6cdd28a918de370887e6d4",
+   "bytes": 258528
+  },
+  "corridor/data/brockville_ottawa.alignment.json": {
+   "sha256": "fe0a84c768f028ebf6201a38b8f3ea66275087b6bddbc7897aa43795c9ba2548",
+   "bytes": 336323
+  },
+  "corridor/data/transitops/block_signals.json": {
+   "sha256": "9c7de218fdacacfdb99cfbc38b617c2db6073ccb85c9f78ecb11bb34f1a973c2",
+   "bytes": 31772
+  },
+  "corridor/data/transitops/BRK.routes.json": {
+   "sha256": "c6beb5bf9f0f7f630170e06010620351cab84648bf684e1fabaf83e4f39e4222",
+   "bytes": 21385
+  },
+  "corridor/data/transitops/L0.routes.json": {
+   "sha256": "e908a6708c3e009f1ef3446f6a4c2df28a04e77803c7cfdae8a729ecc4a5911e",
+   "bytes": 16471
+  },
+  "corridor/data/transitops/SF.routes.json": {
+   "sha256": "a9e1188ddcb09b27155333ca2c23e0ff88e89dbfe1d2b8b8ca3fc914fe68b4d3",
+   "bytes": 111791
+  },
+  "corridor/data/transitops/L1.routes.json": {
+   "sha256": "3134cd2b32ecea85b7c88d9071b30264b46c07372e63b2acda32b1079bd42362",
+   "bytes": 16483
+  },
+  "corridor/data/transitops/L2.routes.json": {
+   "sha256": "3738e38e5196ec6e8888ae90b837bf277f2bf5f377e668ef80fa6a650ce5ba3e",
+   "bytes": 16431
+  },
+  "corridor/data/transitops/FF.routes.json": {
+   "sha256": "e96e9434c639ea3b69d86499490b2b1b3b7b8deb6f31251768ef9128c8031659",
+   "bytes": 22174
+  },
+  "corridor/data/timetables/via_2026-12-09.json": {
+   "sha256": "2a7c9fe11452de26767658360ea091e35a2b82e3f2104cef4936ce8b44097861",
+   "bytes": 5599
+  },
+  "corridor/data/timetables/via_2026-12-12.json": {
+   "sha256": "2b45e0144986b058538f46b1775a44e577f23e60de93e6d2df3adb780a673ff5",
+   "bytes": 4716
+  },
+  "corridor/data/timetables/via_2026-12-13.json": {
+   "sha256": "3daa5ae2c2ee5cccc0f8cc1fd894dd381d817b9c4fd3d6cd29652425524a26aa",
+   "bytes": 5246
+  },
   "passengers/data/stations/corridor.OTT.nav.json": {
    "sha256": "4c1acacbdff52a89f1b4aa0db715c366b8679bc073e56b009ab6acb0546ae79d",
    "bytes": 33655
@@ -121,6 +169,14 @@
   "passengers/data/scenarios/corridor.OTT.example.json": {
    "sha256": "862910da0f9bbf560f8ff6ae5c184780e755e9146b8f814535dddd0714cc27ab",
    "bytes": 2759
+  },
+  "passengers/data/stations/corridor.SF.nav.json": {
+   "sha256": "e32c28691cb492f57e74d0028c0705df575844172c2d61991c8300c44545612e",
+   "bytes": 12400
+  },
+  "passengers/data/stations/corridor.FF.nav.json": {
+   "sha256": "37ecfd2651639c527dd4ee5cc16a09ab0ea118f950d4a45ed4937b4f235134a8",
+   "bytes": 15363
   },
   "exports/glb/via-rail.ottawa-station-generic-rev2.lod0.glb": {
    "sha256": "a5d2ea6880fe4f3c7bf0f48fb51fb1edf4f98217568f42f10ce398715c32c6c6",
@@ -137,6 +193,38 @@
   "exports/glb/surroundings/corridor.OTT.glb": {
    "sha256": "1ed53924cba1b08b2ed37d124db6f95656b61c687c4f013d38f198a8addfac64",
    "bytes": 320856
+  },
+  "exports/glb/surroundings/corridor.SF.glb": {
+   "sha256": "cd426eb5712c5858116d58733763eaf59cf8411ab356d112a95af0503c4202fb",
+   "bytes": 206104
+  },
+  "exports/glb/surroundings/corridor.FF.glb": {
+   "sha256": "d486830f71dc83d61723621bb65aa780910c3199b917c7179005f9d9ccd7854e",
+   "bytes": 205928
+  },
+  "exports/glb/stations/via-rail.smiths-falls-station-generic.lod0.glb": {
+   "sha256": "96ec3e321ec5000e4b1b982d8bda8636d99565b276f35ea64058d8a131550b90",
+   "bytes": 141420
+  },
+  "exports/glb/stations/via-rail.smiths-falls-station-generic.lod1.glb": {
+   "sha256": "629ee19f5b0018a66b43f3ff4813820933bbe26155a3f5558382db07c42c569c",
+   "bytes": 123136
+  },
+  "exports/glb/stations/via-rail.smiths-falls-station-generic.lod2.glb": {
+   "sha256": "928b94f754b066e07d0ff99554bc57c37a7b83636ea243fce083b8d8b965f830",
+   "bytes": 46488
+  },
+  "exports/glb/stations/via-rail.fallowfield-station-generic.lod0.glb": {
+   "sha256": "bbeb0e0d7c39b27a68d5ac898e0477c8d990eaa38d96a978eb102e067c8455d8",
+   "bytes": 284552
+  },
+  "exports/glb/stations/via-rail.fallowfield-station-generic.lod1.glb": {
+   "sha256": "2aa1f791cd92d59d89d52c0383a6c7adc7eb7f7d103e73aa0ee3da333c3b647c",
+   "bytes": 237664
+  },
+  "exports/glb/stations/via-rail.fallowfield-station-generic.lod2.glb": {
+   "sha256": "2597fd215bfaff84b3e291f6a495d9d3bf17cb35fbc2d06b2fb388fe20814e7b",
+   "bytes": 126444
   },
   "exports/glb/via-rail.siemens-venture-coach.doors.lod0.glb": {
    "sha256": "241c24b64ce3b07f9d31a5545f806bd3d3fbe190f672037a8991e064997c952f",
