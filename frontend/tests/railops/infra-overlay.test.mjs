@@ -30,3 +30,19 @@ test("the simulation runs on the corrected graph: Guelph and Breslau are passing
   assert.ok(t3.length > 0 && t3.every((e) => e.length > 0), "third main exists as real graph edges");
   assert.ok(!w.stretchList.some((s) => s.edges.some((e) => w.net.edges[e]?.section === "UNI.union~SAR.malton")), "a multi-track section is not a single-track stretch");
 });
+
+test("a train held at its own destination never runs on past it: on a platform it terminates there, otherwise it waits", async () => {
+  const w = await makeNet({ trips: [] }), info = w.cps["SAR.kitchener"], plat = info.platformTracks[0], other = info.tracks.find((t) => !info.platformTracks.includes(t));
+  const edgeOf = (tid) => Object.keys(w.net.edges).find((e) => e.startsWith(`${tid}.`) && w.net.edges[e].cp === "SAR.kitchener");
+  const trip = { id: "T", origin: "UNI.union", dest: "SAR.kitchener", stops: [{ cp: "UNI.union" }, { cp: "SAR.kitchener" }], state: "running" };
+  const mk = (tid) => ({ id: "X", label: "X", stage: "line_hold", phase: "standing", trip, stopIdx: 0, want: { type: "cpberth", purpose: "hold", cp: "SAR.kitchener", track: tid }, _edge: edgeOf(tid) });
+  w._frontEdge = (tr) => [null, [tr._edge, -1]];
+  const a = mk(plat); assert.ok(a._edge);
+  assert.equal(w._planLeg(a), null); assert.equal(a.stage, "line_stop", "held on a platform of its destination: that is the terminal stop"); assert.equal(a.terminal, true);
+  if (other) {
+    w._trackFree = (t) => t === other;                     // every platform taken
+    const b = mk(other); assert.ok(b._edge);
+    assert.equal(w._planLeg(b), null, "keeps waiting at its destination instead of planning onward");
+    assert.match(b.holdWhy, /its destination/);
+  }
+});

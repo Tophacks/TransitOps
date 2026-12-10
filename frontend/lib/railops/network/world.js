@@ -126,7 +126,9 @@ export class NetWorld extends RegionWorld {
   _layover(tr) {
     const pos = this._standing(tr), next = tr.trip, cp = tr.stopCp ?? pos.cp, track = tr.stopTrack ?? pos.track;
     if (!next || next.kind === "yard" || !cp || !track || next.origin !== cp) return;
-    const prev = tr.set?.trips[tr.set.trips.indexOf(next) - 1]; if (prev?.kind === "yard" || prev?.kind === "layover") return;     // just came out of a yard prepared for this departure
+    const prev = tr.set?.trips[tr.set.trips.indexOf(next) - 1]; const stale = prev?.id?.startsWith("L.") && prev.id !== `L.${next.id}` && next.dep - (prev.arr ?? 0) >= LAYOVER_YARD_S;
+    if ((prev?.kind === "yard" || prev?.kind === "layover") && !stale) return;     // just came out of a yard prepared for this departure
+    // (a layover made for a departure that a plan change has since replaced does not count: the set came out hours early and sat on the platform)
     const window = next.dep - this.t; if (window < LAYOVER_YARD_S) return;
     const svc = tr.set?.service ?? "via", y = this._mobYards?.(svc).find((q) => q.cp === cp && this._yardReach(q.id).has(track) && q.tracks.some((t) => t.role === "stabling" && !this._yardOccupant(t.id, tr.id)));
     if (!y) return;
@@ -178,6 +180,23 @@ export class NetWorld extends RegionWorld {
   }
   _planLeg(tr) {
     if (tr.parked && !tr.parkedDone && tr.want?.purpose === "park") return tr.want;
+    // held at its own destination (platforms were busy on arrival): that place is evaluated first. The forward search starts beyond the place the
+    // train stands at, so it used to skip the destination and run on (a GO set held at Kitchener drove on towards Stratford).
+    if (tr.stage === "line_hold" && tr.trip && tr.trip.kind !== "yard") {
+      let st; try { [, st] = this._frontEdge(tr); } catch { st = null; }
+      const cp = st && this.net.edges[st[0]]?.cp;
+      if (cp && cp === tr.trip.dest && this.cps[cp]) {
+        const info = this.cps[cp];
+        if (tr.want?.purpose === "hold" && tr.want.cp === cp && info.platformTracks?.includes(tr.want.track) && tr.phase === "standing") {
+          this._enterLineStop(tr, { ...tr.want, purpose: "stop" }); return null;                     // already standing at a platform of its destination: that is the terminal stop
+        }
+        const disp = this._disposition(tr, info, st[1]);
+        if (disp.kind === "hold" && tr.want?.purpose === "hold" && disp.want?.track === tr.want.track) {
+          tr.holdWhy = `waiting at ${info.name ?? cp} (its destination) for a platform track`; return null;    // keep waiting where it stands
+        }
+        if (disp.kind !== "pass" && disp.want) return disp.want;
+      }
+    }
     if (tr.trip?.kind === "yard" && tr.yv?.phase !== "out-done") return this._yardPlanLeg(tr);
     return super._planLeg(tr);
   }

@@ -202,7 +202,7 @@ export class RegionWorld extends World {
     if (r.granted) { tr.stage = "moving"; tr.stoppedWaitingSince = 0; tr.delayReported = false; } else this._maybeDelay(tr, r.reasons);
   }
   _startLeg(tr, retry = false) {
-    const want = this._planLeg(tr); if (!want) { tr.lastReasons = [this._noPlanWhy?.(tr) ?? "no destination ahead in the direction of travel"]; return; }
+    const want = this._planLeg(tr); if (!want) { if (tr.stage === "line_stop") { tr.lastReasons = []; return; } tr.lastReasons = [tr.stage === "line_hold" && tr.holdWhy ? tr.holdWhy : this._noPlanWhy?.(tr) ?? "no destination ahead in the direction of travel"]; return; }
     tr.want = want; tr.lineLeg = true;
     if (!retry) { tr.legStart = this.t; tr.stoppedWaitingSince = 0; if (tr.trip && tr.trip.state !== "complete") tr.trip.state = "running"; }
     const r = this.requestHop(tr, want, true);

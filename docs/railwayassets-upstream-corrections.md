@@ -21,3 +21,7 @@ Base: `Tophacks/RailwayAssets` branch `claude/integration-v0.2`, commit `2ff4ea9
 ## 3. Not proposed as existing (planned / under construction)
 
 Acton GO passing track, eastward extension of the Breslau second track, a passing track at Guelph GO, the fourth track Union – Bramalea, Halton Subdivision expansion. Sources in `corrections.json` (`planned_not_modelled`). They belong in scenario data, not in the existing-infrastructure configuration.
+
+## 4. Observed with the corrected export (downstream, not an upstream change)
+
+The model's Kitchener station has one platform track (T1) and one other track (T2). In a busy-day stress run (GO every 2 h, VIA hourly Toronto – Sarnia) this is the tightest point west of Georgetown; the CN Guelph Subdivision west of Kitchener stays single track. If Kitchener GO has more platform tracks in reality, that would be a further sourced correction; none is applied without a source.
