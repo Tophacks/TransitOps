@@ -144,3 +144,14 @@ export class PathTrack {
     return { track: E.track, s: d > 0 ? E.trackS[0] + loc : E.trackS[1] - loc, dir: d };
   }
 }
+
+// endsAt() scanned every edge (fine for Ottawa's ~60 edges); the region graph has ~200, so index the node -> ends map once.
+const _endsAt = Network.prototype.endsAt;
+Network.prototype.endsAt = function (node) {
+  if (!this._nodeIdx) {
+    const m = new Map(); const add = (n, r) => { (m.get(n) ?? m.set(n, []).get(n)).push(r); };
+    for (const e of Object.values(this.edges)) { add(e.start_node, [e.id, START]); add(e.end_node, [e.id, END]); }
+    this._nodeIdx = m;
+  }
+  return this._nodeIdx.get(node)?.map((r) => [...r]) ?? [];
+};

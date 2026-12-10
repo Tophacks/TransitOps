@@ -6,3 +6,5 @@ declare module "*/railops/infra/gallery.js";
 declare module "*/railops/net/sim.js";
 declare module "*/railops/net/corridor.js";
 declare module "*/railops/net/persist.js";
+declare module "*/railops/region/runtime.js";
+declare module "*/railops/view/regionview.js";

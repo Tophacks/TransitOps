@@ -56,6 +56,8 @@ export class Train {
   orientation() { return this.facing; }
   sFrontForPose() { return this.facing > 0 ? this.s : this.s - this.L; }
   /** `lead` (m) extrapolates along the path so the 60 Hz view stays smooth between 10 Hz physics steps. */
+  /** Pose for the renderer between two physics steps: alpha in [0,1) is how far the frame is into the next step; the train is drawn at the interpolated position (never ahead of the simulation). */
+  carPosesAt(alpha) { return this.carPoses(((alpha ?? 1) - 1) * (this.ds ?? 0)); }
   carPoses(lead = 0) {
     return this.RA.modules.train_position.placeTrain(this.path, this.pos, this.sFrontForPose() + lead, this.orientation()).vehicles;
   }
@@ -64,6 +66,7 @@ export class Train {
   limitAt(s) {
     const i = this.path.index(Math.min(Math.max(s, 0), this.path.length - 1e-6)), e = this.steps[i][0];
     let v = e.startsWith("OTT.APP") ? PARAMS.approach_kmh * KMH : PARAMS.station_kmh * KMH;
+    if (this.net.speedOf) v = this.net.speedOf(e);        // region graph: per-edge policy (section caps, station / diverging speeds)
     if (e.includes("diag")) v = Math.min(v, PARAMS.diverging_kmh * KMH);
     const k = Math.abs(this.path.at(s).curvature);
     if (k > 0) v = Math.min(v, Math.sqrt(PARAMS.lateral_accel_ms2 / k));
@@ -84,9 +87,17 @@ export class Train {
   permitted(s) { const [ds, lim] = this.lim; return lim[Math.max(0, Math.min(Math.floor(s / ds), lim.length - 1))]; }
 
   // ------------------------------------------------------------------ one physics step (dt = world.dt)
+  /** The vendored physics keeps every brake command since t=0 and rescans them each step, so its cost grows all day. Commands older than
+   *  any brake-propagation delay can no longer matter except for the one in force at the cut, which is kept: results are identical. */
+  _pruneCommands() {
+    const sim = this.sim, bs = sim.d.brake_system, maxDelay = bs.initial_delay + Math.max(...sim.d.vehicles.map((v) => v.brake_distance)) / bs.propagation_speed;
+    const cut = sim.t - maxDelay - 5; let k = 0; for (let i = 0; i < sim.cmdT.length; i++) if (sim.cmdT[i] <= cut) k = i;
+    if (k > 0) { sim.cmdT.splice(0, k); sim.cmdV.splice(0, k); }
+  }
   stepPhysics() {
     if (this.phase === "gone") return;
     if (!this.va) this.buildProfile();
+    if ((this._pruneN = (this._pruneN ?? 0) + 1) % 600 === 0) this._pruneCommands();
     const w = this.world, sim = this.sim, s = sim.position, v = sim.velocity, a_serv = w.aServ, frac = w.brakePlan / a_serv;
     const lag = PARAMS.brake_lag_s, tau = PARAMS.engine_response_s, ma = this.ma, margin = PARAMS.protection_margin_kmh * KMH;
     let acc = 0;
@@ -120,8 +131,10 @@ export class Train {
       sim.setThrottle(thr); sim.setBrake(brk);
     }
     if (this.phase === "standing" && this.mode === "ato" && !this.moving) { sim.setThrottle(0); sim.setBrake(1); }
+    const s0 = sim.position;
     sim.step();
     if ((this._n = (this._n ?? 0) + 1) % 50 === 0) this._compactBrakeLog();
+    this.ds = sim.position - s0;                                          // the last step's advance (for render interpolation)
     // an arrival that was held at a partial hold point and has since been given the rest of its authority must be allowed to move off
     this.phase = this.moving || (this.stage && ["moving"].includes(this.stage)) || (this.stage === "approach" && this.ma - this.s > 5) ? "moving" : "standing";
   }

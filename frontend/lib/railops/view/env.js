@@ -146,76 +146,73 @@ export function buildTrack(scene, world, F, { cull } = {}) {
 
 // ------------------------------------------------------------------ turnouts
 /** Switch blades (two point tongues) + a point-indicator stand; the RailwayAssets turnout GLB is a single static mesh, so the moving parts are drawn here. */
+export function buildSwitchOne(scene, world, F, sw) {
+  const net = world.net;
+  const bladeGeo = (buildSwitchOne.bladeGeo ??= new THREE.BoxGeometry(5.5, 0.14, 0.09).translate(2.75, 0, 0));
+  const steel = (buildSwitchOne.steel ??= new THREE.MeshStandardMaterial({ color: 0xc8cdd2, roughness: 0.3, metalness: 0.9 }));
+  const [eid, end] = sw.toe, E = net.edges[eid];
+  const s = end === "end" ? E.length : 0, p = E.geom.at(s), fwd = end === "end" ? p.heading : p.heading + Math.PI;     // pointing into the points
+  const [rid, rend] = sw.reverse, RE = net.edges[rid], rp = RE.geom.at(rend === "start" ? Math.min(12, RE.length) : Math.max(0, RE.length - 12));
+  const dx = rp.x - p.x, dy = rp.y - p.y, lat = -Math.sin(fwd) * dx + Math.cos(fwd) * dy, div = lat >= 0 ? 1 : -1;
+  const g = new THREE.Group(); g.position.copy(F.P(p.x, p.y, 0)); g.rotation.y = fwd;
+  const tg = [];
+  for (const side of [-1, 1]) { const b = new THREE.Mesh(bladeGeo, steel); b.position.set(0, 0.02, -side * 0.7175); b.castShadow = false; g.add(b); tg.push({ b, side }); }
+  const lampMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 1.2, roughness: 0.4 });
+  const stand = new THREE.Group(); stand.position.set(1.0, 0, -div * 2.7);
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.9, 8), new THREE.MeshStandardMaterial({ color: 0x333840, roughness: 0.7 })); post.position.y = 0.45;
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 8), lampMat); lamp.position.y = 1.0;
+  stand.add(post, lamp); g.add(stand); scene.add(g);
+  const un = F.anchor(g, p.x, p.y, 0);
+  return { sw, group: g, tg, lampMat, div, pos: sw.position, wx: p.x, wy: p.y, fwd, anchor: F.P(p.x, p.y, 1.4), unanchor: un };
+}
 export function buildSwitches(scene, world, F) {
-  const out = new Map(), net = world.net;
-  const bladeGeo = new THREE.BoxGeometry(5.5, 0.14, 0.09).translate(2.75, 0, 0);
-  const steel = new THREE.MeshStandardMaterial({ color: 0xc8cdd2, roughness: 0.3, metalness: 0.9 });
-  for (const sw of Object.values(net.switches)) {
-    const [eid, end] = sw.toe, E = net.edges[eid];
-    const s = end === "end" ? E.length : 0, p = E.geom.at(s), fwd = end === "end" ? p.heading : p.heading + Math.PI;     // pointing into the points
-    // which way does the reverse leg diverge?
-    const [rid, rend] = sw.reverse, RE = net.edges[rid], rp = RE.geom.at(rend === "start" ? Math.min(12, RE.length) : Math.max(0, RE.length - 12));
-    const dx = rp.x - p.x, dy = rp.y - p.y, lat = -Math.sin(fwd) * dx + Math.cos(fwd) * dy, div = lat >= 0 ? 1 : -1;
-    const g = new THREE.Group(); g.position.copy(F.P(p.x, p.y, 0)); g.rotation.y = fwd;
-    const tg = [];
-    for (const side of [-1, 1]) {
-      const b = new THREE.Mesh(bladeGeo, steel); b.position.set(0, 0.02, -side * 0.7175); b.castShadow = false; g.add(b); tg.push({ b, side });
-    }
-    // indicator stand beside the toe: lamp on a short post (white = normal, amber = reverse)
-    const lampMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 1.2, roughness: 0.4 });
-    const stand = new THREE.Group(); stand.position.set(1.0, 0, -div * 2.7);    // outside the diverging leg (local +z is the right of travel)
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.9, 8), new THREE.MeshStandardMaterial({ color: 0x333840, roughness: 0.7 })); post.position.y = 0.45;
-    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 8), lampMat); lamp.position.y = 1.0;
-    stand.add(post, lamp); g.add(stand);
-    scene.add(g);
-    out.set(sw.node, { sw, group: g, tg, lampMat, div, pos: sw.position, anchor: F.P(p.x, p.y, 1.4) });
-  }
+  const out = new Map();
+  for (const sw of Object.values(world.net.switches)) out.set(sw.node, buildSwitchOne(scene, world, F, sw));
   return out;
 }
 
-export function updateSwitches(map, world) {
-  for (const o of map.values()) {
-    const pos = world.net.switches[o.sw.node].position;
-    const tgt = pos === "reverse" ? 1 : 0;
-    o.k = (o.k ?? tgt) + (tgt - (o.k ?? tgt)) * 0.15;       // eased blade throw
-    for (const { b, side } of o.tg) {
-      // the tongue on the diverging side closes for reverse; the other for normal
-      const closing = side === o.div ? o.k : 1 - o.k;
-      b.rotation.y = side * (1 - closing) * 0.022; b.position.z = -side * (0.7175 - (1 - closing) * 0.07);
-    }
-    const sw = world.net.switches[o.sw.node];
-    o.lampMat.color.setHex(sw.blocked ? 0xff3b30 : pos === "reverse" ? 0xffb020 : 0xf4f4f0);
-    o.lampMat.emissive.setHex(sw.blocked ? 0xff3b30 : pos === "reverse" ? 0xffb020 : 0xf4f4f0);
+export function updateSwitchOne(o, world) {
+  const sw = world.net.switches[o.sw.node], pos = sw.position;
+  const tgt = pos === "reverse" ? 1 : 0;
+  o.k = (o.k ?? tgt) + (tgt - (o.k ?? tgt)) * 0.15;       // eased blade throw
+  for (const { b, side } of o.tg) {
+    const closing = side === o.div ? o.k : 1 - o.k;
+    b.rotation.y = side * (1 - closing) * 0.022; b.position.z = -side * (0.7175 - (1 - closing) * 0.07);
   }
+  o.lampMat.color.setHex(sw.blocked ? 0xff3b30 : pos === "reverse" ? 0xffb020 : 0xf4f4f0);
+  o.lampMat.emissive.setHex(sw.blocked ? 0xff3b30 : pos === "reverse" ? 0xffb020 : 0xf4f4f0);
 }
+
+export function updateSwitches(map, world) { for (const o of map.values()) updateSwitchOne(o, world); }
 
 // ------------------------------------------------------------------ signals
 const LAMP = { red: 0xff2a1f, yellow: 0xffc21a, green: 0x2dff6a };
+export function buildSignalOne(scene, world, F, sig, src) {
+  const pose = world.signalPose(sig), o = src.clone(true), lamps = {};
+  o.traverse((n) => {
+    if (n.isMesh) {
+      n.castShadow = true;
+      const mats = Array.isArray(n.material) ? n.material : [n.material];
+      const cl = mats.map((m) => { if (/^sig_lamp_/.test(m.name)) { const c = m.clone(); c.emissive = new THREE.Color(LAMP[m.name.slice(9)]); c.emissiveIntensity = 0; lamps[m.name.slice(9)] = c; return c; } return m; });
+      n.material = Array.isArray(n.material) ? cl : cl[0];
+    }
+  });
+  const g = new THREE.Group(); g.add(o); g.position.copy(F.P(pose.x, pose.y, 0)); g.rotation.y = pose.yaw; scene.add(g);
+  const un = F.anchor(g, pose.x, pose.y, 0);
+  return { sig, group: g, lamps, wx: pose.x, wy: pose.y, anchor: F.P(pose.x, pose.y, sig.kind === "mast" ? 5.4 : 1.7), unanchor: un };
+}
 export async function buildSignals(scene, world, F) {
   const [mast, dwarf] = await Promise.all([loadGLB("exports/glb/track/signal.generic-mast-3.lod1.glb"), loadGLB("exports/glb/track/signal.generic-dwarf-2.lod1.glb")]);
   const out = new Map();
-  for (const sig of world.signals) {
-    const pose = world.signalPose(sig), src = sig.kind === "mast" ? mast : dwarf, o = src.clone(true), lamps = {};
-    o.traverse((n) => {
-      if (n.isMesh) {
-        n.castShadow = true;
-        const mats = Array.isArray(n.material) ? n.material : [n.material];
-        const cl = mats.map((m) => { if (/^sig_lamp_/.test(m.name)) { const c = m.clone(); c.emissive = new THREE.Color(LAMP[m.name.slice(9)]); c.emissiveIntensity = 0; lamps[m.name.slice(9)] = c; return c; } return m; });
-        n.material = Array.isArray(n.material) ? cl : cl[0];
-      }
-    });
-    const g = new THREE.Group(); g.add(o); g.position.copy(F.P(pose.x, pose.y, 0)); g.rotation.y = pose.yaw; scene.add(g);
-    out.set(sig.id, { sig, group: g, lamps, anchor: F.P(pose.x, pose.y, sig.kind === "mast" ? 5.4 : 1.7) });
-  }
+  for (const sig of world.signals) out.set(sig.id, buildSignalOne(scene, world, F, sig, sig.kind === "mast" ? mast : dwarf));
   return out;
 }
 
-export function updateSignals(map, world) {
-  for (const o of map.values()) {
-    const held = world.heldSignals.has(o.sig.id), a = held ? Aspect.STOP : world.aspectOf(o.sig);
-    const on = a === Aspect.CLEAR ? "green" : a === Aspect.STOP || a === Aspect.RESTRICTING ? "red" : "yellow";
-    if (o.aspect === a && o.held === held) continue;
-    o.aspect = a; o.held = held;
-    for (const [k, m] of Object.entries(o.lamps)) m.emissiveIntensity = k === on ? 3.2 : 0.0;
-  }
+export function updateSignalOne(o, world) {
+  const held = world.heldSignals.has(o.sig.id), a = held ? Aspect.STOP : world.aspectOf(o.sig);
+  const on = a === Aspect.CLEAR ? "green" : a === Aspect.STOP || a === Aspect.RESTRICTING ? "red" : "yellow";
+  if (o.aspect === a && o.held === held) return;
+  o.aspect = a; o.held = held;
+  for (const [k, m] of Object.entries(o.lamps)) m.emissiveIntensity = k === on ? 3.2 : 0.0;
 }
+export function updateSignals(map, world) { for (const o of map.values()) updateSignalOne(o, world); }

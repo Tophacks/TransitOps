@@ -12,7 +12,7 @@ export const ROLES = {
 export class Comms {
   constructor(world) { this.world = world; this.messages = []; this.nextId = 1; this.listeners = new Set(); this.auto = true; this.autoDelay = 12; }
   on(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); }
-  emit(m) { this.messages.push(m); if (this.messages.length > 300) this.messages.shift(); for (const f of this.listeners) f(m); return m; }
+  emit(m) { this.world.tagMessage?.(m); this.messages.push(m); if (this.messages.length > 300) this.messages.shift(); for (const f of this.listeners) f(m); return m; }
   say(role, from, text, extra = {}) {
     return this.emit({ id: this.nextId++, t: this.world.t, role, from, text, status: "info", unread: true, ...extra });
   }
