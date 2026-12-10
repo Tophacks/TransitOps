@@ -8,10 +8,10 @@ import { PathTrack } from "../sim/network.js";
 import { buildNetNetwork } from "./build.js";
 import { addYards } from "./yards.js";
 import { buildStationEnv } from "./stations.js";
-import { STOPS } from "./services.js";
+import { STOPS, yardTrip } from "./services.js";
 import { addSecondMain } from "./doubletrack.js";
 import { yardOps } from "./yardops.js";
-import { controlOps } from "./control.js";
+import { controlOps, deadhead } from "./control.js";
 import { lineOps } from "./lines.js";
 import { mobilizeOps } from "./mobilize.js";
 import { dispatchOps, FAIL_KINDS } from "./dispatch.js";
@@ -55,9 +55,30 @@ function prepare({ RA, D, N, S, Y }) {
   return { net, D: { ...D, geometry, cps, netCps, N, S, yardGraph, second, stationEnv } };
 }
 
-const TMC = "via.toronto-maintenance-centre", WRONG_WAY_M = 150000;
+const TMC = "via.toronto-maintenance-centre", WRONG_WAY_M = 150000, LAYOVER_YARD_S = 75 * 60;
 export class NetWorld extends RegionWorld {
   emit(kind, data) { const e = super.emit(kind, data); if (FAIL_KINDS.has(kind)) this._fail(e); return e; }
+  /** Current of traffic on multi-track sections: one track of the section between two control points carries one direction at a time, so two
+   *  trains can never meet head-on on it (a train running on the wrong line used to meet one coming the right way between crossovers). */
+  _trackRunKey(e) { const E = this.net.edges[e]; return E?.exported && E.section && E.trackNo ? `${E.section}#${E.trackNo}` : null; }
+  extraRouteCheck(tr, path) {
+    const r = super.extraRouteCheck(tr, path); if (r) return r;
+    const mine = tr.coverage(), keys = new Map();
+    for (const [e, d] of path) { const k = this._trackRunKey(e); if (k && !keys.has(k) && !mine.has(e)) keys.set(k, d); }
+    for (const e of mine) { const k = this._trackRunKey(e); if (k) keys.delete(k); }                 // already committed to that track: never refuse its own way on
+    if (!keys.size) return null;
+    for (const o of this.trains.values()) {
+      if (o.id === tr.id || o.phase === "gone") continue;
+      const cov = o.coverage(), rt = o.hopId && this.il.active[o.hopId] ? this.il.routes[o.hopId] : null;
+      for (const [e, d] of o.steps) {
+        const k = this._trackRunKey(e); if (!k || !keys.has(k) || d === keys.get(k)) continue;
+        if (!(cov.has(e) || rt?.edges.has(e))) continue;
+        const [a, b] = this.net.edges[e].section.split("~");
+        return `track ${this.net.edges[e].trackNo} between ${this.cps[a]?.name ?? a} and ${this.cps[b]?.name ?? b} is in use by ${o.label} running the other way`;
+      }
+    }
+    return null;
+  }
   requestHop(tr, goal, quiet = false) { this.net.occ = this.occupiedExcluding(tr.id); try { return super.requestHop(tr, goal, quiet); } finally { this.net.occ = null; } }
   constructor({ RA, D, N, S, Y = {}, seed = 7, trips = null, auto = true, ...rest } = {}) {
     const p = prepare({ RA, D, N, S, Y });
@@ -65,6 +86,7 @@ export class NetWorld extends RegionWorld {
     boot = { fleet: new NetFleet({ yards: yardCapacities(N, Y, { "OTT.yard": { units: 8, kind: "via" }, "UNI.union": { units: 6, kind: "via", reserve: 2 } }), now: () => self?.t ?? 0 }), bind: (w) => { self = w; } };
     super({ RA, D: p.D, seed, auto, net: p.net, trips: trips ?? defaultTrips(), ...rest });
     boot.bind(this); this.N = N; this.S = S; this.smartTurn = true; this.holdOnMain = true; this.preferDirTrack = false; this.holdForBusyStop = true; this.trainLengthBerth = true;
+    this.downstreamRoom = true; this.layoverInYard = true;
   }
 
   // ------------------------------------------------------------------ static structure (called from the RegionWorld constructor)
@@ -91,7 +113,60 @@ export class NetWorld extends RegionWorld {
   // boundary (the facility itself is outside the network: RailwayAssets has no track for it), is serviced for a configurable time while
   // the fleet records it at the boundary, then re-enters over the same stub heading for Union. It is the SAME Train object throughout.
   /** A set whose last trip ended moves off the platform to a free loop/siding track of the same place (otherwise a terminal with one platform track is blocked for ever). */
-  _terminate(tr) { super._terminate(tr); if (tr.waitUntil === Infinity) this._parkAway(tr); }
+  _terminate(tr) { super._terminate(tr); if (tr.waitUntil === Infinity) this._parkAway(tr); else if (this.layoverInYard) this._layover(tr); }
+  /** A set with a long wait before its next departure spends it on a stabling track of a yard at this place instead of holding a platform
+   *  (terminal platforms filled with waiting sets were the Oshawa congestion). Only when the yard has a free stabling track and a route from here. */
+  /** Control point and station track a train physically stands on (from its position, not from bookkeeping fields). */
+  _standing(tr) {
+    let st; try { [, st] = this._frontEdge(tr); } catch { return {}; }
+    const E = this.net.edges[st?.[0]], cp = E?.cp && this.D.cps[E.cp] ? E.cp : null; if (!cp) return {};
+    const track = Object.entries(this.D.cps[cp].tracks ?? {}).find(([, tk]) => tk.edges.some((q) => q.edge === st[0]))?.[0] ?? null;
+    return { cp, track };
+  }
+  _layover(tr) {
+    const pos = this._standing(tr), next = tr.trip, cp = tr.stopCp ?? pos.cp, track = tr.stopTrack ?? pos.track;
+    if (!next || next.kind === "yard" || !cp || !track || next.origin !== cp) return;
+    const prev = tr.set?.trips[tr.set.trips.indexOf(next) - 1]; if (prev?.kind === "yard" || prev?.kind === "layover") return;     // just came out of a yard prepared for this departure
+    const window = next.dep - this.t; if (window < LAYOVER_YARD_S) return;
+    const svc = tr.set?.service ?? "via", y = this._mobYards?.(svc).find((q) => q.cp === cp && this._yardReach(q.id).has(track) && q.tracks.some((t) => t.role === "stabling" && !this._yardOccupant(t.id, tr.id)));
+    if (!y) return;
+    const lay = yardTrip(`L.${next.id}`, null, { yard: y.id, cp, dep: Math.ceil((this.t + 120) / 60) * 60, back: next.dep - 600, service: svc, work: [] });
+    tr.set.trips.splice(tr.tripIdx, 0, lay); this._beginTrip(tr, lay); tr.plan = this._planFor(lay, "service"); tr.waitUntil = lay.dep; tr.stage = "line_idle"; tr.want = null; tr.goal = null;
+    this.stats.layovers = (this.stats.layovers ?? 0) + 1; this.emit("layover", { train: tr.id, yard: y.id, until: lay.arr });
+  }
+  /** A trip may only start where its train physically is. If the roster has the set elsewhere (a plan change booked it from bookkeeping), a
+   *  positioning move is inserted first; without one the trip is refused with its reason. It used to start anyway and drive off in whatever
+   *  direction the set faced looking for its destination (a Lakeshore trip run west to Komoka, blocking the single-track line). */
+  _startLeg(tr, retry = false) { if (!retry && this._reposition(tr)) return; return super._startLeg(tr, retry); }
+  _reposition(tr) {
+    const trip = tr.trip; if (!trip || trip.state === "running" || trip.state === "complete" || trip.kind === "yard" || tr.yv?.done) return false;
+    const { cp } = this._standing(tr);
+    if (cp && cp === trip.origin && cp !== "OTT" && !tr.moving && Math.abs(tr.v) < 0.05) {     // right place: make sure it faces the way the trip goes
+      const here = this.order.indexOf(cp), to = this.order.indexOf(trip.stops.find((x, i) => i > 0 && x.cp !== cp)?.cp ?? trip.dest);
+      if (here >= 0 && to >= 0 && to !== here && this._dir(tr) !== (to > here ? 1 : -1) && tr._turnedFor !== trip.id) { tr._turnedFor = trip.id; if (this.changeEnds(tr)) this.emit("turned_for_trip", { train: tr.id, trip: trip.id }); }
+      return false;
+    }
+    if (!cp || cp === trip.origin || (cp === "OTT" && trip.origin === "OTT")) return false;
+    if (tr._reposFor === trip.id) return false; tr._reposFor = trip.id;
+    const d = deadhead(`${trip.id}.repos`, cp, trip.origin, Math.ceil((this.t + 60) / 60) * 60, tr.set?.service ?? "via");
+    if (!d) { trip.state = "cancelled"; (this.unserved ??= []).push({ trip, reason: `set ${tr.set?.id} is at ${cp}, not at ${trip.origin}, and no positioning move exists` }); this.emit("REPOSITION_FAIL", { train: tr.id, from: cp, to: trip.origin }); return false; }
+    tr.set.trips.splice(tr.tripIdx, 0, d); this._beginTrip(tr, d); tr.plan = this._planFor(d, "service"); tr.waitUntil = d.dep; tr.stage = "line_idle"; tr.want = null; tr.goal = null;
+    this.emit("reposition", { train: tr.id, from: cp, to: trip.origin, trip: trip.id }); this.stats.repositions = (this.stats.repositions ?? 0) + 1;
+    return true;
+  }
+  /** Sets standing on a platform with a long wait before their next departure (e.g. after a plan change) go to a yard of that place. */
+  _layoverTick() {
+    for (const tr of this.trains.values()) {
+      if (tr.phase === "gone" || tr.stage !== "line_idle" || tr.moving || Math.abs(tr.v) > 0.05 || !tr.trip || tr.trip.kind === "yard" || tr.holdDep || tr.parked) continue;
+      if (tr.trip.state === "running" || tr._layFor === tr.trip.id || (tr.trip.dep - this.t) < LAYOVER_YARD_S) continue;
+      tr._layFor = tr.trip.id; this._layover(tr);
+    }
+  }
+  /** Why a train has nothing to drive to (for the ledger: never an empty reason). */
+  _noPlanWhy(tr) {
+    let place = "?"; try { const [, st] = this._frontEdge(tr); place = this.placeNameAt(st[0]) ?? st[0]; } catch { /* off graph */ }
+    return `no destination ahead: trip ${tr.trip?.id ?? "none"} (${tr.trip?.kind ?? "service"}) to ${tr.trip?.dest ?? "?"}, train at ${place}`;
+  }
   _parkAway(tr) {
     const info = this.cps[tr.stopCp]; if (!info?.doc || info.tracks.length <= info.platformTracks.length) return;
     const [, st] = this._frontEdge(tr), d = st[1];
@@ -148,7 +223,7 @@ export class NetWorld extends RegionWorld {
   /** Sections held by line trains AND by shunted cuts / moving rakes: a line train is never routed over stock the shunter is working. */
   occupiedExcluding(id) { const o = super.occupiedExcluding(id); if (this._shunting) for (const e of this._shunting.occupiedEdges()) o.add(e); return o; }
   _shuntTick() { const sh = this._shunting; if (this._assembly?.jobs.length) this._assembly.tick(); if (!sh?.moves.length) { this._st = this.t; return; } const dt = Math.max(0, Math.min(this.t - (this._st ?? this.t), 120)); this._st = this.t; if (dt) sh.tick(dt); }
-  dispatch() { this._yardTick(); this._mobTick?.(); this._shuntTick(); this._opsTick(); super.dispatch(); this._fleetTick(); const k = Math.floor(this.t / 15); if (k !== this._dl) { this._dl = k; this.detectDeadlocks(); } }
+  dispatch() { this._yardTick(); this._mobTick?.(); this._shuntTick(); this._opsTick(); if (this.layoverInYard && Math.floor(this.t) % 30 === 0) this._layoverTick(); super.dispatch(); this._fleetTick(); const k = Math.floor(this.t / 15); if (k !== this._dl) { this._dl = k; this.detectDeadlocks(); } }
   placesFn() { return listNetPlaces(this); }
   _cpOfTrack(tid) { return tid.replace(/\.T\d+$/, ""); }
   _stretches() {

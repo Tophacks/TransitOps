@@ -196,13 +196,13 @@ export class RegionWorld extends World {
     if (!(tr.maHold || !tr.hopId) || gap > trig || this.t < (tr.nextTry ?? 0)) return;
     tr.nextTry = this.t + 2;
     const want = this._planLeg(tr);
-    if (!want) return;
+    if (!want) { tr.lastReasons = [this._noPlanWhy?.(tr) ?? "no destination ahead in the direction of travel"]; return; }
     tr.want = want;
     const r = this.requestHop(tr, want, true);
     if (r.granted) { tr.stage = "moving"; tr.stoppedWaitingSince = 0; tr.delayReported = false; } else this._maybeDelay(tr, r.reasons);
   }
   _startLeg(tr, retry = false) {
-    const want = this._planLeg(tr); if (!want) return;
+    const want = this._planLeg(tr); if (!want) { tr.lastReasons = [this._noPlanWhy?.(tr) ?? "no destination ahead in the direction of travel"]; return; }
     tr.want = want; tr.lineLeg = true;
     if (!retry) { tr.legStart = this.t; tr.stoppedWaitingSince = 0; if (tr.trip && tr.trip.state !== "complete") tr.trip.state = "running"; }
     const r = this.requestHop(tr, want, true);
@@ -284,6 +284,21 @@ export class RegionWorld extends World {
     let ni = this.order.indexOf(cp) + d; while (this.order[ni] && !this.cps[this.order[ni]].passing) ni += d;
     const next = this.order[ni], term = trip && next && trip.dest === next && this.cps[next]?.doc;
     if (term && !this.cps[next].platformTracks.some((t) => this._trackFree(t, tr.id))) { const w = this._holdWant(tr, info, d); if (w) return { kind: "hold", want: w }; }
+    // downstream room: never enter a single-track stretch unless the passing place at its far end will have a track for this train, counting the
+    // trains already in the stretch heading the same way (otherwise it meets trains waiting there to come the other way and nobody can move)
+    if (this.downstreamRoom && next && this.cps[next]?.doc && !this._leadIn(st, tr) && tr.stage !== "moving") {
+      const far = this.cps[next], free = far.tracks.filter((t) => this._trackFree(t, tr.id)).length;
+      // every train already committed to arriving there: in this stretch heading the same way, and in the stretch beyond it coming towards it
+      const beyond = this._stretchAfter(next, d), committed = new Set();
+      for (const [id, u] of this.stretchUseEx(st.id, tr.id)) if (u.d === d) committed.add(id);
+      if (beyond) for (const [id, u] of this.stretchUseEx(beyond.id, tr.id)) if (u.d === -d) committed.add(id);
+      for (const id of [...committed]) { const o = this.trains.get(id); if (o?.want?.cp === next && o.want.track && !this._trackFree(o.want.track, tr.id)) committed.delete(id); }   // already holds its track there (counted in free)
+      const ahead = committed.size;
+      if (free - ahead < 1) {
+        const w = (tr.stage === "line_hold" && tr.want?.purpose === "hold" && tr.want.cp === cp ? tr.want : null) ?? this._holdWant(tr, info, d) ?? (this.holdOnMain ? this._holdWant(tr, info, d, true) : null);
+        if (w) { tr.holdWhy = `waiting at ${info.name}: no free track at ${far.name} beyond the single-track section (${free} free, ${ahead} already heading there)`; return { kind: "hold", want: w }; }
+      }
+    }
     if (this.stretchUse(st.id, tr.id).size && [...this.stretchUse(st.id, tr.id).values()].some((x) => x !== d)) {
       // meet: wait in the loop; with every loop taken wait on the main track of this place rather than block the stretch behind us (the Breslau deadlock of the high-frequency run)
       const w = this._holdWant(tr, info, d) ?? (this.holdOnMain ? this._holdWant(tr, info, d, true) : null); if (w) return { kind: "hold", want: w };
@@ -333,7 +348,7 @@ export class RegionWorld extends World {
   _onArrive(tr, goal) {
     if (goal.type !== "cpberth") { super._onArrive(tr, goal); return this._onArriveOttawa(tr); }
     tr.phase = "standing"; tr.lineLeg = false;
-    if (goal.purpose === "hold") { tr.stage = "line_hold"; tr.nextTry = this.t + 5; tr.holdSince = this.t; this.stats.holdsForMeet++; this.emit("hold", { train: tr.id, cp: goal.cp }); return; }
+    if (goal.purpose === "hold") { tr.stage = "line_hold"; tr.nextTry = this.t + 5; tr.holdSince = this.t; this.stats.holdsForMeet++; this.emit("hold", { train: tr.id, cp: goal.cp, why: tr.holdWhy ?? null }); return; }
     this._enterLineStop(tr, goal);
   }
   _enterLineStop(tr, goal) {

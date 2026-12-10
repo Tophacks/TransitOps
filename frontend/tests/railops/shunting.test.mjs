@@ -192,3 +192,20 @@ test("planner: disassembly breaks a whole consist into locomotive, coach and cab
   assert.equal(new Set(parts.map((p) => sh._trackOf(p.id))).size, 3, "three rakes on three tracks"); assert.ok(parts.every((p) => p.cut));
   assert.ok(f.audit().ok, f.audit().problems.join("; ")); assert.ok(sh.audit().ok, sh.audit().problems.join("; "));
 });
+
+test("service frequency drives the planner: a frequency increase has GO consists assembled by shunting, then stood up and run", async () => {
+  const { DEFAULT_LINES } = await import("../../lib/railops/network/lines.js"), clone = (o) => JSON.parse(JSON.stringify(o));
+  const w = await makeNet(); runFor(w, 3600); const f = w.nfleet, veh = [...f.vehicles.keys()].sort().join(",");
+  for (const y of Object.values(w.D.yardGraph.yards).filter((y) => y.operator !== "VIA Rail" && !y.id.startsWith("via."))) { const t = y.tracks.filter((k) => k.role === "stabling"); if (t.length > 2) w.shunting.assignShunter(`SH-${y.id}`, "emd-sw1500", y.id, t.at(-1).id); }
+  const L = clone(DEFAULT_LINES); L[1].mode = "frequency"; L[1].periods = [{ name: "day", from: "08:00", to: "14:00", headwayMin: 60 }]; L[2].mode = "frequency"; L[2].periods = [{ name: "peak", from: "06:30", to: "09:00", headwayMin: 30 }];
+  const stood = []; w.on((e) => { if (e.kind === "fleet_stood_up") stood.push(e); });
+  const r = w.applyLines(L, { lead: 600 }), asm = r.mobilized.filter((m) => m.source === "assemble");
+  assert.ok(asm.length >= 1, "a GO consist is to be assembled");
+  const recs = w.mobilizations.filter((m) => m.source === "assemble"); assert.ok(recs.every((m) => m.assembleAt != null));
+  runFor(w, 10 * 3600);
+  const phys = recs.filter((m) => m.physical); assert.ok(phys.length >= 1, `assembled physically: ${JSON.stringify(recs.map((m) => [m.id, m.physical, m.abandoned, m.stoodUp]))}`);
+  for (const m of phys) { assert.ok(m.stoodUp != null && !m.abandoned, `${m.id} stood up (${m.abandoned})`); const c = f.consists.get(m.consist); assert.deepEqual([...new Set(c.vehicles.map((v) => f.vehicles.get(v).kind))], ["loco", "coach", "cab"]); assert.equal(c.cut, false); assert.ok(stood.some((e) => e.set === m.set && e.physical)); }
+  assert.equal(w.violations, 0, "no interlocking violations"); assert.equal([...f.vehicles.keys()].sort().join(","), veh, "same vehicles");
+  assert.ok(f.audit().ok, f.audit().problems.join("; ")); assert.ok(w.shunting.audit().ok, w.shunting.audit().problems.join("; "));
+  assert.ok(w.assembly.log.some((e) => e.kind === "assembly_done"));
+});

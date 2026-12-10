@@ -19,6 +19,7 @@ import { PREP_S, TRAVEL_BACK_S } from "./yardops.js";
 
 export const ASSEMBLY_S = 1200, TURN_S = 25 * 60, READY_BEFORE_S = 300;
 const GO_COACHES = 9;
+const ASSEMBLY_LATE_GRACE_S = 0;
 const revenue = (t) => !t.kind || t.kind === "service";
 const svcOf = (x) => x?.service ?? "via";
 const up = (t) => Math.ceil(t / 60) * 60;
@@ -27,6 +28,10 @@ const up = (t) => Math.ceil(t / 60) * 60;
 export const MAX_STORE_POSITIONING_S = 2 * 3600;
 
 export const mobilizeOps = {
+  /** GO consist assembly time at a yard: physical (shunting over the ladder, from the real track lengths) where a shunter is assigned, else the planning value. */
+  _assemblySeconds(yardId, { selecting = false } = {}) { const a = this._shunting ? this.assembly : null; if (!a?.shunted(yardId)) return ASSEMBLY_S;
+    const ahead = (this._mobQueue ?? []).filter((q) => q.s.kind === "assemble" && q.s.yard === yardId).length + (selecting ? (this._asmBatch?.[yardId] ?? 0) : 0);       // one shunter crew builds one consist at a time (selecting: also those booked earlier in this batch)
+    return Math.max(ASSEMBLY_S, a.estimateAssembly(yardId)) * (1 + ahead); },
   /** Index in its set's roster of the trip a train does next, and where it will be when it starts it. A current trip withdrawn by a plan change
    *  is no longer in the roster: the next one then sits at the train's own index. */
   _nextSlot(tr) {
@@ -82,7 +87,7 @@ export const mobilizeOps = {
         const pool = [...f.vehicles.values()].filter((v) => !v.consist && v.stock === "go" && v.loc?.kind === "node" && v.loc.node === y.id && v.condition === "serviceable" && !reserved.has(v.id) && !hold.has(v.id));
         const n = { loco: 0, coach: 0, cab: 0 }; for (const v of pool) n[v.kind]++;
         if (!n.loco || !n.cab || n.coach < GO_COACHES) { if (pool.length) why.push(`${y.name}: incomplete consist (${n.loco} locomotives, ${n.coach} coaches, ${n.cab} cab cars)`); continue; }
-        out.push({ kind: "assemble", yard: y.id, cp: y.cp, ready: up(now + ASSEMBLY_S + PREP_S) + TRAVEL_BACK_S });
+        out.push({ kind: "assemble", yard: y.id, cp: y.cp, ready: up(now + this._assemblySeconds(y.id, { selecting: true }) + PREP_S) + TRAVEL_BACK_S });
       }
     }
     return { sources: out, why };
@@ -97,6 +102,7 @@ export const mobilizeOps = {
    */
   mobilize(unserved, { dryRun = false } = {}) {
     const now = this.t, reserved = new Set(), made = [], left = [];
+    this._asmBatch = {};
     this.mobilizations ??= [];
     const bySvc = { via: [], go: [] }; for (const u of unserved) (bySvc[svcOf(u.trip)] ??= []).push(u);
     for (const [service, list] of Object.entries(bySvc)) {
@@ -125,7 +131,7 @@ export const mobilizeOps = {
         if (s.kind === "assemble") {                                                // book the vehicles this consist will take (assembled for real when it is stood up)
           const f = this.nfleet, hold = this._mobHold, pool = [...f.vehicles.values()].filter((v) => !v.consist && v.stock === "go" && v.loc?.kind === "node" && v.loc.node === s.yard && v.condition === "serviceable" && !reserved.has(v.id) && !hold.has(v.id));
           s.vehicles = [pool.find((x) => x.kind === "loco"), ...pool.filter((x) => x.kind === "coach").slice(0, GO_COACHES), pool.find((x) => x.kind === "cab")].map((v) => v.id);
-          for (const id of s.vehicles) reserved.add(id);
+          for (const id of s.vehicles) reserved.add(id); (this._asmBatch ??= {})[s.yard] = (this._asmBatch[s.yard] ?? 0) + 1;
         }
         sets.push({ s, at: trip.dest, free: trip.arr, trips: [trip], firstAt: best.at });
       }
@@ -139,7 +145,7 @@ export const mobilizeOps = {
   _commission(service, x) {
     const s = x.s, now = this.t, first = x.trips[0], uid = `${service === "go" ? "MG" : "MV"}${(this._mobN = (this._mobN ?? 0) + 1)}`, prelude = [];
     const pt = this._posTime(s.cp, first.origin, service) ?? 0, needAt = first.dep - READY_BEFORE_S - (pt ? pt + READY_BEFORE_S : 0);   // at a platform of the yard's control point by then
-    const fromYard = s.kind !== "idle-train", earliest = up(now + (s.kind === "assemble" ? ASSEMBLY_S : 0) + (fromYard ? PREP_S : 0));
+    const fromYard = s.kind !== "idle-train", earliest = up(now + (s.kind === "assemble" ? this._assemblySeconds(s.yard) : 0) + (fromYard ? PREP_S : 0));
     // just in time: leave the yard (or the siding) as late as the timetable allows, so sets do not crowd the platforms for hours
     const releaseAt = Math.max(earliest, Math.floor((needAt - (fromYard ? TRAVEL_BACK_S : 0)) / 60) * 60);
     if (fromYard) prelude.push(yardTrip(`${uid}.out`, null, { yard: s.yard, cp: s.cp, dep: releaseAt, back: releaseAt + TRAVEL_BACK_S, service, startYard: true }));
@@ -151,7 +157,7 @@ export const mobilizeOps = {
     for (const t of x.trips) { t.state = "assigned"; t.mobilization = uid; }
     const hold = (this._mobHold ??= new Set());
     const rec = { id: uid, service, source: s.kind, yard: s.yard ?? null, fromCp: s.cp, consist: s.consist ?? null, created: now, releaseAt: fromYard ? releaseAt : null,
-      prepAt: fromYard ? releaseAt - PREP_S : null, assembleAt: s.kind === "assemble" ? releaseAt - PREP_S - ASSEMBLY_S : null, platformAt: x.firstAt, firstTrip: first.id, firstDep: first.dep, line: first.lineId ?? null, trips: x.trips.map((t) => t.id), vehicles: s.vehicles ?? null };
+      prepAt: fromYard ? releaseAt - PREP_S : null, assembleAt: s.kind === "assemble" ? releaseAt - PREP_S - this._assemblySeconds(s.yard) : null, platformAt: x.firstAt, firstTrip: first.id, firstDep: first.dep, line: first.lineId ?? null, trips: x.trips.map((t) => t.id), vehicles: s.vehicles ?? null };
     let tr = s.tr ?? null, set;
     if (tr) {                                                                      // a set already out: append to its roster and wake it
       set = tr.set; const slot = this._nextSlot(tr); for (const t of set.trips.slice(slot.idx)) if (t.kind === "yard" && t.store) t.state = "cancelled";
@@ -177,7 +183,9 @@ export const mobilizeOps = {
     const now = this.t, f = this.nfleet, hold = this._mobHold;
     for (const item of [...q]) {
       const { rec, set, s } = item; if (!force && now < item.standAt) continue; if (now < item.standAt) continue;
-      const y = this.yardRec(s.yard), track = this._freeStabling(y, new Set())[0];
+      const y = this.yardRec(s.yard);
+      if (s.kind === "assemble" && this._shunting && this.assembly.shunted(s.yard)) { this._mobPhysical(item, y); continue; }      // a shunter works there: the consist is built by shunting
+      const track = this._freeStabling(y, new Set())[0];
       if (!track) {
         if (!rec.waitingTrack) { rec.waitingTrack = now; this.emit("MOBILIZE_WAIT", { set: set.id, yard: s.yard, why: "no free stabling track" }); }
         if (now > rec.releaseAt) this._mobAbandon(item, `${y.name}: no free stabling track to prepare the set on`);
@@ -196,6 +204,27 @@ export const mobilizeOps = {
       this.emit("fleet_stood_up", { set: set.id, consist, yard: s.yard, track: track.id });
     }
   },
+  /** Physical assembly of a booked GO consist: the planner builds it on a build track with the yard's shunter; the set stands up when it is whole. */
+  _mobPhysical(item, y) {
+    const { rec, set, s } = item, pl = this.assembly, f = this.nfleet, trip = set.trips[0], hold = this._mobHold;
+    if (!item.job) {
+      try { item.job = pl.requestAssembly({ yard: s.yard, coaches: GO_COACHES, readyBy: rec.releaseAt - PREP_S, id: `GC-${rec.id}`, vehicles: s.vehicles }); rec.assembly = item.job.id; rec.physical = true; }
+      catch (e) { this._mobAbandon(item, `${y.name}: ${e.message}`); }
+      return;
+    }
+    const job = item.job;
+    if (job.state === "failed" || job.state === "cancelled") return this._mobAbandon(item, `${y.name}: assembly ${job.state}: ${job.reasons.join("; ")}`);
+    if (job.state !== "done") { if (this.t > (trip.dep ?? Infinity)) { pl.cancel(job, "the departure it was for has passed"); this._mobAbandon(item, `${y.name}: consist not assembled before ${trip.id} was due`); } return; }
+    const consist = job.rakes.loco, where = this.shunting._cutOf(consist), track = where?.track.id;
+    if (!where) return this._mobAbandon(item, `${y.name}: assembled consist is not on a track`);
+    if ([...this.trains.values()].some((o) => o.phase !== "gone" && o.coverage().has(track))) return;      // wait for the track to be free of line trains
+    const tr = this._spawnOnStabling(set, trip, { id: track }, { s0: where.cut.s0 });
+    if (!tr) return this._mobAbandon(item, `${y.name}: could not stand the set on ${track}`);
+    where.track.cuts.splice(where.track.cuts.indexOf(where.cut), 1); this.shunting._relayout(where.track);   // the Train owns it now: one owner at a time
+    tr.consistId = consist; f.settle(consist, s.yard, { track, trainId: tr.id, state: "assembling", role: "stabling" });
+    rec.consist = consist; rec.stoodUp = this.t; rec.track = track; hold.delete(consist); this._mobQueue.splice(this._mobQueue.indexOf(item), 1);
+    this.emit("fleet_stood_up", { set: set.id, consist, yard: s.yard, track, physical: true });
+  },
   /** A booked mobilization that cannot be stood up: its departures go back to `unserved` with the reason; the booked stock is released. */
   _mobAbandon(item, reason) {
     const { rec, set, s } = item, q = this._mobQueue; q.splice(q.indexOf(item), 1);
@@ -205,9 +234,9 @@ export const mobilizeOps = {
     this.emit("MOBILIZE_FAIL", { set: set.id, reason });
   },
   /** A Train for set `set` standing on yard track `track` (nose to the dead end), waiting for its release `trip`. */
-  _spawnOnStabling(set, trip, track) {
+  _spawnOnStabling(set, trip, track, { s0 = 8 } = {}) {
     const E = this.net.edges[track.id]; if (!E) return null;
-    const tr = this.makeTrain({ id: set.id, label: trip.id, steps: [[track.id, 1]], s: E.length - 8, facing: 1, stock: set.service === "go" ? "go" : "via" });
+    const tr = this.makeTrain({ id: set.id, label: trip.id, steps: [[track.id, 1]], s: E.length - s0, facing: 1, stock: set.service === "go" ? "go" : "via" });
     tr.ma = tr.s; tr.phase = "standing"; tr.stage = "line_idle"; tr.sim.setBrake(1); tr.line = true; tr.set = set; tr.tripIdx = 0; tr.pax = 0;
     this._beginTrip(tr, trip); tr.waitUntil = trip.dep; tr.yv = { yard: trip.yard, steps: [], i: 0, done: true, phase: "out", track: track.id, log: [], visitAt: this.t };
     this.emit("spawn", { train: tr.id, cp: trip.yard, mobilized: true }); return tr;
