@@ -254,7 +254,7 @@ export class World {
     }
     for (const c of cuts) {
       const res = this._tryRoute(tr, plan, c);
-      if (res.granted) { tr.goal = goal; return res; }
+      if (res.granted) { tr.goal = goal; tr.lastReasons = c.full ? [] : reasonsAll.slice(0, 4); return res; }      // a partial grant keeps why the longer routes were refused
       reasonsAll.push(...res.reasons);
     }
     if (!quiet) this._refuse(tr, goal, reasonsAll);
