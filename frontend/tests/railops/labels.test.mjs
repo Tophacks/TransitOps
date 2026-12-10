@@ -23,7 +23,8 @@ test("VIA labels use train numbers and 'Toronto'/'Ottawa' destinations; only the
   const toToronto = trips.filter((t) => t.service === "via" && t.origin === "OTT").map((t) => L(t));
   assert.equal(toToronto[0].primary, "VIA 41 — Toronto");
   assert.ok(toToronto.every((l) => !l.hypothetical), "Toronto-Ottawa is a real VIA service");
-  assert.match(L(by("V2.80")).hypotheticalWhy, /Hypothetical/);
+  assert.match(L(by("V2.80")).hypotheticalWhy, /assumed/);
+  const v84 = L(by("V2.280")); assert.equal(v84.primary, "VIA 84 — Toronto"); assert.ok(!v84.hypothetical);
 });
 
 test("non-revenue moves get descriptive labels and keep internal ids reachable", () => {

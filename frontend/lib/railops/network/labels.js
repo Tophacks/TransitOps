@@ -7,7 +7,7 @@
 //     route codes); colours are the ones published on GO signage as recorded by the public GO route-colour tables.
 //   * VIA corridor numbers: published trains 41/43/45 run Ottawa -> Toronto and 40/42/44/46/48/50/52/54 run Toronto -> Ottawa (VIA Rail
 //     bulletins and press notices; the exact set changes with each schedule). The *times* of this simulation's trips are assumed, so
-//     only the Sarnia trips (no such train runs today) get `hypothetical: true`; GO KI/LE and the Toronto-Ottawa corridor are real services.
+//     VIA 84 (Sarnia 08:40 -> Union 13:54, real, 1/day) is real; only the other Sarnia trips get `hypothetical: true`; GO KI/LE and the Toronto-Ottawa corridor are real services.
 // Nothing here changes behaviour: it only names things.
 import { STOPS, stopByCp, stopByKey, patternStops } from "./services.js";
 
@@ -29,7 +29,7 @@ export const yardName = (yardId) => PUBLIC_YARD[yardId] ?? String(yardId ?? "").
 export const PUBLISHED_VIA = {};
 
 // VIA corridor numbers as the scenario assigns them, in departure order of the day. Toronto -> Ottawa uses the 4x/5x series, Ottawa -> Toronto the odd 4x series.
-const VIA_NUMBERS = { "union>ottawa": [48, 50, 52], "ottawa>union": [41, 43, 45], "union>sarnia": [85, 87], "sarnia>union": [84, 86], "ottawa>sarnia": [901], "sarnia>ottawa": [902] };
+const VIA_NUMBERS = { "union>ottawa": [48, 50, 52], "ottawa>union": [41, 43, 45], "union>sarnia": [85, 87], "sarnia>union": [84], "ottawa>sarnia": [901], "sarnia>ottawa": [902] };
 
 /** Passenger service pattern of a revenue trip: "express" if it skips stops that an all-stop train of the same service would call at. */
 export function patternOf(trip) {
@@ -74,10 +74,10 @@ export function serviceLabel(trip, ctx = {}) {
       revenue: true, kind: "revenue", operator: "go", color: brand?.color ?? "#2e8b57", hypothetical: false, hypotheticalWhy: "", ids };
   }
   const viaDest = dest === "Union Station" ? "Toronto" : dest, key = `${trip.stops[0].key}>${trip.stops.at(-1).key}`, nums = VIA_NUMBERS[key], k = ordinal(trip, ctx.trips);
-  const number = nums ? nums[Math.min(k, nums.length - 1)] : null, pub = number != null && (PUBLISHED_VIA[number] || !key.includes("sarnia"));
+  const number = nums ? (key === "sarnia>union" && k >= nums.length ? null : nums[Math.min(k, nums.length - 1)]) : null, pub = !!(PUBLISHED_VIA[number] || !key.includes("sarnia") || key === "sarnia>union" && number === 84);
   return { primary: number != null ? `VIA ${number} — ${viaDest}` : `VIA — ${viaDest}`, secondary: `${orig === "Union Station" ? "Toronto" : orig} to ${viaDest} · ${pat.express ? `express, skips ${pat.skipped.map(stopName).join(", ")}` : "all stops"}`, code: "VIA", number, destination: viaDest,
     pattern: pat.express ? "express" : "all-stop", revenue: true, kind: "revenue", operator: "via", color: BRANDS.VIA.color, hypothetical: !pub,
-    hypotheticalWhy: pub ? "" : "Hypothetical service: modelled from the 2007 Toronto–Sarnia timetable; no such train runs today.", ids };
+    hypotheticalWhy: pub ? "" : key === "sarnia>union" ? "Extra scenario departure: VIA runs one train a day out of Sarnia (No. 84, 08:40)." : "Scenario departure: Toronto–Sarnia times are assumed (not supplied); only VIA 84 from Sarnia is confirmed.", ids };
 }
 function goCodeOf(trip) {
   const ks = (trip.stops ?? []).map((s) => s.key);
