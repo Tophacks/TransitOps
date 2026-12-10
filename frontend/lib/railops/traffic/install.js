@@ -15,9 +15,9 @@ export function installTraffic(world, opts = {}) {
     for (const [e, d] of path) { const sid = this.stretchOf?.[e]; if (!sid || seen.has(sid)) continue; seen.add(sid); const why = tm.admit(tr, sid, d); if (why) return why; }
     return null;
   };
-  world._disposition = function (tr, info, d) {
+  if (opts.dispositionHook !== false) world._disposition = function (tr, info, d) {
     const r = orig._disposition.call(this, tr, info, d);
-    if (r.kind !== "pass") return r;
+    if (r.kind !== "pass" || /^terminal/.test(info.kind ?? "")) return r;      // never park a train on a dead-end terminal track: it cannot get out again
     const st = this._stretchAfter?.(info.id, d); if (!st) return r;
     if (tm.admit(tr, st.id, d, { peek: true })) { const w = this._holdWant(tr, info, d) ?? (this.holdOnMain ? this._holdWant(tr, info, d, true) : null); if (w) { tm.stats.holds++; return { kind: "hold", want: w }; } }
     return r;

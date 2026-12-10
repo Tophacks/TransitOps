@@ -78,7 +78,7 @@ export function optimise(topo, trains, opts = {}) {
   for (const c of reactive.conflicts) { const key = `${c.link}|${[c.a, c.b].sort().join("|")}`; if (!seen.has(key)) { seen.add(key); pairs.push({ link: c.link, a: c.a, b: c.b }); } }
   const use = pairs.slice(0, opts.maxPairs ?? MAX_PAIRS), n = use.length;
   let best = { cost: cost(trains, reactive, base), prec: new Map(), sim: reactive }, tried = 1;
-  for (let mask = 1; mask < 1 << n; mask++) {
+  for (let mask = 0; mask < 1 << n; mask++) {                // mask 0 = the waiting train of each conflict goes first (the reactive outcome is the empty precedence set, already the incumbent)
     const prec = new Map();
     use.forEach((p, i) => { const pr = mask >> i & 1 ? [p.b, p.a] : [p.a, p.b]; (prec.get(p.link) ?? prec.set(p.link, []).get(p.link)).push(pr); });
     const sim = simulate(trains.length ? topo : topo, trains, prec, opts), c = cost(trains, sim, base); tried++;

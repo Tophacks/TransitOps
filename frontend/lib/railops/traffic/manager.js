@@ -126,11 +126,12 @@ export class TrafficManager {
       if (this.w.stretchUseEx?.(link.stretch ?? link.id, tr.id)?.has(a)) continue;      // already on the link: the stretch rule decides
       const eta = this.plannedEntry(a, link) - this.w.t;
       if (eta > LOOKAHEAD_S) continue;                                          // far away: do not hold anybody for it (the plan is rebuilt every period)
-      const key = `${tr.id}>${a}`, since = this.stuck.get(key) ?? (peek ? this.w.t : (this.stuck.set(key, this.w.t), this.w.t));
+      const key = `${tr.id}>${a}@${link.id}`, since = this.stuck.get(key) ?? (this.stuck.set(key, this.w.t), this.w.t);
       if (this.w.t - since > 900) continue;                                     // waited long enough for a plan that is not materialising: aging override
       if (!peek) this._refuse(tr, `${A.label} first on ${link.id}`);
       return `planned meet: ${A.label} goes first on ${link.id}`;
     }
+    for (const k of this.stuck.keys()) if (k.startsWith(tr.id + ">") && k.endsWith("@" + link.id)) this.stuck.delete(k);   // admitted: forget the waiting clock
     return null;
   }
   _refuse(tr, why) { this.stats.refusals++; const l = this.refusalLog; l.push({ t: Math.round(this.w.t), train: tr.label, why }); if (l.length > 200) l.splice(0, 100); this.rec?.decision("refuse", { train: tr.id, why }); }
