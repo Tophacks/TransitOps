@@ -14,7 +14,7 @@ const SERVICE = { maintenance: { mat: "shed", h: 9, pad: 6, frac: 0.55 }, inspec
 
 /** Adds the buildings of every yard to `scene`; returns { group, count, dispose }. */
 export function buildYardBuildings(scene, world, F) {
-  const group = new THREE.Group(); group.name = "yard-buildings"; let count = 0;
+  const group = new THREE.Group(); group.name = "yard-buildings"; let count = 0; const unanchor = [];
   const net = world.net, yards = world.D.yardGraph?.yards ?? {};
   for (const y of Object.values(yards)) {
     for (const t of y.tracks) {
@@ -26,10 +26,10 @@ export function buildYardBuildings(scene, world, F) {
       const g = new THREE.Group(); g.add(body, roof);
       if (t.role === "fuelling") { const tank = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, 9, 16), MAT.tank); tank.rotation.z = Math.PI / 2; tank.position.set(0, 1.4, 9); g.add(tank); body.scale.set(1, 0.18, 0.9); body.position.y = spec.h - 0.2; }   // canopy only
       else if (t.role !== "wash") { body.material = MAT.shed; const door = new THREE.Mesh(new THREE.BoxGeometry(0.3, spec.h - 1.5, w - 1.2), new THREE.MeshStandardMaterial({ color: 0x2c3036 })); door.position.set(-L / 2, (spec.h - 1.5) / 2, 0); g.add(door); }
-      g.position.set(mx - F.ox, 0, -(my - F.oy)); g.rotation.y = h; g.userData = { yard: y.id, track: t.id, role: t.role };
+      unanchor.push(F.anchor(g, mx, my, 0)); g.rotation.y = h; g.userData = { yard: y.id, track: t.id, role: t.role };
       group.add(g); count++;
     }
   }
   scene.add(group);
-  return { group, count, dispose() { scene.remove(group); group.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); } };
+  return { group, count, dispose() { for (const u of unanchor) u(); scene.remove(group); group.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); } };
 }

@@ -35,7 +35,9 @@ export function listNetPlaces(world) {
       return;
     }
     if (!info.passing) return;
-    const p = mid(id); if (!p) return;
+    let p = mid(id); if (!p) return;
+    const env = world.D.stationEnv?.stations?.[world.D.stationEnv?.byCp?.[id]];
+    if (env?.visual === "procedural") p = { x: env.x, y: env.y, heading: env.heading };               // the station's own position, not the middle of its control window
     const st = world.stations[id];
     out.push({ id, name: (st?.name ?? info.name).replace(" (model boundary)", ""), kind: st ? (id === "UNI.union" ? "hub" : "station") : id === "BRK" ? "boundary" : "loop", cp: id, ...p, chain: i, corridor: "ottawa-sarnia", status: "active" });
   });

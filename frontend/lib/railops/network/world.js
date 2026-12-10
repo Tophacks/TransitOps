@@ -7,6 +7,8 @@ import { APP_PIECE } from "../sim/network.js";
 import { PathTrack } from "../sim/network.js";
 import { buildNetNetwork } from "./build.js";
 import { addYards } from "./yards.js";
+import { buildStationEnv } from "./stations.js";
+import { STOPS } from "./services.js";
 import { addSecondMain } from "./doubletrack.js";
 import { yardOps } from "./yardops.js";
 import { buildOrder, buildCps } from "./cps.js";
@@ -37,7 +39,8 @@ function prepare({ RA, D, N, S, Y }) {
     const xo = E.kind === "crossover" ? 1500 : 0;                              // a crossover costs like 1.5 km of running: no zig-zagging between the tracks
     return (d > 0) === (E.trackNo === 2) ? L + xo : L * 1.5 + xo;                       // +1 = towards Ottawa
   };
-  return { net, D: { ...D, geometry, cps, netCps, N, S, yardGraph, second } };
+  const stationEnv = buildStationEnv(N, net, STOPS);
+  return { net, D: { ...D, geometry, cps, netCps, N, S, yardGraph, second, stationEnv } };
 }
 
 const TMC = "via.toronto-maintenance-centre", WRONG_WAY_M = 150000;
