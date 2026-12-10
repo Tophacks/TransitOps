@@ -14,6 +14,7 @@
 // what the dispatcher is doing; the Fleet records the state and enforces the lifecycle rules and conservation.
 import { STATES, TRANSITIONS, SERVICEABLE_STATES, defaultScenario } from "./fleet-scenario.js";
 export { STATES, TRANSITIONS, defaultScenario };
+export { continuousScenario } from "./fleet-scenario.js";
 
 const HIST_CAP = 400, LOG_CAP = 4000;
 const pad = (n, w) => String(n).padStart(w, "0");
@@ -132,7 +133,6 @@ export class Fleet {
     const ts = this.trainsets.get(tsId); if (!ts) return no("no such trainset");
     if (ts.assignment) return no(`${ts.id} is already assigned to ${this.assignments.get(ts.assignment).trainNumber}`);
     if (!SERVICEABLE_STATES.has(ts.state)) return no(`${ts.id} is ${ts.state}`);
-    if (ts.state === STATES.IN_SERVICE || ts.state === STATES.DEADHEADING) return no(`${ts.id} is still running its previous working`);
     if (this.defective(ts)) return no(`${ts.id} has a vehicle that is defective or in maintenance`);
     const { corridor, from, to, passengers = true } = spec, c = this.corridors[corridor];
     if (!c || !((c.a === from && c.b === to) || (c.b === from && c.a === to))) return no(`corridor ${corridor} does not connect ${from} and ${to}`);
@@ -208,6 +208,8 @@ export class Fleet {
     return ok();
   }
   /** Take a set that is stored at a node (not on a modelled network) for placement on that network by the user. */
+  /** A set that belongs to a modelled network (scenario place "modelled") but has not been put on its tracks yet. */
+  claimUnplaced(network) { return this.list().filter((ts) => ts.loc.kind === "modelled" && ts.loc.network === network && ts.loc.place === "unplaced").sort((a, b) => (a.id < b.id ? -1 : 1))[0] ?? null; }
   claimForPlacement(node) {
     return this.list().filter((ts) => ts.loc.kind === "node" && ts.loc.node === node && !ts.assignment && [STATES.STORED, STATES.AWAITING_REASSIGNMENT].includes(ts.state) && !this.defective(ts))
       .sort((a, b) => (a.state === b.state ? (a.id < b.id ? -1 : 1) : a.state === STATES.STORED ? -1 : 1))[0] ?? null;
@@ -225,7 +227,7 @@ export class Fleet {
     ts.loc = { ...ts.loc, place }; this._note(ts, "moved", { place, node: ts.loc.node }); this._emit("moved", { trainset: ts.id, node: ts.loc.node, place }); return ok();
   }
   /** Begin a service from an abstract node: the set must be awaiting departure with an assignment. */
-  depart(tsId) {
+  depart(tsId, { arriveT = null } = {}) {
     const ts = this.trainsets.get(tsId); if (!ts) return no("no such trainset");
     if (ts.loc.kind !== "node") return no(`${ts.id} is not at a node`);
     if (ts.state !== STATES.AWAITING_DEPARTURE) return no(`${ts.id} is ${ts.state}, not awaiting departure`);
@@ -234,10 +236,11 @@ export class Fleet {
     this.setState(ts.id, a.passengers ? STATES.IN_SERVICE : STATES.DEADHEADING, `${a.trainNumber} departs ${a.from}`);
     if (a.passengers) this._board(ts, a.load);
     a.status = "running"; a.departedT = this.now();
-    ts.loc = { kind: "transit", corridor: a.corridor, from: a.from, to: a.to, boundary: null, departT: this.now(), arriveT: this.now() + c.runS };
+    ts.loc = { kind: "transit", corridor: a.corridor, from: a.from, to: a.to, boundary: null, departT: this.now(), arriveT: arriveT ?? this.now() + c.runS };
     this._note(ts, "departed_node", { from: a.from, to: a.to, trainNumber: a.trainNumber }); this._emit("departed_node", { trainset: ts.id, from: a.from, to: a.to, assignment: a.id });
     return ok({ arriveT: ts.loc.arriveT });
   }
+  boardPassengers(tsId, n) { const ts = this.trainsets.get(tsId); if (!ts) return no("no such trainset"); if ([STATES.DEADHEADING, STATES.MAINTENANCE, STATES.STORED, STATES.OUT_OF_SERVICE].includes(ts.state)) return no(`${ts.state} sets carry no passengers`); this._board(ts, n); return ok(); }
   _board(ts, n) {
     const pax = this.vehiclesOf(ts).filter((v) => v.kind !== "loco"); let left = n;
     for (const v of pax) v.occupancy = 0;
@@ -259,7 +262,7 @@ export class Fleet {
       if (ts.loc.kind === "transit" && t >= ts.loc.arriveT) this._arrive(ts);
       const tm = ts.timers;
       if (tm.prepareUntil != null && t >= tm.prepareUntil && ts.state === STATES.PREPARING) {
-        this._refuel(ts);
+        this._refuelIfLow(ts);
         this.setState(ts.id, ts.assignment ? STATES.AWAITING_DEPARTURE : STATES.AWAITING_REASSIGNMENT, "prepared");
       } else if (tm.turnUntil != null && t >= tm.turnUntil && ts.state === STATES.TURNING_AROUND) {
         this.setState(ts.id, ts.assignment ? STATES.AWAITING_DEPARTURE : STATES.AWAITING_REASSIGNMENT, "turned round");
@@ -278,6 +281,7 @@ export class Fleet {
       return;
     }
     ts.loc = { kind: "node", node: l.to, place: "station" };
+    const km = this.corridors[l.corridor].km; if (km) this.record(ts.id, { distanceM: km * 1000, fuelKg: km * (this.scenario.servicing.fuelKgPerKm ?? 0) });   // the run itself is not modelled: credit its length
     this._note(ts, "arrived_node", { node: l.to, corridor: l.corridor }); this._emit("arrived_node", { trainset: ts.id, node: l.to });
     this.serviceArrived(ts.id, { disposition: "hold" });
     this._clearOccupancy(ts);                                         // passengers alight at the terminal
@@ -313,6 +317,7 @@ export class Fleet {
     this.setState(ts.id, STATES.RETURNING, "maintenance complete", { timers: { returnUntil: this.now() + this.scenario.timing.returnS } });
     this._note(ts, "maintenance_done", {}); this._emit("maintenance_done", { trainset: ts.id });
   }
+  _refuelIfLow(ts) { const loco = this.vehiclesOf(ts).find((v) => v.kind === "loco"); if (loco && loco.fuelKg < this.fuelCapacityKg * 0.4) this._refuel(ts); }
   _refuel(ts) { const loco = this.vehiclesOf(ts).find((v) => v.kind === "loco"); if (loco) loco.fuelKg = Math.max(loco.fuelKg, this.fuelCapacityKg * this.scenario.servicing.refuelFraction); }
   /** Record a defect on one vehicle. 'minor' keeps it in service (degraded); 'major' makes the whole set unavailable for new workings. */
   reportDefect(vehicleId, { desc = "defect", severity = "major" } = {}) {

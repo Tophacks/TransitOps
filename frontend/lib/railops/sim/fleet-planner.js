@@ -54,8 +54,8 @@ export class RotationPlanner {
     }
   }
   /** Advice for the World when a set arrives at a modelled node's platform: turn round for the next working, or go to the yard. */
-  arrivalPlan(ts) {
-    const node = ts.loc.network ?? ts.loc.node, leg = this.nextLeg(ts, node), alight = this.f.occupancy(ts);
+  arrivalPlan(ts, node = ts.loc.network ?? ts.loc.node) {
+    const leg = this.nextLeg(ts, node), alight = this.f.occupancy(ts);
     const turn = !!leg && (this.modelledPolicy === "always" || (this.modelledPolicy === "alternate" && ts.counters.services % 2 === 0));
     const load = this.f.scenario.loads?.default ?? 60;
     return turn ? { kind: "turnaround", alight, board: load, dwell: 200 } : { kind: "terminate", alight, board: 0, dwell: 140, prepare: 360 };

@@ -7,13 +7,15 @@ import { Geo, BERTH, PLATFORM_U, KMH } from "./geo.js";
 import { Train } from "./train.js";
 import { Comms } from "./comms.js";
 import { Visit } from "./visit.js";
+import { Fleet, defaultScenario, continuousScenario } from "./fleet.js";          // fleet: persistent vehicle identity (see docs/railops-fleet.md)
+import { FleetBridge, BOUNDARY } from "./fleet-bridge.js";
 
 const A_HOME = APPROACH_LENGTH - 27, A_NECK = 650, A_EXIT = 40, A_DEPART = 100;      // approach coordinates (m from the far west end)
 const NECK_ENDS_S = 25;                                                              // driver walks to the other cab
 const DOOR_OPEN_DELAY = 5;
 
 export class World {
-  constructor({ RA, seed = 7, script = true, auto = true } = {}) {
+  constructor({ RA, seed = 7, script = true, auto = true, continuous = false, fleetScenario = null } = {}) {
     this.RA = RA; this.dt = 0.1; this.t = 0; this.acc = 0; this.second = 0; this.seed = seed; this.scale = 1;
     this.net = new Network(RA.data.ott, RA);
     this.geo = new Geo(this.net, RA.data.ott, RA.data.nav);
@@ -33,7 +35,10 @@ export class World {
     this.staff = this._makeStaff();
     this.rngSeed = seed; this.counter = 0; this.listeners = new Set();
     this.script = [];
-    if (script) this._demoScript();
+    // fleet: every vehicle and trainset exists once in `this.fleet`; sim trains are only the currently modelled view of them
+    this.fleet = new Fleet({ scenario: fleetScenario ?? (continuous ? continuousScenario() : defaultScenario()), now: () => this.t });
+    this.bridge = new FleetBridge(this, { continuous });
+    if (continuous) this._continuousScript(); else if (script) this._demoScript();
   }
 
   // ------------------------------------------------------------------ setup
@@ -138,7 +143,7 @@ export class World {
   // ------------------------------------------------------------------ trains
   makeTrain(o) { const tr = new Train(this, o); this.trains.set(tr.id, tr); return tr; }
   /** Spawn a stabled Venture set on a platform/yard track. Returns {ok, reason, train}. facing +1: locomotive east. */
-  spawnStabled({ track, uFront = BERTH.far, facing = 1, label, readyAt = Infinity, plan = null, stage = "stabled", control = "ato" }) {
+  spawnStabled({ track, uFront = BERTH.far, facing = 1, label, readyAt = Infinity, plan = null, stage = "stabled", control = "ato", trainset = null }) {
     const tid = this.geo.trackId(track), steps = this.geo.trackSteps(tid, 1), L = this.RA.data.consist.length;
     const s = this.geo.uToTrackS(tid, uFront);
     const id = label ?? this._nextId("V");
@@ -152,18 +157,23 @@ export class World {
     if (busy.length) return { ok: false, reason: `track section ${busy[0].replace("OTT.", "")} is occupied` };
     const act = [...this.il.active.values?.() ?? Object.values(this.il.active)].filter((r) => [...cov].some((e) => r.edges.has(e)));
     if (act.length) return { ok: false, reason: `a route is set over this section (${act[0].id.slice(0, 18)}…)` };
+    const fts = trainset ? this.fleet.get(trainset) : (this.fleet.claimUnplaced("OTT") ?? this.fleet.claimForPlacement("OTT"));     // fleet: a set can only appear if a trainset exists for it
+    if (!fts) return { ok: false, reason: "every trainset in the fleet is in use elsewhere" };
     let st = steps, sp = sPhys;
     if (facing < 0) { st = this.geo.trackSteps(tid, -1); sp = path.length - (s - L) - L + 0; sp = path.length - (s - L); }
     const tr = this.makeTrain({ id, label: id, steps: st, s: facing > 0 ? sPhys : path.length - (s - L), facing });
     // facing -1: the front (cab car) is the WEST end on this track's west-east path; the reversed path starts at the east end
     tr.ma = tr.s; tr.stage = stage; tr.readyAt = readyAt; tr.plan = plan; tr.phase = "standing"; tr.control0 = control;
     tr.sim.setBrake(1);
-    this.emit("spawn", { train: id, track });
+    this.bridge.bind(tr, fts, `track ${track}`);
+    this.emit("spawn", { train: id, track, trainset: fts.id });
     return { ok: true, train: tr };
   }
   _nextId(p) { this.counter++; return `${p}${this.counter}`; }
   /** An arrival from Fallowfield onto the approach; blocked (retry) while the approach is occupied. */
   spawnArrival({ label, plan, v0 = 11 }) {
+    const fts = this.fleet.peekInbound(BOUNDARY); if (!fts) return null;          // fleet: nothing waits at the boundary, nothing may appear
+    plan = plan ?? this.bridge.rotation.arrivalPlan(fts, this.fleet.boundaries[BOUNDARY].node);
     const steps = this.net.appPieces.map((e) => [e, 1]);
     const L = this.RA.data.consist.length;
     const path = new PathTrack(this.net, steps), others = this.occupiedExcluding(null);
@@ -176,10 +186,12 @@ export class World {
     tr.sim.y[1] = v0; tr.sim.stationary = false; tr.sim._refresh();
     tr.plan = plan; tr.stage = "approach"; tr.phase = "moving"; tr.ma = s0; tr.homeRequested = true;
     if (!this.requestHop(tr, { type: "home" }, true).granted) { this.trains.delete(id); this.counter = keep; return null; }
-    this.emit("spawn", { train: id, approach: true });
+    this.bridge.arrive(tr, fts, plan);
+    this.emit("spawn", { train: id, approach: true, trainset: fts.id });
     return tr;
   }
   removeTrain(tr, why) {
+    this.bridge.removed(tr, why);                                                 // fleet: the set leaves the modelled network, still accounted for
     tr.phase = "gone"; tr.stage = "gone";
     if (tr.hopId && this.il.active[tr.hopId]) delete this.il.active[tr.hopId];
     const v = this.visits.get(tr.id); if (v) { v.closeNow(); }
@@ -416,9 +428,11 @@ export class World {
   _trackOf(tr) { const t = tr.path.trackAt(Math.min(tr.s, tr.path.length - 1e-6)); return t ? t.track : null; }
   _beginDeparture(tr, why) {
     const toYard = tr.plan?.kind === "terminate" || why === "yard";
+    if (why === "yard") tr.job = null;                    // prepared: it is a service set from here on (otherwise its next departure request is taken for "leaving the yard" again and it shuttles between yard and platform for ever)
     if (tr.facing > 0) { this.changeEnds(tr); }
     tr.stage = "wait_route"; tr.leaving = true; tr.target = undefined;
     tr.want = toYard ? { type: "neck" } : { type: "exit" };
+    this.bridge.beginDeparture(tr, why, toYard);
     this.requestHop(tr, tr.want, true); this._afterHop(tr);
   }
   /** Reverse the consist's end (the driver changes cab): path reversed over the consist, front = former rear (engine.maybe_reverse). */
@@ -454,6 +468,7 @@ export class World {
     }
   }
   _enterStop(tr, n) {
+    this.bridge.atStop(tr);
     tr.stage = "at_stop"; tr.stopT = this.t; tr.stopTrack = n; tr.doorsOpened = false; tr.closed = false; tr.reported = {};
     const pl = tr.plan ?? {};
     let v = this.visits.get(tr.id);
@@ -481,16 +496,19 @@ export class World {
 
   // --- the 1 Hz dispatcher ---------------------------------------------------------------------------------------------
   dispatch() {
+    this.bridge.pre();
     for (const e of this.script) if (!e.done && this.t >= e.t) { const r = e.fn(); if (r !== false) e.done = true; }
     this.comms.tick();
     for (const tr of [...this.trains.values()]) if (tr.phase !== "gone") { this._trimRoute(tr); this._dispatchTrain(tr); }
     this._invariants();
+    this.bridge.post();
   }
   _dispatchTrain(tr) {
     const t = this.t;
     switch (tr.stage) {
       case "approach": case "wait_assign": {
         if (tr.stage === "approach" && !tr.asked && this._distToHome(tr) < 650) this._askPlatform(tr);
+        else if (tr.stage === "approach" && tr.maHold && tr.atHold && !tr.moving && t >= (tr.nextTry ?? 0)) { tr.nextTry = t + 5; this.requestHop(tr, { type: "home" }, true); }   // held at a partial hold point short of home: keep asking (otherwise the single-track approach stays blocked for ever)
         else if (tr.stage === "wait_assign" && !tr.asked && tr.nextAsk && t >= tr.nextAsk) { tr.nextAsk = 0; this._reask(tr); }
         break;
       }
@@ -678,6 +696,7 @@ export class World {
   toggleCarLock(trId, i) {
     const tr = this.trains.get(trId); if (!tr || !tr.cars[i]?.hasDoors) return { ok: false, reason: "no doors on this car" };
     if (tr.lockedCars.has(i)) tr.lockedCars.delete(i); else { if (tr.doorP[i] > 0.02) return { ok: false, reason: "close the doors first" }; tr.lockedCars.add(i); }
+    this.bridge.lockChanged(tr, i);
     this.emit("car_lock", { train: trId, car: i, locked: tr.lockedCars.has(i) }); return { ok: true };
   }
   /** User-spawned Venture set on a platform/yard track, centred at window u. It stands "stabled"; the user (or ATO) sends it out. */
@@ -727,6 +746,7 @@ export class World {
         if (r.ok) { r.train.job = "prepare"; r.train.readyAt = due; r.train.plan = { kind: "service", board: 70, alight: 0, dwell: 240 }; }
       }
       this.counter = 7;
+      this.bridge.scheduleInbound([6, 150, 640, 1000, 1300], [90, 70, 80, 75, 60]);      // fleet: the sets that arrive over the demonstration exist from the start
     });
     const arrivals = [
       [6, { kind: "terminate", alight: 90, board: 0, dwell: 150, prepare: 420 }],
@@ -738,6 +758,20 @@ export class World {
     arrivals.forEach(([t, plan], i) => S(t, () => { const tr = this.spawnArrival({ plan, label: i === 0 ? 'V1' : undefined }); return !!tr; }));
     S(560, () => { this.maintenanceRequest("OTT.XW32.A"); });
   }
+  /** Continuous operation: no scripted arrivals. Three sets start on the Ottawa tracks; the fleet planner rotates every set over the corridors. */
+  _continuousScript() {
+    this.script.push({ t: 0, done: false, fn: () => {
+      const init = [[2, "service", 500], [7, "prepare", 300], [6, "prepare", 700]];
+      for (const [n, job, due] of init) {
+        const r = this.spawnStabled({ track: n, facing: 1, readyAt: due, plan: { kind: "service", board: 60, alight: 0, dwell: 200 } });
+        if (r.ok) { r.train.job = job; r.train.readyAt = due; }
+      }
+    } });
+  }
+  /** Take a parked set out for servicing or repair (fleet lifecycle: maintenance -> returning to operation). */
+  sendToMaintenance(trId, opts) { return this.bridge.sendToMaintenance(trId, opts); }
+  /** Read-only fleet report for the UI, tests and other agents. */
+  fleetReport() { return { inventory: this.fleet.inventory(), audit: this.fleet.audit(), sets: this.fleet.list().map((ts) => ({ id: ts.id, state: ts.state, loc: this.fleet.where(ts), train: ts.trainId, assignment: ts.assignment ? this.fleet.assignments.get(ts.assignment).trainNumber : null, occupancy: this.fleet.occupancy(ts), distanceKm: +(this.fleet.distanceM(ts) / 1000).toFixed(1) })) }; }
   /** A maintenance technician asks control for possession of a turnout (a real request: control grants or defers it). */
   maintenanceRequest(node) {
     const tech = this.staff.find((s) => s.role === "maintenance" && s.task === "idle"); if (!tech) return;

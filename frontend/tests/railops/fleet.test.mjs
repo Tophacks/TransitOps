@@ -12,10 +12,10 @@ const ok = (r) => { assert.equal(r.ok, true, r.reason); return r; };
 
 test("the fleet is built once: every vehicle and trainset has a unique permanent identity and the audit is clean", () => {
   const { f } = make();
-  assert.equal(f.trainsets.size, 13); assert.equal(f.vehicles.size, 13 * 6 + 2);
+  assert.equal(f.trainsets.size, 14); assert.equal(f.vehicles.size, 14 * 6 + 2);
   assert.equal(new Set(f.vehicles.keys()).size, f.vehicles.size);
   const inv = f.inventory();
-  assert.deepEqual(inv.byKind, { loco: 13, coach: 13 * 4 + 2, cab: 13 });
+  assert.deepEqual(inv.byKind, { loco: 14, coach: 14 * 4 + 2, cab: 14 });
   assert.equal(inv.spareVehicles, 2);
   assert.equal(Object.values(inv.vehiclesByLocation).reduce((a, b) => a + b, 0), f.vehicles.size);
   assert.deepEqual(f.audit(), { ok: true, problems: [] });
@@ -41,22 +41,22 @@ test("lifecycle transitions are validated; illegal ones are refused and `walk` t
 
 test("a train number is not an identity: one set runs many workings and one number is run by different sets", () => {
   const { c, f } = make();
-  const id = "TS-13";                                                    // stored at Toronto
+  const id = "TS-14";                                                    // stored at Toronto
   const numbers = [];
   for (let day = 0; day < 3; day++) {
     for (const [corridor, from, to] of [["TOR-SAR", "TOR", "SAR"], ["TOR-SAR", "SAR", "TOR"]]) {
       const r = ok(f.assignService(id, { corridor, from, to, trainNumber: `X-${day}` })); numbers.push(r.assignment.trainNumber);
       advanceTo(c, f, c.t + 1200); assert.equal(f.get(id).state, STATES.AWAITING_DEPARTURE);
-      ok(f.depart(id)); assert.equal(f.get(id).loc.kind, "transit"); advanceTo(c, f, c.t + 1600);
+      ok(f.depart(id)); assert.equal(f.get(id).loc.kind, "transit"); advanceTo(c, f, c.t + 5500);
       assert.equal(f.get(id).loc.node, to);
     }
   }
   assert.equal(f.get(id).assignmentHistory.length, 6); assert.equal(f.get(id).counters.services, 6);
   // the same number on different sets
   ok(f.assignService("TS-12", { corridor: "OTT-TOR", from: "OTT", to: "TOR", trainNumber: "SHARED" }));
-  ok(f.assignService("TS-13", { corridor: "TOR-SAR", from: "TOR", to: "SAR", trainNumber: "SHARED" }));
+  ok(f.assignService("TS-14", { corridor: "TOR-SAR", from: "TOR", to: "SAR", trainNumber: "SHARED" }));
   assert.equal([...f.assignments.values()].filter((a) => a.trainNumber === "SHARED").length, 2);
-  assert.equal(f.assignService("TS-13", { corridor: "TOR-SAR", from: "TOR", to: "SAR" }).ok, false, "one active assignment per set");
+  assert.equal(f.assignService("TS-14", { corridor: "TOR-SAR", from: "TOR", to: "SAR" }).ok, false, "one active assignment per set");
   assert.equal(f.assignService("TS-01", { corridor: "TOR-SAR", from: "TOR", to: "SAR" }).ok, false, "set is not at Toronto");
   assert.ok(f.audit().ok);
 });
@@ -72,30 +72,30 @@ test("an Ottawa-Toronto set can stay at Union Station, enter the yard, or be rea
   ok(f.leaveNetwork("TS-01", "OTT.W"));
   assert.equal(ts.loc.kind, "transit"); assert.equal(f.audit().ok, true, "still accounted for while outside the modelled network");
   assert.equal(f.inventory().trainsetsByLocation["transit:OTT-TOR"], 1);
-  advanceTo(c, f, 2000);
+  advanceTo(c, f, 6100);
   assert.deepEqual(ts.loc, { kind: "node", node: "TOR", place: "station" });
   assert.equal(f.occupancy(ts), 0, "passengers alighted at Toronto"); assert.equal(ts.state, STATES.AWAITING_REASSIGNMENT);
   assert.deepEqual(ts.vehicles, vehicles, "same vehicles in the same slots");
   // option 1: stay at the station;  option 2: yard;  option 3: Toronto-Sarnia
   ok(f.moveWithinNode("TS-01", "yard")); assert.equal(ts.loc.place, "yard"); ok(f.moveWithinNode("TS-01", "station"));
   ok(f.assignService("TS-01", { corridor: "TOR-SAR", from: "TOR", to: "SAR", trainNumber: "TS-1" }));
-  advanceTo(c, f, c.t + 1000); ok(f.depart("TS-01")); advanceTo(c, f, c.t + 1600);
+  advanceTo(c, f, c.t + 1000); ok(f.depart("TS-01")); advanceTo(c, f, c.t + 5500);
   assert.equal(ts.loc.node, "SAR");
-  const loco = f.vehicle(vehicles[0]); assert.equal(loco.odometerM, 3000); assert.equal(loco.fuelUsedKg, 12);
+  const loco = f.vehicle(vehicles[0]); assert.equal(loco.odometerM, 3000 + 450e3 + 250e3, "own measurement plus the credited corridor lengths"); assert.equal(loco.fuelUsedKg, 12 + 700 * 4);
   assert.deepEqual(ts.vehicles, vehicles);
   assert.ok(f.audit().ok);
 });
 
 test("maintenance: a running set is refused, a parked one goes through maintenance -> returning -> reassignment with reset counters", () => {
   const { c, f } = make();
-  ok(f.assignService("TS-13", { corridor: "TOR-SAR", from: "TOR", to: "SAR" })); advanceTo(c, f, 1000); ok(f.depart("TS-13"));
-  assert.equal(f.startMaintenance("TS-13").ok, false, "cannot be taken out while in service");
-  advanceTo(c, f, c.t + 1700);
-  f.record("TS-13", { distanceM: 7000e3 / 1000 * 1000, fuelKg: 6000 });
-  assert.equal(f.needsService(f.get("TS-13")), "fuel");
-  ok(f.reportDefect(f.get("TS-13").vehicles[2], { desc: "door fault", severity: "major" }));
-  assert.equal(f.assignService("TS-13", { corridor: "TOR-SAR", from: "SAR", to: "TOR" }).ok, false, "SAR has no workshop but a defective set can't take a working either");
-  const r = f.startMaintenance("TS-13"); assert.equal(r.ok, false, "Sarnia has no workshop");
+  ok(f.assignService("TS-14", { corridor: "TOR-SAR", from: "TOR", to: "SAR" })); advanceTo(c, f, 1000); ok(f.depart("TS-14"));
+  assert.equal(f.startMaintenance("TS-14").ok, false, "cannot be taken out while in service");
+  advanceTo(c, f, c.t + 5500);
+  f.record("TS-14", { distanceM: 7000e3 / 1000 * 1000, fuelKg: 6000 });
+  assert.equal(f.needsService(f.get("TS-14")), "fuel");
+  ok(f.reportDefect(f.get("TS-14").vehicles[2], { desc: "door fault", severity: "major" }));
+  assert.equal(f.assignService("TS-14", { corridor: "TOR-SAR", from: "SAR", to: "TOR" }).ok, false, "SAR has no workshop but a defective set can't take a working either");
+  const r = f.startMaintenance("TS-14"); assert.equal(r.ok, false, "Sarnia has no workshop");
   ok(f.assignService("TS-12", { corridor: "OTT-TOR", from: "OTT", to: "TOR" }));
   const m = ok(f.startMaintenance("TS-12", { kind: "repair", durationS: 7200 }));
   assert.equal(f.get("TS-12").assignment, null, "its assignment was withdrawn"); assert.equal(f.get("TS-12").state, STATES.MAINTENANCE);
@@ -114,7 +114,7 @@ test("a defective car is swapped for a spare: nothing is created or lost, both v
   assert.equal(f.assignService("TS-12", { corridor: "OTT-TOR", from: "OTT", to: "TOR" }).ok, false);
   ok(f.swapVehicle("TS-12", bad, spare.id));
   assert.equal(ts.vehicles[2], spare.id); assert.equal(f.vehicle(bad).trainsetId, null); assert.equal(f.vehicle(bad).loc.node, "OTT");
-  assert.equal(f.vehicles.size, 80); assert.ok(f.audit().ok);
+  assert.equal(f.vehicles.size, 86); assert.ok(f.audit().ok);
   assert.equal(f.swapVehicle("TS-12", ts.vehicles[0], spare.id).ok, false, "a coach cannot replace a locomotive");
   ok(f.assignService("TS-12", { corridor: "OTT-TOR", from: "OTT", to: "TOR" }));
 });
@@ -164,7 +164,6 @@ test("continuous operation over five simulated days: nothing is created or lost,
   const DAY = 86400, DAYS = 5, snapshots = [], odo = new Map();
   for (let step = 0; c.t < DAYS * DAY; step++) {
     c.t += 30; f.advance(c.t); stub();
-    for (const ts of f.list()) if (ts.loc.kind === "transit" && ts.state === STATES.IN_SERVICE) f.record(ts.id, { distanceM: 30 * 30, fuelKg: 30 * 0.05 });   // 30 m/s while running
     if (step % 120 === 0) { const a = f.audit(); assert.ok(a.ok, `t=${c.t}: ${a.problems.join("; ")}`); const inv = f.inventory(); assert.equal(inv.trainsets, 10); assert.equal(inv.vehicles, 60); snapshots.push(inv); }
     for (const v of f.vehicles.values()) { assert.ok(v.odometerM >= (odo.get(v.id) ?? 0), `${v.id} odometer went backwards`); odo.set(v.id, v.odometerM); }
   }
@@ -185,12 +184,12 @@ test("snapshots survive 'unloading' everything that is rendered: restore reprodu
   const { c, f } = make();
   f.planner = new RotationPlanner(f);
   for (const ts of f.list()) f.setRendered(ts.id, true);
-  ok(f.assignService("TS-13", { corridor: "TOR-SAR", from: "TOR", to: "SAR" })); advanceTo(c, f, 4000);
-  f.record("TS-13", { distanceM: 1234, fuelKg: 3 });
+  ok(f.assignService("TS-14", { corridor: "TOR-SAR", from: "TOR", to: "SAR" })); advanceTo(c, f, 7000);
+  f.record("TS-14", { distanceM: 1234, fuelKg: 3 });
   for (const ts of f.list()) f.setRendered(ts.id, false);                      // the scene is torn down / the camera moved away
   const snap = JSON.stringify(f.snapshot()), g = Fleet.restore(JSON.parse(snap), { now: c.now });
   assert.deepEqual(JSON.parse(JSON.stringify(g.snapshot())), JSON.parse(snap));
-  assert.equal(g.audit().ok, true); assert.equal(g.vehicle("LOC-13").odometerM, 1234);
+  assert.equal(g.audit().ok, true); assert.equal(g.vehicle("LOC-14").odometerM, 250e3 + 1234);
   assert.deepEqual(g.inventory(), f.inventory());
   advanceTo(c, g, 9000); assert.ok(g.audit().ok);
 });
