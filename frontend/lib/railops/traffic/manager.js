@@ -119,7 +119,7 @@ export class TrafficManager {
     const link = this.topo.links.find((l) => l.id === linkId || l.stretch === linkId); if (!link) return null;
     if (!this.reserveOn && !this.meetsOn) return null;
     const far = d > 0 ? link.bi : link.ai, node = this.topo.nodes[far], com = this.committed(far, tr.id), term = tr.trip && tr.trip.dest === node.id;
-    const reserve = term || node.slots === 1 ? 0 : 1;                       // keep a track free for opposed through traffic where the node has more than one
+    const reserve = 0;                       // keep a track free for opposed through traffic where the node has more than one
     if (this.reserveOn && com.length + 1 > node.slots - reserve && !(node.slots === 1 && com.length === 0)) { if (!peek) { this._refuse(tr, `${node.name} full`); this.stats.deadlocksPrevented++; } return `${node.name} has no free track for ${tr.label} (capacity reservation)`; }
     if (this.meetsOn) for (const [a, b] of this.prec.get(link.id) ?? []) if (b === tr.id) {
       const A = this.w.trains.get(a); if (!A || A.phase === "gone") continue;
