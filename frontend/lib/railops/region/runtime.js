@@ -25,7 +25,7 @@ export class RegionRuntime {
   step(dt) { const w = this.world, t0 = w.t; w.step(dt); this._sec += w.t - t0; while (this._sec >= 1) { this._sec -= 1; this.vehicles.tick(); } }
   setFocus(kind, id) { this.focus = { kind, id }; this.locationChanges++; }
   trainSummary() {
-    return [...this.world.trains.values()].filter((t) => t.phase !== "gone").map((t) => ({ id: t.id, label: t.label, stage: t.stage, kmh: Math.round(t.speedKmh()), pax: t.pax ?? 0, place: this.world.tagPlace?.(t) ?? null }));
+    return [...this.world.trains.values()].filter((t) => t.phase !== "gone").map((t) => ({ id: t.id, label: t.label, stage: t.stage, kmh: Math.round(t.speedKmh()), pax: t.pax ?? 0, place: (() => { try { const [, st] = this.world._frontEdge(t); return this.world.placeNameAt(st[0]); } catch { return null; } })(), dest: t.trip?.dest ?? null }));
   }
 }
 let pending = null;

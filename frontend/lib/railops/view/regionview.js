@@ -13,6 +13,7 @@ import { SpatialIndex } from "../region/spatial.js";
 import { PLATFORM_CENTRE_U } from "../sim/geo.js";
 
 const ACCENT = 0x2dd4a8;
+const HIT_MAT = new THREE.MeshBasicMaterial({ visible: false });
 const NEAR_TRAIN = 1300, FAR_TRAIN = 1800;                     // m from the view target: full GLB cars inside, instanced boxes outside
 
 class RegionActors extends Actors {
@@ -135,8 +136,8 @@ export class RegionView {
     const A = this.actors, w = this.world;
     switch (sel.kind) {
       case "car": { const p = this._poseOf(sel, this._alpha); return p ? this.F.P(p.x, p.y, 4.6, out) : null; }
-      case "signal": return this.signals.get(sel.id)?.anchor ? out.copy(this.signals.get(sel.id).anchor) : null;
-      case "switch": return this.switches.get(sel.node)?.anchor ? out.copy(this.switches.get(sel.node).anchor) : null;
+      case "signal": { const o = this.signals.get(sel.id); return o ? this.F.P(o.wx, o.wy, o.sig.kind === "mast" ? 5.4 : 1.7, out) : null; }
+      case "switch": { const o = this.switches.get(sel.node); return o ? this.F.P(o.wx, o.wy, 1.4, out) : null; }
       case "staff": return A.staffAnchor(sel.id);
       case "equipment": return A.equipAnchor(sel.id);
       default: return sel.point ? out.copy(sel.point).setY(1.2) : null;
@@ -151,7 +152,7 @@ export class RegionView {
       const p = this._anchor(sel, new THREE.Vector3()); if (!p) { this.clearSelection(); return; }
       this.marker.visible = true; this.marker.position.set(p.x, sel.kind === "track" || sel.kind === "platform" ? 0.25 : 0.12, p.z);
       this.marker.scale.setScalar(sel.kind === "signal" ? 1.1 : sel.kind === "switch" ? 2.2 : sel.kind === "staff" ? 0.7 : sel.kind === "equipment" ? 1.1 : 1.6);
-      if (sel.kind === "switch") { const o = this.switches.get(sel.node); this.marker.position.set(o.group.position.x, 0.12, o.group.position.z); }
+      if (sel.kind === "switch") { const o = this.switches.get(sel.node); if (o) this.marker.position.set(o.group.position.x, 0.12, o.group.position.z); }
     }
   }
   _bind() {
@@ -187,17 +188,25 @@ export class RegionView {
 
   // ---------------------------------------------------------------- lineside objects near the view (signals, turnouts)
   _lineside(tx, ty) {
-    const w = this.world, R = 1400;
+    const w = this.world, R = 1400, Y = new THREE.Vector3(0, 1, 0);
     for (const sg of w.signals) {
-      const E = w.net.edges[sg.edge]; if (!E) continue;
-      const p = E.geom.at(Math.min(E.length, sg.s)), near = Math.hypot(p.x - tx, p.y - ty) < R; let o = this.signals.get(sg.id);
-      if (near && !o) { o = buildSignalOne(this.scene, w, this.F, sg, sg.kind === "mast" ? this.mastGLB : this.dwarfGLB); this.signals.set(sg.id, o); const h = new THREE.Mesh(new THREE.BoxGeometry(1.4, sg.kind === "mast" ? 6 : 2, 1.4), new THREE.MeshBasicMaterial({ visible: false })); h.position.copy(o.group.position).add(new THREE.Vector3(0, sg.kind === "mast" ? 2.6 : 0.9, 0)); h.userData.pick = { kind: "signal", id: sg.id }; this.scene.add(h); this.pickRoot.push(h); o.hit = h; o.off = this.F.anchor(h, o.px, o.py, sg.kind === "mast" ? 2.6 : 0.9); }
-      if (o) { o.group.visible = near; if (o.hit) o.hit.visible = near; if (near) updateSignalOne(o, w); }
+      const pose = w.signalPose(sg), near = Math.hypot(pose.x - tx, pose.y - ty) < R; let o = this.signals.get(sg.id);
+      if (near && !o) {
+        o = buildSignalOne(this.scene, w, this.F, sg, sg.kind === "mast" ? this.mastGLB : this.dwarfGLB); this.signals.set(sg.id, o);
+        const hh = sg.kind === "mast" ? 6 : 2, h = new THREE.Mesh(new THREE.BoxGeometry(1.4, hh, 1.4), HIT_MAT); h.userData.pick = { kind: "signal", id: sg.id };
+        this.scene.add(h); this.pickRoot.push(h); o.hit = h; o.unHit = this.F.anchor(h, pose.x, pose.y, hh / 2);
+      }
+      if (o) { o.group.visible = near; o.hit.visible = near; if (near) updateSignalOne(o, w); }
     }
     for (const sw of Object.values(w.net.switches)) {
       const E = w.net.edges[sw.toe[0]], p = E.geom.at(sw.toe[1] === "end" ? E.length : 0), near = Math.hypot(p.x - tx, p.y - ty) < R; let o = this.switches.get(sw.node);
-      if (near && !o) { o = buildSwitchOne(this.scene, w, this.F, sw); this.switches.set(sw.node, o); const h = new THREE.Mesh(new THREE.BoxGeometry(7, 1.6, 4.5), new THREE.MeshBasicMaterial({ visible: false })); h.position.copy(o.group.position).add(new THREE.Vector3(0, 0.6, 0)); h.rotation.y = o.group.rotation.y; h.position.add(new THREE.Vector3(3, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), o.group.rotation.y)); h.userData.pick = { kind: "switch", node: sw.node }; this.scene.add(h); this.pickRoot.push(h); o.hit = h; o.off = this.F.anchor(h, o.px, o.py, 0.6); o.hitOff = new THREE.Vector3(3, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), o.group.rotation.y); }
-      if (o) { o.group.visible = near; if (o.hit) o.hit.visible = near; if (near) updateSwitchOne(o, w); }
+      if (near && !o) {
+        o = buildSwitchOne(this.scene, w, this.F, sw); this.switches.set(sw.node, o);
+        const h = new THREE.Mesh(new THREE.BoxGeometry(7, 1.6, 4.5), HIT_MAT); h.rotation.y = o.fwd; h.userData.pick = { kind: "switch", node: sw.node };
+        const off = new THREE.Vector3(3, 0, 0).applyAxisAngle(Y, o.fwd); this.scene.add(h); this.pickRoot.push(h); o.hit = h;
+        o.unHit = this.F.anchor(h, p.x - 0 + off.x, p.y - off.z, 0.6);
+      }
+      if (o) { o.group.visible = near; o.hit.visible = near; if (near) updateSwitchOne(o, w); }
     }
   }
 

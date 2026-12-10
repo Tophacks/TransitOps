@@ -17,6 +17,8 @@ export default function RailOps() {
   const panelRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<any>(null);
   const worldRef = useRef<any>(null);
+  const rtRef = useRef<any>(null);
+  const [where, setWhere] = useState(false);
   const audio = useRef<AudioContext | null>(null);
   const muted = useRef(false);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
@@ -42,11 +44,12 @@ export default function RailOps() {
     let dead = false, view: any = null, off: (() => void) | null = null, timer = 0;
     (async () => {
       try {
-        const [{ loadRA, browserIO }, { World }, { RailView }] = await Promise.all([import("../../lib/railops/ra.js"), import("../../lib/railops/sim/world.js"), import("../../lib/railops/view/railview.js")]);
-        const RA = await loadRA(browserIO());
+        const [{ browserIO }, { getRegionRuntime }, { RegionView }] = await Promise.all([import("../../lib/railops/ra.js"), import("../../lib/railops/region/runtime.js"), import("../../lib/railops/view/regionview.js")]);
+        // the simulation is a page-lifetime singleton: remounting this component (or switching the rendered environment) never recreates it
+        const rt = await getRegionRuntime(browserIO());
         if (dead) return;
-        const world = new World({ RA }); worldRef.current = world;
-        view = new RailView(host.current!, world, {
+        const world = rt.world; worldRef.current = world; rtRef.current = rt;
+        view = new RegionView(host.current!, rt, {
           onSelect: (s: any) => {
             if (movingRef.current && s && (s.kind === "platform")) {                       // finishing a move
               const id = world.moveEquipment(movingRef.current, s.u, s.v); setMoving(null); say(id ? "Equipment moved" : "Could not move"); view.clearSelection(); return;
@@ -65,7 +68,7 @@ export default function RailOps() {
         viewRef.current = view;
         await view.init();
         if (dead) { view.dispose(); return; }
-        (window as any).__railops = { world, view, THREE: null };
+        (window as any).__railops = { world, view, rt };
         setMsgs([...world.comms.messages].reverse().slice(0, 60));
         off = world.comms.on((m: any) => {
           setMsgs([...world.comms.messages].reverse().slice(0, 60));
@@ -101,6 +104,8 @@ export default function RailOps() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const w = worldRef.current; if (!w || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName)) return;
+      if (e.key === "g" || e.key === "G") { setWhere((x) => !x); return; }
+      if (e.key === "Escape") setWhere(false);
       if (e.key === "t" || e.key === "T") { const sc = [1, 2, 4, 8]; w.scale = sc[(sc.indexOf(w.scale) + 1) % sc.length]; say(`Time ×${w.scale}`); return; }
       const s = selRef.current; if (!s || s.kind !== "car") return;
       const tr = w.trains.get(s.train); if (!tr || tr.mode !== "manual") return;
@@ -271,7 +276,7 @@ export default function RailOps() {
     <div className="roStage" role="application" aria-label="RailOps 3D railway environment">
       <div ref={host} style={{ position: "absolute", inset: 0 }} />
       <Link href="/" className="roBrand" aria-label="Back to TransitOps" title="Back to TransitOps">T</Link>
-      {status === "loading" && <div className="roLoad"><div><strong>RailOps</strong><span>Loading the Ottawa yard…</span><span className="bar"><i /></span></div></div>}
+      {status === "loading" && <div className="roLoad"><div><strong>RailOps</strong><span>Loading the Ottawa–Brockville line…</span><span className="bar"><i /></span></div></div>}
       {status === "error" && <div className="roLoad"><div className="roErr"><strong>RailOps could not start</strong><span>{error}</span><Link className="roBtn" href="/">Back to TransitOps</Link></div></div>}
       {status === "ready" && (
         <>
@@ -289,7 +294,8 @@ export default function RailOps() {
                   {msgs.length === 0 && <li className="roEmpty">Quiet on the radio.</li>}
                   {msgs.map((m) => (
                     <li key={m.id} className={`roMsg ${m.status === "open" ? "open" : ""} ${m.outgoing ? "out" : ""}`}>
-                      <div className="who"><span>{m.outgoing ? "Control" : `${m.from}`}</span><span>{fmt(m.t)}</span></div>
+                      <div className="who"><span>{m.outgoing ? "Control" : `${m.from}`}{m.where ? ` · ${m.where}` : ""}</span><span>{fmtClock(m.t)}</span></div>
+                      {m.trainId && !m.outgoing && <button className="roBtn sm" onClick={() => { view.follow(m.trainId); setFollow(m.trainId); }}>Go there</button>}
                       <p>{m.text}</p>
                       {m.status === "open" && <div className="opts">{m.options.map((o: any) => <button key={o.id} className="roBtn sm primary" title={o.hint} onClick={() => { world.comms.answer(m.id, o.id, "controller"); setMsgs([...world.comms.messages].reverse().slice(0, 60)); }}>{o.label}{o.hint ? ` · ${o.hint}` : ""}</button>)}</div>}
                       {(m.status === "answered" || m.status === "auto") && <div className="ans">{m.status === "auto" ? "Answered automatically" : "You replied"}: {m.answer}</div>}
@@ -299,8 +305,21 @@ export default function RailOps() {
               </div>
             )}
           </div>
+          {where && rtRef.current && (
+            <div className="roWhere" role="dialog" aria-label="Go to">
+              <header><strong>Go to</strong><span className="clk">{fmtClock(world.t)}</span></header>
+              <ul>
+                {rtRef.current.places.map((p: any) => <li key={p.id}><button className="roBtn sm" onClick={() => { rtRef.current.setFocus("place", p.id); view.goTo(p); setFollow(null); setWhere(false); }}>{p.name}<em>{p.kind}</em></button></li>)}
+                {rtRef.current.corridors.corridors.filter((c: any) => c.status !== "active").map((c: any) => <li key={c.id}><button className="roBtn sm" disabled title={c.source.note}>{c.name}<em>awaiting data</em></button></li>)}
+              </ul>
+              <ul className="trains">
+                {rtRef.current.trainSummary().map((t: any) => <li key={t.id}><button className="roBtn sm" onClick={() => { view.follow(t.id); setFollow(t.id); rtRef.current.setFocus("train", t.id); setWhere(false); }}>{t.label}<em>{t.place ?? t.stage} · {t.kmh} km/h</em></button></li>)}
+              </ul>
+            </div>
+          )}
+          {follow && !where && <div className="roFollow"><span>Following {world.trains.get(follow)?.label}{(() => { const t = rtRef.current?.trainSummary().find((x: any) => x.id === follow); return t?.place ? ` · ${t.place}` : ""; })()}</span><button className="roBtn sm" onClick={() => { view.unfollow(); setFollow(null); }}>Stop</button></div>}
           {sel && <div className="roPanel" ref={panelRef} role="dialog" aria-label="Selected object">{Panel()}</div>}
-          {hint && !sel && <div className="roHint">Click anything · drag to look · scroll to zoom</div>}
+          {hint && !sel && <div className="roHint">Click anything · drag to look · scroll to zoom · G to go somewhere</div>}
           {moving && <div className="roHint" style={{ animation: "none" }}>Click a platform to place the equipment</div>}
           {toast && <div className="roToast" role="status">{toast}</div>}
         </>
@@ -309,4 +328,5 @@ export default function RailOps() {
   );
 }
 
+function fmtClock(t: number) { const s = Math.floor(t + 4 * 3600) % 86400; return `${String(Math.floor(s / 3600)).padStart(2, "0")}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}`; }
 function fmt(t: number) { const m = Math.floor(t / 60), s = Math.floor(t % 60); return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`; }

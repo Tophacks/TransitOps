@@ -82,3 +82,12 @@
   .roComms { width:calc(100vw - 96px); }
 }
 @media (prefers-reduced-motion:reduce) { .roComms.has .roCommsBar i, .roLoad .bar i { animation:none; } .roHint { animation:none; opacity:.9; } }
+
+/* temporary location chooser (G) and follow pill: shown only on request */
+.roWhere { position:fixed; left:50%; top:60px; transform:translateX(-50%); z-index:8; width:330px; max-width:calc(100vw - 24px); max-height:70vh; overflow:auto; padding:10px 12px; border-radius:10px;
+  background:rgba(10,20,28,.94); border:1px solid var(--line-strong); box-shadow:0 12px 40px rgba(0,0,0,.45); backdrop-filter:blur(10px); }
+.roWhere header { display:flex; justify-content:space-between; margin-bottom:6px; } .roWhere .clk { color:var(--muted); font-variant-numeric:tabular-nums; }
+.roWhere ul { list-style:none; margin:0 0 6px; padding:0; display:grid; gap:4px; } .roWhere li .roBtn { width:100%; display:flex; justify-content:space-between; gap:8px; text-align:left; }
+.roWhere em { font-style:normal; color:var(--muted); font-size:11px; } .roWhere .trains { border-top:1px solid var(--line); padding-top:6px; }
+.roFollow { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); z-index:6; display:flex; align-items:center; gap:10px; padding:5px 8px 5px 12px; border-radius:999px;
+  background:rgba(7,16,24,.78); border:1px solid var(--line-strong); color:var(--muted); font-size:12.5px; backdrop-filter:blur(6px); }
