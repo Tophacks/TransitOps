@@ -90,12 +90,29 @@ export function goScenario({ days = 1, lakeshore = [6, 8, 10, 12, 14, 16, 18], k
   return out.sort((a, b) => a.dep - b.dep);
 }
 
-/** The maintenance demonstration: the set that worked Ottawa - Union 101 goes to the VIA Toronto Maintenance Centre (over BND.usrc-west-oakville, off-model),
- *  is serviced and returns to Union, then works Union - Sarnia 84. One physical set throughout (roster `after` chaining). */
-export function tmcTrip(id, after, depT, serviceS) {
-  const stops = [{ cp: "UNI.union", key: "union", arr: null, dep: depT, board: 0, alight: 0, call: false }, { cp: "UNI.union", key: "union", arr: depT + serviceS, dep: null, board: 0, alight: 0, call: false }];
-  return { id, kind: "tmc", after, direction: "west", origin: "UNI.union", dest: "UNI.union", dep: depT, arr: depT + serviceS, stops, service: "via", serviceS: serviceS - 1800 };
+/** A yard visit (non-revenue): the set that worked trip `after` runs from `cp` into `yard`, is serviced there (fuel, wash, inspection, stabling), is prepared and
+ *  returns to a platform of `cp` by `back` ( = clock seconds after DAY_START). One physical set / consist throughout (roster `after` chaining). */
+export function yardTrip(id, after, { yard, cp = "UNI.union", dep, back, heavy = false, work = null, service = "via", startYard = false, store = false }) {
+  const key = (STOPS.find((s) => s.cp === cp) ?? { key: cp }).key;
+  const stops = [{ cp, key, arr: null, dep, board: 0, alight: 0, call: false }, { cp, key, arr: back, dep: null, board: 0, alight: 0, call: false }];
+  return { id, kind: "yard", yard, after, direction: "west", origin: cp, dest: cp, dep, arr: back, stops, service, heavy, ...(work ? { work } : {}), ...(startYard ? { startYard } : {}), ...(store ? { store } : {}) };
 }
+/** GO yard assignment of the scenario (ASSUMED): where a GO set begins and ends the day, by the control point of its first / last trip. */
+export const GO_YARDS = { "UNI.union": ["go.don-yard", "go.bathurst-north-yard"], "KGS.oshawa": ["go.whitby-layover-yard", "go.whitby-rmf"], "SAR.kitchener": ["go.kitchener-shirley-layover", "go.kitchener-park-street-layover"], "SAR.georgetown": ["go.georgetown-layover", "go.heritage-road-layover"] };
+/** Give every GO set a morning release from a yard stabling track and an evening return to one (non-revenue positioning moves, same physical set). */
+export function withYardCycle(trips, { roster, byCp = GO_YARDS, lead = 2400, store = true } = {}) {
+  const rs = roster(trips).sets.filter((s) => s.service === "go"), out = [...trips], used = {}, by = new Map(out.map((t) => [t.id, t]));
+  for (const set of rs) {
+    const first = set.trips[0], last = set.trips.at(-1), ys = byCp[first.origin]; if (!ys) continue;
+    const yard = ys[(used[first.origin] = (used[first.origin] ?? -1) + 1) % ys.length];
+    const rel = yardTrip(`Y${first.id}`, null, { yard, cp: first.origin, dep: first.dep - lead, back: first.dep - 900, service: "go", startYard: true });
+    by.set(first.id, { ...first, after: rel.id }); out.push(rel);
+    const home = byCp[last.dest]; if (store && home) { const y = home[0]; out.push(yardTrip(`Z${last.id}`, last.id, { yard: y, cp: last.dest, dep: last.arr + 1200, back: last.arr + 3600, service: "go", store: true })); }
+  }
+  return out.map((t) => by.get(t.id) ?? t).sort((a, b) => a.dep - b.dep);
+}
+/** The maintenance demonstration: the set that worked Ottawa - Union 101 goes to the VIA Toronto Maintenance Centre, is serviced and returns to Union, then works Union - Sarnia 84. */
+export function tmcTrip(id, after, depT, serviceS) { return { ...yardTrip(id, after, { yard: "via.toronto-maintenance-centre", dep: depT, back: depT + serviceS }), service: "via" }; }
 function tmcDay(k) {
   const sh = k * 86400, id = (x) => (k ? `${x}.${k}` : `${x}`);
   return [tmcTrip(id("TMC1"), id(101), hm(11, 50) + sh, 3 * 3600 + 900), makeTrip(id(84), "union", "sarnia", hm(16, 30) + sh, { after: id("TMC1") })];

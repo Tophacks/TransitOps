@@ -15,10 +15,12 @@ export const SPEED = { stationKmh: 40, divergingKmh: 25, approachKmh: 60 };
 export function buildRegionNetwork(RA, D) {
   const { Track } = RA.modules.track;
   const net = Object.create(Network.prototype);
-  net.RA = RA; net.Track = Track; net.region = true; net.gaps = [];
-  // `alignment` is the fitted Brockville - Ottawa curve that section / block / approach edges are cut from. `main` starts as the same object but a
-  // larger network may replace it (network/runtime.js sets it to the Ottawa - Sarnia overview polyline), so edge geometry must never read `net.main`.
-  net.alignment = new Track({ name: "main", length: D.alignment.quality.length_m, closed: false, elements: D.alignmentElements }); net.main = net.alignment;
+  net.RA = RA; net.Track = Track; net.region = true; net.gaps = []; net.corrections = [];
+  // The fitted alignment. Edges derived from it hold THIS object, never `net.main` (a property later code may legitimately replace:
+  // the network runtime used to overwrite it with its Ottawa - Sarnia axis, which moved every section, block window and the Ottawa
+  // approach tens of kilometres away and left a visible hole in the track between Ottawa and Fallowfield).
+  const align = new Track({ name: "main", length: D.alignment.quality.length_m, closed: false, elements: D.alignmentElements });
+  net.main = net.alignment = align;
   net.tracks = {}; net.edges = {}; net.switches = {}; net.cpOf = {};
   const G = D.geometry, order = G.order;
   // ---- per-CP tracks / edges / switches
@@ -36,7 +38,7 @@ export function buildRegionNetwork(RA, D) {
   for (const cp of order) {
     const c = G.cps[cp]; if (D.cps[cp]) continue;
     const id = `${cp}.T1`;
-    net.edges[id] = { id, cp, kind: "block", track: null, trackS: null, start_node: `${cp}.W1`, end_node: `${cp}.E1`, length: c.length, chain0: c.s0, geom: { at: (u) => net.alignment.at(c.s0 + u), length: c.length } };
+    net.edges[id] = { id, cp, kind: "block", track: null, trackS: null, start_node: `${cp}.W1`, end_node: `${cp}.E1`, length: c.length, chain0: c.s0, geom: { at: (u) => align.at(c.s0 + u), length: c.length } };
   }
   // ---- which node each CP exposes to the line (the track whose route needs no reverse switch)
   const approach = (cp, side) => {
@@ -50,24 +52,60 @@ export function buildRegionNetwork(RA, D) {
   // ---- sections
   for (let i = 0; i + 1 < order.length; i++) {
     const a = order[i], b = order[i + 1], id = `SEC.${a}-${b}`, sec = G.edges[id];
-    const s0 = G.cps[a].s0 + G.cps[a].length, L = sec.length;
-    net.edges[id] = { id, cp: null, kind: "section", track: null, trackS: null, start_node: approach(a, "east"), end_node: approach(b, "west"), length: L, chain0: s0, geom: { at: (u) => net.alignment.at(s0 + u), length: L } };
+    // chainage-exact length: the export rounds section lengths to the centimetre, which left 10 mm steps at block-window joints
+    const s0 = G.cps[a].s0 + G.cps[a].length, L = G.cps[b].s0 - s0;
+    if (Math.abs(L - sec.length) > 1e-6) net.corrections.push({ edge: id, kind: "length", exportM: sec.length, usedM: L });
+    net.edges[id] = { id, cp: null, kind: "section", track: null, trackS: null, start_node: approach(a, "east"), end_node: approach(b, "west"), length: L, chain0: s0, geom: { at: (u) => align.at(s0 + u), length: L } };
   }
   // ---- Ottawa approach: last 900 m of SEC.B32-OTT as nine 100 m pieces
   const sec = net.edges["SEC.B32-OTT"], endNode = sec.end_node, keep = sec.length - APP_LENGTH;
-  net.approach = { at: (s) => net.alignment.at(sec.chain0 + keep + s), length: APP_LENGTH };
-  sec.length = keep; sec.geom = { at: (u) => net.alignment.at(sec.chain0 + u), length: keep }; sec.end_node = "OTT.APP.n0";
+  net.approach = { at: (s) => align.at(sec.chain0 + keep + s), length: APP_LENGTH };
+  sec.length = keep; sec.geom = { at: (u) => align.at(sec.chain0 + u), length: keep }; sec.end_node = "OTT.APP.n0";
   net.appPieces = [];
   for (let i = 0; i < APP_LENGTH / APP_PIECE; i++) {
     const id = `OTT.APP.${i}`, last = i === APP_LENGTH / APP_PIECE - 1;
     net.edges[id] = { id, cp: "OTT", kind: "approach", track: null, trackS: null, start_node: `OTT.APP.n${i}`, end_node: last ? endNode : `OTT.APP.n${i + 1}`, length: APP_PIECE, chain0: sec.chain0 + keep + i * APP_PIECE,
-      geom: { at: (u) => net.alignment.at(sec.chain0 + keep + i * APP_PIECE + u), length: APP_PIECE } };
+      geom: { at: (u) => align.at(sec.chain0 + keep + i * APP_PIECE + u), length: APP_PIECE } };
     net.appPieces.push(id);
   }
   net.speedOf = (id) => speedFor(net, D, id);
   net.order = order; net.geometry = G;
   net.validate();
+  closeJoints(net);
   return net;
+}
+
+/** Joint tolerance: offsets up to this are fitting/rounding residue between the CP track exports and the fitted alignment and are
+ *  closed; anything larger is a real discontinuity and is reported in `net.gaps`, never hidden. */
+export const JOINT_TOL = 0.05;
+const RANK = { track: 0, crossover: 1 };                       // which edge defines a node's position: CP tracks, then crossovers, then line
+/**
+ * Close the millimetre steps where edges meet (section / block / approach ends against CP tracks, crossover diagonals against the
+ * tracks they join): every node gets the position of its highest-ranked edge, and each lower-ranked edge ending there absorbs the
+ * offset as a linear blend along its own length (<= 5 cm over tens to thousands of metres: heading and curvature are unchanged to
+ * well below anything the physics or the renderer can resolve). Pure geometry; topology, lengths and chainages are untouched.
+ */
+export function closeJoints(net, tol = JOINT_TOL) {
+  const canon = new Map();
+  for (const e of Object.values(net.edges)) for (const [n, u] of [[e.start_node, 0], [e.end_node, e.length]]) {
+    const r = RANK[e.kind] ?? 2, c = canon.get(n);
+    if (!c || r < c.r) { const p = e.geom.at(u); canon.set(n, { r, x: p.x, y: p.y, by: e.id }); }
+  }
+  for (const e of Object.values(net.edges)) {
+    const r = RANK[e.kind] ?? 2, d = [[e.start_node, 0], [e.end_node, e.length]].map(([n, u]) => {
+      const c = canon.get(n); if (!c || c.by === e.id) return [0, 0];
+      const p = e.geom.at(u), dx = c.x - p.x, dy = c.y - p.y, m = Math.hypot(dx, dy);
+      if (m <= 1e-6) return [0, 0];
+      if (m > tol) { net.gaps.push(`joint ${n}: ${e.id} is ${(m * 1000).toFixed(1)} mm from ${c.by} (not closed)`); return [0, 0]; }
+      if (c.r === r) return [0, 0];                              // same rank: leave both as exported (reported only if large)
+      net.corrections.push({ edge: e.id, kind: "joint", node: n, to: c.by, mm: +(m * 1000).toFixed(2) });
+      return [dx, dy];
+    });
+    const [[ax, ay], [bx, by]] = d; if (!ax && !ay && !bx && !by) continue;
+    const base = e.geom, L = e.length;
+    e.geom = { length: base.length ?? L, base, at(u) { const p = base.at(u), f = L > 0 ? Math.min(1, Math.max(0, u / L)) : 0; return { ...p, x: p.x + ax + (bx - ax) * f, y: p.y + ay + (by - ay) * f }; } };
+  }
+  return net.corrections;
 }
 
 function sectionCap(D, chain) {            // km/h cap for the stretch containing main-line chainage `chain` (timetable-fitted, estimated)

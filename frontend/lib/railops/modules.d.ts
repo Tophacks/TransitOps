@@ -6,3 +6,5 @@ declare module "*/railops/infra/gallery.js";
 declare module "*/railops/region/runtime.js";
 declare module "*/railops/view/regionview.js";
 declare module "*/railops/network/runtime.js";
+declare module "*/railops/network/control.js";
+declare module "*/railops/network/lines.js";

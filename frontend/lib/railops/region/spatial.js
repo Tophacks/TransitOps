@@ -45,3 +45,31 @@ export class SpatialIndex {
   }
   get tileCount() { return this.tiles.size; }
 }
+
+// ------------------------------------------------------------------ streaming plan (pure; used by view/stream.js and by the tests)
+/** Track levels of detail: FULL = ribbons every 2 m + instanced ties, NEAR = ribbons every 10 m, FAR = simplified ribbons every 40 m. */
+export const LOD = { NONE: 0, FAR: 1, NEAR: 2, FULL: 3 };
+/** Distance (m) from the nearest focus point to the nearest point of a tile up to which each level is wanted. FAR reaches the camera's
+ *  far plane, so distant track is simplified instead of disappearing (the overview line alone is not track). */
+export const LOD_RANGE = { FULL: 900, NEAR: 3800, FAR: 6000 };
+/** A resident tile keeps its (higher) level until it is this much further out than that level's range: no rebuild ping-pong. */
+export const LOD_HYSTERESIS = 300;
+/** Distance from a point to the square of tile (ix, iy); 0 inside it. */
+export const tileDistance = (ix, iy, x, y) => Math.hypot(Math.max(ix * TILE - x, 0, x - (ix + 1) * TILE), Math.max(iy * TILE - y, 0, y - (iy + 1) * TILE));
+/**
+ * Which track tiles should be resident, and at which level. `focus` is every point the picture depends on: the view target, the
+ * camera's ground point, and look-ahead points along a followed train's route (so approaching tiles exist before the train reaches
+ * them). `current(key)` returns a tile's resident level, for hysteresis. Returns Map key -> { k, ix, iy, lod, d }.
+ */
+export function planTiles(index, focus, { range = LOD_RANGE, hysteresis = LOD_HYSTERESIS, current = () => 0 } = {}) {
+  const far = Math.max(range.FAR, range.NEAR), want = new Map(), lim = [0, far, range.NEAR, range.FULL];
+  for (const f of focus) for (const [ix, iy] of index.tilesNear(f.x, f.y, far + hysteresis)) {
+    const k = key(ix, iy); if (want.has(k)) continue;
+    let d = Infinity; for (const g of focus) d = Math.min(d, tileDistance(ix, iy, g.x, g.y));
+    let lod = d < range.FULL ? LOD.FULL : d < range.NEAR ? LOD.NEAR : d < far ? LOD.FAR : LOD.NONE;
+    const cur = current(k);
+    if (cur > lod && d < lim[cur] + hysteresis) lod = cur;
+    if (lod) want.set(k, { k, ix, iy, lod, d });
+  }
+  return want;
+}

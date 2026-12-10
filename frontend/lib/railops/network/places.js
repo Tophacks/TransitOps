@@ -35,14 +35,15 @@ export function listNetPlaces(world) {
       return;
     }
     if (!info.passing) return;
-    const p = mid(id); if (!p) return;
+    let p = mid(id); if (!p) return;
+    const env = world.D.stationEnv?.stations?.[world.D.stationEnv?.byCp?.[id]];
+    if (env?.visual === "procedural") p = { x: env.x, y: env.y, heading: env.heading };               // the station's own position, not the middle of its control window
     const st = world.stations[id];
     out.push({ id, name: (st?.name ?? info.name).replace(" (model boundary)", ""), kind: st ? (id === "UNI.union" ? "hub" : "station") : id === "BRK" ? "boundary" : "loop", cp: id, ...p, chain: i, corridor: "ottawa-sarnia", status: "active" });
   });
-  for (const y of world.N?.yards ?? []) {                                           // yards from the export: positioned at the control point they attach to
-    const cp = y.attaches_to, p = world.cps[cp] ? mid(cp) : null; if (!p) continue;
-    const name = y.id.replace(/^(go|via|up)\./, "").replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-    out.push({ id: `YARD.${y.id}`, name: `${name} (yard)`, kind: "yard", cp, ...p, x: p.x + 60, y: p.y + 40, chain: world.cps[cp].idx, corridor: "ottawa-sarnia", status: /record only/.test(y.connection ?? "") ? "record-only" : "connected", basis: y.status });
+  for (const y of Object.values(world.D.yardGraph?.yards ?? {})) {                    // physical yards: positioned at the throat of their lead
+    const p = net.nodePos[`YD.${y.id.replace(/^(go|via|up)\./, "")}.N0`] ?? net.nodePos[y.throat] ?? { x: 0, y: 0 }, E = net.edges[y.lead], h = E.geom.at(E.length).heading;
+    out.push({ id: `YARD.${y.id}`, name: y.name, kind: "yard", cp: y.cp, x: p.x, y: p.y, heading: h, chain: world.cps[y.cp].idx, corridor: "ottawa-sarnia", status: "connected", operator: y.operator, facility: y.kind, tracks: y.tracks.length, basis: y.basis, layout: y.status, yard: y.id });
   }
   return out.sort((a, b) => a.chain - b.chain);
 }

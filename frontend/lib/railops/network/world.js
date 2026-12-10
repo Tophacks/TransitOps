@@ -6,6 +6,14 @@ import { RegionWorld } from "../region/world.js";
 import { APP_PIECE } from "../sim/network.js";
 import { PathTrack } from "../sim/network.js";
 import { buildNetNetwork } from "./build.js";
+import { addYards } from "./yards.js";
+import { buildStationEnv } from "./stations.js";
+import { STOPS } from "./services.js";
+import { addSecondMain } from "./doubletrack.js";
+import { yardOps } from "./yardops.js";
+import { controlOps } from "./control.js";
+import { lineOps } from "./lines.js";
+import { dispatchOps, FAIL_KINDS } from "./dispatch.js";
 import { buildOrder, buildCps } from "./cps.js";
 import { roster } from "../region/services.js";
 import { viaScenario, goScenario } from "./services.js";
@@ -14,8 +22,9 @@ import { listNetPlaces } from "./places.js";
 import { NetFleet, yardCapacities } from "./fleet.js";
 let boot = null;
 
-function prepare({ RA, D, N, S }) {
+function prepare({ RA, D, N, S, Y }) {
   const order = buildOrder(N, D), netCps = buildCps(N, D, order), net = buildNetNetwork(RA, D, N, S);
+  const second = addSecondMain(net, order), yardGraph = addYards(net, Y ?? {});
   const geometry = { ...D.geometry, order, cps: { ...D.geometry.cps } }, cps = { ...D.cps };
   for (const c of Object.values(netCps)) {
     geometry.cps[c.id] = { name: c.name, kind: c.kind, s0: c.x0, length: c.length, origin: null, heading: c.heading, tracks: c.window.tracks };
@@ -23,28 +32,34 @@ function prepare({ RA, D, N, S }) {
     for (const [eid, e] of Object.entries(c.doc.edges)) { const E = net.edges[eid]; E.trackS = e.track_s; E.track = e.track; }
   }
   // direction preference on double track (ASSUMED convention, see docs): track 1 carries traffic away from Ottawa, track 2 towards it
+  const MT = Object.fromEntries(N.lines.map((l) => [l.id, l.main_tracks ?? []])), UNION_X = 335000;
+  const doubleMain = (E) => {                                                  // is this export edge inside a stretch of two (or more) main tracks? (line main_tracks; toronto-sarnia chainage starts at Union)
+    const x = ((E.x0 ?? 0) + (E.x1 ?? E.x0 ?? 0)) / 2 - (E.line === "toronto-sarnia" ? UNION_X : 0);
+    return (MT[E.line] ?? []).some((m) => x >= m.from_x && x <= m.to_x && m.count >= 2);
+  };
   net.costFn = (id, d) => {
     const E = net.edges[id], L = E.length + (net.occ?.has(id) ? 4e5 : 0);          // prefer a free parallel track over one another train is standing on
-    if (!E.exported) return L;
+    if (!E.exported) return E.second ? (d > 0 ? L : L + WRONG_WAY_M) : E.doubled ? (d > 0 ? L + WRONG_WAY_M : L) : L;      // intentional second main: track 2 towards Ottawa (+1), track 1 away; the wrong way only when nothing else reaches the goal
     if (E.kind === "crossover") return L + 1500;
     if (!E.trackNo || E.trackNo > 2) return L;
-    const w = E.cp ? net.N.windows.find((x) => x.id === E.cp) : null;
-    if (w && w.tracks < 2) return L;
+    if (!doubleMain(E)) return L;                                              // single main (loops are not a second main): no direction convention
     const xo = E.kind === "crossover" ? 1500 : 0;                              // a crossover costs like 1.5 km of running: no zig-zagging between the tracks
-    return (d > 0) === (E.trackNo === 2) ? L + xo : L * 1.5 + xo;                       // +1 = towards Ottawa
+    return (d > 0) === (E.trackNo === 2) ? L + xo : L + 20000 + xo;            // +1 = towards Ottawa; running the wrong way costs 20 km per section: a crossover (1.5 km) always wins when one reaches the right track
   };
-  return { net, D: { ...D, geometry, cps, netCps, N, S } };
+  const stationEnv = buildStationEnv(N, net, STOPS);
+  return { net, D: { ...D, geometry, cps, netCps, N, S, yardGraph, second, stationEnv } };
 }
 
-const TMC_BOUNDARY = "BND.usrc-west-oakville";
+const TMC = "via.toronto-maintenance-centre", WRONG_WAY_M = 150000;
 export class NetWorld extends RegionWorld {
+  emit(kind, data) { const e = super.emit(kind, data); if (FAIL_KINDS.has(kind)) this._fail(e); return e; }
   requestHop(tr, goal, quiet = false) { this.net.occ = this.occupiedExcluding(tr.id); try { return super.requestHop(tr, goal, quiet); } finally { this.net.occ = null; } }
   constructor({ RA, D, N, S, Y = {}, seed = 7, trips = null, auto = true, ...rest } = {}) {
-    const p = prepare({ RA, D, N, S });
+    const p = prepare({ RA, D, N, S, Y });
     let self = null;
-    boot = { fleet: new NetFleet({ yards: yardCapacities(N, Y, { "OTT.yard": { units: 8, kind: "via" }, "UNI.union": { units: 6, kind: "via" } }), now: () => self?.t ?? 0 }), bind: (w) => { self = w; } };
+    boot = { fleet: new NetFleet({ yards: yardCapacities(N, Y, { "OTT.yard": { units: 8, kind: "via" }, "UNI.union": { units: 6, kind: "via", reserve: 2 } }), now: () => self?.t ?? 0 }), bind: (w) => { self = w; } };
     super({ RA, D: p.D, seed, auto, net: p.net, trips: trips ?? defaultTrips(), ...rest });
-    boot.bind(this); this.N = N; this.S = S; this.smartTurn = true; this.holdForBusyStop = true; this.trainLengthBerth = true;
+    boot.bind(this); this.N = N; this.S = S; this.smartTurn = true; this.holdOnMain = true; this.preferDirTrack = false; this.holdForBusyStop = true; this.trainLengthBerth = true;
   }
 
   // ------------------------------------------------------------------ static structure (called from the RegionWorld constructor)
@@ -83,39 +98,45 @@ export class NetWorld extends RegionWorld {
   }
   _planLeg(tr) {
     if (tr.parked && !tr.parkedDone && tr.want?.purpose === "park") return tr.want;
-    if (tr.trip?.kind === "tmc" && !tr.tmc?.back) { const E = this.net.edges[TMC_BOUNDARY]; return { type: "cpberth", purpose: "tmc", cp: "UNI.union", edge: E.id, dir: -1, local: E.length - 60 }; }
+    if (tr.trip?.kind === "yard" && tr.yv?.phase !== "out-done") return this._yardPlanLeg(tr);
     return super._planLeg(tr);
   }
-  /** A set that goes to the maintenance centre next must stand on a Union track whose west end leads to the boundary stub (the ladder only lets T5 / T6 through). */
+  /** A set that goes to a yard next must stand on a platform track from which the yard lead can be reached (e.g. Union T5 / T6 for the west yards). */
+  /** Choose the platform track the train can actually be routed to from where it stands (a free track it cannot reach is no use: that stalled a GO set on the Guildwood approach). */
   _stopWant(tr, info, d) {
-    if (info.id === "UNI.union" && this.nextTrip(tr)?.kind === "tmc") {
-      const ok = info.platformTracks.filter((t) => /\.T[56]$/.test(t));
+    const w = this._stopWant0(tr, info, d); if (!w?.edge || tr.phase === "gone") return w;
+    let st; try { [, st] = this._frontEdge(tr); } catch { return w; }
+    if (!st || this.net.route(st, w.edge, w.dir)) return w;
+    const alts = info.platformTracks.filter((t) => t !== w.track).sort((a, b) => this._trackFree(b, tr.id) - this._trackFree(a, tr.id));
+    for (const t of alts) { const alt = this._stopWant0(tr, { ...info, platformTracks: [t] }, d); if (alt?.edge && this.net.route(st, alt.edge, alt.dir)) return alt; }
+    return w;
+  }
+  _stopWant0(tr, info, d) {
+    const nx = this.nextTrip(tr);
+    if (nx?.kind === "yard" && info.id === this.yardRec(nx.yard)?.cp) {
+      const reach = this._yardReach(nx.yard), ok = info.platformTracks.filter((t) => reach.has(t));
       if (ok.length) return super._stopWant(tr, { ...info, platformTracks: ok }, d);
+    }
+    if (this.preferDirTrack && info.mains >= 2 && info.window && this.D.netCps[info.id]) {                                  // two-main place: stop on the track the set carries on along (track 2 towards Ottawa, track 1 away) so opposing sets never meet head-on in the sections between
+      const dd = tr.trip?.dest === info.id && nx && nx.kind !== "yard" ? -d : d;                // a terminating set reverses: stand on the track it will leave on
+      const pref = `${info.id}.T${dd > 0 ? 2 : 1}`; if (info.platformTracks.includes(pref) && this._trackFree(pref, tr.id)) return super._stopWant(tr, { ...info, platformTracks: [pref] }, d);
+    }
+    if (["FF", "SF"].includes(info.id)) {                                  // intentional double track: stop on the track the set continues on (track 2 towards Ottawa, track 1 away)
+      const pref = `${info.id}.T${d > 0 ? 2 : 1}`; if (info.platformTracks.includes(pref) && this._trackFree(pref, tr.id)) return super._stopWant(tr, { ...info, platformTracks: [pref] }, d);
     }
     return super._stopWant(tr, info, d);
   }
-  _needTurn(tr, next) { return next.kind === "tmc" ? this._dir(tr) !== -1 : super._needTurn(tr, next); }
+  _beginTrip(tr, trip) { super._beginTrip(tr, trip); if (!trip.startYard) tr.yv = null; tr.yvFull = tr.yvFullReported = undefined; }
+  _needTurn(tr, next) { return next.kind === "yard" ? false : super._needTurn(tr, next); }
   _onArrive(tr, goal) {
     if (goal.purpose === "park") { tr.phase = "standing"; tr.lineLeg = false; tr.stage = "line_idle"; tr.waitUntil = Infinity; tr.parkedDone = true; this.emit("park", { train: tr.id, cp: goal.cp }); return; }
-    if (goal.purpose !== "tmc") return super._onArrive(tr, goal);
-    tr.lineLeg = false; tr.stage = "off_model"; tr.phase = "gone"; tr.sim.setBrake(1); tr.tmc = { at: this.t, until: this.t + (tr.trip.serviceS ?? 7200), back: false };
-    this.nfleet?.leaveNetwork(this._consistOf(tr), TMC_BOUNDARY, "via.toronto-maintenance-centre");
-    this.comms.say("operator", `${tr.label} (driver)`, `${tr.label} handed over to the VIA Toronto Maintenance Centre at the model boundary (servicing, off-model).`, { train: tr.label, kind: "complete" });
-    this.emit("tmc_out", { train: tr.id });
-  }
-  _tmcTick() {
-    for (const tr of this.trains.values()) {
-      if (!tr.tmc || tr.tmc.back || this.t < tr.tmc.until) continue;
-      const E = this.net.edges[TMC_BOUNDARY], L = tr.L;
-      tr.setPath([[TMC_BOUNDARY, 1]], L + 8, 0); tr.facing = -tr.facing;          // re-enters at the stub's far end, driver in the other cab
-      tr.phase = "standing"; tr.stage = "line_idle"; tr.want = null; tr.goal = null; tr.hopId = null; tr.ma = tr.s; tr.maHold = false; tr.waitUntil = 0; tr.tmc.back = true; tr.stopIdx = 0; tr.lineLeg = false; tr.nextTry = 0;
-      this.nfleet?.returnToNetwork(this._consistOf(tr), TMC_BOUNDARY); this.nfleet?.enterNetwork(this._consistOf(tr), tr.id);
-      this.comms.say("operator", `${tr.label} (driver)`, `${tr.label} serviced and back on the network at the boundary, returning to Toronto Union.`, { train: tr.label, kind: "complete" });
-      this.emit("tmc_back", { train: tr.id });
-    }
+    if (goal.purpose === "yard") return this._yardArrive(tr, goal);
+    if (goal.purpose === "yardpull") { tr.phase = "standing"; tr.lineLeg = false; tr.stage = "line_idle"; tr.waitUntil = this.t + 10; tr.want = null; tr.goal = null; tr.yv.sub = "pulled"; tr.yv.want = null; return; }
+    if (tr.yv?.done) { tr.yv = { ...tr.yv, phase: "out-done" }; }
+    return super._onArrive(tr, goal);
   }
   _consistOf(tr) { return tr.consistId ?? null; }
-  dispatch() { this._tmcTick(); super.dispatch(); this._fleetTick(); }
+  dispatch() { this._yardTick(); super.dispatch(); this._fleetTick(); const k = Math.floor(this.t / 15); if (k !== this._dl) { this._dl = k; this.detectDeadlocks(); } }
   placesFn() { return listNetPlaces(this); }
   _cpOfTrack(tid) { return tid.replace(/\.T\d+$/, ""); }
   _stretches() {
@@ -135,7 +156,7 @@ export class NetWorld extends RegionWorld {
         if (k > ia && k < ib) { const doc = this.D.cps[cp]; if (!cps[cp].passing) edges.push(...(this.D.netCps[cp] ? Object.values(cps[cp].doc.tracks)[0].edges.map((q) => q.edge) : [`${cp}.T1`])); }
         if (k < ib) {
           const nb = order[k + 1];
-          if (net.edges[`SEC.${cp}-${nb}`]) edges.push(`SEC.${cp}-${nb}`);          // existing corridor: one single-track section edge
+          if (net.edges[`SEC.${cp}-${nb}`]) { edges.push(`SEC.${cp}-${nb}`); if (net.edges[`SEC.${cp}-${nb}`].doubled || net.edges[`SEC.${cp}-${nb}.2`]) allSingle = false; }          // existing corridor: one single-track section edge (not where the intentional second main runs)
           else if (cp === "KGS.brockville" && nb === "BRK") edges.push("LINK.brockville-sub");   // the 1.96 km Brockville link (one track)
           else { if (!single(k)) allSingle = false; for (const e of blocksBetween.get(k) ?? []) edges.push(e.id); }
         }
@@ -149,6 +170,20 @@ export class NetWorld extends RegionWorld {
   }
   _lineSignals() {
     super._lineSignals();                                                    // existing corridor: block_signals.json
+    for (const s of [...this.signals]) {                                       // the intentional second main carries the same block signals as the first track
+      const e2 = s.edge.endsWith(".T1") ? this.net.edges[s.edge.replace(/\.T1$/, ".T2")] : null; if (!e2?.second) continue;
+      const sg = { ...s, id: `${s.id}.2`, label: `${s.label}.2`, edge: e2.id, protects: [], upgrade: true };
+      const sec = this._nextEdgeFrom(e2.id, s.dir); sg.protects = sec ? [sec] : []; this.signals.push(sg); this.ss.signals[sg.id] = { id: sg.id, controlled: false, protects: sg.protects, nextSignal: null };
+    }
+    for (const y of Object.values(this.D.yardGraph?.yards ?? {})) {            // yard home signals: entry (into the lead) and exit (out of it); stop when the protected section is occupied
+      const E = this.net.edges[y.lead], nxt = (n) => this.net.endsAt(n).map((r) => r[0]).find((e) => e !== y.lead && !this.net.edges[e].start_node?.startsWith?.("ZZ")) ?? null;
+      const after = this.net.endsAt(E.end_node).map((r) => r[0]).find((e) => e !== y.lead), before = this.net.endsAt(E.start_node).map((r) => r[0]).find((e) => e !== y.lead && this.net.edges[e].end_node === E.start_node);
+      for (const [dir, kind, protects, tag] of [[1, "dwarf", after ? [after] : [], "in"], [-1, "dwarf", before ? [before] : [], "out"]]) {
+        const sg = { id: `YS.${y.id}.${tag}`, label: `${y.name} ${tag}`, kind, edge: y.lead, dir, s: 4, track: null, held: false, line: true, yard: y.id, protects, next: null };
+        this.signals.push(sg); this.ss.signals[sg.id] = { id: sg.id, controlled: false, protects, nextSignal: null };
+      }
+      void nxt;
+    }
     const flipped = this.net.flipped;
     const list = this.D.N.signals.filter((s) => flipped.has(s.edge));
     for (const s of list) {
@@ -171,7 +206,7 @@ export class NetWorld extends RegionWorld {
   _aheadIndex(edgeId, d) {
     const E = this.net.edges[edgeId];
     if (this.sectionOf[edgeId] !== undefined) return this.sectionOf[edgeId] + (d > 0 ? 1 : 0);      // block between order[i] and order[i+1] (i grows towards Ottawa)
-    if (edgeId === TMC_BOUNDARY) return this.order.indexOf("UNI.union") + (d > 0 ? 0 : -1);
+    if (E.line === "yard") return this.order.indexOf(this._yardCpOf(E));
     if (E.kind === "link") return this.order.indexOf("KGS.brockville") + (d > 0 ? 1 : 0) - 0;
     if (E.exported) return this.order.indexOf(E.cp ?? "UNI.union") + d;
     return super._aheadIndex(edgeId, d);
@@ -179,10 +214,12 @@ export class NetWorld extends RegionWorld {
   _isBlockEdge(e) {
     if (e.startsWith("OTT.APP.")) return true;
     const E = this.net.edges[e];
-    return E.exported ? E.kind === "block" : super._isBlockEdge(e);
+    return E.exported ? (E.kind === "block" || E.kind === "boundary" || E.line === "yard") : super._isBlockEdge(e);
   }
+  _yardCpOf(E) { return (E.yard ? this.yardRec(E.yard)?.cp : this.D.yardGraph?.siteCp?.[E.site]) ?? "UNI.union"; }
   placeNameAt(edgeId) {
     const E = this.net.edges[edgeId]; if (!E) return null;
+    if (E.line === "yard") { const y = E.yard ? this.yardRec(E.yard) : null; return y ? `${y.name}${E.role && E.role !== "lead" ? ` ${E.role} track` : " lead"}` : `yard spine (${E.site})`; }
     if (edgeId.startsWith("BND.")) { const b = this.N?.boundaries?.find((x) => x.edge === edgeId) ?? this.D.N.boundaries.find((x) => x.edge === edgeId); return `model boundary: ${b?.to ?? edgeId}`; }
     if (E.exported && E.cp && this.cps[E.cp]) return this.cps[E.cp].name;
     if (E.exported && this.sectionOf[edgeId] !== undefined) { const a = this.cps[this.order[this.sectionOf[edgeId]]], b = this.cps[this.order[this.sectionOf[edgeId] + 1]]; return `between ${a.name} and ${b.name}`; }
@@ -194,11 +231,12 @@ export class NetWorld extends RegionWorld {
     const f = this.nfleet; if (!f) return;
     let cid;
     if (set.service === "go") {
-      const node = ({ "UNI.union": "go.don-yard", "KGS.oshawa": "go.whitby-layover-yard", "SAR.kitchener": "go.kitchener-shirley-layover" })[set.home] ?? "go.don-yard";
+      const node = set.trips[0].startYard ? set.trips[0].yard : ({ "UNI.union": "go.don-yard", "KGS.oshawa": "go.whitby-layover-yard", "SAR.kitchener": "go.kitchener-shirley-layover" })[set.home] ?? "go.don-yard";
       cid = `GC-${set.id}`; let r = f.assemble(cid, node, { coaches: 9 });
       if (!r.ok) { const alt = [...new Set([...f.vehicles.values()].filter((v) => !v.consist && v.stock === "go" && v.loc.node).map((v) => v.loc.node))].find((nd) => f.assemble(cid, nd, { coaches: 9 }).ok); if (!alt) return; }
     } else cid = `TS-${String(n).padStart(2, "0")}`;
     tr.consistId = cid; f.enterNetwork(cid, tr.id);
+    if (tr.yv?.done && tr.yv.track) f.settle(cid, tr.yv.yard, { track: tr.yv.track, trainId: tr.id, state: "stored", role: "stabling" });
   }
   _fleetTick() { const f = this.nfleet; if (!f) return; for (const tr of this.trains.values()) if (tr.consistId && tr.phase !== "gone") f.addDistance(tr.consistId, Math.abs(tr.v)); }
   fleetReport() { const f = this.nfleet; return { inventory: f.inventory(), audit: f.audit(), consists: [...f.consists.values()].map((c) => ({ id: c.id, stock: c.stock, loc: c.loc, trainId: c.trainId, vehicles: c.vehicles.length })) }; }
@@ -210,11 +248,22 @@ export class NetWorld extends RegionWorld {
       const first = set.trips[0];
       let tr = null;
       if (set.home === "OTT") tr = this._spawnOttawa(set, first, spots[o++ % spots.length]);
+      else if (first.startYard) tr = this._spawnInYard(set, first);
       else tr = this._spawnAtCp(set, first, used);
       if (!tr) { set.unplaced = true; continue; }
       tr.set = set; tr.tripIdx = 0; tr.line = true; tr.pax = 0;
       this._bindFleet(tr, set, set.service === "go" ? 0 : ++viaN);
     }
+  }
+  /** Stand a set on a free stabling track of its yard, nose to the dead end, ready for a morning release. */
+  _spawnInYard(set, trip) {
+    const y = this.yardRec(trip.yard); if (!y) return null;
+    const track = y.tracks.find((t) => t.role === "stabling" && !this._yardOccupant(t.id, set.id)); if (!track) return null;
+    const E = this.net.edges[track.id], tr = this.makeTrain({ id: set.id, label: trip.id, steps: [[track.id, 1]], s: E.length - 8, facing: 1, stock: set.service === "go" ? "go" : "via" });
+    tr.ma = tr.s; tr.phase = "standing"; tr.stage = "line_idle"; tr.sim.setBrake(1); tr.line = true; tr.set = set; tr.tripIdx = 0;
+    this._beginTrip(tr, trip); tr.waitUntil = trip.dep; tr.pax = 0; tr.yv = { yard: trip.yard, steps: [], i: 0, done: true, phase: "out", track: track.id, log: [], visitAt: 0 };
+    this.emit("spawn", { train: tr.id, cp: trip.yard }); tr._yardHome = track;
+    return tr;
   }
   /** Stand a set on a free platform track of a control point, facing the direction of its first trip. */
   _spawnAtCp(set, trip, used) {
@@ -231,3 +280,4 @@ export class NetWorld extends RegionWorld {
     return tr;
   }
 }
+Object.assign(NetWorld.prototype, yardOps, controlOps, lineOps, dispatchOps);

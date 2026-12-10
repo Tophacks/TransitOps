@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./railops.css";
+import SidePanels from "./SidePanels";
 
 const STAGE: Record<string, string> = {
   approach: "approaching Ottawa", wait_assign: "holding for a platform", wait_route: "waiting for a route", moving: "under way",
@@ -50,6 +51,7 @@ export default function RailOps() {
         if (dead) return;
         const world = rt.world; worldRef.current = world; rtRef.current = rt;
         view = new RegionView(host.current!, rt, {
+          onHealth: (h: any) => { if (h?.message) say(h.message); },
           onSelect: (s: any) => {
             if (movingRef.current && s && (s.kind === "platform")) {                       // finishing a move
               const id = world.moveEquipment(movingRef.current, s.u, s.v); setMoving(null); say(id ? "Equipment moved" : "Could not move"); view.clearSelection(); return;
@@ -308,6 +310,7 @@ export default function RailOps() {
               </div>
             )}
           </div>
+          <SidePanels world={world} rt={rtRef.current} view={view} follow={follow} setFollow={setFollow} say={say} mute={mute} setMute={setMute} auto={auto} setAuto={setAuto} />
           {where && rtRef.current && (
             <div className="roWhere" role="dialog" aria-label="Go to">
               <header><strong>Go to</strong><span className="clk">{fmtClock(world.t)}</span></header>

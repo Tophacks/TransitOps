@@ -46,7 +46,7 @@ check("B3 overlay covers under 3% of the screen", covered < 0.03, `${(covered * 
 await shot("01-default");
 
 // ---------------------------------------------------------------- C. assets load
-const st = await ev(() => { const { world, view } = window.__railops; return { trains: world.trains.size, tris: view.renderer.info.render.triangles, sig: view.signals.size, sw: view.switches.size, ext: view.station.deviceNodes.size }; });
+const st = await ev(() => { const { world, view } = window.__railops; return { trains: world.trains.size, tris: view.renderer.info.render.triangles, sig: view.signals.size, sw: view.switches.size, ext: (view.deviceNodes ?? view.station?.deviceNodes)?.size ?? 0 }; });
 check("C1 RailwayAssets GLBs load without errors", badResponses.length === 0 && glb.length >= 12, `${glb.length} GLBs, bad: ${badResponses.length}`);
 check("C2 Venture sets, signals, turnouts and station are in the scene", st.trains >= 6 && st.sig === 9 && st.sw === 14 && st.ext > 20 && st.tris > 100000, JSON.stringify(st));
 

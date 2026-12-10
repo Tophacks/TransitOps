@@ -133,42 +133,9 @@ Source of truth: the RailwayAssets corridor exports at pinned commit `673e5bf` (
 | Simulation | `region/world.js`, `region/services.js` | `RegionWorld extends World`: timetable-driven trips (VIA 2026-12-09), 5 sets running several assignments each (S1: 41→50→47→46), single-track stretches between passing places carry one direction at a time, meets at Richmond/Dwyer Hill/Smiths Falls, rolling movement authority. |
 | Persistence | `region/runtime.js` | `RegionRuntime` singleton (`window.__railopsRuntime`). The view is a client; it never creates or resets vehicles, and `uid` plus the monotonic clock prove it. |
 | Interfaces | `region/interfaces.js`, `region/corridors.js` | `InProcessVehicleState` (stand-in for the vehicle-lifecycle agent), `OperationalCommands` (hold/release/depart train, set/tag switch, hold signal) for the operational-control agent; `validateCorridorExport` + `poseTransform` for future corridor modules (contract `railops.corridor-module/1`). Toronto Union is registered as **one** shared junction for both Toronto corridors. |
-| View | `view/regionview.js`, `view/stream.js`, `view/trackstream.js`, `view/trackgeo.js`, `view/actors.js` | Floating origin; **track streaming** (below); station GLBs by distance; signals/switches only near the view; distant trains as one instanced mesh, near trains with full GLB cars; render interpolation between 10 Hz physics states. |
+| View | `view/regionview.js`, `view/stream.js`, `view/actors.js` | Floating origin; 1000 m track tiles built on demand at 3 LODs with an LRU cache; an always-on overview polyline; station GLBs by distance; signals/switches only near the view; distant trains as one instanced mesh, near trains with full GLB cars; render interpolation between 10 Hz physics states. |
 
 **Changing location is view state only.** `RegionView.goTo/follow` move the camera; `RegionRuntime.step` is the only thing that advances time, and it is independent of the camera.
-
-## Track streaming and rendering continuity
-
-Track is drawn by `view/trackstream.js` from pure geometry in `view/trackgeo.js` (node-testable: `tests/railops/trackgeo.test.mjs`). Nothing
-here feeds back into the simulation; it reads the graph's edge geometry only.
-
-* **Skeleton (LOD 0, whole network, always resident).** Every edge of the Ottawa - Toronto - Sarnia graph becomes chord segments (adaptive, <= 12 cm
-  from the true curve) drawn as GPU-instanced ballast, one draw call per 4 km chunk, built once at start (~40 ms, ~22k instances). It sits 5 cm
-  under the detailed layers, so a detailed tile can appear, fade or be dropped without ever leaving bare ground. This is what removed the old
-  failure (beyond 4.2 km nothing was drawn but a 1 px locator line; a tile that was not built yet was simply absent).
-* **Detail tiles (1 km).** LOD 1 (< 3.4 km from the camera or its target): instanced ballast + rails. LOD 2 (< 650 m): + instanced sleepers
-  (0.62 m grid per edge). Downgrades happen 25 % further out (hysteresis). Unit meshes are shared by all tiles; a tile is two or three
-  `InstancedMesh`es (one matrix per segment / sleeper).
-* **Overlap, no seams.** One polyline per (edge, LOD), independent of tiles, so neighbouring tiles share sample points; each chord is drawn
-  longer than itself (pad 0.25 - 0.6 m) so curve joints stay closed; a tile also draws segments that straddle its border (12 m margin) and
-  looks through its 8 neighbours for edges that only clip its corner.
-* **Predictive loading.** Per frame the streamer requests tiles for: the camera and its target (distance rule); where the target will be in 3 s;
-  every train's whole body (always >= LOD 1, LOD 2 when it is drawn as full cars or within 2.5 km of the view); and every train's planned path for
-  the next ~8 real seconds of travel (`speed x simulation scale`, 1.5 - 15 km, continued over the graph past the end of the current hop).
-  Camera flights and place changes call `tracks.hint(dest)` before the camera leaves, and instant cuts call `tracks.sync(x, y)` so the first
-  frame at the new place is complete. Builds run nearest/most urgent first within a 5 ms frame budget; a tile directly under a train is always
-  built in the frame it is requested, whatever the budget.
-* **Retention and cross-fade.** A tile keeps drawing its current layer until the replacement is built; the swap is a 0.45 s screen-door
-  cross-fade where the outgoing and incoming layers are exact complements (same noise, opposite test), so neither a hole nor a double layer is
-  ever visible. A tile that is no longer needed lingers 3 s, then fades back to the skeleton.
-* **Render-only connectors.** `nodeBridges()` finds graph nodes where the edges that meet do not end at the same point. There are exactly two,
-  both at Brockville (`KGS.brockville.T1.lo` 252 m, `BRK.W1` 241 m: the 1.96 km NRWN-fitted link vs the schematic Brockville tracks). A ballast
-  connector is drawn so the line reads continuous; no edge, length or route is changed, and a train still steps across the gap in the simulation.
-  Upstream request: make the link and the Brockville CP tracks share their end points.
-* **Checks.** `npm run test:railops` (geometry: tolerance, seam coverage, sleeper uniqueness, bridges) and, with the dev server up,
-  `node e2e/verify-track-continuity.mjs` (skeleton scan of the whole network; follows VIA 101 Ottawa -> Fallowfield and VIA 200 Fallowfield -> Ottawa
-  at x8, x32 and x64 probing the front, middle and rear of the train every frame; camera flights Ottawa - Fallowfield - Smiths Falls - Union - Sarnia).
-  `view.perf()` reports tiles resident / built / queued, skeleton chunks and instances, and the slowest tile build.
 
 ## Using it
 
@@ -188,7 +155,7 @@ No permanent dashboards. `G` opens a temporary chooser (stations, passing places
 
 - Passenger loads are **assumed** (`ASSUMED_LOAD`); the timetables carry no counts. Station staff and passenger ledgers exist for every station, but detailed passenger/staff *animation* only exists at Ottawa.
 - Section speed caps (BRK–SF 96.5, SF–FF 152.1, FF–OTT 66.4 km/h) are timetable-fitted estimates from the exports, not legal limits.
-- Movement authority is granted by rolling extension (`HOP_REACH`) to the next passing place. Trains are never approximated: every train is simulated at 10 Hz whether or not it is in view. The only render-side approximations are LOD (sleepers dropped at distance, a ballast-only skeleton beyond that, boxes instead of cars far away); they do not feed back into the simulation.
+- Movement authority is granted by rolling extension (`HOP_REACH`) to the next passing place. Trains are never approximated: every train is simulated at 10 Hz whether or not it is in view. The only render-side approximations are LOD (ties dropped at distance, ribbons instead of ties, boxes instead of cars far away); they do not feed back into the simulation.
 - The Ottawa station GLB is "awaiting visual review" upstream.
 - **Known limitation - evening single-track deadlock.** The dispatcher is greedy (no look-ahead meet planning). The service day is verified clean (0 violations, 0 stalls, 0 protection events, 10 trips complete) up to 19:00. After roughly 19:30, when four or five sets are around Brockville, trains can end nose to nose at Richmond/L0 (one passing loop for three trains) and wait for ever; the watchdog reports these as `STALL` events. The 24 h run was made reliable up to that point by: holding trains short of a terminal with no free platform track, retrying refused first requests, treating only trains that *face* each other on a stretch as conflicting, and fixing a base yard-request crash when no yard track is free. Next step: schedule-aware meet planning (reserve the loop for the train that will arrive first).
 - **Physics cost.** The vendored `physics_l1` keeps every brake command since t=0; `Train._pruneCommands` drops commands older than the brake-propagation delay (identical results, verified over 2 h: 18x cheaper by midday).

@@ -18,6 +18,7 @@ export class NetFleet {
   /** @param yards  { id: { units, kind: "via"|"go"|"station", operator } }  capacity in consists */
   constructor({ targets = TARGETS, yards = {}, now = () => 0, place = null } = {}) {
     this.targets = { ...TARGETS, ...targets }; this.yards = Object.fromEntries(Object.entries(yards).map(([id, y]) => [id, { id, ...y }]));
+    this.yards["via.elsewhere"] ??= { id: "via.elsewhere", units: 1e6, kind: "offmodel", operator: "VIA Rail", note: "VIA stock based outside the modelled Ottawa - Sarnia network (Montreal, Quebec, Windsor ...): accounted for, never deleted" };
     this.now = now; this.vehicles = new Map(); this.consists = new Map(); this.log = [];
     this.expected = { vehicles: 0 };
     this._build(place);
@@ -38,7 +39,7 @@ export class NetFleet {
       const vs = [this._veh(`VIA-SCV-${pad(i, 2)}`, "loco", "via", "via-rail.siemens-scv42")];
       for (let k = 1; k <= 4; k++) vs.push(this._veh(`VIA-VC-${pad((i - 1) * 4 + k, 3)}`, "coach", "via", "via-rail.siemens-venture-coach"));
       vs.push(this._veh(`VIA-CAB-${pad(i, 2)}`, "cab", "via", "via-rail.siemens-venture-cab-car"));
-      const id = `TS-${pad(i, 2)}`, node = place?.via?.(i) ?? this._firstFit(viaYards, VIA_PER_SET)?.id ?? null;
+      const id = `TS-${pad(i, 2)}`, node = place?.via?.(i) ?? viaYards.find((y) => this._cap(y.id) - this.vehiclesAt(y.id) >= VIA_PER_SET * (y.reserve ?? 0) + VIA_PER_SET)?.id ?? "via.elsewhere";
       const c = { id, stock: "via", permanent: true, vehicles: vs.map((v) => v.id), loc: { kind: "node", node }, home: node, trainId: null, state: "stored" };
       vs.forEach((v) => (v.consist = id)); this.consists.set(id, c);
     }
@@ -92,6 +93,12 @@ export class NetFleet {
   /** Leave the network over an explicit boundary (e.g. BND.usrc-west-oakville towards the VIA Toronto Maintenance Centre): still accounted for. */
   leaveNetwork(id, boundary, towards) { const c = this.consists.get(id); if (!c) return { ok: false, reason: "no such consist" }; c.loc = { kind: "boundary", boundary, towards }; c.trainId = null; c.state = "external"; this._emit("left", { consist: id, boundary, towards }); return { ok: true }; }
   returnToNetwork(id, boundary) { const c = this.consists.get(id); if (!c || c.loc.kind !== "boundary" || c.loc.boundary !== boundary) return { ok: false, reason: "not at that boundary" }; c.loc = { kind: "boundary-inbound", boundary }; c.state = "serviced"; for (const vid of c.vehicles) { const v = this.vehicles.get(vid); v.services++; } this._emit("returned", { consist: id, boundary }); return { ok: true }; }
+  /** The consist stands in a yard (physically: its train is on that yard track). Refused when the yard is full. */
+  settle(id, node, { track = null, trainId = null, state = "stored", role = null } = {}) {
+    const c = this.consists.get(id); if (!c) return { ok: false, reason: "no such consist" };
+    const had = c.loc.kind === "node" && c.loc.node === node; if (!had && !this._fits(node, c.vehicles.length)) return { ok: false, reason: `${node} is full` };
+    c.loc = { kind: "node", node, track, role, physical: true }; c.trainId = trainId; c.state = state; this._emit("settled", { consist: id, node, track, role, state }); return { ok: true };
+  }
   addDistance(id, m) { const c = this.consists.get(id); if (!c) return; for (const vid of c.vehicles) this.vehicles.get(vid).odometerM += m; }
 
   // ------------------------------------------------------------------ conservation
@@ -132,7 +139,7 @@ export function yardCapacities(N, specs, extra = {}) {
   for (const [id, sp] of Object.entries(specs)) {
     const L = sp.layout ?? {}, groups = L.groups?.value ?? [], upt = L.units_per_track?.value ?? 1;
     const stabling = groups.filter(([role]) => role === "stabling").reduce((a, [, n]) => a + n, 0);
-    out[id] = { units: stabling * upt, kind: id.startsWith("via.") ? "via" : id.startsWith("go.") ? "go" : "up", planned: /planned/.test(id), attached: attached.has(id), operator: sp.operators?.[0] ?? null };
+    out[id] = { units: stabling * upt, reserve: id.startsWith("via.") || /rmf/.test(id) ? 3 : 0, kind: id.startsWith("via.") ? "via" : id.startsWith("go.") ? "go" : "up", planned: /planned/.test(id), attached: attached.has(id), operator: sp.operators?.[0] ?? null };
   }
   return out;
 }

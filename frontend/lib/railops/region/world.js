@@ -168,7 +168,7 @@ export class RegionWorld extends World {
   _watchdog() {                                   // a train that has been stationary under a live trip for > 40 min without a reason is reported
     for (const tr of this.trains.values()) {
       if (tr.phase === "gone") continue;
-      if (tr.moving || ["stabled", "line_idle", "at_stop", "line_stop", "wait_depart"].includes(tr.stage)) { tr.stillSince = this.t; continue; }
+      if (tr.moving || ["stabled", "line_idle", "at_stop", "line_stop", "wait_depart", "yard_work"].includes(tr.stage)) { tr.stillSince = this.t; continue; }
       tr.stillSince ??= this.t;
       if (this.t - tr.stillSince > 2400 && !tr.stallLogged) { tr.stallLogged = true; this.emit("STALL", { train: tr.id, stage: tr.stage, reasons: tr.lastReasons?.slice(0, 2) }); this.stalls = (this.stalls ?? 0) + 1; }
       if (tr.moving) tr.stallLogged = false;
@@ -177,7 +177,7 @@ export class RegionWorld extends World {
   _dir(tr) { return this._frontEdge(tr)[1][1]; }
   _lineTick(tr) {
     switch (tr.stage) {
-      case "line_idle": if (this.t >= (tr.waitUntil ?? 0)) this._startLeg(tr); break;
+      case "line_idle": if (this.t >= (tr.waitUntil ?? 0) && !tr.holdDep) this._startLeg(tr); break;
       case "line_stop": this._lineStop(tr); break;
       case "line_hold": if (this.t >= (tr.nextTry ?? 0)) { tr.nextTry = this.t + 5; this._startLeg(tr, true); } break;
       case "moving": case "wait_route":
@@ -285,7 +285,8 @@ export class RegionWorld extends World {
     const next = this.order[ni], term = trip && next && trip.dest === next && this.cps[next]?.doc;
     if (term && !this.cps[next].platformTracks.some((t) => this._trackFree(t, tr.id))) { const w = this._holdWant(tr, info, d); if (w) return { kind: "hold", want: w }; }
     if (this.stretchUse(st.id, tr.id).size && [...this.stretchUse(st.id, tr.id).values()].some((x) => x !== d)) {
-      const w = this._holdWant(tr, info, d); if (w) return { kind: "hold", want: w };
+      // meet: wait in the loop; with every loop taken wait on the main track of this place rather than block the stretch behind us (the Breslau deadlock of the high-frequency run)
+      const w = this._holdWant(tr, info, d) ?? (this.holdOnMain ? this._holdWant(tr, info, d, true) : null); if (w) return { kind: "hold", want: w };
     }
     return { kind: "pass" };
   }
@@ -315,8 +316,8 @@ export class RegionWorld extends World {
     const b = this._berth(tid, d, 0, cp, sf, L); if (!b) return null;
     return { type: "cpberth", purpose: "stop", cp, track: tid, edge: b.edge, dir: d, local: b.local };
   }
-  _holdWant(tr, info, d) {
-    const cp = info.id, cand = info.tracks.filter((t) => t !== info.main);
+  _holdWant(tr, info, d, allowMain = false) {
+    const cp = info.id, cand = allowMain ? [...info.tracks.filter((t) => t !== info.main), info.main] : info.tracks.filter((t) => t !== info.main);
     const tid = cand.find((t) => this._trackFree(t, tr.id)); if (!tid) return null;
     const b = this._berth(tid, d, 0.5, cp, null, this.trainLengthBerth ? tr.L : 151.3); if (!b) return null;
     return { type: "cpberth", purpose: "hold", cp, track: tid, edge: b.edge, dir: d, local: b.local };
@@ -359,7 +360,7 @@ export class RegionWorld extends World {
       }
       const flowDone = tr.flow.done >= tr.flow.total, dep = call.dep, minOpen = this.t - tr.openedAt >= MIN_DWELL - 5;
       if (flowDone && minOpen && !tr.terminal) {
-        const ready = this.t >= (dep ?? 0) - 25;
+        const ready = this.t >= (dep ?? 0) - 25 && !tr.holdDep;
         if (ready) { this._setDoors(tr, false); tr.stage = "line_depart"; tr.closeAt = this.t; st.trainsServed++; st.last = { train: tr.label, t: this.t, boarded: tr.flow.board, alighted: tr.flow.alight }; this._stationSay(tr, st, call); }
       } else if (flowDone && tr.terminal && minOpen) { this._setDoors(tr, false); tr.stage = "line_depart"; tr.closeAt = this.t; st.trainsServed++; this._stationSay(tr, st, call); }
     }

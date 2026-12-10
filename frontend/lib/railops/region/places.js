@@ -3,7 +3,7 @@
 // status "awaiting-upstream" and cannot be selected.
 export function listPlaces(world) {
   const out = [], G = world.G, net = world.net;
-  const at = (cp, frac = 0.5) => { const c = world.cps[cp]; const p = (net.alignment ?? net.main).at(c.s0 + c.length * frac); return { x: p.x, y: p.y, heading: p.heading }; };
+  const at = (cp, frac = 0.5) => { const c = world.cps[cp]; const p = net.main.at(c.s0 + c.length * frac); return { x: p.x, y: p.y, heading: p.heading }; };
   for (const id of world.passing) {
     const c = world.cps[id], p = at(id);
     if (id === "OTT") {

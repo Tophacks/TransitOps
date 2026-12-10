@@ -91,3 +91,21 @@
 .roWhere em { font-style:normal; color:var(--muted); font-size:11px; } .roWhere .trains { border-top:1px solid var(--line); padding-top:6px; }
 .roFollow { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); z-index:6; display:flex; align-items:center; gap:10px; padding:5px 8px 5px 12px; border-radius:999px;
   background:rgba(7,16,24,.78); border:1px solid var(--line-strong); color:var(--muted); font-size:12.5px; backdrop-filter:blur(6px); }
+
+/* ---- side panels (Phase 5): icon strip + 280 px retractable panel; the 3D view stays interactive underneath ---- */
+.roSide{position:absolute;left:0;top:52px;bottom:0;display:flex;z-index:30;pointer-events:none}
+.roSide>*{pointer-events:auto}
+.roStrip{width:44px;display:flex;flex-direction:column;gap:2px;padding:6px 4px;background:rgba(14,19,26,.86);border-right:1px solid #243040;backdrop-filter:blur(6px)}
+.roStrip button{width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:#aab7c6;font-size:15px;cursor:pointer;position:relative}
+.roStrip button:hover{background:#1c2733;color:#fff}.roStrip button.on{background:#25405a;color:#fff}
+.roStrip button .dot{position:absolute;right:3px;top:3px;min-width:14px;height:14px;border-radius:7px;background:#d1453b;color:#fff;font-size:9px;line-height:14px;text-align:center;padding:0 3px}
+.roPane{width:280px;max-height:100%;overflow:auto;background:rgba(14,19,26,.92);border-right:1px solid #243040;color:#dbe4ee;font:12px/1.35 system-ui,sans-serif;padding:10px 10px 18px;backdrop-filter:blur(6px)}
+.roPane h3{margin:0 0 8px;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+.roPane h4{margin:12px 0 4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8fa2b6}
+.roPane input[type=search],.roPane select,.roPane input[type=number]{width:100%;box-sizing:border-box;background:#0b1118;border:1px solid #2a3948;color:#e8eef5;border-radius:6px;padding:5px 7px;font:inherit;margin-bottom:6px}
+.roPane ul{list-style:none;margin:0;padding:0}.roPane li{display:flex;gap:6px;align-items:center;padding:3px 0;border-bottom:1px solid #1a2531}
+.roPane li .grow{flex:1;min-width:0}.roPane li small{color:#8fa2b6;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.roPane .row{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0}
+.roPane .kv{display:grid;grid-template-columns:1fr auto;gap:2px 8px}.roPane .kv dt{color:#8fa2b6}.roPane .kv dd{margin:0;text-align:right}
+.roPane .bad{color:#ff8b80}.roPane .ok{color:#7fd69a}.roPane .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+@media (max-width:700px){.roPane{width:min(280px,78vw)}}
