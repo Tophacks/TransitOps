@@ -8,6 +8,7 @@ import { PathTrack } from "../sim/network.js";
 import { buildNetNetwork } from "./build.js";
 import { addYards } from "./yards.js";
 import { buildStationEnv } from "./stations.js";
+import { Riders } from "./riders.js";
 import { STOPS, yardTrip } from "./services.js";
 import { addSecondMain } from "./doubletrack.js";
 import { yardOps } from "./yardops.js";
@@ -86,7 +87,7 @@ export class NetWorld extends RegionWorld {
     let self = null;
     boot = { fleet: new NetFleet({ yards: yardCapacities(N, Y, { "OTT.yard": { units: 8, kind: "via" }, "UNI.union": { units: 6, kind: "via", reserve: 2 } }), now: () => self?.t ?? 0 }), bind: (w) => { self = w; } };
     super({ RA, D: p.D, seed, auto, net: p.net, trips: trips ?? defaultTrips(), ...rest });
-    boot.bind(this); this.N = N; this.S = S; this.smartTurn = true; this.holdOnMain = true; this.tms = new Tms(this, { mode: rest.tmsMode ?? "autonomous", controller: rest.tmsController ?? "tms-1", scenario: { seed } }); this.preferDirTrack = false; this.holdForBusyStop = true; this.trainLengthBerth = true;
+    boot.bind(this); this.N = N; this.S = S; this.smartTurn = true; this.holdOnMain = true; this.riders = new Riders(this); this.tms = new Tms(this, { mode: rest.tmsMode ?? "autonomous", controller: rest.tmsController ?? "tms-1", scenario: { seed } }); this.preferDirTrack = false; this.holdForBusyStop = true; this.trainLengthBerth = true;
     this.downstreamRoom = true; this.layoverInYard = true;
   }
 
@@ -243,6 +244,9 @@ export class NetWorld extends RegionWorld {
   /** Sections held by line trains AND by shunted cuts / moving rakes: a line train is never routed over stock the shunter is working. */
   occupiedExcluding(id) { const o = super.occupiedExcluding(id); if (this._shunting) for (const e of this._shunting.occupiedEdges()) o.add(e); return o; }
   _shuntTick() { const sh = this._shunting; if (this._assembly?.jobs.length) this._assembly.tick(); if (!sh?.moves.length) { this._st = this.t; return; } const dt = Math.max(0, Math.min(this.t - (this._st ?? this.t), 120)); this._st = this.t; if (dt) sh.tick(dt); }
+  /** Station passengers move with the simulation clock (movement along fixed paths only; nothing here touches vehicle or passenger physics). */
+  substep() { super.substep(); this.riders?.tick(this.dt); }
+  _setDoors(tr, open, forced = false) { const ok = super._setDoors(tr, open, forced); if (!open && ok !== false) this.riders?.doorsClosed(tr); return ok; }
   dispatch() { this._yardTick(); this._mobTick?.(); this._shuntTick(); this._opsTick(); if (this.layoverInYard && Math.floor(this.t) % 30 === 0) this._layoverTick(); super.dispatch(); this._fleetTick(); this.tms?.tick(); const k = Math.floor(this.t / 15); if (k !== this._dl) { this._dl = k; this.detectDeadlocks(); } }
   placesFn() { return listNetPlaces(this); }
   _cpOfTrack(tid) { return tid.replace(/\.T\d+$/, ""); }
