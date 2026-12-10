@@ -125,3 +125,9 @@ Performance (headless, one core): ≈ 1.8–3 s CPU per simulated hour with 10 t
 stayed at 20–30 ms/frame average under software rendering (SwiftShader) with 70–110 draw calls away from stations.
 
 Known behaviour: the watchdog logged ≤ 2 "train stationary > 40 min" events per simulated day in the mixed scenario; each recovered and every trip completed (a possible meet-hold inefficiency, not a deadlock). The dense stress scenario can still gridlock (see Limitations).
+
+## Deployment
+
+* Merged to `main` (fast-forward) at `b68793b`; Vercel production deployment `dpl_7DApsVLQ4yrgnGXLJsCsuE6ATvmQ` (project `transitops`) is READY and aliased to `transitops-phi.vercel.app`. The previous production deployment (`dpl_4JKK6pF6imRJCvEhDkLFG7q4i1g3`) remains available as the rollback target.
+* Production site: https://transitops-phi.vercel.app/ — RailOps: https://transitops-phi.vercel.app/railops (the old `/railops/network` forwards there).
+* Verified on production: `/railops` returns 200 with the unified-network page and the vendored 1.2 MB `network.json` asset is served. **Not done:** a real-browser run against the production URL — the build sandbox cannot reach that host; the identical build was exercised in Chromium locally and its Vercel preview built READY.
