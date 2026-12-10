@@ -186,7 +186,10 @@ export class RegionWorld extends World {
   }
   /** Rolling authority: when the granted authority runs short of the horizon, re-plan the leg and ask for more. */
   _extend(tr) {
-    if (!tr.hopId && !tr.maHold) return;
+    if (!tr.hopId && !tr.maHold) {                   // a leg whose first request was refused: ask again (it used to wait for ever)
+      if (tr.stage === "wait_route" && this.t >= (tr.nextTry ?? 0)) { tr.nextTry = this.t + 5; this._startLeg(tr, true); }
+      return;
+    }
     const gap = tr.ma - tr.s, trig = Math.max(HOLD_TRIGGER_M, tr.v * tr.v / (2 * this.brakePlan) * 2.2 + 600);
     if (!(tr.maHold || !tr.hopId) || gap > trig || this.t < (tr.nextTry ?? 0)) return;
     tr.nextTry = this.t + 2;
@@ -214,16 +217,25 @@ export class RegionWorld extends World {
     return this.order.indexOf(E.cp) + d;
   }
   /** Direction currently held by other trains on a stretch (covering it or holding a route into it): Map(trainId -> dir). */
-  stretchUse(stretchId, exceptId) {
-    const use = new Map(), st = this.stretchList.find((s) => s.id === stretchId), edges = new Set(st.edges);
+  stretchUse(stretchId, exceptId) { const m = new Map(); for (const [id, u] of this.stretchUseEx(stretchId, exceptId)) m.set(id, u.d); return m; }
+  /** As stretchUse, plus each train's lead position along the stretch (edge index; the index grows towards Ottawa): Map(id -> {d, lead}). */
+  stretchUseEx(stretchId, exceptId) {
+    const use = new Map(), st = this.stretchList.find((s) => s.id === stretchId), pos = (st._pos ??= new Map(st.edges.map((e, i) => [e, i])));
+    const note = (o, e, d) => { const i = pos.get(e); const u = use.get(o.id) ?? { d, lead: d > 0 ? -1 : 1e9 }; u.d = d; u.lead = d > 0 ? Math.max(u.lead, i) : Math.min(u.lead, i); use.set(o.id, u); };
     for (const o of this.trains.values()) {
       if (o.id === exceptId || o.phase === "gone") continue;
       const cov = o.coverage();
-      for (const [e, d] of o.steps) if (edges.has(e) && (cov.has(e) || this._inRoute(o, e))) use.set(o.id, d);
+      for (const [e, d] of o.steps) if (pos.has(e) && (cov.has(e) || this._inRoute(o, e))) note(o, e, d);
       const r = o.hopId && this.il.routes[o.hopId];
-      if (r && this.il.active[o.hopId]) for (const [e, d] of r.path) if (edges.has(e)) use.set(o.id, d);
+      if (r && this.il.active[o.hopId]) for (const [e, d] of r.path) if (pos.has(e)) note(o, e, d);
     }
     return use;
+  }
+  /** Lead position of a train that is already inside a stretch (null when it is not on it). */
+  _leadIn(st, tr) {
+    const pos = (st._pos ??= new Map(st.edges.map((e, i) => [e, i]))); let lead = null;
+    for (const [e, d] of tr.steps) { const i = pos.get(e); if (i === undefined || !tr.coverage().has(e)) continue; lead = lead === null ? i : d > 0 ? Math.max(lead, i) : Math.min(lead, i); }
+    return lead;
   }
   _inRoute(o, e) { const r = o.hopId && this.il.active[o.hopId] && this.il.routes[o.hopId]; return !!r && r.edges.has(e); }
   /** Route check used by World._tryRoute: single-track stretches carry one direction of traffic at a time. */
@@ -231,7 +243,9 @@ export class RegionWorld extends World {
     const seen = new Set();
     for (const [e, d] of path) {
       const sid = this.stretchOf[e]; if (!sid || seen.has(sid)) continue; seen.add(sid);
-      for (const [oid, od] of this.stretchUse(sid, tr.id)) if (od !== d) return `${sid.replace(">", "–")} is single track and in use by ${this.trains.get(oid).label} running the other way`;
+      const st = this.stretchList.find((x) => x.id === sid), mine = this._leadIn(st, tr), rLead = mine ?? (d > 0 ? -1 : 1e9);
+      // only trains that FACE each other conflict: one that is already past, or moving away from, the requester does not
+      for (const [oid, u] of this.stretchUseEx(sid, tr.id)) if (u.d !== d && (d > 0 ? u.lead >= rLead : u.lead <= rLead)) return `${sid.replace(">", "–")} is single track and in use by ${this.trains.get(oid).label} running the other way`;
     }
     return null;
   }
@@ -253,6 +267,7 @@ export class RegionWorld extends World {
     const cp = info.id, trip = tr.trip;
     if (cp === "OTT" && d > 0) return { kind: "home", want: { type: "home", purpose: "home", cp } };
     const isStop = trip && (trip.dest === cp && d === (trip.dest === "OTT" ? 1 : -1) || trip.stops.slice(tr.stopIdx + 1).some((s) => s.cp === cp));
+    if (isStop && trip.dest === cp && tr.stage === "line_hold" && tr.want?.purpose === "hold" && !info.platformTracks.some((t) => this._trackFree(t, tr.id))) return { kind: "hold", want: tr.want };   // keep waiting where it stands
     if (isStop) { const w = this._stopWant(tr, info, d); if (w) return { kind: "stop", want: w }; }
     if (!info.doc || !this._stretchAfter(cp, d)) return { kind: "pass" };
     const st = this._stretchAfter(cp, d);
@@ -398,6 +413,7 @@ const _enterStop = World.prototype._enterStop;
 RegionWorld.prototype._enterStop = function (tr, n) {
   if (tr.nextTripAtOtt && tr.plan?.kind === "turnaround") { const nx = tr.nextTripAtOtt; tr.nextTripAtOtt = null; tr.tripIdx++; this._beginTrip(tr, nx); tr.plan.kind = "turnaround"; tr.plan.alight = tr.plan.alight; }
   tr.planned = false;
+  if (n <= 5 && tr.trip?.dest === "OTT" && tr.trip.state === "running" && !tr.nextTripAtOtt) tr.trip.state = "complete";      // a train from Brockville has reached its Ottawa platform
   if (tr.job === "prepare" && n <= 5) tr.job = null;       // the prepared set reached its platform: from here it departs for the line (the base logic would send it back to the neck)
   return _enterStop.call(this, tr, n);
 };

@@ -406,7 +406,7 @@ export class World {
     if (tr.asked) return; tr.asked = true; tr.stage = "wait_assign";
     this.comms.request("yard", `Yard operator`, `${tr.label} is at the neck, clear of the ladder, ends changed. Request yard track.`,
       this.yardOptions().map((o) => ({ id: o.id, label: o.label, hint: o.hint, say: o.hold ? "hold at the neck" : `to yard track ${o.track}` })),
-      (opt) => { tr.asked = false; const o = this.yardOptions().find((x) => x.id === opt); if (!o) { tr.nextAsk = this.t + 45; return; } tr.stage = "wait_route"; tr.target = { track: o.track, berth: "far" }; tr.want = { type: "berth", ...tr.target }; this.requestHop(tr, tr.want); this._afterHop(tr); },
+      (opt) => { tr.asked = false; const o = this.yardOptions().find((x) => x.id === opt); if (!o || o.hold) { tr.nextAsk = this.t + 45; return; } tr.stage = "wait_route"; tr.target = { track: o.track, berth: "far" }; tr.want = { type: "berth", ...tr.target }; this.requestHop(tr, tr.want); this._afterHop(tr); },
       { train: tr.label, kind: "yard", autoPick: () => { const o = this.yardOptions()[0]; return o.id; } });
   }
   _askDepart(tr, why) {

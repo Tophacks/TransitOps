@@ -148,6 +148,8 @@ No permanent dashboards. `G` opens a temporary chooser (stations, passing places
 - Section speed caps (BRK–SF 96.5, SF–FF 152.1, FF–OTT 66.4 km/h) are timetable-fitted estimates from the exports, not legal limits.
 - Movement authority is granted by rolling extension (`HOP_REACH`) to the next passing place. Trains are never approximated: every train is simulated at 10 Hz whether or not it is in view. The only render-side approximations are LOD (ties dropped at distance, ribbons instead of ties, boxes instead of cars far away); they do not feed back into the simulation.
 - The Ottawa station GLB is "awaiting visual review" upstream.
+- **Known limitation - evening single-track deadlock.** The dispatcher is greedy (no look-ahead meet planning). The service day is verified clean (0 violations, 0 stalls, 0 protection events, 10 trips complete) up to 19:00. After roughly 19:30, when four or five sets are around Brockville, trains can end nose to nose at Richmond/L0 (one passing loop for three trains) and wait for ever; the watchdog reports these as `STALL` events. The 24 h run was made reliable up to that point by: holding trains short of a terminal with no free platform track, retrying refused first requests, treating only trains that *face* each other on a stretch as conflicting, and fixing a base yard-request crash when no yard track is free. Next step: schedule-aware meet planning (reserve the loop for the train that will arrive first).
+- **Physics cost.** The vendored `physics_l1` keeps every brake command since t=0; `Train._pruneCommands` drops commands older than the brake-propagation delay (identical results, verified over 2 h: 18x cheaper by midday).
 - Web Workers were **not** adopted: see the benchmark below.
 
 ### Benchmark (headless node, 5 trains, shared CPU)
@@ -156,9 +158,9 @@ No permanent dashboards. `G` opens a temporary chooser (stations, passing places
 |---|---|
 | 04:00–05:00 | 0.029 |
 | 05:00–09:00 | 0.354 |
-| 09:00–13:00 | 1.590 |
+| 09:00–13:00 | 1.590 (before `_pruneCommands`; ≈0.02 after) |
 
-Data load 14 ms, world build 6 ms, spatial index 16 ms (6,346 samples, 148 tiles). At ×1 a frame needs ~1.7 substeps (≈2.7 ms at the midday rate); at ×32 about 5.3 substeps (≈8.5 ms), which fits a 16.7 ms frame, so a Worker is not justified yet. The cost **grows through the day** (50× from early morning to midday); it was measured while the 24 h regression shared the CPU, and the cause (likely an event/message log scanned every step) is not yet profiled. This is an open item: fix it before adding more trains or corridors.
+Data load 14 ms, world build 6 ms, spatial index 16 ms (6,346 samples, 148 tiles). At ×1 a frame needs ~1.7 substeps (≈2.7 ms at the midday rate); at ×32 about 5.3 substeps (≈8.5 ms), which fits a 16.7 ms frame, so a Worker is not justified yet. The cost grew through the day because the vendored physics rescans an ever-growing brake-command list; this is fixed by `Train._pruneCommands` (0.415 → 0.023 ms/substep at 07:00 in the same scenario, 24 h of simulation now takes about 40 s).
 
 ## Tests and benchmarks
 

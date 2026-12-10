@@ -87,9 +87,17 @@ export class Train {
   permitted(s) { const [ds, lim] = this.lim; return lim[Math.max(0, Math.min(Math.floor(s / ds), lim.length - 1))]; }
 
   // ------------------------------------------------------------------ one physics step (dt = world.dt)
+  /** The vendored physics keeps every brake command since t=0 and rescans them each step, so its cost grows all day. Commands older than
+   *  any brake-propagation delay can no longer matter except for the one in force at the cut, which is kept: results are identical. */
+  _pruneCommands() {
+    const sim = this.sim, bs = sim.d.brake_system, maxDelay = bs.initial_delay + Math.max(...sim.d.vehicles.map((v) => v.brake_distance)) / bs.propagation_speed;
+    const cut = sim.t - maxDelay - 5; let k = 0; for (let i = 0; i < sim.cmdT.length; i++) if (sim.cmdT[i] <= cut) k = i;
+    if (k > 0) { sim.cmdT.splice(0, k); sim.cmdV.splice(0, k); }
+  }
   stepPhysics() {
     if (this.phase === "gone") return;
     if (!this.va) this.buildProfile();
+    if ((this._pruneN = (this._pruneN ?? 0) + 1) % 600 === 0) this._pruneCommands();
     const w = this.world, sim = this.sim, s = sim.position, v = sim.velocity, a_serv = w.aServ, frac = w.brakePlan / a_serv;
     const lag = PARAMS.brake_lag_s, tau = PARAMS.engine_response_s, ma = this.ma, margin = PARAMS.protection_margin_kmh * KMH;
     let acc = 0;

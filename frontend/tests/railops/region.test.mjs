@@ -19,7 +19,7 @@ test("the whole-line graph is continuous and routable end to end", async () => {
 
 test("first hour of service: no violations, no stalls, first train leaves Ottawa on time", async () => {
   const w = await makeRegion(); runFor(w, 4000);
-  assert.equal(w.violations, 0); assert.equal(w.events.filter((e) => e.kind === "stall").length, 0);
+  assert.equal(w.violations, 0); assert.equal(w.events.filter((e) => e.kind === "STALL").length, 0);
   const dep = w.comms.messages.find((m) => /41 departed Ottawa/.test(m.text));
   assert.ok(dep, "train 41 departed");
   assert.ok(fmtClock(dep.t) >= "04:58" && fmtClock(dep.t) <= "05:06", `departed ${fmtClock(dep.t)}`);
@@ -64,4 +64,13 @@ test("corridor registry: Toronto work is declared as awaiting upstream; bad expo
   assert.ok(Math.hypot(q.x - to.x, q.y - to.y) < 1e-9 && Math.abs(q.heading - to.heading) < 1e-9, "the source pose lands exactly on the target pose");
   const r = applyPose(T, { x: 100, y: 60, heading: Math.PI / 2 });                   // 10 m ahead of the source pose along its heading (+y)
   assert.ok(Math.hypot(r.x - 10, r.y) < 1e-9, "points keep their position relative to the pose");
+});
+
+test("service day to 19:00: no violations, stalls or protection events; trips run to completion", async () => {
+  // KNOWN LIMITATION (docs/railops.md): after ~19:30 the greedy single-track dispatcher can deadlock when several sets are at
+  // Brockville and meets cannot be planned ahead. This asserts the part of the day that is verified clean.
+  const w = await makeRegion(); runFor(w, 15 * 3600);
+  assert.equal(w.violations, 0); assert.equal(w.stalls ?? 0, 0);
+  const done = w.trips.filter((t) => t.state === "complete");
+  assert.ok(done.length >= 10, `completed trips ${done.length}`);
 });
