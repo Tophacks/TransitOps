@@ -89,7 +89,7 @@ export class Tms {
         for (const a of L) { const act = L.filter((o) => o.t0 < a.t1 && o.t1 > a.t0 && !(o.train === a.train)); if (act.length + 1 + (a.t0 < w.t + 3600 ? idle : 0) > cap) { const k = `plat|${res}|${Math.floor(a.t0 / 600)}`; if (!seen.has(k)) { seen.add(k); out.push(this._mk(this._terminal(res) ? "terminal" : "platform", res, [a, ...act.slice(0, 2)], a.t0, `${act.length + 1} trains + ${idle} idle for ${cap} platform tracks at ${w.cps[res]?.name ?? res}`)); } } }
       }
     }
-    for (const u of w.unserved ?? []) if (u.trip.dep < w.t + this.horizonS) out.push({ id: `fleet|${u.trip.id}`, kind: "fleet", resource: u.trip.origin, trains: [], t: u.trip.dep, detail: `no set for ${u.trip.id} (${u.reason})` });
+    for (const u of w.unserved ?? []) if (u.trip.dep < w.t + this.horizonS) out.push({ id: `fleet|${u.trip.id}`, kind: "fleet", resource: u.trip.origin, trains: [], trips: [u.trip.id], t: u.trip.dep, detail: `no set for ${u.trip.id} (${u.reason})` });
     return out;
   }
   _terminal(cp) { return ["KGS.oshawa", "UNI.union", "SAR.kitchener", "SAR.sarnia", "OTT"].includes(cp) || cp === "KGS.oshawa"; }
