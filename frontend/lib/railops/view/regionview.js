@@ -295,7 +295,7 @@ export class RegionView {
   }
   perf() {
     const a = this.perfAcc, i = this.renderer.info; return { frames: a.frames, avgMs: a.frames ? a.ms / a.frames : 0, worstMs: a.worst, drawCalls: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures,
-      tilesResident: this.tracks.tiles.size, tilesBuilt: this.tracks.stats.built, tilesEvicted: this.tracks.stats.evicted, tileBuildMs: this.tracks.stats.buildMs, tileBuildMsMax: this.tracks.stats.buildMsMax, tilesQueued: this.tracks.stats.queued, skeletonChunks: this.tracks.stats.skeletonChunks, skeletonInstances: this.tracks.stats.skeletonInstances, nearTrains: this.actors.nearCount, farInstances: this.actors.far.count, rebases: this.F.rebases, fps: a.interval ? 1000 / a.interval : 0 };
+      tilesResident: this.tracks.tiles.size, tilesBuilt: this.tracks.stats.built, tilesEvicted: this.tracks.stats.evicted, tileBuildMs: this.tracks.stats.buildMs, tileBuildMsMax: this.tracks.stats.buildMsMax, tileBuildMsP95: this.tracks.buildP95(), tilesQueued: this.tracks.stats.queued, skeletonChunks: this.tracks.stats.skeletonChunks, skeletonInstances: this.tracks.stats.skeletonInstances, nearTrains: this.actors.nearCount, farInstances: this.actors.far.count, rebases: this.F.rebases, fps: a.interval ? 1000 / a.interval : 0 };
   }
   resetPerf() { this.perfAcc = { frames: 0, ms: 0, worst: 0, last: 0 }; }
   dispose() {

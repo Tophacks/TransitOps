@@ -195,7 +195,7 @@ export class TrackStreamer {
     group.add(b, r); let nt = 0;
     if (lod === 2) { const ties = tileSleepers(this.cache, runs, ix, iy); nt = ties.length / 3; const tm = instanced(this.geo.tie, mats[2], nt, R); writeSleepers(tm, ties, ox, oy, -0.2); group.add(tm); this.stats.ties += nt; }
     this.scene.add(group); const off = this.F.anchor(group, ox, oy, 0);
-    const ms = performance.now() - t0; this.stats.built++; this.stats.builtByLod[lod]++; this.stats.buildMs += ms; this.stats.buildMsMax = Math.max(this.stats.buildMsMax, ms); this.stats.instances += 2 * n + nt;
+    const ms = performance.now() - t0; this.stats.built++; this.stats.builtByLod[lod]++; this.stats.buildMs += ms; this.stats.buildMsMax = Math.max(this.stats.buildMsMax, ms); (this.recent ??= []).push(ms); if (this.recent.length > 256) this.recent.shift(); this.stats.instances += 2 * n + nt;
     return { lod, group, mats, u, off, n, rects: rectsOf(segs, ox, oy, pad), ox, oy };
   }
   _free(layer) {
@@ -275,6 +275,9 @@ export class TrackStreamer {
       const layer = this._buildLayer(ix, iy, lod); this._free(tile.inc); tile.inc = null; tile.out = false; this._free(tile.base); tile.base = layer; this._setFade(layer, 1, 0); tile.needed = this.clock; this.stats.synced++;
     }
   }
+
+  /** 95th percentile of the last 256 layer builds (ms): the max alone is dominated by one-off GC / CPU contention spikes. */
+  buildP95() { const a = [...(this.recent ?? [])].sort((x, y) => x - y); return a.length ? a[Math.min(a.length - 1, Math.floor(a.length * 0.95))] : 0; }
 
   // ------------------------------------------------------------ audit (tests, and the view's own diagnostics)
   /** What is drawn at a world point: skeleton coverage and the best detailed lod covering it (a layer that is fading out still counts). */
