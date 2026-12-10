@@ -52,6 +52,8 @@ that fades after 14 s. Nothing is labelled or measured unless it is selected.
   the user. If the user does not answer, the **automated controller** (toggle in the radio panel) answers after 12 s of
   simulated time using the same rules a controller would.
 
+The continuous Ottawa → Toronto Union → Sarnia run (`/railops/network`) is described in [railops-network.md](railops-network.md).
+
 ## Reuse of RailwayAssets (read-only)
 
 RailwayAssets is **never modified**. `frontend/scripts/railops-vendor.mjs sync <checkout>` copies an allow-list of files,

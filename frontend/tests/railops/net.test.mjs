@@ -62,7 +62,7 @@ test("persistence through Union: one trainset, tracked from Ottawa to Sarnia, ke
   const sim = fresh(3);
   // pick a through trainset about to leave Ottawa
   const id = "V3"; const tr = sim.train(id);
-  let guard = 0; while (!(tr.dir === 1 && tr.sched[0]?.n === "OTT" && tr.stop === 0 && tr.state === "dwell" && sim.t >= tr.readyAt) && guard++ < 86400 * 2) sim.advance(30, 1);
+  let guard = 0; while (!(tr.dir === 1 && tr.sched[0]?.n === "OTT" && tr.stop === 0 && tr.state === "dwell") && guard++ < 86400 * 2) sim.advance(1);
   const visited = [], crews = [], loads = {};
   visited.push("OTT"); crews.push(tr.crew); loads.OTT = { ...tr.pax };
   let beforeUnion = null, afterUnion = null; guard = 0;

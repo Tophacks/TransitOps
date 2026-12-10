@@ -228,6 +228,7 @@ export class CorridorSim {
     if (train.state === "dwell") {
       if (s.t < train.readyAt || s.t < (train.holdUntil ?? 0) || train.failedUntil > s.t) { this.noteDelay(train); return; }
       if (!this.crewOkAt(train, d)) return;
+      this.exchange(train);                                 // late arrivals board before the doors close
       train.state = "run"; train.reason = ""; s.stats.departures++;
     }
     // ---- running (moving, or stopped waiting for authority) ----
@@ -365,8 +366,10 @@ export class CorridorSim {
     train.leg = p.leg; train.dir = p.dir; train.nominal = p.nominal;
     // the timetable moves with the actual departure when it is late
     const sched = legTimetable(C, d, p.leg, p.nominal);
-    train.sched = sched; train.stop = 0; train.pending = null; train.state = "dwell"; train.readyAt = s.t; train.reason = "";
+    train.sched = sched; train.stop = 0; train.pending = null; train.state = "dwell"; train.reason = "";
     train.holdUntil = 0;
+    const ex = this.exchange(train);                       // boarding at the origin
+    train.readyAt = s.t + Math.min(600, 45 + ex.on / (train.kind === "VIA" ? 2.5 : 8));
     this.note(`${train.label} departs ${C.byId[sched[0].n].name} for ${C.byId[sched.at(-1).n].name}${s.t - p.nominal > 120 ? ` (${Math.round((s.t - p.nominal) / 60)} min late)` : ""}`, "dep");
   }
   noteDelay(train) {

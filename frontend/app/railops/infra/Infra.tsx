@@ -59,6 +59,7 @@ export default function Infra() {
       {status === "ready" && (
         <aside className="infSide" aria-label="Environments">
           <h1>Infrastructure</h1>
+          <p className="pin"><Link href="/railops/network" style={{ color: "var(--accent)" }}>Ottawa – Union – Sarnia network →</Link></p>
           <p className="pin">RailwayAssets {pin.current?.branch}@{pin.current?.commit?.slice(0, 7)} · generic, illustrative models</p>
           {Object.entries(groups).map(([g, list]) => (
             <section key={g}>
