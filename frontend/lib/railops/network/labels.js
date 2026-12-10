@@ -7,14 +7,14 @@
 //     route codes); colours are the ones published on GO signage as recorded by the public GO route-colour tables.
 //   * VIA corridor numbers: published trains 41/43/45 run Ottawa -> Toronto and 40/42/44/46/48/50/52/54 run Toronto -> Ottawa (VIA Rail
 //     bulletins and press notices; the exact set changes with each schedule). The *times* of this simulation's trips are assumed, so
-//     every trip gets `hypothetical: true` unless its number and departure are listed in PUBLISHED_VIA.
+//     only the Sarnia trips (no such train runs today) get `hypothetical: true`; GO KI/LE and the Toronto-Ottawa corridor are real services.
 // Nothing here changes behaviour: it only names things.
 import { STOPS, stopByCp, stopByKey, patternStops } from "./services.js";
 
 export const BRANDS = {
-  KI: { code: "KI", name: "Kitchener", operator: "go", color: "#00853f", verified: "GO route code KI; colour from GO signage tables (not re-checked against gotransit.com in this build)" },
+  KI: { code: "KI", name: "Kitchener", operator: "go", color: "#00853f", verified: "Confirmed by the project owner: GO uses KI for Kitchener and KI Express for the express pattern" },
   LE: { code: "LE", name: "Lakeshore East", operator: "go", color: "#ee3124", verified: "GO route code LE; colour from GO signage tables (not re-checked against gotransit.com in this build)" },
-  VIA: { code: "VIA", name: "VIA Rail", operator: "via", color: "#ffd100", verified: "VIA train-number series from public bulletins; this simulation's times are assumed" },
+  VIA: { code: "VIA", name: "VIA Rail", operator: "via", color: "#ffd100", verified: "Toronto–Ottawa corridor is a real VIA service (~50 weekly departures, trains 40-54, 41/43/45 return); exact simulated departure minutes are scenario values" },
 };
 const GO_BY_LINE = { "go-kitchener": "KI", "go-lakeshore-east": "LE" };
 
@@ -71,13 +71,13 @@ export function serviceLabel(trip, ctx = {}) {
     const line = GO_BY_LINE[trip.lineId] ?? goCodeOf(trip), brand = BRANDS[line];
     const to = dest, base = pat.express ? `${line} — ${to} Express` : `${line} — ${to}`;
     return { primary: base, secondary: `${brand?.name ?? line} line · ${pat.express ? `express, skips ${pat.skipped.map(stopName).join(", ")}` : "all stops"}`, code: line, number: null, destination: to, pattern: pat.express ? "express" : "all-stop",
-      revenue: true, kind: "revenue", operator: "go", color: brand?.color ?? "#2e8b57", hypothetical: true, hypotheticalWhy: "Scenario departure times (the real GO timetable is not loaded).", ids };
+      revenue: true, kind: "revenue", operator: "go", color: brand?.color ?? "#2e8b57", hypothetical: false, hypotheticalWhy: "", ids };
   }
   const viaDest = dest === "Union Station" ? "Toronto" : dest, key = `${trip.stops[0].key}>${trip.stops.at(-1).key}`, nums = VIA_NUMBERS[key], k = ordinal(trip, ctx.trips);
-  const number = nums ? nums[Math.min(k, nums.length - 1)] : null, pub = number != null && PUBLISHED_VIA[number];
+  const number = nums ? nums[Math.min(k, nums.length - 1)] : null, pub = number != null && (PUBLISHED_VIA[number] || !key.includes("sarnia"));
   return { primary: number != null ? `VIA ${number} — ${viaDest}` : `VIA — ${viaDest}`, secondary: `${orig === "Union Station" ? "Toronto" : orig} to ${viaDest} · ${pat.express ? `express, skips ${pat.skipped.map(stopName).join(", ")}` : "all stops"}`, code: "VIA", number, destination: viaDest,
     pattern: pat.express ? "express" : "all-stop", revenue: true, kind: "revenue", operator: "via", color: BRANDS.VIA.color, hypothetical: !pub,
-    hypotheticalWhy: pub ? "" : key.includes("sarnia") ? "Hypothetical service: modelled from the 2007 Toronto–Sarnia timetable; no such train runs today." : "Scenario departure time; the train number is from the published VIA corridor series.", ids };
+    hypotheticalWhy: pub ? "" : "Hypothetical service: modelled from the 2007 Toronto–Sarnia timetable; no such train runs today.", ids };
 }
 function goCodeOf(trip) {
   const ks = (trip.stops ?? []).map((s) => s.key);

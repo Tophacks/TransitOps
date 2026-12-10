@@ -17,12 +17,12 @@ test("GO labels read as line code — destination, express marked", () => {
   assert.equal(L(by("G1.2100")).pattern, "all-stop");
 });
 
-test("VIA labels use train numbers and 'Toronto'/'Ottawa' destinations; scenario trips are marked hypothetical", () => {
+test("VIA labels use train numbers and 'Toronto'/'Ottawa' destinations; only the Sarnia trips are marked hypothetical", () => {
   const toOttawa = trips.filter((t) => t.service === "via" && t.origin === "UNI.union" && t.dest === "OTT").sort((a, b) => a.dep - b.dep).map((t) => L(t).primary);
   assert.deepEqual(toOttawa, ["VIA 48 — Ottawa", "VIA 50 — Ottawa", "VIA 52 — Ottawa"]);   // three Toronto -> Ottawa departures in the default plan, in order
   const toToronto = trips.filter((t) => t.service === "via" && t.origin === "OTT").map((t) => L(t));
   assert.equal(toToronto[0].primary, "VIA 41 — Toronto");
-  assert.ok(toToronto.every((l) => l.hypothetical && l.hypotheticalWhy), "no timetable is verified, so none may claim to be real");
+  assert.ok(toToronto.every((l) => !l.hypothetical), "Toronto-Ottawa is a real VIA service");
   assert.match(L(by("V2.80")).hypotheticalWhy, /Hypothetical/);
 });
 
