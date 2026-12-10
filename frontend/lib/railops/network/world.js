@@ -59,7 +59,7 @@ export class NetWorld extends RegionWorld {
     let self = null;
     boot = { fleet: new NetFleet({ yards: yardCapacities(N, Y, { "OTT.yard": { units: 8, kind: "via" }, "UNI.union": { units: 6, kind: "via", reserve: 2 } }), now: () => self?.t ?? 0 }), bind: (w) => { self = w; } };
     super({ RA, D: p.D, seed, auto, net: p.net, trips: trips ?? defaultTrips(), ...rest });
-    boot.bind(this); this.N = N; this.S = S; this.smartTurn = true; this.holdOnMain = true; this.holdForBusyStop = true; this.trainLengthBerth = true;
+    boot.bind(this); this.N = N; this.S = S; this.smartTurn = true; this.holdOnMain = true; this.preferDirTrack = false; this.holdForBusyStop = true; this.trainLengthBerth = true;
   }
 
   // ------------------------------------------------------------------ static structure (called from the RegionWorld constructor)
@@ -117,7 +117,7 @@ export class NetWorld extends RegionWorld {
       const reach = this._yardReach(nx.yard), ok = info.platformTracks.filter((t) => reach.has(t));
       if (ok.length) return super._stopWant(tr, { ...info, platformTracks: ok }, d);
     }
-    if (info.mains >= 2 && info.window && this.D.netCps[info.id]) {                                  // two-main place: stop on the track the set carries on along (track 2 towards Ottawa, track 1 away) so opposing sets never meet head-on in the sections between
+    if (this.preferDirTrack && info.mains >= 2 && info.window && this.D.netCps[info.id]) {                                  // two-main place: stop on the track the set carries on along (track 2 towards Ottawa, track 1 away) so opposing sets never meet head-on in the sections between
       const dd = tr.trip?.dest === info.id && nx && nx.kind !== "yard" ? -d : d;                // a terminating set reverses: stand on the track it will leave on
       const pref = `${info.id}.T${dd > 0 ? 2 : 1}`; if (info.platformTracks.includes(pref) && this._trackFree(pref, tr.id)) return super._stopWant(tr, { ...info, platformTracks: [pref] }, d);
     }
