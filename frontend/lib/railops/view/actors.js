@@ -4,7 +4,8 @@ import * as THREE from "three";
 import { loadGLB } from "./env.js";
 
 const G = "exports/glb/";
-const CAR_GLB = { loco: "via-rail.siemens-scv42", coach: "via-rail.siemens-venture-coach.doors", cab: "via-rail.siemens-venture-cab-car.doors" };
+const CAR_GLB = { loco: "via-rail.siemens-scv42", coach: "via-rail.siemens-venture-coach.doors", cab: "via-rail.siemens-venture-cab-car.doors",
+  goloco: "go-transit.mp40ph-3c", gocoach: "go-transit.bilevel-coach.doors", gocab: "go-transit.bilevel-cab-car" };
 export const EQUIP_GLB = {
   departure_board: "equipment/equipment.departure-board.glb", platform_display: "equipment/equipment.platform-display.glb",
   staff_post: "equipment/equipment.staff-post.glb", wayfinding_sign: "equipment/equipment.wayfinding-sign.glb", pa_speaker: "equipment/equipment.pa-speaker.glb",
@@ -33,12 +34,12 @@ export class Actors {
     const world = this.world, root = new THREE.Group(), cars = [];
     root.name = `train:${tr.id}`;
     for (let i = 0; i < tr.cars.length; i++) {
-      const c = tr.cars[i], [l1, l2] = this.tpl[c.kind];
+      const c = tr.cars[i], [l1, l2] = this.tpl[c.glb ?? c.kind];
       const lod = new THREE.LOD(); const a = l1.clone(true), b = l2.clone(true);
       for (const o of [a, b]) o.traverse((n) => { if (n.isMesh) { n.castShadow = true; n.receiveShadow = true; } });
       lod.addLevel(a, 0); lod.addLevel(b, 110);
       const leaves = [];
-      if (c.hasDoors) {
+      if (c.hasDoors && !c.glb?.startsWith("go")) {
         const meta = c.kind === "cab" ? world.RA.data.cabMeta : world.RA.data.coachMeta;
         for (const o of [a, b]) for (const lf of meta.doors.leaves) { const n = o.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(lf.node)); if (n) leaves.push({ n, lf, doors: meta.doors }); }
       }

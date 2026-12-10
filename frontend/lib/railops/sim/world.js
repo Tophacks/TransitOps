@@ -25,6 +25,7 @@ export class World {
     this.heldSignals = new Set();
     this.routeOwner = {};
     this.cars = this._cars();
+    this.stocks = { via: { id: "via", consist: RA.data.consist, positioning: RA.data.positioning, cars: this.cars }, go: { id: "go", consist: RA.data.goConsist, positioning: RA.data.goPositioning, cars: this._cars(RA.data.goPositioning) } };   // rolling-stock families the physics and the view can run
     this.aServ = RA.data.coachSpec.braking.service_brake_rate.value;
     this.brakePlan = this.aServ * 0.55;
     this.doorOpenS = RA.data.coachSpec.doors.nominal_open_time.value;
@@ -42,11 +43,11 @@ export class World {
   }
 
   // ------------------------------------------------------------------ setup
-  _cars() {
-    return this.RA.data.positioning.vehicles.map((v) => ({
-      index: v.index, label: v.label, spec: v.spec, kind: v.spec.includes("scv42") ? "loco" : v.spec.includes("cab-car") ? "cab" : "coach",
-      length: v.length, doors: v.doors, hasDoors: !!v.doors,
-    }));
+  _cars(positioning = this.RA.data.positioning) {
+    return positioning.vehicles.map((v) => {
+      const go = v.spec.startsWith("go-transit"), kind = v.spec.includes("scv42") || v.spec.includes("mp40") ? "loco" : v.spec.includes("cab-car") ? "cab" : "coach";
+      return { index: v.index, label: v.label, spec: v.spec, kind, glb: (go ? "go" : "") + kind, length: v.length, doors: v.doors, hasDoors: !!v.doors };
+    });
   }
   nextSeed() { return (this.rngSeed = (this.rngSeed * 1103515245 + 12345) >>> 0) % 100000 + 1; }
   navNow() {                                     // station network for new visits, honouring user-placed/removed equipment

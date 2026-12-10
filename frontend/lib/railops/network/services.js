@@ -17,6 +17,7 @@ export const STOPS = [
   { key: "oshawa", cp: "KGS.oshawa", name: "Oshawa" },
   { key: "guildwood", cp: "KGS.guildwood", name: "Guildwood" },
   { key: "union", cp: "UNI.union", name: "Toronto Union" },
+  { key: "malton", cp: "SAR.malton", name: "Malton", goOnly: true },
   { key: "brampton", cp: "SAR.brampton", name: "Brampton" },
   { key: "georgetown", cp: "SAR.georgetown", name: "Georgetown" },
   { key: "guelph", cp: "SAR.guelph", name: "Guelph" },
@@ -34,23 +35,23 @@ export const stopByCp = Object.fromEntries(STOPS.map((s, i) => [s.cp, { ...s, i 
 export const RUN_S = {
   "ottawa>fallowfield": 17 * 60, "fallowfield>smiths-falls": 34 * 60, "smiths-falls>brockville": 35 * 60,        // VIA 52 2026 (reverse of 12:00-13:32)
   "brockville>kingston": 3120, "kingston>belleville": 2220, "belleville>cobourg": 1980, "cobourg>oshawa": 1860, "oshawa>guildwood": 1020, "guildwood>union": 1080,   // docs/RAILNET.md s9
-  "union>brampton": 2400, "brampton>georgetown": 660, "georgetown>guelph": 1500, "guelph>kitchener": 1440, "kitchener>stratford": 1860,
+  "union>malton": 1500, "malton>brampton": 900, "brampton>georgetown": 660, "georgetown>guelph": 1500, "guelph>kitchener": 1440, "kitchener>stratford": 1860,
   "stratford>st-marys": 1140, "st-marys>london": 2220, "london>strathroy": 1140, "strathroy>sarnia": 2160,                                   // VIA 85, 2007
 };
 export const DWELL_S = 3 * 60;                         // assumed dwell at a call (VIA 52: 2-5 min)
 const PAX = { board: 40, alight: 40 };                 // assumed per call; stations may override
 
 /** All stops of a pattern between two keys, in the order of travel. */
-export function patternStops(fromKey, toKey, skip = []) {
+export function patternStops(fromKey, toKey, skip = [], goStops = false) {
   const a = stopByKey[fromKey].i, b = stopByKey[toKey].i, step = a < b ? 1 : -1, out = [];
-  for (let i = a; i !== b + step; i += step) if (i === a || i === b || !skip.includes(STOPS[i].key)) out.push(STOPS[i]);
+  for (let i = a; i !== b + step; i += step) if (i === a || i === b || (!skip.includes(STOPS[i].key) && !(STOPS[i].goOnly && !goStops))) out.push(STOPS[i]);
   return out;
 }
 const legRun = (x, y) => { const a = stopByKey[x.key].i, b = stopByKey[y.key].i, lo = Math.min(a, b), hi = Math.max(a, b); let s = 0; for (let i = lo; i < hi; i++) s += RUN_S[`${STOPS[i].key}>${STOPS[i + 1].key}`]; return s; };
 
 /** One trip: departs `from` at clock time `dep` (seconds after DAY_START) and calls at every stop of the pattern. */
 export function makeTrip(id, from, to, dep, { skip = [], loads = {}, dwell = DWELL_S, service = "via" } = {}) {
-  const st = patternStops(from, to, skip), stops = []; let t = dep;
+  const st = patternStops(from, to, skip, service === "go"), stops = []; let t = dep;
   st.forEach((s, i) => {
     if (i > 0) t += legRun(st[i - 1], s);
     const last = i === st.length - 1, ld = loads[s.key] ?? PAX;
@@ -76,4 +77,15 @@ function viaDay({ through, density, k }) {
   us.forEach(([h, m], i) => { trips.push(makeTrip(id(80 + i), "union", "sarnia", hm(h, m) + sh, {})); trips.push(makeTrip(id(280 + i), "sarnia", "union", hm(h, m + 15) + sh, {})); });
   if (through) { trips.push(makeTrip(id(901), "ottawa", "sarnia", hm(6, 0) + sh, {})); trips.push(makeTrip(id(902), "sarnia", "ottawa", hm(9, 0) + sh, {})); }
   return trips;
+}
+
+/** GO Transit services (ASSUMED hourly / peak pattern, GO MP40 + bilevel stock): Lakeshore East (Union - Guildwood - Oshawa) and Kitchener line (Union - Malton - Brampton - Georgetown - Kitchener). */
+export function goScenario({ days = 1, lakeshore = [6, 8, 10, 12, 14, 16, 18], kitchener = [[6, 15], [16, 45]] } = {}) {
+  const out = [];
+  for (let k = 0; k < days; k++) {
+    const sh = k * 86400, id = (x) => (k ? `${x}.${k}` : `${x}`);
+    lakeshore.forEach((h, i) => { out.push(makeTrip(id(2100 + i), "union", "oshawa", hm(h, 5) + sh, { service: "go", dwell: 90, skip: [] })); out.push(makeTrip(id(2200 + i), "oshawa", "union", hm(h, 50) + sh, { service: "go", dwell: 90 })); });
+    kitchener.forEach(([h, m], i) => { out.push(makeTrip(id(2300 + i), "union", "kitchener", hm(h, m) + sh, { service: "go", dwell: 90, skip: ["guelph"] })); out.push(makeTrip(id(2400 + i), "kitchener", "union", hm(h + 2, m) + sh, { service: "go", dwell: 90, skip: ["guelph"] })); });
+  }
+  return out.sort((a, b) => a.dep - b.dep);
 }

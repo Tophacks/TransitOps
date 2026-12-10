@@ -8,7 +8,9 @@ import { PathTrack } from "../sim/network.js";
 import { buildNetNetwork } from "./build.js";
 import { buildOrder, buildCps } from "./cps.js";
 import { roster } from "../region/services.js";
-import { viaScenario } from "./services.js";
+import { viaScenario, goScenario } from "./services.js";
+const defaultTrips = (days = 1) => [...viaScenario({ days }), ...goScenario({ days })].sort((a, b) => a.dep - b.dep);
+import { listNetPlaces } from "./places.js";
 
 function prepare({ RA, D, N, S }) {
   const order = buildOrder(N, D), netCps = buildCps(N, D, order), net = buildNetNetwork(RA, D, N, S);
@@ -36,7 +38,7 @@ export class NetWorld extends RegionWorld {
   requestHop(tr, goal, quiet = false) { this.net.occ = this.occupiedExcluding(tr.id); try { return super.requestHop(tr, goal, quiet); } finally { this.net.occ = null; } }
   constructor({ RA, D, N, S, seed = 7, trips = null, auto = true, ...rest } = {}) {
     const p = prepare({ RA, D, N, S });
-    super({ RA, D: p.D, seed, auto, net: p.net, trips: trips ?? viaScenario(), ...rest });
+    super({ RA, D: p.D, seed, auto, net: p.net, trips: trips ?? defaultTrips(), ...rest });
     this.N = N; this.S = S; this.smartTurn = true; this.holdForBusyStop = true; this.trainLengthBerth = true;
   }
 
@@ -59,6 +61,7 @@ export class NetWorld extends RegionWorld {
     this.sectionOf = {};                                                     // export block edge -> index of the CP just before it (towards Sarnia)
     for (const e of Object.values(this.net.edges)) if (e.section) { const [a, b] = e.section.split("~"), ia = this.order.indexOf(a), ib = this.order.indexOf(b); this.sectionOf[e.id] = Math.min(ia, ib); }
   }
+  placesFn() { return listNetPlaces(this); }
   _cpOfTrack(tid) { return tid.replace(/\.T\d+$/, ""); }
   _stretches() {
     // single-track stretches between meeting places. A section with one main track carries one direction at a time; double-track sections
@@ -149,7 +152,7 @@ export class NetWorld extends RegionWorld {
     const tracks = info.platformTracks, n = (used[set.home] = (used[set.home] ?? 0) + 1) - 1;
     const tid = tracks.find((t, i) => i >= n % tracks.length && this._trackFree(t, set.id)) ?? tracks.find((t) => this._trackFree(t, set.id)); if (!tid) return null;
     const steps = this._trackPath(tid, d), tk = info.doc.tracks[tid], face = info.doc.faces.find((f) => f.track_id === tid);
-    const tr = this.makeTrain({ id: set.id, label: trip.id, steps, s: 0, facing: d > 0 ? 1 : -1 });
+    const tr = this.makeTrain({ id: set.id, label: trip.id, steps, s: 0, facing: d > 0 ? 1 : -1, stock: set.service === "go" ? "go" : "via" });
     const L = tr.L, sc = (face.s0 + face.s1) / 2, sFront = d > 0 ? sc + L / 2 : tk.length - (sc - L / 2);
     tr.sim.y[0] = d > 0 ? this._pathS(steps, tid, sc + L / 2) : sFront; tr.sim._refresh();
     tr.ma = tr.s; tr.phase = "standing"; tr.stage = "line_idle"; tr.sim.setBrake(1); tr.line = true;

@@ -48,7 +48,7 @@ class RegionActors extends Actors {
         for (let i = 0; i < poses.length && n < this.far.instanceMatrix.count; i++, n++) {
           const p = poses[i], car = tr.cars[i];
           F.P(p.x, p.y, 2.0, pos); q.setFromAxisAngle(up, p.yaw); sc.set(car.length - 0.3, 3.8, 3.0);
-          this.far.setMatrixAt(n, M.compose(pos, q, sc)); this.far.setColorAt(n, col.setHex(car.kind === "coach" ? 0xcfd6dd : 0x1d4e89)); this.farMap[n] = { kind: "car", train: tr.id, car: i };
+          this.far.setMatrixAt(n, M.compose(pos, q, sc)); this.far.setColorAt(n, col.setHex(car.glb?.startsWith("go") ? (car.kind === "loco" ? 0x2f6b3b : 0x3d8b4f) : car.kind === "coach" ? 0xcfd6dd : 0x1d4e89)); this.farMap[n] = { kind: "car", train: tr.id, car: i };
         }
       }
     }
@@ -93,8 +93,8 @@ export class RegionView {
       return this.stations.add({ id, cp, hx, hy, matrix: st.gltf_matrix, glb: (lod) => st.glb.replace("{lod}", lod), surroundings: surGlb, sur: { x: hx, y: hy, heading: st.cp_heading, shiftU }, near: 520, far: 3200 });
     };
     this.ottStation = mk("OTT", "OTT", null, "exports/glb/surroundings/corridor.OTT.glb", PLATFORM_CENTRE_U);
-    mk("FF", "FF", null, "exports/glb/surroundings/corridor.FF.glb", 0);
-    mk("SF", "SF", null, "exports/glb/surroundings/corridor.SF.glb", 0);
+    if (D.cps.FF?.station) mk("FF", "FF", null, "exports/glb/surroundings/corridor.FF.glb", 0);
+    if (D.cps.SF?.station) mk("SF", "SF", null, "exports/glb/surroundings/corridor.SF.glb", 0);
   }
 
   // ---------------------------------------------------------------- camera / locations (view state only)

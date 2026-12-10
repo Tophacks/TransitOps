@@ -31,8 +31,9 @@ export function roster(trips, { turn = 25 * 60 } = {}) {
   const sets = [];
   for (const trip of trips) {
     let best = null;
-    for (const s of sets) if (s.at === trip.origin && s.free <= trip.dep - turn && (!best || s.free < best.free)) best = s;
-    if (!best) { best = { id: `S${sets.length + 1}`, home: trip.origin, at: trip.origin, free: -Infinity, trips: [] }; sets.push(best); }
+    const svc = trip.service ?? "via";
+    for (const s of sets) if ((s.service ?? "via") === svc && s.at === trip.origin && s.free <= trip.dep - turn && (!best || s.free < best.free)) best = s;     // a set only works trips of its own stock
+    if (!best) { const n = sets.filter((s) => (s.service ?? "via") === svc).length + 1; best = { id: `${svc === "go" ? "G" : "S"}${n}`, service: svc === "via" ? undefined : svc, home: trip.origin, at: trip.origin, free: -Infinity, trips: [] }; sets.push(best); }
     best.trips.push(trip); best.at = trip.dest; best.free = trip.arr;
   }
   return { sets };

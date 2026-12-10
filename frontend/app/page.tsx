@@ -15,10 +15,10 @@ export default function Home() {
           <span>Open the map →</span>
         </Link>
         <Link className="homeCard homeCardRail" href="/railops">
-          <small>Ottawa station · 3D</small>
+          <small>Ottawa → Toronto Union → Sarnia · 3D</small>
           <h2>RailOps</h2>
-          <p>An immersive, interactive railway: look around, drive a train, answer the radio, run the yard.</p>
-          <span>Enter the yard →</span>
+          <p>One continuous, immersive railway: follow a train from Ottawa through Toronto Union to Sarnia, enter the yards, answer the radio.</p>
+          <span>Enter RailOps →</span>
         </Link>
       </section>
     </main>

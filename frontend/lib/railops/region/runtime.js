@@ -14,7 +14,7 @@ export class RegionRuntime {
     this.world = world; this.RA = RA; this.D = D;
     this.uid = `rt-${Math.random().toString(36).slice(2, 8)}`; this.createdAt = Date.now();
     this.vehicles = new InProcessVehicleState(world); this.commands = new OperationalCommands(world);
-    this.places = listPlaces(world);
+    this.places = world.placesFn ? world.placesFn() : listPlaces(world);
     this.focus = { kind: "place", id: "OTT" };            // what the view is centred on: view state only, never simulation state
     this.locationChanges = 0; this._sec = 0;
     world.on(() => {});

@@ -10,6 +10,8 @@ const JSON_FILES = {
   pparams: "passengers/data/params.json",
   consist: "viewer/data/via-rail.venture-standard-6.json",
   positioning: "viewer/data/via-rail.venture-standard-6.positioning.json",
+  goConsist: "viewer/data/go-transit.mp40-bilevel-10.json",
+  goPositioning: "viewer/data/go-transit.mp40-bilevel-10.positioning.json",
   coachMeta: "assets/vehicles/via-rail.siemens-venture-coach/metadata.json",
   cabMeta: "assets/vehicles/via-rail.siemens-venture-cab-car/metadata.json",
   locoMeta: "assets/vehicles/via-rail.siemens-scv42/metadata.json",

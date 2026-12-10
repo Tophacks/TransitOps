@@ -44,9 +44,9 @@ export default function RailOps() {
     let dead = false, view: any = null, off: (() => void) | null = null, timer = 0;
     (async () => {
       try {
-        const [{ browserIO }, { getRegionRuntime }, { RegionView }] = await Promise.all([import("../../lib/railops/ra.js"), import("../../lib/railops/region/runtime.js"), import("../../lib/railops/view/regionview.js")]);
+        const [{ browserIO }, { getNetRuntime }, { RegionView }] = await Promise.all([import("../../lib/railops/ra.js"), import("../../lib/railops/network/runtime.js"), import("../../lib/railops/view/regionview.js")]);
         // the simulation is a page-lifetime singleton: remounting this component (or switching the rendered environment) never recreates it
-        const rt = await getRegionRuntime(browserIO());
+        const rt = await getNetRuntime(browserIO());
         if (dead) return;
         const world = rt.world; worldRef.current = world; rtRef.current = rt;
         view = new RegionView(host.current!, rt, {
@@ -279,7 +279,7 @@ export default function RailOps() {
     <div className="roStage" role="application" aria-label="RailOps 3D railway environment">
       <div ref={host} style={{ position: "absolute", inset: 0 }} />
       <Link href="/" className="roBrand" aria-label="Back to TransitOps" title="Back to TransitOps">T</Link>
-      {status === "loading" && <div className="roLoad"><div><strong>RailOps</strong><span>Loading the Ottawa–Brockville line…</span><span className="bar"><i /></span></div></div>}
+      {status === "loading" && <div className="roLoad"><div><strong>RailOps</strong><span>Loading the Ottawa – Toronto Union – Sarnia network…</span><span className="bar"><i /></span></div></div>}
       {status === "error" && <div className="roLoad"><div className="roErr"><strong>RailOps could not start</strong><span>{error}</span><Link className="roBtn" href="/">Back to TransitOps</Link></div></div>}
       {status === "ready" && (
         <>

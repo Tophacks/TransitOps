@@ -16,8 +16,9 @@ export class Train {
     const { RA, net } = world;
     this.world = world; this.net = net; this.RA = RA;
     this.id = o.id; this.label = o.label ?? o.id; this.trainset = o.trainset ?? null;    // fleet: the physical trainset this sim train currently represents
-    this.cars = world.cars; this.L = RA.data.consist.length;
-    this.pos = RA.data.positioning;
+    this.stock = o.stock ?? "via"; const S = world.stocks?.[this.stock] ?? { consist: RA.data.consist, positioning: RA.data.positioning, cars: world.cars };
+    this.cars = S.cars; this.L = S.consist.length; this.consist = S.consist;
+    this.pos = S.positioning;
     this.facing = o.facing ?? 1;                   // +1: locomotive leads (as drawn in the physics data); -1: cab car leads
     this.mode = "ato";                             // ato | manual
     this.phase = "standing";                       // standing | moving | gone
@@ -39,7 +40,7 @@ export class Train {
   setPath(steps, s, v) {
     this.steps = steps.map((x) => [...x]); this.path = new PathTrack(this.net, this.steps);
     const TrainL1JS = this.RA.modules.physics_l1.TrainL1JS;
-    this.sim = new TrainL1JS(this.RA.data.consist, { gradient: 0, dt: this.world.dt, s0: s, v0: v, curvature: (x) => this.path.at(x).curvature });
+    this.sim = new TrainL1JS(this.consist, { gradient: 0, dt: this.world.dt, s0: s, v0: v, curvature: (x) => this.path.at(x).curvature });
     this.sim.setReverser(1);
     this.lim = null; this.va = null; this._prev = null;
   }
