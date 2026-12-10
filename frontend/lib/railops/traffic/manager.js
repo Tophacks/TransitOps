@@ -17,8 +17,8 @@ const AGING_S = 600;                          // each 10 minutes of waiting adds
 const LOOKAHEAD_S = 1500;                     // a planned-earlier train only blocks one that would enter within this long
 
 export class TrafficManager {
-  constructor(world, { period = 20, horizon = 4 * 3600, version = CONTROLLER_VERSION, recorder = null } = {}) {
-    this.w = world; this.version = version; this.period = period; this.horizon = horizon; this.rec = recorder;
+  constructor(world, { period = 20, horizon = 4 * 3600, version = CONTROLLER_VERSION, recorder = null, reserve = true, meets = true } = {}) {
+    this.reserveOn = reserve; this.meetsOn = meets; this.w = world; this.version = version; this.period = period; this.horizon = horizon; this.rec = recorder;
     this.topo = buildTopology(world); this.plan = null; this.nextPlan = 0; this.waitSince = new Map(); this.prec = new Map();
     this.stats = { plans: 0, conflictsPredicted: 0, conflictsActual: 0, resolutions: 0, refusals: 0, holds: 0, deadlocksPrevented: 0, deadlocksRecovered: 0, deadlocksUnresolved: 0, searchTried: 0, planMs: 0, platformAssigned: 0 };
     this.refusalLog = []; this.predicted = new Map(); this.stuck = new Map();
@@ -117,10 +117,11 @@ export class TrafficManager {
    */
   admit(tr, linkId, d, { peek = false } = {}) {
     const link = this.topo.links.find((l) => l.id === linkId || l.stretch === linkId); if (!link) return null;
+    if (!this.reserveOn && !this.meetsOn) return null;
     const far = d > 0 ? link.bi : link.ai, node = this.topo.nodes[far], com = this.committed(far, tr.id), term = tr.trip && tr.trip.dest === node.id;
     const reserve = term || node.slots === 1 ? 0 : 1;                       // keep a track free for opposed through traffic where the node has more than one
-    if (com.length + 1 > node.slots - reserve && !(node.slots === 1 && com.length === 0)) { if (!peek) { this._refuse(tr, `${node.name} full`); this.stats.deadlocksPrevented++; } return `${node.name} has no free track for ${tr.label} (capacity reservation)`; }
-    for (const [a, b] of this.prec.get(link.id) ?? []) if (b === tr.id) {
+    if (this.reserveOn && com.length + 1 > node.slots - reserve && !(node.slots === 1 && com.length === 0)) { if (!peek) { this._refuse(tr, `${node.name} full`); this.stats.deadlocksPrevented++; } return `${node.name} has no free track for ${tr.label} (capacity reservation)`; }
+    if (this.meetsOn) for (const [a, b] of this.prec.get(link.id) ?? []) if (b === tr.id) {
       const A = this.w.trains.get(a); if (!A || A.phase === "gone") continue;
       if (this.w.stretchUseEx?.(link.stretch ?? link.id, tr.id)?.has(a)) continue;      // already on the link: the stretch rule decides
       const eta = this.plannedEntry(a, link) - this.w.t;
