@@ -46,6 +46,9 @@ that fades after 14 s. Nothing is labelled or measured unless it is selected.
   berthing**) → dwell, boarding and alighting → departure authority → exit; terminating sets go to the yard, are prepared, and
   return as service sets. Single-track throughput is the limit; gridlock is prevented by reserving berths and by only
   admitting an arrival when a berth is free.
+* **Fleet** — every locomotive, coach, cab car and trainset is a persistent object with its own identity, lifecycle state, consist membership, distance, fuel,
+  passenger occupancy and history; train numbers, services and sim train ids are separate labels. Nothing is created or deleted during a run, including when a set leaves
+  the modelled network or when its 3D objects are unloaded. Details, interfaces and tests: [railops-fleet.md](railops-fleet.md).
 * **Communications** — every message is raised by a simulation event: operators request a platform / movement authority and
   report delays and protection brakes; platform attendants and station staff report boarding progress, missed passengers and
   departure readiness; the yard reports prepared sets; maintenance asks for possession of a turnout. Requests are decisions for
@@ -85,7 +88,8 @@ and door data, the passenger parameters and Ottawa navigation graph, the L1 phys
   west end; it is used as delivered.
 * The passenger simulation opens doors on both sides of a train on island platforms (one train per platform face is not modelled).
 * Passengers aboard are reported per car from the door each boarded agent used; RailwayAssets does not seat passengers.
-* Arrivals appear on the approach at 60 m; trains are removed 900 m out (the line beyond is not modelled).
+* Arrivals appear on the approach at 60 m from a trainset waiting at the network boundary `OTT.W`; a set that departs leaves through the same boundary and stays
+  accounted for (in transit towards Toronto, then wherever the fleet scenario sends it) — see [railops-fleet.md](railops-fleet.md). The line beyond is not modelled.
 
 ## Access
 
@@ -102,7 +106,8 @@ No new infrastructure: RailOps is part of the existing Next.js frontend service 
 ```bash
 cd frontend
 npm run railops:verify       # vendored files match the pinned manifest
-npm run test:railops         # interlocking vs Python reference + headless world behaviour
+npm run test:railops         # interlocking vs Python reference + headless world behaviour + fleet lifecycle (about a minute)
+npm run test:railops:long    # + 7 simulated days of continuous fleet operation
 npm run build                # existing app + /railops build
 npm run dev &                # then:
 BASE_URL=http://localhost:3000 node e2e/verify-railops.mjs ./railops-verify

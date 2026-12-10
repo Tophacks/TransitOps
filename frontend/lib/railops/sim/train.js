@@ -15,7 +15,7 @@ export class Train {
   constructor(world, o) {
     const { RA, net } = world;
     this.world = world; this.net = net; this.RA = RA;
-    this.id = o.id; this.label = o.label ?? o.id;
+    this.id = o.id; this.label = o.label ?? o.id; this.trainset = o.trainset ?? null;    // fleet: the physical trainset this sim train currently represents
     this.cars = world.cars; this.L = RA.data.consist.length;
     this.pos = RA.data.positioning;
     this.facing = o.facing ?? 1;                   // +1: locomotive leads (as drawn in the physics data); -1: cab car leads
@@ -121,7 +121,16 @@ export class Train {
     }
     if (this.phase === "standing" && this.mode === "ato" && !this.moving) { sim.setThrottle(0); sim.setBrake(1); }
     sim.step();
-    this.phase = this.moving || (this.stage && ["moving"].includes(this.stage)) ? "moving" : "standing";
+    if ((this._n = (this._n ?? 0) + 1) % 50 === 0) this._compactBrakeLog();
+    // an arrival that was held at a partial hold point and has since been given the rest of its authority must be allowed to move off
+    this.phase = this.moving || (this.stage && ["moving"].includes(this.stage)) || (this.stage === "approach" && this.ma - this.s > 5) ? "moving" : "standing";
+  }
+  /** TrainL1JS keeps every brake command it has ever been given and scans them all each step (cost grows with a train's lifetime). Commands
+   *  older than the longest brake-signal delay can no longer matter: drop them (the one in force at the cut-off stays). RailwayAssets is untouched. */
+  _compactBrakeLog(keepS = 60) {
+    const s = this.sim, cut = s.t - keepS; let i = 0;
+    while (i + 1 < s.cmdT.length && s.cmdT[i + 1] <= cut) i++;
+    if (i > 0) { s.cmdT.splice(0, i); s.cmdV.splice(0, i); }
   }
   speedKmh() { return Math.abs(this.v) * 3.6; }
   maDistance() { return this.ma - this.s; }

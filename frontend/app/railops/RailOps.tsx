@@ -144,6 +144,8 @@ export default function RailOps() {
     const where = tr.stage === "at_stop" || tr.stage === "wait_depart" ? `at platform ${tr.stopTrack}` : tr.stage === "stabled" ? (tr.stopTrack ? `stabled on track ${tr.stopTrack}` : "stabled") : STAGE[tr.stage] ?? tr.stage;
     const v = world.visits.get(tr.id), vs = v && !v.done ? v.stats() : null, kmh = Math.round(Math.abs(tr.v) * 3.6);
     const standing = !tr.moving;
+    const fts = tr.trainset ? world.fleet.get(tr.trainset) : null, fveh = fts ? world.fleet.vehicle(fts.vehicles[sel.car]) : null;
+    const fleetInfo = fts && fveh ? { ts: fts, veh: fveh, state: String(fts.state).replace(/_/g, " "), working: fts.assignment ? world.fleet.assignments.get(fts.assignment)?.trainNumber : null } : null;
     return (
       <>
         <header><h2>{tr.label} · {kind}</h2><span className={`chip ${manual ? "warn" : "on"}`}>{manual ? "Manual" : "ATO"}</span></header>
@@ -153,6 +155,7 @@ export default function RailOps() {
           {(isCab || isEndCab) && !manual && <button className="roBtn sm primary" onClick={() => res(world.takeControl(tr.id), `Driving ${tr.label}`)}>Take control</button>}
           {manual && <button className="roBtn sm primary" onClick={() => res(world.releaseControl(tr.id), `${tr.label} back on ATO`)}>Return to ATO</button>}
         </div>
+        {fleetInfo && <dl className="roKv"><dt>Trainset</dt><dd>{fleetInfo.ts.id} · {fleetInfo.state}</dd><dt>Vehicle</dt><dd>{fleetInfo.veh.id}</dd><dt>Working</dt><dd>{fleetInfo.working ?? "none"}</dd><dt>Distance run</dt><dd>{(fleetInfo.veh.odometerM / 1000).toFixed(1)} km</dd>{fleetInfo.veh.fuelKg != null && <><dt>Fuel</dt><dd>{Math.round(fleetInfo.veh.fuelKg)} kg</dd></>}</dl>}
         {car.hasDoors && (
           <>
             <dl className="roKv"><dt>Doors</dt><dd>{info.door}</dd>
