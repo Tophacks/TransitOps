@@ -1,0 +1,254 @@
+{
+ "schema_version": "1",
+ "id": "go.heritage-road-layover",
+ "name": "Heritage Road Layover (under construction) - GENERIC LAYOUT, PLANNING MODEL",
+ "kind": "yard",
+ "yard_kind": "layover",
+ "operators": [
+  "GO Transit"
+ ],
+ "municipality": "Brampton, ON",
+ "status": "IN PROGRESS",
+ "status_values": [
+  "sourced",
+  "estimated",
+  "assumed",
+  "blocked"
+ ],
+ "status_note": "Facts about what the facility has and does come from the cited pages. The track plan is a generic ladder yard with ASSUMED track counts, spacing and lengths; it is NOT a survey of the real yard and no photograph or map was used.",
+ "recency_caveat": "Yards change (GO Expansion, VIA modernization); check dates before relying on this.",
+ "facts": {
+  "layover_system": {
+   "value": 14,
+   "unit": "layover yards",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-layover-article-2025"
+   ],
+   "note": "System-wide count; this yard is one of them."
+  },
+  "status": {
+   "value": "under construction (2025)",
+   "unit": "-",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-layover-article-2025"
+   ],
+   "note": ""
+  },
+  "max_cars": {
+   "value": 12,
+   "unit": "cars",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-layover-article-2025"
+   ],
+   "note": ""
+  }
+ },
+ "functions": [
+  {
+   "id": "storage",
+   "track_role": "stabling",
+   "description": "Stores trains up to 12 cars for the Kitchener line, near Mount Pleasant GO.",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-layover-article-2025"
+   ],
+   "note": ""
+  },
+  {
+   "id": "fuelling",
+   "track_role": "fuelling",
+   "description": "Fuelling infrastructure to avoid midday trips to maintenance yards.",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-layover-article-2025"
+   ],
+   "note": ""
+  },
+  {
+   "id": "toilet-servicing",
+   "track_role": "stabling",
+   "description": "Toilet tank servicing.",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-layover-article-2025"
+   ],
+   "note": ""
+  },
+  {
+   "id": "light-cleaning",
+   "track_role": "stabling",
+   "description": "Light cleaning and minor maintenance.",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-layover-article-2025"
+   ],
+   "note": ""
+  },
+  {
+   "id": "wayside-power",
+   "track_role": "stabling",
+   "description": "Wayside power keeps onboard systems running so engines can be shut off overnight.",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-layover-article-2025"
+   ],
+   "note": "Stated for layover yards in general; whether this yard has it is not stated."
+  }
+ ],
+ "layout": {
+  "groups": {
+   "value": [
+    [
+     "stabling",
+     4
+    ],
+    [
+     "fuelling",
+     1
+    ]
+   ],
+   "unit": "sequence outward from the lead",
+   "status": "assumed",
+   "sources": [],
+   "note": "Counts per track role, in order outward from the lead (alternating south, north). Assumed unless a fact above fixes the capacity they were sized to."
+  },
+  "frog_number": {
+   "value": 8.0,
+   "unit": "-",
+   "status": "assumed",
+   "sources": [],
+   "note": "Typical yard turnout number; not taken from a source."
+  },
+  "lead_radius": {
+   "value": 150.0,
+   "unit": "m",
+   "status": "assumed",
+   "sources": [],
+   "note": "Diverging curve radius of each S-curve; not taken from a source."
+  },
+  "track_spacing": {
+   "value": 7.35,
+   "unit": "m",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-rmf-std-001"
+   ],
+   "note": "Centre-to-centre with a one-way service road between tracks (MX-RMF-STD-001 4.2.3 b); applied to every track here."
+  },
+  "turnout_pitch": {
+   "value": 45.0,
+   "unit": "m",
+   "status": "assumed",
+   "sources": [],
+   "note": "Distance between successive turnouts on the lead."
+  },
+  "x_first_turnout": {
+   "value": 40.0,
+   "unit": "m",
+   "status": "assumed",
+   "sources": [],
+   "note": ""
+  },
+  "unit_length": {
+   "value": 353.321,
+   "unit": "m",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-rmf-std-001"
+   ],
+   "note": "Maximum length of a 2L + 12-car train; the length of train actually stored here is not stated."
+  },
+  "unit_gap": {
+   "value": 5.0,
+   "unit": "m",
+   "status": "assumed",
+   "sources": [],
+   "note": "Gap between units and at the clearance point."
+  },
+  "units_per_track": {
+   "value": 1,
+   "unit": "-",
+   "status": "assumed",
+   "sources": [],
+   "note": "Whole train units a track is sized to hold."
+  },
+  "track_length": {
+   "value": 363.321,
+   "unit": "m",
+   "status": "assumed",
+   "sources": [],
+   "note": "units_per_track x unit_length + (units_per_track+1) x gap."
+  },
+  "fence_offset": {
+   "value": 3.8,
+   "unit": "m",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-rmf-std-001"
+   ],
+   "note": "Minimum fence distance from the adjacent layover track centre (4.8.1); used for the perimeter fence."
+  },
+  "maintenance_bay_length": {
+   "value": 364.0,
+   "unit": "m",
+   "status": "sourced",
+   "sources": [
+    "metrolinx-rmf-std-001"
+   ],
+   "note": "Minimum progressive maintenance bay length for a 12-car train (5.9.1); used for the shed length when the unit is that long."
+  }
+ },
+ "service": {
+  "dwell": {
+   "inspection": {
+    "value": 1800.0,
+    "unit": "s",
+    "status": "assumed",
+    "sources": [],
+    "note": ""
+   },
+   "fuelling": {
+    "value": 900.0,
+    "unit": "s",
+    "status": "assumed",
+    "sources": [],
+    "note": ""
+   },
+   "wash": {
+    "value": 600.0,
+    "unit": "s",
+    "status": "assumed",
+    "sources": [],
+    "note": ""
+   },
+   "maintenance": {
+    "value": 7200.0,
+    "unit": "s",
+    "status": "assumed",
+    "sources": [],
+    "note": ""
+   }
+  },
+  "speed": {
+   "value": 4.0,
+   "unit": "m/s",
+   "status": "assumed",
+   "sources": [],
+   "note": "Yard move speed, ~14 km/h; not from a source."
+  }
+ },
+ "features": {},
+ "not_modelled": [
+  "the real design (published only as an artist's rendering)",
+  "signalling and interlocking",
+  "crossovers and the real turnout ladder",
+  "buildings other than generic sheds",
+  "roads, parking and the exact yard outline",
+  "grades and drainage",
+  "overhead/wayside power equipment details"
+ ],
+ "branding": "No trademarks, wordmarks or logos reproduced; blank signage only."
+}

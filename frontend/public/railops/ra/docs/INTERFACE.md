@@ -1,11 +1,11 @@
-# RailwayAssets downstream interface — version 1.0.0
+# RailwayAssets downstream interface — version 1.1.0
 
 RailwayAssets is the engineering foundation. **RailOps** and **TransitOps** are downstream applications: they read the
 files and call the Python/JavaScript functions listed here, and never need Blender. This document is the single
 index of what is stable. It **reuses** the existing contracts; it does not replace them, and each row points to the
 detailed contract document that already existed.
 
-* Interface version: `1.0.0` (`railwayassets.registry.INTERFACE_VERSION`). Pin a RailwayAssets commit and read this
+* Interface version: `1.1.0` (`railwayassets.registry.INTERFACE_VERSION`; 1.1.0 adds section 9, the connected network). Pin a RailwayAssets commit and read this
   version; see "Versioning" at the end.
 * Everything here is a **generic, illustrative model**. No item claims real-world accuracy, and no railway operating
   rule here is an operator's rule. Every asset is engineering **PROVISIONAL** and **NOT empirically validated**
@@ -113,11 +113,28 @@ All signalling is generic and ASSUMED; it is not CN or VIA signalling (H-029, H-
 
 Note: every corridor run declares the Venture consist (`corridor/export.py`); GO consists are not run on the corridor.
 
+## 9. Connected network Ottawa - Toronto Union - Sarnia (added in 1.1.0)
+
+| what | where | schema / API |
+|---|---|---|
+| network export (nodes, edges with lon/lat and geometry status, switches, windows, stations and platforms, yards, signals, routes, blocks, control areas, boundaries, speeds, evidence) | `railnet/data/export/network.json` | `railwayassets.rail-network/1.0.0`; `docs/RAILNET.md` |
+| build in Python | `railnet/build.py` | `build()` -> `RailNet` (`net`, `il`, `ss`, `windows`, `sections`, `signals`, `stations`, `boundaries`) |
+| movement authority | `railnet/operation.py` | `plan_path`, `routes_on_path`, `set_routes`, `signals_on_path`, `movement_authority` |
+| automatic train operation / run times | `railnet/operation.py` | `run(rn, calls)`; regression runs in `railnet/data/runs/` |
+| evidence and model decisions | `railnet/data/lines.json` | `railwayassets.railnet-lines/1.0.0` |
+| fitted section caps (ESTIMATED, not limits) | `railnet/data/section_speeds.json` | chainage ranges on the railnet axis |
+
+* The existing corridor's ids, files and schemas (sections 3, 7, 8) are unchanged; its edges appear in the export with
+  `kind: existing` and `geometry_status: nrwn-fitted`.
+* New-line geometry is `schematic-straight`: lengths are sourced chainage, lon/lat is ESTIMATED for display, curvature
+  and gradient are BLOCKED. Use lon/lat for maps and `length_m` / `x0`-`x1` for distances.
+* Union is one shared station: both lines reach all six modelled platform tracks in both directions.
+
 ## Versioning and compatibility
 
 * **Patch** (1.0.x): data regenerated, documentation fixed. **Minor** (1.x.0): new optional fields, files or functions;
   existing ones unchanged. **Major**: a field or file removed or its meaning changed.
-* Version 1.0.0 is a minor-compatible index over the pre-existing contracts: all existing schema ids, file paths and
+* Version 1.1.0 adds section 9 only (no existing field, file or function changed). Version 1.0.0 is a minor-compatible index over the pre-existing contracts: all existing schema ids, file paths and
   functions keep their meaning. Additions in this integration: manifest `classification`, `glb_content_digest`,
   `consists`, `data_products`; `station.best_fit`; positioning `doors_status`; yard planner `released`;
   `registry.list_assets/get_asset/asset_glb/list_consists`.

@@ -52,6 +52,19 @@ Verify downloaded GLBs with `railwayassets.glb.content_digest` against `glb_cont
 * Stations and passengers: `passengers/data/stations/index.json` (66 walking networks), `passengers.sim.Sim` or
   `viewer/js/passengers.js` for agents.
 
+
+## 4a. RailOps: the connected network (interface 1.1.0)
+
+* Load `railnet/data/export/network.json` (`railwayassets.rail-network/1.0.0`). Topology: `edges[].start`/`end` are node ids; a train
+  continues at a node only as `switches[]` allow (toe <-> normal/reverse heel). `windows[]` are control points; `control_areas[]` give the
+  dispatching areas and their `boundary_nodes`; `boundaries[]` are out-of-scope continuations.
+* Distances: use `length_m` (sourced chainage on the new lines). Maps: use `geometry` lon/lat, honouring `geometry_status`
+  (`schematic-straight` positions are ESTIMATED; do not derive curvature from them).
+* Signals: `signals[]` (controlled ones need a route from `routes[]`; automatic ones chain through `next_signal`). In Python,
+  `railnet.operation.movement_authority` returns the end of authority and the aspects ahead for a path and an occupancy set.
+* Bidirectional: every main track is signalled both ways; request routes for the direction of travel.
+* Run times: `railnet.operation.run(rn, ["union", "kingston", ...])`; caps are ESTIMATED fits, not limits (`speed.section_caps`).
+
 ## 5. Telemetry and events
 
 Corridor runs (`corridor_demo/data/run-*.json`, schema corridor-run/0.1.0) carry `events[]` (spawn, authority,

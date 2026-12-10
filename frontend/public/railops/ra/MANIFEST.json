@@ -3,7 +3,7 @@
  "pin": {
   "repo": "https://github.com/Tophacks/RailwayAssets",
   "branch": "claude/integration-v0.2",
-  "commit": "b258e3cb2c3bebe11ed8450785aa632bfbc25c71"
+  "commit": "2ff4ea967b090b29ed0dc0032cf80d42acfc88a5"
  },
  "files": {
   "LICENSE": {
@@ -110,6 +110,54 @@
    "sha256": "f3544386604a998e9204e7116e91573ba1bc9d3e4b6cd8e58b06abb7dee722fb",
    "bytes": 1127
   },
+  "corridor_demo/data/geometry.json": {
+   "sha256": "f240b5218573047c2cf715d6a2c407c5067c86f1426fedb144ee982951217dc3",
+   "bytes": 268323
+  },
+  "corridor/data/brockville_ottawa.alignment.json": {
+   "sha256": "fe0a84c768f028ebf6201a38b8f3ea66275087b6bddbc7897aa43795c9ba2548",
+   "bytes": 336323
+  },
+  "corridor/data/transitops/block_signals.json": {
+   "sha256": "9c7de218fdacacfdb99cfbc38b617c2db6073ccb85c9f78ecb11bb34f1a973c2",
+   "bytes": 31772
+  },
+  "corridor/data/transitops/BRK.routes.json": {
+   "sha256": "c6beb5bf9f0f7f630170e06010620351cab84648bf684e1fabaf83e4f39e4222",
+   "bytes": 21385
+  },
+  "corridor/data/transitops/L0.routes.json": {
+   "sha256": "e908a6708c3e009f1ef3446f6a4c2df28a04e77803c7cfdae8a729ecc4a5911e",
+   "bytes": 16471
+  },
+  "corridor/data/transitops/SF.routes.json": {
+   "sha256": "43d41cdb93a00b70f720f921585b2cfce4679de480c64a17006798d648d876a3",
+   "bytes": 112669
+  },
+  "corridor/data/transitops/L1.routes.json": {
+   "sha256": "3134cd2b32ecea85b7c88d9071b30264b46c07372e63b2acda32b1079bd42362",
+   "bytes": 16483
+  },
+  "corridor/data/transitops/L2.routes.json": {
+   "sha256": "3738e38e5196ec6e8888ae90b837bf277f2bf5f377e668ef80fa6a650ce5ba3e",
+   "bytes": 16431
+  },
+  "corridor/data/transitops/FF.routes.json": {
+   "sha256": "fb32922392becf3c0c9e2d1d103ac24cfcdee48b7ff3ef2286ea58b18ab4f5bb",
+   "bytes": 23114
+  },
+  "corridor/data/timetables/via_2026-12-09.json": {
+   "sha256": "2a7c9fe11452de26767658360ea091e35a2b82e3f2104cef4936ce8b44097861",
+   "bytes": 5599
+  },
+  "corridor/data/timetables/via_2026-12-12.json": {
+   "sha256": "2b45e0144986b058538f46b1775a44e577f23e60de93e6d2df3adb780a673ff5",
+   "bytes": 4716
+  },
+  "corridor/data/timetables/via_2026-12-13.json": {
+   "sha256": "3daa5ae2c2ee5cccc0f8cc1fd894dd381d817b9c4fd3d6cd29652425524a26aa",
+   "bytes": 5246
+  },
   "passengers/data/stations/corridor.OTT.nav.json": {
    "sha256": "4c1acacbdff52a89f1b4aa0db715c366b8679bc073e56b009ab6acb0546ae79d",
    "bytes": 33655
@@ -121,6 +169,14 @@
   "passengers/data/scenarios/corridor.OTT.example.json": {
    "sha256": "862910da0f9bbf560f8ff6ae5c184780e755e9146b8f814535dddd0714cc27ab",
    "bytes": 2759
+  },
+  "passengers/data/stations/corridor.SF.nav.json": {
+   "sha256": "e32c28691cb492f57e74d0028c0705df575844172c2d61991c8300c44545612e",
+   "bytes": 12400
+  },
+  "passengers/data/stations/corridor.FF.nav.json": {
+   "sha256": "37ecfd2651639c527dd4ee5cc16a09ab0ea118f950d4a45ed4937b4f235134a8",
+   "bytes": 15363
   },
   "exports/glb/via-rail.ottawa-station-generic-rev2.lod0.glb": {
    "sha256": "a5d2ea6880fe4f3c7bf0f48fb51fb1edf4f98217568f42f10ce398715c32c6c6",
@@ -137,6 +193,38 @@
   "exports/glb/surroundings/corridor.OTT.glb": {
    "sha256": "1ed53924cba1b08b2ed37d124db6f95656b61c687c4f013d38f198a8addfac64",
    "bytes": 320856
+  },
+  "exports/glb/surroundings/corridor.SF.glb": {
+   "sha256": "cd426eb5712c5858116d58733763eaf59cf8411ab356d112a95af0503c4202fb",
+   "bytes": 206104
+  },
+  "exports/glb/surroundings/corridor.FF.glb": {
+   "sha256": "d486830f71dc83d61723621bb65aa780910c3199b917c7179005f9d9ccd7854e",
+   "bytes": 205928
+  },
+  "exports/glb/stations/via-rail.smiths-falls-station-generic.lod0.glb": {
+   "sha256": "96ec3e321ec5000e4b1b982d8bda8636d99565b276f35ea64058d8a131550b90",
+   "bytes": 141420
+  },
+  "exports/glb/stations/via-rail.smiths-falls-station-generic.lod1.glb": {
+   "sha256": "629ee19f5b0018a66b43f3ff4813820933bbe26155a3f5558382db07c42c569c",
+   "bytes": 123136
+  },
+  "exports/glb/stations/via-rail.smiths-falls-station-generic.lod2.glb": {
+   "sha256": "928b94f754b066e07d0ff99554bc57c37a7b83636ea243fce083b8d8b965f830",
+   "bytes": 46488
+  },
+  "exports/glb/stations/via-rail.fallowfield-station-generic.lod0.glb": {
+   "sha256": "bbeb0e0d7c39b27a68d5ac898e0477c8d990eaa38d96a978eb102e067c8455d8",
+   "bytes": 284552
+  },
+  "exports/glb/stations/via-rail.fallowfield-station-generic.lod1.glb": {
+   "sha256": "2aa1f791cd92d59d89d52c0383a6c7adc7eb7f7d103e73aa0ee3da333c3b647c",
+   "bytes": 237664
+  },
+  "exports/glb/stations/via-rail.fallowfield-station-generic.lod2.glb": {
+   "sha256": "2597fd215bfaff84b3e291f6a495d9d3bf17cb35fbc2d06b2fb388fe20814e7b",
+   "bytes": 126444
   },
   "exports/glb/via-rail.siemens-venture-coach.doors.lod0.glb": {
    "sha256": "241c24b64ce3b07f9d31a5545f806bd3d3fbe190f672037a8991e064997c952f",
@@ -243,52 +331,24 @@
    "bytes": 72052
   },
   "assets/manifest.json": {
-   "sha256": "0bf87b00a13c33867f9eadb44f864d3920f11534bb555ce23d9fa3dfec35406e",
-   "bytes": 174115
+   "sha256": "219cb614d3179c57485b13f0215928b9c0bd982dba3f5c61949906dee58419da",
+   "bytes": 174277
   },
   "docs/INTERFACE.md": {
-   "sha256": "6eb89f2b847369092e3be461273a314e16c72c29c6b9ed0d96d36c3d2509cf94",
-   "bytes": 9249
+   "sha256": "9bce16b8f2b27b4206c2b55848dae7f6014ec2dfb0311f039f92c779c3b77641",
+   "bytes": 10892
   },
   "docs/DOWNSTREAM_GUIDE.md": {
-   "sha256": "6954d6e560dbbc5b7fc44815e25d8009ac6bcc0a8e3630acaf3debef2f853c62",
-   "bytes": 4397
+   "sha256": "ced107d277db7d56c8fe0910c139c56977fa6a8adaf08d9229435d1b1ee322b4",
+   "bytes": 5515
   },
   "OPEN_ISSUES.md": {
-   "sha256": "330f5dbdfd0728e118e548198a8558fecbccb03c56c8b65f890e9a4427c1ac05",
-   "bytes": 5151
+   "sha256": "e16cca3ce27f5514203940a315c8c9f81afb0ece708d7d779aea2ed8d632d5f4",
+   "bytes": 6253
   },
   "ASSET_REGISTRY.md": {
    "sha256": "0446f4ea022dd514d95fe8cffd466411ad897a884b5ae72a1c4e02d465b7728b",
    "bytes": 19617
-  },
-  "corridor/data/transitops/BRK.routes.json": {
-   "sha256": "c6beb5bf9f0f7f630170e06010620351cab84648bf684e1fabaf83e4f39e4222",
-   "bytes": 21385
-  },
-  "corridor/data/transitops/L0.routes.json": {
-   "sha256": "e908a6708c3e009f1ef3446f6a4c2df28a04e77803c7cfdae8a729ecc4a5911e",
-   "bytes": 16471
-  },
-  "corridor/data/transitops/SF.routes.json": {
-   "sha256": "43d41cdb93a00b70f720f921585b2cfce4679de480c64a17006798d648d876a3",
-   "bytes": 112669
-  },
-  "corridor/data/transitops/L1.routes.json": {
-   "sha256": "3134cd2b32ecea85b7c88d9071b30264b46c07372e63b2acda32b1079bd42362",
-   "bytes": 16483
-  },
-  "corridor/data/transitops/L2.routes.json": {
-   "sha256": "3738e38e5196ec6e8888ae90b837bf277f2bf5f377e668ef80fa6a650ce5ba3e",
-   "bytes": 16431
-  },
-  "corridor/data/transitops/FF.routes.json": {
-   "sha256": "fb32922392becf3c0c9e2d1d103ac24cfcdee48b7ff3ef2286ea58b18ab4f5bb",
-   "bytes": 23114
-  },
-  "corridor/data/transitops/block_signals.json": {
-   "sha256": "9c7de218fdacacfdb99cfbc38b617c2db6073ccb85c9f78ecb11bb34f1a973c2",
-   "bytes": 31772
   },
   "passengers/data/stations/index.json": {
    "sha256": "bb6a160a7c483b82baeae5c18e33f58fda26900568500c04ea1b5028a2d5dd15",
@@ -297,46 +357,6 @@
   "passengers/data/surroundings.json": {
    "sha256": "ce9a86127e340848f1b166b1a9304edaa1f18ed0a01d330c7d9ac4c0a3389a7a",
    "bytes": 12308
-  },
-  "passengers/data/stations/corridor.FF.nav.json": {
-   "sha256": "37ecfd2651639c527dd4ee5cc16a09ab0ea118f950d4a45ed4937b4f235134a8",
-   "bytes": 15363
-  },
-  "passengers/data/stations/corridor.SF.nav.json": {
-   "sha256": "e32c28691cb492f57e74d0028c0705df575844172c2d61991c8300c44545612e",
-   "bytes": 12400
-  },
-  "exports/glb/surroundings/corridor.FF.glb": {
-   "sha256": "d486830f71dc83d61723621bb65aa780910c3199b917c7179005f9d9ccd7854e",
-   "bytes": 205928
-  },
-  "exports/glb/surroundings/corridor.SF.glb": {
-   "sha256": "cd426eb5712c5858116d58733763eaf59cf8411ab356d112a95af0503c4202fb",
-   "bytes": 206104
-  },
-  "exports/glb/stations/via-rail.fallowfield-station-generic.lod0.glb": {
-   "sha256": "bbeb0e0d7c39b27a68d5ac898e0477c8d990eaa38d96a978eb102e067c8455d8",
-   "bytes": 284552
-  },
-  "exports/glb/stations/via-rail.fallowfield-station-generic.lod1.glb": {
-   "sha256": "2aa1f791cd92d59d89d52c0383a6c7adc7eb7f7d103e73aa0ee3da333c3b647c",
-   "bytes": 237664
-  },
-  "exports/glb/stations/via-rail.fallowfield-station-generic.lod2.glb": {
-   "sha256": "2597fd215bfaff84b3e291f6a495d9d3bf17cb35fbc2d06b2fb388fe20814e7b",
-   "bytes": 126444
-  },
-  "exports/glb/stations/via-rail.smiths-falls-station-generic.lod0.glb": {
-   "sha256": "96ec3e321ec5000e4b1b982d8bda8636d99565b276f35ea64058d8a131550b90",
-   "bytes": 141420
-  },
-  "exports/glb/stations/via-rail.smiths-falls-station-generic.lod1.glb": {
-   "sha256": "629ee19f5b0018a66b43f3ff4813820933bbe26155a3f5558382db07c42c569c",
-   "bytes": 123136
-  },
-  "exports/glb/stations/via-rail.smiths-falls-station-generic.lod2.glb": {
-   "sha256": "928b94f754b066e07d0ff99554bc57c37a7b83636ea243fce083b8d8b965f830",
-   "bytes": 46488
   },
   "exports/glb/stations/via-rail.brockville-station-generic.lod0.glb": {
    "sha256": "5f74418c6a6bd3fdb1ad61179c20053abd5ae179b3d04ec385add77408f190df",
@@ -853,6 +873,70 @@
   "specifications/consists/via-rail.venture-standard-6-cab-leading.json": {
    "sha256": "2be66c6db5e80670abdb5c70a582d942d2790f1453113185cd0b53b3f3a8c816",
    "bytes": 725
+  },
+  "railnet/data/export/network.json": {
+   "sha256": "040339b34d9f67fd9c665cfd4637b1416b76cbebcc98f53351eed5968610f9bd",
+   "bytes": 1172620
+  },
+  "railnet/data/section_speeds.json": {
+   "sha256": "a27f35cf01421704fbb0ee4f5892964d44c109f7ba514b95f133034983f747e9",
+   "bytes": 5152
+  },
+  "docs/RAILNET.md": {
+   "sha256": "c85c032a2dad1a8b5ee48b5b2323e529b8d31cba95f311d95df9bb2260aa2b9a",
+   "bytes": 12324
+  },
+  "docs/YARDS.md": {
+   "sha256": "0b90dfac49c2af88d7add3624f4bf9b3787c067924a605469cce8b446b5ea51b",
+   "bytes": 7511
+  },
+  "HANDOFFS.md": {
+   "sha256": "502fbdd4feea893ad1d358d9a3822326fa332d7eb2a5534e406f94e3b75ec4d8",
+   "bytes": 19706
+  },
+  "specifications/stations/yards/go.barrie-layover.json": {
+   "sha256": "a9f6581bd5670d9f095e02b1ae757193698bcd92c376731ab2984c91a07c5674",
+   "bytes": 5684
+  },
+  "specifications/stations/yards/go.bradford-layover.json": {
+   "sha256": "fea663cc807295d651caa50f9cfcf94b0cf534aad9d34b6f109c726ca3c77ce3",
+   "bytes": 5468
+  },
+  "specifications/stations/yards/go.georgetown-layover.json": {
+   "sha256": "2e082239b9b8da9fe7901f0c13e4b5ae5c7fd8a452f5380a3eeb92a27ab6f4bf",
+   "bytes": 5649
+  },
+  "specifications/stations/yards/go.hamilton-go-centre-layover.json": {
+   "sha256": "c73327732328f7cd8ee8c7c6cb705f0062231352fa3ab4bbeea03b5eb2907ebe",
+   "bytes": 5433
+  },
+  "specifications/stations/yards/go.heritage-road-layover.json": {
+   "sha256": "e343892989ad1b38ff0a1f8159069fa125bda3c0b7ba36b85fcbc9767f2b2a9c",
+   "bytes": 6167
+  },
+  "specifications/stations/yards/go.kitchener-park-street-layover.json": {
+   "sha256": "568b2c788452e58fdecd436d4d1ef13cd6e311c5fd173a60683993a78386b947",
+   "bytes": 5490
+  },
+  "specifications/stations/yards/go.kitchener-shirley-layover.json": {
+   "sha256": "086635b3161c54d7d523f8a44300778f2f6adae9f65e62f3b6fb4d1958b662a1",
+   "bytes": 5432
+  },
+  "specifications/stations/yards/go.lakeshore-east-layover-planned.json": {
+   "sha256": "3b340415ed4fb3beaaa26e6ba99761a611be3c93d7eafa9a430d64b7b0f75e99",
+   "bytes": 4893
+  },
+  "specifications/stations/yards/go.lewis-road-layover.json": {
+   "sha256": "0010b66cdd017dfe6481f54905cc68f4a6cc7dedaa235edd43d457d7c3b462ce",
+   "bytes": 5602
+  },
+  "specifications/stations/yards/go.richmond-hill-storage-planned.json": {
+   "sha256": "aed8e3bf7b5b2b6cbb41cae40ee527cb9c9e5403558565744e924b5797174056",
+   "bytes": 4797
+  },
+  "specifications/stations/yards/go.stouffville-yard.json": {
+   "sha256": "2395a83c14d70668843bcbee3aefbcdc4baf2c6af730ba7f0a3837e7db35f99e",
+   "bytes": 5459
   }
  }
 }

@@ -1,0 +1,238 @@
+{
+ "status": "estimated",
+ "sources": [
+  "via-express-bulletin-2026",
+  "via-timetable-2007-toronto-sarnia"
+ ],
+ "method": "Cap per stretch between reference-train stops, fitted by bisection so one simulated Venture set (railnet.operation.run, corridor driver parameters) matches the scheduled stop-to-stop time. Includes schedule padding and every unmodelled restriction (curves, grades, slow orders); NOT a speed limit. Toronto - Sarnia uses a 2007 timetable.",
+ "axis": "railnet absolute axis chainage x (m); Ottawa - Brockville uses corridor/data/section_speeds.json unchanged",
+ "ranges": [
+  {
+   "key": "union~guildwood",
+   "x0": 314000.0,
+   "x1": 335000.0,
+   "cap_kmh": 75.2
+  },
+  {
+   "key": "guildwood~oshawa",
+   "x0": 283000.0,
+   "x1": 314000.0,
+   "cap_kmh": 121.7
+  },
+  {
+   "key": "oshawa~cobourg",
+   "x0": 222000.0,
+   "x1": 283000.0,
+   "cap_kmh": 125.5
+  },
+  {
+   "key": "cobourg~belleville",
+   "x0": 153000.0,
+   "x1": 222000.0,
+   "cap_kmh": 134.2
+  },
+  {
+   "key": "belleville~kingston",
+   "x0": 80000.0,
+   "x1": 153000.0,
+   "cap_kmh": 125.0
+  },
+  {
+   "key": "kingston~brockville",
+   "x0": 461.17365827989016,
+   "x1": 80000.0,
+   "cap_kmh": 95.2
+  },
+  {
+   "key": "union~brampton",
+   "x0": 335000.0,
+   "x1": 369000.0,
+   "cap_kmh": 52.9
+  },
+  {
+   "key": "brampton~georgetown",
+   "x0": 369000.0,
+   "x1": 382000.0,
+   "cap_kmh": 78.0
+  },
+  {
+   "key": "georgetown~guelph",
+   "x0": 382000.0,
+   "x1": 414000.0,
+   "cap_kmh": 80.7
+  },
+  {
+   "key": "guelph~kitchener",
+   "x0": 414000.0,
+   "x1": 436370.0,
+   "cap_kmh": 58.8
+  },
+  {
+   "key": "kitchener~stratford",
+   "x0": 436370.0,
+   "x1": 477890.0,
+   "cap_kmh": 84.0
+  },
+  {
+   "key": "stratford~st-marys",
+   "x0": 477890.0,
+   "x1": 495920.0,
+   "cap_kmh": 60.5
+  },
+  {
+   "key": "st-marys~london",
+   "x0": 495920.0,
+   "x1": 530000.0,
+   "cap_kmh": 57.5
+  },
+  {
+   "key": "london~strathroy",
+   "x0": 530000.0,
+   "x1": 562000.0,
+   "cap_kmh": 110.8
+  },
+  {
+   "key": "strathroy~sarnia",
+   "x0": 562000.0,
+   "x1": 625000.0,
+   "cap_kmh": 110.5
+  }
+ ],
+ "fit": {
+  "union~guildwood": {
+   "cap_kmh": 75.2,
+   "scheduled_s": 1080,
+   "simulated_s": 1079.0,
+   "uncapped_simulated_s": 615.0,
+   "from_train": "via-52",
+   "dwell_assumed": false,
+   "note": ""
+  },
+  "guildwood~oshawa": {
+   "cap_kmh": 121.7,
+   "scheduled_s": 1020,
+   "simulated_s": 1020.0,
+   "uncapped_simulated_s": 838.0,
+   "from_train": "via-52",
+   "dwell_assumed": false,
+   "note": ""
+  },
+  "oshawa~cobourg": {
+   "cap_kmh": 125.5,
+   "scheduled_s": 1860,
+   "simulated_s": 1864.0,
+   "uncapped_simulated_s": 1520.0,
+   "from_train": "via-52",
+   "dwell_assumed": false,
+   "note": ""
+  },
+  "cobourg~belleville": {
+   "cap_kmh": 134.2,
+   "scheduled_s": 1980,
+   "simulated_s": 1981.0,
+   "uncapped_simulated_s": 1704.0,
+   "from_train": "via-52",
+   "dwell_assumed": false,
+   "note": ""
+  },
+  "belleville~kingston": {
+   "cap_kmh": 125.0,
+   "scheduled_s": 2220,
+   "simulated_s": 2219.0,
+   "uncapped_simulated_s": 1792.0,
+   "from_train": "via-52",
+   "dwell_assumed": false,
+   "note": ""
+  },
+  "kingston~brockville": {
+   "cap_kmh": 95.2,
+   "scheduled_s": 3120,
+   "simulated_s": 3118.0,
+   "uncapped_simulated_s": 1944.0,
+   "from_train": "via-52",
+   "dwell_assumed": false,
+   "note": ""
+  },
+  "union~brampton": {
+   "cap_kmh": 52.9,
+   "scheduled_s": 2400,
+   "simulated_s": 2403.0,
+   "uncapped_simulated_s": 907.0,
+   "from_train": "via-85-2007",
+   "dwell_assumed": true,
+   "note": ""
+  },
+  "brampton~georgetown": {
+   "cap_kmh": 78.0,
+   "scheduled_s": 660,
+   "simulated_s": 663.0,
+   "uncapped_simulated_s": 428.0,
+   "from_train": "via-85-2007",
+   "dwell_assumed": true,
+   "note": ""
+  },
+  "georgetown~guelph": {
+   "cap_kmh": 80.7,
+   "scheduled_s": 1500,
+   "simulated_s": 1503.0,
+   "uncapped_simulated_s": 858.0,
+   "from_train": "via-85-2007",
+   "dwell_assumed": true,
+   "note": ""
+  },
+  "guelph~kitchener": {
+   "cap_kmh": 58.8,
+   "scheduled_s": 1440,
+   "simulated_s": 1439.0,
+   "uncapped_simulated_s": 639.0,
+   "from_train": "via-85-2007",
+   "dwell_assumed": true,
+   "note": ""
+  },
+  "kitchener~stratford": {
+   "cap_kmh": 84.0,
+   "scheduled_s": 1860,
+   "simulated_s": 1860.0,
+   "uncapped_simulated_s": 1074.0,
+   "from_train": "via-85-2007",
+   "dwell_assumed": true,
+   "note": ""
+  },
+  "stratford~st-marys": {
+   "cap_kmh": 60.5,
+   "scheduled_s": 1140,
+   "simulated_s": 1137.0,
+   "uncapped_simulated_s": 541.0,
+   "from_train": "via-85-2007",
+   "dwell_assumed": true,
+   "note": ""
+  },
+  "st-marys~london": {
+   "cap_kmh": 57.5,
+   "scheduled_s": 2220,
+   "simulated_s": 2217.0,
+   "uncapped_simulated_s": 905.0,
+   "from_train": "via-85-2007",
+   "dwell_assumed": true,
+   "note": ""
+  },
+  "london~strathroy": {
+   "cap_kmh": 110.8,
+   "scheduled_s": 1140,
+   "simulated_s": 1137.0,
+   "uncapped_simulated_s": 859.0,
+   "from_train": "via-85-2007",
+   "dwell_assumed": true,
+   "note": ""
+  },
+  "strathroy~sarnia": {
+   "cap_kmh": 110.5,
+   "scheduled_s": 2160,
+   "simulated_s": 2151.0,
+   "uncapped_simulated_s": 1560.0,
+   "from_train": "via-85-2007",
+   "dwell_assumed": false,
+   "note": ""
+  }
+ }
+}

@@ -16,12 +16,13 @@ const MANIFEST = path.join(OUT, "MANIFEST.json");
 
 export const PIN = {
   repo: "https://github.com/Tophacks/RailwayAssets",
+  // 2ff4ea9 adds railnet (connected Ottawa - Toronto Union - Sarnia network, export railwayassets.rail-network/1.0.0). Earlier pin b258e3c.
   // integration-v0.2 merges corridor-ottawa, stations-gta and go-rolling-stock (the other feature branches were verified already
   // contained) and publishes the central asset registry (assets/manifest.json). Previous pin: 0266b58 on
   // claude/v0.1-engineering-foundation; the three previously vendored files that differ at this revision differ additively
   // (positioning `doors_status`, `station.best_fit`), see docs/railops-infrastructure.md.
   branch: "claude/integration-v0.2",
-  commit: "b258e3cb2c3bebe11ed8450785aa632bfbc25c71",
+  commit: "2ff4ea967b090b29ed0dc0032cf80d42acfc88a5",
 };
 
 const lods = (stem, which = [0, 1, 2]) => which.map((n) => `${stem}.lod${n}.glb`);
@@ -100,6 +101,11 @@ export const INFRA_ALLOW = [
   // Ottawa v1 (approved) and the remaining VIA consist data
   "specifications/consists/via-rail.venture-standard-6.json", "specifications/consists/via-rail.venture-standard-6-cab-leading.json",
 ];
+// the connected network (railwayassets.rail-network/1.0.0) and every yard spec (19), so connected and unconnected yards can all be reported
+export const NET_ALLOW = ["railnet/data/export/network.json", "railnet/data/section_speeds.json", "docs/RAILNET.md", "docs/YARDS.md", "HANDOFFS.md",
+  ...["barrie-layover", "bathurst-north-yard", "bradford-layover", "don-yard", "georgetown-layover", "hamilton-go-centre-layover", "heritage-road-layover", "kitchener-park-street-layover", "kitchener-shirley-layover", "lakeshore-east-layover-planned", "lewis-road-layover", "milton-yard", "richmond-hill-storage-planned", "stouffville-yard", "whitby-layover-yard", "whitby-rmf", "willowbrook-rmf"].map((y) => `specifications/stations/yards/go.${y}.json`),
+  "specifications/stations/yards/up.express-storage-track.json", "specifications/stations/yards/via.toronto-maintenance-centre.json"];
+INFRA_ALLOW.push(...NET_ALLOW);
 ALLOW.push(...INFRA_ALLOW.filter((p, i, a) => a.indexOf(p) === i && !ALLOW.includes(p)));
 
 const sha = (file) => createHash("sha256").update(readFileSync(file)).digest("hex");

@@ -21,3 +21,9 @@
 | OI-I4 | `go-transit.bilevel-cab-car` has no doors contract or doors variant; positioning reports its doors as MISSING. Build with `scripts/build_go_bilevel.py --kind cab_car --doors-only` (Blender) and review. | rolling stock | OPEN (H-043) |
 | OI-I5 | 20 tests need Blender and were not executed in the integration environment or CI; run them once in Blender 5.3 before a release. | integration | OPEN |
 | OI-I6 | Two GO 10-car consists coexist: `go-transit.mp40-bilevel-10` (illustrative, all coaches; used by passengers and the viewer) and `go-transit.mp40-10-bilevel` (push-pull). Decide whether to retire the first (consumers would move to the second). | founder / rolling stock | OPEN |
+| OI-R1 | Brockville - Toronto and Toronto - Sarnia geometry is schematic (straight, chainage-true); curvature and gradients BLOCKED until NRWN is reachable (H-045). | corridor expansion | OPEN |
+| OI-R2 | railnet interlockings, signals, Kingston Sub crossover positions and Guelph/Strathroy passing sidings are ASSUMED or HYPOTHETICAL (docs/RAILNET.md section 4). | corridor expansion | OPEN |
+| OI-R3 | Section caps on the new lines are fitted to one train each (VIA 52, 2026; VIA 85, 2007): they absorb padding and unknown restrictions and are not limits. Toronto - Sarnia uses a 2007 timetable (current GTFS blocked). | corridor expansion | OPEN |
+| OI-R4 | Union modelled with 6 of 14-16 tracks; model track numbers are not Union's. Kingston Sub triple track modelled only Union - Guildwood (Pickering Jct position not found). | corridor expansion | OPEN |
+| OI-R5 | The corridor engine (meets, lineside dispatch, recorder) runs only on Ottawa - Brockville; railnet runs one train per run with routes set along its path (no multi-train dispatcher on the new lines). | corridor expansion | OPEN |
+
