@@ -139,7 +139,7 @@ export const lineOps = {
    * positioning) are kept; new trips go only to sets that exist and fit (location, turnaround, no overlap); the rest are listed in `unserved`
    * and counted as missed departures. Same trains, same clock: nothing is restarted.
    */
-  applyLines(lines, { lead = 1200, days = 1, day0 = null } = {}) {
+  applyLines(lines, { lead = 1200, days = 1, day0 = null, mobilize = true } = {}) {
     const prev = this._lines ?? DEFAULT_LINES, changed = lines.filter((l) => JSON.stringify(l) !== JSON.stringify(prev.find((p) => p.id === l.id)));
     this._lines = lines.map((l) => ({ ...l })); this.unserved ??= [];
     const keepFrom = this.t + lead, d0 = day0 ?? Math.floor((this.t + DAY_START) / 86400), sets = this.ros.sets, state = [];
@@ -154,7 +154,7 @@ export const lineOps = {
       state.push({ set, tr, frozen, keep, unstarted, id: set.id, service: set.service ?? "via", at: all.length && !keep.length ? here : (keep.length ? (last?.dest ?? here) : here), free: last?.arr ?? -Infinity, trips: [], blocks: keep.map((t) => [t.dep - 25 * 60, t.arr + 25 * 60]) });
     }
     const fresh = planAll(changed, { days, day0: d0 }).filter((t) => t.dep >= keepFrom);
-    const { unserved } = assignTrips(fresh, state);
+    let { unserved } = assignTrips(fresh, state);
     for (const s of state) {
       const merged = [...s.frozen, ...[...s.keep, ...s.trips].sort((a, b) => a.dep - b.dep)], tr = s.tr;
       s.set.trips = merged; s.set.at = merged.at(-1)?.dest ?? s.set.at; s.set.free = merged.at(-1)?.arr ?? s.set.free;
@@ -162,9 +162,15 @@ export const lineOps = {
       if (s.unstarted) { const nx = merged[s.frozen.length]; if (nx) { tr.tripIdx = s.frozen.length; this._beginTrip(tr, nx); tr.plan = this._planFor(nx, "service"); tr.waitUntil = Math.max(this.t, nx.dep - 300); tr.want = null; tr.goal = null; } else { tr.stage = "line_idle"; tr.waitUntil = Infinity; } }
       else if (tr.stage === "line_idle" && tr.waitUntil === Infinity && merged[tr.tripIdx + 1]) { const nx = merged[++tr.tripIdx]; this._beginTrip(tr, nx); tr.plan = this._planFor(nx, "service"); tr.waitUntil = nx.dep - 300; tr.want = null; tr.goal = null; }
     }
+    // frequency up: departures the working sets cannot take are given to real stock from connected yards (mobilizeOps); frequency down: sets with
+    // no revenue work left finish what they are doing and go to storage. Neither creates, deletes or moves stock without a train movement.
+    let mobilized = [], retired = [];
+    if (mobilize && this.mobilize) { const m = this.mobilize(unserved); mobilized = m.mobilized; unserved = m.unserved; }
+    if (mobilize && this.retireSurplus) retired = this.retireSurplus();
     this.unserved = [...this.unserved.filter((u) => u.trip.dep < keepFrom && !changed.some((c) => c.id === u.trip.lineId)), ...unserved];
-    this.trips = this.ros.sets.flatMap((s) => s.trips); this.emit("lines_applied", { lines: changed.length, trips: fresh.length, unserved: unserved.length });
-    return { ok: true, changed: changed.map((c) => c.id), planned: fresh.length, unserved: unserved.map((u) => ({ trip: u.trip.id, line: u.trip.lineId, dep: fmtHM(u.trip.dep), reason: u.reason })) };
+    this.trips = this.ros.sets.flatMap((s) => s.trips); this.emit("lines_applied", { lines: changed.length, trips: fresh.length, unserved: unserved.length, mobilized: mobilized.length, retired: retired.length });
+    return { ok: true, changed: changed.map((c) => c.id), planned: fresh.length, mobilized: mobilized.map((m) => ({ set: m.set, source: m.source, yard: m.yard, consist: m.consist, trips: m.trips })), retired,
+      unserved: unserved.map((u) => ({ trip: u.trip.id, line: u.trip.lineId, dep: fmtHM(u.trip.dep), reason: u.reason })) };
   },
   /** Give an unserved departure to a specific train's set, if it fits there (location, turnaround, no overlap). */
   assignService(trainId, tripId) {
