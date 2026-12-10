@@ -1,7 +1,7 @@
 # RailOps — autonomous traffic management and fleet operations (phase 3)
 
 Code: `frontend/lib/railops/traffic/`. Tests: `tests/railops/traffic.test.mjs` (in `npm run test:railops`). Bench: `scripts/railops-traffic-bench.mjs`.
-Status: **opt-in, not wired into the UI, default controller stays reactive.** Measured gain on congested days only (below). `setController(world, "autonomous" | "reactive")` in `traffic/install.js`.
+Status: **opt-in, not wired into the UI, default controller stays reactive.** **No measured improvement over the reactive dispatcher on the current network (see Validation); not merged to `main`.** `setController(world, "autonomous" | "reactive")` in `traffic/install.js`.
 
 ## What exists
 
@@ -18,22 +18,22 @@ Status: **opt-in, not wired into the UI, default controller stays reactive.** Me
 
 ## Validation (identical conditions; `node --no-warnings scripts/railops-traffic-bench.mjs <scenario> --out <dir>`)
 
-Delay = mean lateness at revenue stops (seconds); wait = train-minutes held or waiting for a route on running trips.
+Delay = mean lateness at revenue stops (s); wait = train-minutes held or waiting for a route on running trips. Measured on `main` with the corrected Kitchener infrastructure (merge `b003865`).
 
-| scenario | controller | completed | stalls | violations | mean delay | VIA delay | GO delay | wait (min) | fleet conserved |
-|---|---|---|---|---|---|---|---|---|---|
-| normal 26 h | reactive | 28/28 | 0 | 0 | 77 | 47 | 149 | 74 | yes |
-| normal 26 h | autonomous | 28/28 | 0 | 0 | 77 | 47 | 149 | 74 | yes |
-| dense 26 h | reactive | 35/36 | 2 | 0 | 204 | 167 | 383 | 752 | yes |
-| dense 26 h | autonomous | 35/36 | 2 | 0 | **185** (-9 %) | **140** (-16 %) | 391 (+2 %) | 738 | yes |
-| failures 26 h | reactive | 34/36 | 2 | 0 | 283 | 244 | 383 | 893 | yes |
-| failures 26 h | autonomous | 34/36 | 2 | 0 | **264** (-7 %) | **216** (-11 %) | 391 (+2 %) | 879 | yes |
-| three days | reactive | 84/84 | 0 | 0 | 72 | 47 | 131 | 197 | yes |
-| three days | autonomous | 84/84 | 0 | 0 | 72 | 47 | 131 | 197 | yes |
+| scenario | controller | completed | stalls | violations | mean delay | VIA delay | GO delay | wait (min) | fleet conserved | wall (s) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| normal 26 h | reactive / autonomous | 28/28 / 28/28 | 0 / 0 | 0 / 0 | 123 / 123 | 122 / 122 | 147 / 147 | 85 / 85 | yes | 81 / 89 |
+| dense 26 h | reactive / autonomous | 35/36 / 35/36 | 2 / 2 | 0 / 0 | 173 / 174 | 155 / 156 | 274 / 274 | 710 / 711 | yes | 140 / 171 |
+| failures 26 h | reactive / autonomous | 34/36 / 34/36 | 2 / 2 | 0 / 0 | 251 / 252 | 232 / 233 | 274 / 274 | 851 / 852 | yes | 145 / 176 |
+| three days | reactive / autonomous | 84/84 / 84/84 | 0 / 0 | 0 / 0 | 118 / 118 | 122 / 122 | 129 / 129 | 232 / 232 | yes | 248 / 274 |
 
-**Reading.** Safe everywhere (0 violations, stock conserved). On the uncongested days (normal, three-day) the controller makes no decision that differs from the reactive dispatcher, so results are identical. On the congested days it lowers mean delay by 7-9 % and VIA delay by 11-16 % (VIA outranks GO in the priority weights); GO is about 2 % later. Completed services and stalls are unchanged: it does not fix the Sarnia single-platform stall. Cost: about 10-25 % more simulation time (planning ~5 s per simulated 8 h).
+**Reading: no measurable improvement.** The autonomous controller is safe (0 violations, stock conserved) and reproduces the reactive dispatcher's results to within 1 s, at 10-20 % more compute. It is **not merged to `main` for that reason.**
 
-What produced the gain, found by ablation on the failures day: admission by **planned meets** (`extraRouteCheck`) with precedences pruned to those that save at least `MIN_GAIN` = 300 weighted seconds (with 0 the dense gain falls from 188 to 202 s; lookahead 1500 vs 3600 s makes no difference). What did **not** work: holding trains at loops from the plan (`_disposition` hook; 23/36 completed, 4 stalls, 1050 min waiting: trains stopped mid-section with "no destination ahead"). That hook is now off by default (`dispositionHook: true` to experiment).
+History, because it matters for judging the planner. On the previous, uncorrected Kitchener layout the same code showed a gain on congested days (dense 26 h: mean delay 204 -> 185 s, VIA 167 -> 140 s, GO +2 %; failures 283 -> 264 s). That gain came from planned-meet admission (`extraRouteCheck`) with precedences pruned to those saving at least `MIN_GAIN` = 300 weighted seconds (with 0 the gain halves; lookahead 1500 vs 3600 s made no difference). After the infrastructure fix and the dispatcher fixes that came with it, the reactive dispatcher got better by itself (GO delay 391 -> 274 s) and the planner's advantage vanished (dense 12 h: VIA 140 s vs 137 s reactive). The remaining waits are forced meets, for example VIA 201 waiting 16.5 min for 103 to cross the one-track Brockville-BRK link the other way: no precedence choice removes them. So on these timetables the headroom for a precedence planner is close to zero.
+
+What did **not** work and is off by default: holding trains at loops from the plan (`_disposition` hook; 23/36 completed, 4 stalls, 1050 min waiting: trains stopped mid-section with "no destination ahead"; `dispositionHook: true` to experiment).
+
+Where a gain could still come from (not demonstrated): a timetable with real overlap (more opposed pairs than loops), departures not yet spawned (the planner only sees live trains), and platform / terminal occupancy (Sarnia, below).
 
 ## Found and fixed while validating
 - Precedences are pruned (`MIN_GAIN`): a rule that saves less than 300 weighted seconds is dropped; unpruned they were noise.
