@@ -28,3 +28,9 @@ export function removeTraffic(world) {
   if (!world.tm) return; const o = world._tmOrig; for (const k of Object.keys(o)) world[k] = o[k]; delete world._tmOrig; delete world.tm; world.controller = "reactive";
 }
 export { CONTROLLER_VERSION };
+/** Switch between the reactive dispatcher (default, unchanged behaviour) and the autonomous traffic manager. Safe at any time: only hooks change. */
+export function setController(world, mode, opts = {}) {
+  if (mode === "autonomous") return installTraffic(world, opts);
+  if (mode === "reactive") { removeTraffic(world); return null; }
+  throw new Error(`unknown controller ${mode}`);
+}
