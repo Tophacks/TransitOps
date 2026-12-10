@@ -1,3 +1,5 @@
+> **Superseded.** The standalone 1-D corridor estimate described below (`lib/railops/net`, `/railops/network`, 781 km) has been retired. `/railops` is now one continuous simulation on the pinned RailwayAssets rail-network export; see [railops-network-integration.md](railops-network-integration.md). This page is kept as history.
+
 # RailOps — continuous Ottawa → Toronto Union → Sarnia simulation
 
 Route: `/railops/network` · code: `frontend/lib/railops/net/` · tests: `tests/railops/net.test.mjs` · browser check: `e2e/verify-net.mjs`.

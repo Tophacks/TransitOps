@@ -1,12 +1,6 @@
-import type { Metadata } from "next";
-import Network from "./Network";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "RailOps Ottawa – Sarnia — TransitOps",
-  description: "Continuous RailOps simulation from Ottawa through Toronto Union to Sarnia.",
-  robots: { index: false, follow: false },
-};
-
+// The Ottawa – Toronto Union – Sarnia network is the one RailOps environment: /railops. This old address only forwards there.
 export default function NetworkPage() {
-  return <Network />;
+  redirect("/railops");
 }

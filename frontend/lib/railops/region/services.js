@@ -28,13 +28,16 @@ export function tripsFrom(doc, dayOffset = 0) {
  * if none exists a new set is created standing at that origin from the start of the day. Returns { sets: [{id, home, trips:[...]}] }.
  */
 export function roster(trips, { turn = 25 * 60 } = {}) {
-  const sets = [];
+  const sets = [], kids = new Map();
+  for (const t of trips) if (t.after) (kids.get(t.after) ?? kids.set(t.after, []).get(t.after)).push(t);
+  const give = (set, trip) => { set.trips.push(trip); set.at = trip.dest; set.free = trip.arr; for (const k of kids.get(trip.id) ?? []) give(set, k); };      // trips chained with `after` stay with the set that worked their parent (maintenance moves, through workings)
   for (const trip of trips) {
+    if (trip.after) continue;
     let best = null;
     const svc = trip.service ?? "via";
     for (const s of sets) if ((s.service ?? "via") === svc && s.at === trip.origin && s.free <= trip.dep - turn && (!best || s.free < best.free)) best = s;     // a set only works trips of its own stock
     if (!best) { const n = sets.filter((s) => (s.service ?? "via") === svc).length + 1; best = { id: `${svc === "go" ? "G" : "S"}${n}`, service: svc === "via" ? undefined : svc, home: trip.origin, at: trip.origin, free: -Infinity, trips: [] }; sets.push(best); }
-    best.trips.push(trip); best.at = trip.dest; best.free = trip.arr;
+    give(best, trip);
   }
   return { sets };
 }

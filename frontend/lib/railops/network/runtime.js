@@ -18,8 +18,8 @@ let pending = null;
 export function getNetRuntime(io = browserIO()) {
   if (typeof window !== "undefined" && window.__railopsRuntime) return Promise.resolve(window.__railopsRuntime);
   pending ??= (async () => {
-    const RA = await loadRA(io), { D, N, S } = await loadNetworkData(io, RA);
-    const world = new NetWorld({ RA, D, N, S });
+    const RA = await loadRA(io), { D, N, S, Y } = await loadNetworkData(io, RA);
+    const world = new NetWorld({ RA, D, N, S, Y });
     world.net.main = buildMainLine(world.net, world.order, world.cps);
     const rt = new NetRuntime(world, RA, world.D);
     if (typeof window !== "undefined") window.__railopsRuntime = rt;

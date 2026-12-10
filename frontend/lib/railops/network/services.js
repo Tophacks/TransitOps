@@ -50,7 +50,7 @@ export function patternStops(fromKey, toKey, skip = [], goStops = false) {
 const legRun = (x, y) => { const a = stopByKey[x.key].i, b = stopByKey[y.key].i, lo = Math.min(a, b), hi = Math.max(a, b); let s = 0; for (let i = lo; i < hi; i++) s += RUN_S[`${STOPS[i].key}>${STOPS[i + 1].key}`]; return s; };
 
 /** One trip: departs `from` at clock time `dep` (seconds after DAY_START) and calls at every stop of the pattern. */
-export function makeTrip(id, from, to, dep, { skip = [], loads = {}, dwell = DWELL_S, service = "via" } = {}) {
+export function makeTrip(id, from, to, dep, { skip = [], loads = {}, dwell = DWELL_S, service = "via", after = null } = {}) {
   const st = patternStops(from, to, skip, service === "go"), stops = []; let t = dep;
   st.forEach((s, i) => {
     if (i > 0) t += legRun(st[i - 1], s);
@@ -58,14 +58,14 @@ export function makeTrip(id, from, to, dep, { skip = [], loads = {}, dwell = DWE
     stops.push({ cp: s.cp, key: s.key, arr: i === 0 ? null : t, dep: last ? null : t + (i === 0 ? 0 : dwell), board: last ? 0 : ld.board, alight: i === 0 ? 0 : ld.alight, call: i > 0 && !last });
     if (i > 0 && !last) t += dwell;
   });
-  return { id, direction: stopByKey[from].i < stopByKey[to].i ? "west" : "east", origin: stops[0].cp, dest: stops[stops.length - 1].cp, dep, arr: stops[stops.length - 1].arr, stops, service };
+  return { id, direction: stopByKey[from].i < stopByKey[to].i ? "west" : "east", origin: stops[0].cp, dest: stops[stops.length - 1].cp, dep, arr: stops[stops.length - 1].arr, stops, service, ...(after ? { after } : {}) };
 }
 const hm = (h, m = 0) => h * 3600 + m * 60 - DAY_START;
 
 /** The default scenario: a configurable day of VIA services (Ottawa - Toronto, Toronto - Sarnia, one hypothetical through trip each way). */
-export function viaScenario({ through = false, density = "service", days = 1 } = {}) {   // density: "service" (assumed daily pattern) | "dense" (stress: 6 + 4 daily pairs)
+export function viaScenario({ through = false, density = "service", days = 1, tmc = false } = {}) {   // density: "service" (assumed daily pattern) | "dense" (stress: 6 + 4 daily pairs)
   const out = [];
-  for (let k = 0; k < days; k++) out.push(...viaDay({ through, density, k }));
+  for (let k = 0; k < days; k++) out.push(...viaDay({ through, density, k }), ...(tmc ? tmcDay(k) : []));
   return out.sort((a, b) => a.dep - b.dep);
 }
 function viaDay({ through, density, k }) {
@@ -75,7 +75,7 @@ function viaDay({ through, density, k }) {
   ot.forEach(([h, m], i) => { trips.push(makeTrip(id(++n), "ottawa", "union", hm(h, m) + sh, {})); trips.push(makeTrip(id(200 + i), "union", "ottawa", hm(h, m + 20) + sh, {})); });
   const us = dense ? [[6, 30], [11, 0], [16, 0], [19, 30]] : [[7, 30], [14, 0]];                                         // Toronto - Sarnia departures (assumed)
   us.forEach(([h, m], i) => { trips.push(makeTrip(id(80 + i), "union", "sarnia", hm(h, m) + sh, {})); trips.push(makeTrip(id(280 + i), "sarnia", "union", hm(h, m + 15) + sh, {})); });
-  if (through) { trips.push(makeTrip(id(901), "ottawa", "sarnia", hm(6, 0) + sh, {})); trips.push(makeTrip(id(902), "sarnia", "ottawa", hm(9, 0) + sh, {})); }
+  if (through) { trips.push(makeTrip(id(901), "ottawa", "sarnia", hm(6, 0) + sh, {})); trips.push(makeTrip(id(902), "sarnia", "ottawa", hm(21, 15) + sh, {})); }
   return trips;
 }
 
@@ -88,4 +88,15 @@ export function goScenario({ days = 1, lakeshore = [6, 8, 10, 12, 14, 16, 18], k
     kitchener.forEach(([h, m], i) => { out.push(makeTrip(id(2300 + i), "union", "kitchener", hm(h, m) + sh, { service: "go", dwell: 90, skip: ["guelph"] })); out.push(makeTrip(id(2400 + i), "kitchener", "union", hm(h + 2, m) + sh, { service: "go", dwell: 90, skip: ["guelph"] })); });
   }
   return out.sort((a, b) => a.dep - b.dep);
+}
+
+/** The maintenance demonstration: the set that worked Ottawa - Union 101 goes to the VIA Toronto Maintenance Centre (over BND.usrc-west-oakville, off-model),
+ *  is serviced and returns to Union, then works Union - Sarnia 84. One physical set throughout (roster `after` chaining). */
+export function tmcTrip(id, after, depT, serviceS) {
+  const stops = [{ cp: "UNI.union", key: "union", arr: null, dep: depT, board: 0, alight: 0, call: false }, { cp: "UNI.union", key: "union", arr: depT + serviceS, dep: null, board: 0, alight: 0, call: false }];
+  return { id, kind: "tmc", after, direction: "west", origin: "UNI.union", dest: "UNI.union", dep: depT, arr: depT + serviceS, stops, service: "via", serviceS: serviceS - 1800 };
+}
+function tmcDay(k) {
+  const sh = k * 86400, id = (x) => (k ? `${x}.${k}` : `${x}`);
+  return [tmcTrip(id("TMC1"), id(101), hm(11, 50) + sh, 3 * 3600 + 900), makeTrip(id(84), "union", "sarnia", hm(16, 30) + sh, { after: id("TMC1") })];
 }

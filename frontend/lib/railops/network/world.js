@@ -11,6 +11,8 @@ import { roster } from "../region/services.js";
 import { viaScenario, goScenario } from "./services.js";
 const defaultTrips = (days = 1) => [...viaScenario({ days }), ...goScenario({ days })].sort((a, b) => a.dep - b.dep);
 import { listNetPlaces } from "./places.js";
+import { NetFleet, yardCapacities } from "./fleet.js";
+let boot = null;
 
 function prepare({ RA, D, N, S }) {
   const order = buildOrder(N, D), netCps = buildCps(N, D, order), net = buildNetNetwork(RA, D, N, S);
@@ -34,12 +36,15 @@ function prepare({ RA, D, N, S }) {
   return { net, D: { ...D, geometry, cps, netCps, N, S } };
 }
 
+const TMC_BOUNDARY = "BND.usrc-west-oakville";
 export class NetWorld extends RegionWorld {
   requestHop(tr, goal, quiet = false) { this.net.occ = this.occupiedExcluding(tr.id); try { return super.requestHop(tr, goal, quiet); } finally { this.net.occ = null; } }
-  constructor({ RA, D, N, S, seed = 7, trips = null, auto = true, ...rest } = {}) {
+  constructor({ RA, D, N, S, Y = {}, seed = 7, trips = null, auto = true, ...rest } = {}) {
     const p = prepare({ RA, D, N, S });
+    let self = null;
+    boot = { fleet: new NetFleet({ yards: yardCapacities(N, Y, { "OTT.yard": { units: 8, kind: "via" }, "UNI.union": { units: 6, kind: "via" } }), now: () => self?.t ?? 0 }), bind: (w) => { self = w; } };
     super({ RA, D: p.D, seed, auto, net: p.net, trips: trips ?? defaultTrips(), ...rest });
-    this.N = N; this.S = S; this.smartTurn = true; this.holdForBusyStop = true; this.trainLengthBerth = true;
+    boot.bind(this); this.N = N; this.S = S; this.smartTurn = true; this.holdForBusyStop = true; this.trainLengthBerth = true;
   }
 
   // ------------------------------------------------------------------ static structure (called from the RegionWorld constructor)
@@ -61,6 +66,56 @@ export class NetWorld extends RegionWorld {
     this.sectionOf = {};                                                     // export block edge -> index of the CP just before it (towards Sarnia)
     for (const e of Object.values(this.net.edges)) if (e.section) { const [a, b] = e.section.split("~"), ia = this.order.indexOf(a), ib = this.order.indexOf(b); this.sectionOf[e.id] = Math.min(ia, ib); }
   }
+  // ------------------------------------------------------------------ maintenance move (VIA Toronto Maintenance Centre, over the explicit boundary)
+  // The set physically runs from its Union platform to the end of BND.usrc-west-oakville (interlocked like any move), crosses the model
+  // boundary (the facility itself is outside the network: RailwayAssets has no track for it), is serviced for a configurable time while
+  // the fleet records it at the boundary, then re-enters over the same stub heading for Union. It is the SAME Train object throughout.
+  /** A set whose last trip ended moves off the platform to a free loop/siding track of the same place (otherwise a terminal with one platform track is blocked for ever). */
+  _terminate(tr) { super._terminate(tr); if (tr.waitUntil === Infinity) this._parkAway(tr); }
+  _parkAway(tr) {
+    const info = this.cps[tr.stopCp]; if (!info?.doc || info.tracks.length <= info.platformTracks.length) return;
+    const [, st] = this._frontEdge(tr), d = st[1];
+    for (const t of info.tracks) {                                           // first free other track the set can actually be routed onto from where it stands
+      if (t === tr.stopTrack || !this._trackFree(t, tr.id)) continue;
+      const b = this._berth(t, d, 0.5, info.id, null, tr.L); if (!b || !this.net.route(st, b.edge, d)) continue;
+      tr.want = { type: "cpberth", purpose: "park", cp: info.id, track: t, edge: b.edge, dir: d, local: b.local }; tr.parked = true; tr.parkedDone = false; tr.waitUntil = this.t + 90; return;
+    }
+  }
+  _planLeg(tr) {
+    if (tr.parked && !tr.parkedDone && tr.want?.purpose === "park") return tr.want;
+    if (tr.trip?.kind === "tmc" && !tr.tmc?.back) { const E = this.net.edges[TMC_BOUNDARY]; return { type: "cpberth", purpose: "tmc", cp: "UNI.union", edge: E.id, dir: -1, local: E.length - 60 }; }
+    return super._planLeg(tr);
+  }
+  /** A set that goes to the maintenance centre next must stand on a Union track whose west end leads to the boundary stub (the ladder only lets T5 / T6 through). */
+  _stopWant(tr, info, d) {
+    if (info.id === "UNI.union" && this.nextTrip(tr)?.kind === "tmc") {
+      const ok = info.platformTracks.filter((t) => /\.T[56]$/.test(t));
+      if (ok.length) return super._stopWant(tr, { ...info, platformTracks: ok }, d);
+    }
+    return super._stopWant(tr, info, d);
+  }
+  _needTurn(tr, next) { return next.kind === "tmc" ? this._dir(tr) !== -1 : super._needTurn(tr, next); }
+  _onArrive(tr, goal) {
+    if (goal.purpose === "park") { tr.phase = "standing"; tr.lineLeg = false; tr.stage = "line_idle"; tr.waitUntil = Infinity; tr.parkedDone = true; this.emit("park", { train: tr.id, cp: goal.cp }); return; }
+    if (goal.purpose !== "tmc") return super._onArrive(tr, goal);
+    tr.lineLeg = false; tr.stage = "off_model"; tr.phase = "gone"; tr.sim.setBrake(1); tr.tmc = { at: this.t, until: this.t + (tr.trip.serviceS ?? 7200), back: false };
+    this.nfleet?.leaveNetwork(this._consistOf(tr), TMC_BOUNDARY, "via.toronto-maintenance-centre");
+    this.comms.say("operator", `${tr.label} (driver)`, `${tr.label} handed over to the VIA Toronto Maintenance Centre at the model boundary (servicing, off-model).`, { train: tr.label, kind: "complete" });
+    this.emit("tmc_out", { train: tr.id });
+  }
+  _tmcTick() {
+    for (const tr of this.trains.values()) {
+      if (!tr.tmc || tr.tmc.back || this.t < tr.tmc.until) continue;
+      const E = this.net.edges[TMC_BOUNDARY], L = tr.L;
+      tr.setPath([[TMC_BOUNDARY, 1]], L + 8, 0); tr.facing = -tr.facing;          // re-enters at the stub's far end, driver in the other cab
+      tr.phase = "standing"; tr.stage = "line_idle"; tr.want = null; tr.goal = null; tr.hopId = null; tr.ma = tr.s; tr.maHold = false; tr.waitUntil = 0; tr.tmc.back = true; tr.stopIdx = 0; tr.lineLeg = false; tr.nextTry = 0;
+      this.nfleet?.returnToNetwork(this._consistOf(tr), TMC_BOUNDARY); this.nfleet?.enterNetwork(this._consistOf(tr), tr.id);
+      this.comms.say("operator", `${tr.label} (driver)`, `${tr.label} serviced and back on the network at the boundary, returning to Toronto Union.`, { train: tr.label, kind: "complete" });
+      this.emit("tmc_back", { train: tr.id });
+    }
+  }
+  _consistOf(tr) { return tr.consistId ?? null; }
+  dispatch() { this._tmcTick(); super.dispatch(); this._fleetTick(); }
   placesFn() { return listNetPlaces(this); }
   _cpOfTrack(tid) { return tid.replace(/\.T\d+$/, ""); }
   _stretches() {
@@ -116,6 +171,7 @@ export class NetWorld extends RegionWorld {
   _aheadIndex(edgeId, d) {
     const E = this.net.edges[edgeId];
     if (this.sectionOf[edgeId] !== undefined) return this.sectionOf[edgeId] + (d > 0 ? 1 : 0);      // block between order[i] and order[i+1] (i grows towards Ottawa)
+    if (edgeId === TMC_BOUNDARY) return this.order.indexOf("UNI.union") + (d > 0 ? 0 : -1);
     if (E.kind === "link") return this.order.indexOf("KGS.brockville") + (d > 0 ? 1 : 0) - 0;
     if (E.exported) return this.order.indexOf(E.cp ?? "UNI.union") + d;
     return super._aheadIndex(edgeId, d);
@@ -127,13 +183,27 @@ export class NetWorld extends RegionWorld {
   }
   placeNameAt(edgeId) {
     const E = this.net.edges[edgeId]; if (!E) return null;
+    if (edgeId.startsWith("BND.")) { const b = this.N?.boundaries?.find((x) => x.edge === edgeId) ?? this.D.N.boundaries.find((x) => x.edge === edgeId); return `model boundary: ${b?.to ?? edgeId}`; }
     if (E.exported && E.cp && this.cps[E.cp]) return this.cps[E.cp].name;
     if (E.exported && this.sectionOf[edgeId] !== undefined) { const a = this.cps[this.order[this.sectionOf[edgeId]]], b = this.cps[this.order[this.sectionOf[edgeId] + 1]]; return `between ${a.name} and ${b.name}`; }
     return super.placeNameAt(edgeId);
   }
 
   // ------------------------------------------------------------------ placing sets
+  _bindFleet(tr, set, n) {
+    const f = this.nfleet; if (!f) return;
+    let cid;
+    if (set.service === "go") {
+      const node = ({ "UNI.union": "go.don-yard", "KGS.oshawa": "go.whitby-layover-yard", "SAR.kitchener": "go.kitchener-shirley-layover" })[set.home] ?? "go.don-yard";
+      cid = `GC-${set.id}`; let r = f.assemble(cid, node, { coaches: 9 });
+      if (!r.ok) { const alt = [...new Set([...f.vehicles.values()].filter((v) => !v.consist && v.stock === "go" && v.loc.node).map((v) => v.loc.node))].find((nd) => f.assemble(cid, nd, { coaches: 9 }).ok); if (!alt) return; }
+    } else cid = `TS-${String(n).padStart(2, "0")}`;
+    tr.consistId = cid; f.enterNetwork(cid, tr.id);
+  }
+  _fleetTick() { const f = this.nfleet; if (!f) return; for (const tr of this.trains.values()) if (tr.consistId && tr.phase !== "gone") f.addDistance(tr.consistId, Math.abs(tr.v)); }
+  fleetReport() { const f = this.nfleet; return { inventory: f.inventory(), audit: f.audit(), consists: [...f.consists.values()].map((c) => ({ id: c.id, stock: c.stock, loc: c.loc, trainId: c.trainId, vehicles: c.vehicles.length })) }; }
   _seedFleet() {
+    this.nfleet = boot.fleet; let viaN = 0;
     const spots = [{ track: 2, kind: "platform" }, { track: 7, kind: "yard" }, { track: 6, kind: "yard" }, { track: 5, kind: "platform" }, { track: 4, kind: "platform" }];
     let o = 0; const used = {};
     for (const set of this.ros.sets) {
@@ -143,17 +213,18 @@ export class NetWorld extends RegionWorld {
       else tr = this._spawnAtCp(set, first, used);
       if (!tr) { set.unplaced = true; continue; }
       tr.set = set; tr.tripIdx = 0; tr.line = true; tr.pax = 0;
+      this._bindFleet(tr, set, set.service === "go" ? 0 : ++viaN);
     }
   }
   /** Stand a set on a free platform track of a control point, facing the direction of its first trip. */
   _spawnAtCp(set, trip, used) {
     const info = this.cps[set.home]; if (!info?.platformTracks?.length) return null;
     const d = this.order.indexOf(trip.stops[1]?.cp ?? trip.dest) > this.order.indexOf(set.home) ? 1 : -1;
-    const tracks = info.platformTracks, n = (used[set.home] = (used[set.home] ?? 0) + 1) - 1;
+    const tracks = [...info.platformTracks, ...info.tracks.filter((t) => !info.platformTracks.includes(t))], n = (used[set.home] = (used[set.home] ?? 0) + 1) - 1;     // platform tracks first, then loops / sidings of the same place
     const tid = tracks.find((t, i) => i >= n % tracks.length && this._trackFree(t, set.id)) ?? tracks.find((t) => this._trackFree(t, set.id)); if (!tid) return null;
     const steps = this._trackPath(tid, d), tk = info.doc.tracks[tid], face = info.doc.faces.find((f) => f.track_id === tid);
     const tr = this.makeTrain({ id: set.id, label: trip.id, steps, s: 0, facing: d > 0 ? 1 : -1, stock: set.service === "go" ? "go" : "via" });
-    const L = tr.L, sc = (face.s0 + face.s1) / 2, sFront = d > 0 ? sc + L / 2 : tk.length - (sc - L / 2);
+    const L = tr.L, sc = face ? (face.s0 + face.s1) / 2 : tk.length / 2, sFront = d > 0 ? sc + L / 2 : tk.length - (sc - L / 2);
     tr.sim.y[0] = d > 0 ? this._pathS(steps, tid, sc + L / 2) : sFront; tr.sim._refresh();
     tr.ma = tr.s; tr.phase = "standing"; tr.stage = "line_idle"; tr.sim.setBrake(1); tr.line = true;
     this._beginTrip(tr, trip); tr.waitUntil = trip.dep - 300; tr.pax = 0; this.emit("spawn", { train: tr.id, cp: set.home });
