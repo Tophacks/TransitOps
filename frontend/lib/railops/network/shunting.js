@@ -126,11 +126,15 @@ export class Shunting {
   }
 
   /** Place a consist's vehicles on a yard track as a cut (its location is then the track, not just the yard node). */
-  standOn(consistId, trackId) {
+  standOn(consistId, trackId, { s0 = null } = {}) {
     const c = this.fleet.consists.get(consistId); if (!c) throw new ShuntError("no-consist", consistId);
     const yt = this.tracks.get(trackId); if (!yt) throw new ShuntError("unknown-track", trackId);
     if (this._trackOf(consistId)) throw new ShuntError("already-placed", `${consistId} is already on ${this._trackOf(consistId)}`);
     const cut = this._cutFor(c); if (!yt.push(cut)) throw new ShuntError("track-full", `${trackId} cannot hold ${cut.lengthM.toFixed(0)} m`);
+    if (s0 != null) {                                             // keep the physical position of a set that was already standing there (no jump)
+      if (yt.cuts.length > 1 || s0 < yt.bufferM - 0.5 || s0 + cut.lengthM > yt.length + 0.5) { yt.cuts.pop(); throw new ShuntError("position", `${trackId}: the set's position does not fit the shunting stack`); }
+      cut.s0 = Math.max(yt.bufferM, s0);
+    }
     const y = this.yardOf(trackId); this.fleet.settle(consistId, y.id, { track: trackId, state: "stored", role: this._role(trackId) });
     this._emit("stand", { consist: consistId, track: trackId }); return cut;
   }
@@ -160,7 +164,7 @@ export class Shunting {
     cuts.splice(cuts.indexOf(b.cut), 1); this._refresh(innerId); this._relayout(a.track);
     this._emit("couple", { consist: innerId, with: outerId, track: a.track.id }); return innerId;
   }
-  _relayout(yt) { let s = yt.bufferM; for (const c of yt.cuts) { c.s0 = s; s += c.lengthM + STOP_GAP_M; } }
+  _relayout(yt) { let s = Math.max(yt.bufferM, yt.cuts[0]?.s0 ?? yt.bufferM); for (const c of yt.cuts) { c.s0 = s; s += c.lengthM + STOP_GAP_M; } }
 
   // ------------------------------------------------------------------ movements over the real ladder
   // A move is a chain of LEGS. Every leg is a route over real graph edges (net.route), reserved from the SAME interlocking the line trains use

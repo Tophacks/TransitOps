@@ -104,7 +104,7 @@ export class NetFleet {
   // A shunted consist is a CUT: an ordered run of vehicles that stands at a yard. Splitting and joining only re-partition the vehicles of a
   // yard (never create, copy or delete one), so conservation (audit) always holds. VIA Venture trainsets are fixed formations: they are
   // split only for maintenance and must be restored to exactly their formation (`formation`) before they run again.
-  _atYard(c) { return c.loc?.kind === "node" && c.state !== "external"; }
+  _atYard(c) { return c.loc?.kind === "node" && c.state !== "external" && c.trainId == null; }
   /** Uncouple between vehicle index `at-1` and `at`. The part toward the ladder end (higher indexes) becomes a new consist `<id>.<n>`. */
   split(id, at, { maintenance = false } = {}) {
     const c = this.consists.get(id); if (!c) return { ok: false, code: "no-consist", reason: "no such consist" };

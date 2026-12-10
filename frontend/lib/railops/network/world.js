@@ -21,6 +21,7 @@ const defaultTrips = (days = 1) => [...viaScenario({ days }), ...goScenario({ da
 import { listNetPlaces } from "./places.js";
 import { NetFleet, yardCapacities } from "./fleet.js";
 import { Shunting } from "./shunting.js";
+import { shuntOps } from "./shuntops.js";
 let boot = null;
 
 function prepare({ RA, D, N, S, Y }) {
@@ -286,4 +287,4 @@ export class NetWorld extends RegionWorld {
     return tr;
   }
 }
-Object.assign(NetWorld.prototype, yardOps, controlOps, lineOps, dispatchOps);
+Object.assign(NetWorld.prototype, shuntOps, yardOps, controlOps, lineOps, dispatchOps);

@@ -2,7 +2,7 @@
 // traction and braking, movement authority, conservation. Software tests of the model's own invariants; shunter types are candidates only.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { makeNet } from "./_net.mjs";
+import { makeNet, runFor } from "./_net.mjs";
 import { Shunting, SHUNTERS, ShuntError, stepShunt, driveTo, userCommand, stopSpeed, COUPLE_MAX_MS } from "../../lib/railops/network/shunting.js";
 
 const setup = async () => {
@@ -117,4 +117,32 @@ test("the shunter occupies real graph sections: a line train is not routed over 
   for (let i = 0; i < 4000 && sh.moves.length; i++) { sh.tick(0.25); if (w.occupiedExcluding(null).has(y.lead)) sawLead = true; assert.ok(sh.audit().ok, sh.audit().problems.join("; ")); }
   assert.ok(sawLead, "the rake was on the lead at some point and the world saw it");
   throws(() => sh.removeDefective("GO-BL-999"), "no-vehicle");
+});
+
+test("hand-over: a stabled GO set becomes a cut where it stands, is shunted, and returns to service as the same set and consist", async () => {
+  const { goScenario, withYardCycle } = await import("../../lib/railops/network/services.js"), { roster } = await import("../../lib/railops/region/services.js");
+  const trips = withYardCycle([...goScenario({ lakeshore: [6, 8], kitchener: [[6, 15]] })], { roster }).sort((a, b) => a.dep - b.dep);
+  const w = await makeNet({ trips }), f = w.nfleet, set = w.ros.sets.find((s) => s.trips[0].startYard), tr0 = w.trains.get(set.id), cid = tr0.consistId, yard = set.trips[0].yard, track = tr0.yv.track;
+  const veh = [...f.consists.get(cid).vehicles], n0 = f.vehicles.size, E = w.net.edges[track], sFront = tr0.s;
+  assert.equal(w.returnToService(cid).ok, false, "not handed over yet");
+  const r = w.handOverToShunting(set.id); assert.ok(r.ok, r.reason);
+  assert.equal(w.trains.get(set.id).phase, "gone"); assert.equal(f.consists.get(cid).trainId, null); assert.ok(f.audit().ok, f.audit().problems.join("; "));
+  const sh = w.shunting; assert.equal(sh._trackOf(cid), track); const cut = sh._cutOf(cid).cut; assert.ok(Math.abs(cut.s0 - (E.length - sFront)) < 0.01, "same position: no jump");
+  assert.equal(w.handOverToShunting(set.id).ok, false, "cannot hand over twice");
+  // shunt: split off the cab car, move it to another stabling track, bring it back, couple
+  const y = w.yardRec(yard), others = y.tracks.filter((t) => t.role === "stabling" && t.id !== track), free = others.filter((t) => !w._yardOccupant(t.id, null));
+  sh.assignShunter("W", "emd-sw1500", y.id, free[0].id);
+  assert.equal(w.returnToService(cid).ok, true, "whole consist can return at once");           // returns the same Train ...
+  assert.equal(w.trains.get(set.id).consistId, cid); assert.equal(w.trains.get(set.id).phase !== "gone", true);
+  assert.deepEqual(f.consists.get(cid).vehicles, veh); assert.equal(f.vehicles.size, n0); assert.ok(f.audit().ok, f.audit().problems.join("; "));
+  assert.equal(sh._trackOf(cid), null, "no longer a cut: the Train owns it");
+  assert.equal(w.handOverToShunting(set.id).ok, true, "and can be handed over again");
+  const { outer } = sh.uncouple(cid, 8); assert.equal(w.returnToService(cid).ok, false, "a cut is not a train");
+  sh.planMove(outer, free[1].id); sh.settle(); sh.planMove(outer, track, { couple: true }); sh.settle(); sh.couple(cid, outer, { closingMs: 0.5 });
+  assert.deepEqual(f.consists.get(cid).vehicles, veh); assert.ok(f.audit().ok && sh.audit().ok);
+  assert.equal(w.returnToService(cid).ok, true);
+  // the set runs its trip afterwards: it leaves the yard under movement authority as the same consist
+  const tr = w.trains.get(set.id), dep = set.trips[0].dep; runFor(w, Math.max(0, dep + 1800 - w.t));
+  assert.ok(!tr.coverage().has(track) && tr.consistId === cid, `the set left its yard track under movement authority (stage ${tr.stage}, t=${w.t}, dep=${dep})`);
+  assert.ok(f.audit().ok, f.audit().problems.join("; ")); assert.equal([...w.trains.values()].filter((t) => t.id === set.id && t.phase !== "gone").length, 1, "exactly one live Train for the set");
 });
