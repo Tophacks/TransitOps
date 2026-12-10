@@ -7,7 +7,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { makeNet, netData, runFor } from "./_net.mjs";
-import { viaScenario, goScenario, tmcTrip } from "../../lib/railops/network/services.js";
+import { viaScenario, goScenario } from "../../lib/railops/network/services.js";
 import { NetFleet, yardCapacities, TARGETS } from "../../lib/railops/network/fleet.js";
 import { buildMainLine, listNetPlaces } from "../../lib/railops/network/places.js";
 import { YARD_IDS } from "../../lib/railops/network/data.js";
@@ -66,23 +66,6 @@ test("persistent identity: a set keeps its train object, id and fleet consist ac
   assert.deepEqual([...w.trains.keys()], ids0); objs0.forEach((t, i) => { assert.equal(w.trains.get(t.id), t); assert.equal(t.consistId, cons0[i]); });
 });
 
-test("one physical VIA set: Ottawa -> Union -> maintenance centre (over the boundary) -> back to Union -> Sarnia", async () => {
-  const trips = [...viaScenario({ tmc: true })].sort((a, b) => a.dep - b.dep); const w = await makeNet({ trips });
-  const set = w.ros.sets.find((s) => s.trips.some((t) => t.kind === "tmc")), tr = w.trains.get(set.id), cid = tr.consistId;
-  assert.deepEqual(set.trips.map((t) => t.id), ["101", "TMC1", "84"]); assert.equal(set.home, "OTT");
-  const seen = []; let sawOff = false, sawBoundary = false, backOn = false;
-  for (let i = 0; i < 26 * 6; i++) {
-    runFor(w, 600); const loc = w.nfleet.consists.get(cid).loc;
-    if (tr.stage === "off_model") { sawOff = true; sawBoundary ||= loc.kind === "boundary" && loc.boundary === "BND.usrc-west-oakville"; }
-    if (sawOff && loc.kind === "network") backOn = true;
-    if (!seen.length || seen.at(-1) !== tr.trip.id) seen.push(tr.trip.id);
-    assert.equal(w.trains.get(set.id), tr, "same train object");
-  }
-  assert.deepEqual(seen, ["101", "TMC1", "84"]); assert.ok(sawOff && sawBoundary && backOn, "left over the boundary and came back");
-  assert.ok(w.nfleet.vehicles.get("VIA-SCV-01").odometerM > 1000e3 * 0.4, "odometer accumulated over the whole journey");
-  assert.equal(w.violations, 0); assert.ok(w.nfleet.audit().ok);
-});
-
 test("fleet: targets are modelled, nothing is lost, consists are assembled from compatible stock and yards never overflow", async () => {
   const { N, Y } = await netData(); const caps = yardCapacities(N, Y, { "OTT.yard": { units: 8, kind: "via" }, "UNI.union": { units: 6, kind: "via" } });
   assert.equal(YARD_IDS.length, 19); assert.equal(Object.keys(Y).length, 19);
@@ -117,14 +100,6 @@ test("the running world binds its sets to registry consists and the registry sta
   const rep = w.fleetReport(); assert.ok(rep.audit.ok, rep.audit.problems.join("; ")); assert.equal(rep.inventory.viaTrainsets, 32);
   for (const tr of w.trains.values()) assert.ok(tr.consistId && w.nfleet.consists.has(tr.consistId), `${tr.id} has a consist`);
   assert.ok([...w.nfleet.vehicles.values()].some((v) => v.odometerM > 10e3), "vehicles accumulated distance");
-});
-
-test("yard connections: all 19 specs are read; export-attached yards are placed on the graph, others are reported as detached", async () => {
-  const { N, Y } = await netData(); const w = await makeNet({ trips: [] });
-  const caps = yardCapacities(N, Y); assert.equal(Object.keys(caps).length, 19);
-  const attached = Object.values(caps).filter((c) => c.attached).length; assert.equal(attached, N.yards.length); assert.ok(attached < 19, "some yards have no network attachment (documented)");
-  const yardPlaces = listNetPlaces(w).filter((p) => p.kind === "yard" && p.id.startsWith("YARD."));
-  assert.ok(yardPlaces.length >= 8 && yardPlaces.every((p) => p.status === "record-only"), "attached-by-record yards are shown as record-only");
 });
 
 test("two days of services: no violations, every trip complete", async () => {

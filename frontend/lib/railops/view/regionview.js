@@ -9,6 +9,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { makeStage, loadGLB, buildSwitchOne, buildSignalOne, updateSwitchOne, updateSignalOne } from "./env.js";
 import { Actors } from "./actors.js";
 import { Frame, Ground, TrackStreamer, StationLayer } from "./stream.js";
+import { buildYardBuildings } from "./yardview.js";
 import { SpatialIndex } from "../region/spatial.js";
 import { PLATFORM_CENTRE_U } from "../sim/geo.js";
 
@@ -78,6 +79,7 @@ export class RegionView {
     this.tracks = new TrackStreamer(scene, F, world, this.index);
     this.stations = new StationLayer(scene, F, world);
     this._stationDefs();
+    this.yardBuildings = buildYardBuildings(scene, world, F);
     this.switches = new Map(); this.signals = new Map();
     this.actors = new RegionActors(scene, world, F, this.pickRoot);
     await this.actors.load(); this.actors.initFar();
@@ -297,6 +299,6 @@ export class RegionView {
   resetPerf() { this.perfAcc = { frames: 0, ms: 0, worst: 0, last: 0 }; }
   dispose() {
     this.disposed = true; this.renderer.setAnimationLoop(null); for (const f of this._offs ?? []) f();
-    this.tracks?.dispose(); this.controls.dispose(); this.renderer.dispose(); this.renderer.domElement.remove();
+    this.yardBuildings?.dispose(); this.tracks?.dispose(); this.controls.dispose(); this.renderer.dispose(); this.renderer.domElement.remove();
   }
 }

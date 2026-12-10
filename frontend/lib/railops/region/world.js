@@ -168,7 +168,7 @@ export class RegionWorld extends World {
   _watchdog() {                                   // a train that has been stationary under a live trip for > 40 min without a reason is reported
     for (const tr of this.trains.values()) {
       if (tr.phase === "gone") continue;
-      if (tr.moving || ["stabled", "line_idle", "at_stop", "line_stop", "wait_depart"].includes(tr.stage)) { tr.stillSince = this.t; continue; }
+      if (tr.moving || ["stabled", "line_idle", "at_stop", "line_stop", "wait_depart", "yard_work"].includes(tr.stage)) { tr.stillSince = this.t; continue; }
       tr.stillSince ??= this.t;
       if (this.t - tr.stillSince > 2400 && !tr.stallLogged) { tr.stallLogged = true; this.emit("STALL", { train: tr.id, stage: tr.stage, reasons: tr.lastReasons?.slice(0, 2) }); this.stalls = (this.stalls ?? 0) + 1; }
       if (tr.moving) tr.stallLogged = false;
