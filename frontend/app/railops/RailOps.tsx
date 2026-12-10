@@ -51,6 +51,7 @@ export default function RailOps() {
         if (dead) return;
         const world = rt.world; worldRef.current = world; rtRef.current = rt;
         view = new RegionView(host.current!, rt, {
+          onHealth: (h: any) => { if (h?.message) say(h.message); },
           onSelect: (s: any) => {
             if (movingRef.current && s && (s.kind === "platform")) {                       // finishing a move
               const id = world.moveEquipment(movingRef.current, s.u, s.v); setMoving(null); say(id ? "Equipment moved" : "Could not move"); view.clearSelection(); return;

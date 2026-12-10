@@ -20,7 +20,9 @@ export function getNetRuntime(io = browserIO()) {
   pending ??= (async () => {
     const RA = await loadRA(io), { D, N, S, Y } = await loadNetworkData(io, RA);
     const world = new NetWorld({ RA, D, N, S, Y });
-    world.net.main = buildMainLine(world.net, world.order, world.cps);
+    // the network-wide Ottawa - Sarnia axis lives beside the corridor alignment; `net.main` stays the fitted alignment the
+    // Ottawa - Brockville graph was built on (overwriting it used to relocate every corridor section and block window)
+    world.net.line = buildMainLine(world.net, world.order, world.cps);
     const rt = new NetRuntime(world, RA, world.D);
     if (typeof window !== "undefined") window.__railopsRuntime = rt;
     return rt;

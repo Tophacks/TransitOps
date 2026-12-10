@@ -12,8 +12,14 @@ Public datasets named in the brief (Ontario Railway Network, National Railway Ne
 | KGS | 314 | 335 | 3 | SOURCED | Triple track Union - Pickering Junction (sourced). Modelled only Union - Guildwood (Guildwood has 3 tracks): the position of Pickering Junction is not in the gathered sources, so the third track east of Guildwood is a model simplification. |
 | SAR | 0 | 47 | 2 | ASSUMED | Malton has 3 tracks, Brampton and Georgetown 2 (sourced); double main ASSUMED between them. |
 | SAR | 47 | 290 | 1 | ASSUMED | Single track with passing places ASSUMED. Guelph Central (1 track), St. Marys, Strathroy and Wyoming (1 track each) are sourced as single-track stations; recent Metrolinx double-tracking near Georgetown/Kitchener is not modelled. |
-| OB (Ottawa – Smiths Falls) | – | – | **2** | **INTENTIONAL UPGRADE** | Second main Smiths Falls – Ottawa throat added by the simulation (42 edges, 19 block pieces, 1 trailing turnout at the single Ottawa approach). Real corridor: single track with passing sidings. |
+| OB (Ottawa – Smiths Falls) | – | – | **2** | **INTENTIONAL UPGRADE** | Second main Smiths Falls – Ottawa throat added by the simulation (42 edges, 19 block pieces, 1 trailing turnout at the single Ottawa approach, 1 change of side). Real corridor: single track with passing sidings. |
 | OB (Smiths Falls – Brockville) | – | – | 1 | corridor model | Single track with the modelled passing loop Loop 0 (existing corridor, unchanged). |
+
+### Intentional second main: geometry notes
+
+* The second main follows each window's own second track: SF, L1, L2, FF windows; the windows do not agree on the side (left at Smiths Falls / Loop 1 / Loop 2, right at Fallowfield).
+* **SEC.B28-FF.2**: changes side 4.50 m -> -9.52 m over 1000 m, crossing track 1: grade-separated (schematic flyover, intentional upgrade, geometry estimated). **ESTIMATED**: no source places this crossing; a real double-tracking would need a flyover or a crossover pair here.
+* Trailing merge into the single Ottawa approach: 200 m S-curve ending on the approach (minimum radius ~730 m). **INTENTIONAL UPGRADE**, geometry estimated.
 
 ## Control points (windows)
 

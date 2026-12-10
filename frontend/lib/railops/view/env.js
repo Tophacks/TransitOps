@@ -8,8 +8,19 @@ import { Aspect } from "../sim/interlocking.js";
 export const ASSET = "/railops/ra/";
 export const loader = new GLTFLoader();
 const cache = new Map();
-export function loadGLB(path) {
-  if (!cache.has(path)) cache.set(path, loader.loadAsync(ASSET + path).then((g) => g.scene));
+/** Asset loading outcome for the session (shown in the health readout): a model that will not load is retried twice with backoff, then
+ *  replaced by an empty placeholder so one missing file never takes the whole view down. Failures are recorded, never silent. */
+export const assetHealth = { failed: [], retried: 0, loaded: 0 };
+export function loadGLB(path, { load = (url) => loader.loadAsync(url), retryMs = 400 } = {}) {
+  if (!cache.has(path)) cache.set(path, (async () => {
+    for (let i = 0; ; i++) {
+      try { const g = (await load(ASSET + path)).scene; assetHealth.loaded++; return g; }
+      catch (e) {
+        if (i >= 2) { assetHealth.failed.push({ path, error: String(e?.message ?? e).slice(0, 160) }); console.warn("RailOps asset failed, using placeholder:", path, e); const g = new THREE.Group(); g.userData.missingAsset = path; return g; }
+        assetHealth.retried++; await new Promise((r) => setTimeout(r, retryMs * 2 ** i));
+      }
+    }
+  })());
   return cache.get(path);
 }
 
@@ -19,17 +30,28 @@ export function makeFrame(origin) {
   return { ox, oy, P: (x, y, h = 0, out = new THREE.Vector3()) => out.set(x - ox, h, -(y - oy)) };
 }
 
-export function makeStage(host) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+/** A WebGL renderer configured for RailOps, attached to host. Separate from the scene so a lost GPU context can be replaced with a new
+ *  renderer while the scene graph (and the simulation, which never lives here) carries on. */
+export function makeRenderer(host, { antialias = true, pixelRatio = Math.min(window.devicePixelRatio || 1, 2), shadows = true } = {}) {
+  const renderer = new THREE.WebGLRenderer({ antialias, powerPreference: "high-performance" });
+  renderer.setPixelRatio(pixelRatio);
   renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = shadows; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   host.appendChild(renderer.domElement);
   renderer.domElement.style.display = "block"; renderer.domElement.style.touchAction = "none";
+  return renderer;
+}
+/** Image-based lighting: a GPU render target, so it is regenerated after every context restore or renderer replacement. */
+export function setEnvironment(scene, renderer) {
+  const old = scene.environment, pm = new THREE.PMREMGenerator(renderer);
+  scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); old?.dispose?.();
+}
+export function makeStage(host) {
+  const renderer = makeRenderer(host);
   const scene = new THREE.Scene();
   const fogCol = new THREE.Color(0xb9c7d4);
   scene.fog = new THREE.Fog(fogCol, 260, 1700);
-  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+  setEnvironment(scene, renderer);
   scene.environmentIntensity = 0.55;
   const hemi = new THREE.HemisphereLight(0xdbe8f5, 0x4d5640, 0.55); scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff1dc, 2.4);
@@ -157,14 +179,18 @@ export function buildSwitchOne(scene, world, F, sw) {
   const g = new THREE.Group(); g.position.copy(F.P(p.x, p.y, 0)); g.rotation.y = fwd;
   const tg = [];
   for (const side of [-1, 1]) { const b = new THREE.Mesh(bladeGeo, steel); b.position.set(0, 0.02, -side * 0.7175); b.castShadow = false; g.add(b); tg.push({ b, side }); }
-  const lampMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 1.2, roughness: 0.4 });
+  const lampMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 1.2, roughness: 0.4 });   // per switch (its colour is its state)
   const stand = new THREE.Group(); stand.position.set(1.0, 0, -div * 2.7);
-  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.9, 8), new THREE.MeshStandardMaterial({ color: 0x333840, roughness: 0.7 })); post.position.y = 0.45;
-  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 8), lampMat); lamp.position.y = 1.0;
+  const postGeo = (buildSwitchOne.postGeo ??= new THREE.CylinderGeometry(0.05, 0.05, 0.9, 8)), lampGeo = (buildSwitchOne.lampGeo ??= new THREE.SphereGeometry(0.16, 12, 8));
+  const postMat = (buildSwitchOne.postMat ??= new THREE.MeshStandardMaterial({ color: 0x333840, roughness: 0.7 }));
+  const post = new THREE.Mesh(postGeo, postMat); post.position.y = 0.45;
+  const lamp = new THREE.Mesh(lampGeo, lampMat); lamp.position.y = 1.0;
   stand.add(post, lamp); g.add(stand); scene.add(g);
   const un = F.anchor(g, p.x, p.y, 0);
   return { sw, group: g, tg, lampMat, div, pos: sw.position, wx: p.x, wy: p.y, fwd, anchor: F.P(p.x, p.y, 1.4), unanchor: un };
 }
+/** Remove a built switch from the scene and free what it owns (its lamp material; geometry and the other materials are shared). */
+export function disposeSwitchOne(scene, o) { scene.remove(o.group); o.unanchor?.(); o.lampMat.dispose(); }
 export function buildSwitches(scene, world, F) {
   const out = new Map();
   for (const sw of Object.values(world.net.switches)) out.set(sw.node, buildSwitchOne(scene, world, F, sw));
@@ -201,6 +227,8 @@ export function buildSignalOne(scene, world, F, sig, src) {
   const un = F.anchor(g, pose.x, pose.y, 0);
   return { sig, group: g, lamps, wx: pose.x, wy: pose.y, anchor: F.P(pose.x, pose.y, sig.kind === "mast" ? 5.4 : 1.7), unanchor: un };
 }
+/** Remove a built signal from the scene and free what it owns (its cloned lamp materials; the GLB geometry is shared). */
+export function disposeSignalOne(scene, o) { scene.remove(o.group); o.unanchor?.(); for (const m of Object.values(o.lamps)) m.dispose(); }
 export async function buildSignals(scene, world, F) {
   const [mast, dwarf] = await Promise.all([loadGLB("exports/glb/track/signal.generic-mast-3.lod1.glb"), loadGLB("exports/glb/track/signal.generic-dwarf-2.lod1.glb")]);
   const out = new Map();
