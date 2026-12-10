@@ -13,6 +13,7 @@ import { addSecondMain } from "./doubletrack.js";
 import { yardOps } from "./yardops.js";
 import { controlOps } from "./control.js";
 import { lineOps } from "./lines.js";
+import { mobilizeOps } from "./mobilize.js";
 import { dispatchOps, FAIL_KINDS } from "./dispatch.js";
 import { buildOrder, buildCps } from "./cps.js";
 import { roster } from "../region/services.js";
@@ -136,7 +137,7 @@ export class NetWorld extends RegionWorld {
     return super._onArrive(tr, goal);
   }
   _consistOf(tr) { return tr.consistId ?? null; }
-  dispatch() { this._yardTick(); super.dispatch(); this._fleetTick(); const k = Math.floor(this.t / 15); if (k !== this._dl) { this._dl = k; this.detectDeadlocks(); } }
+  dispatch() { this._yardTick(); this._mobTick?.(); super.dispatch(); this._fleetTick(); const k = Math.floor(this.t / 15); if (k !== this._dl) { this._dl = k; this.detectDeadlocks(); } }
   placesFn() { return listNetPlaces(this); }
   _cpOfTrack(tid) { return tid.replace(/\.T\d+$/, ""); }
   _stretches() {
@@ -280,4 +281,4 @@ export class NetWorld extends RegionWorld {
     return tr;
   }
 }
-Object.assign(NetWorld.prototype, yardOps, controlOps, lineOps, dispatchOps);
+Object.assign(NetWorld.prototype, yardOps, controlOps, lineOps, dispatchOps, mobilizeOps);

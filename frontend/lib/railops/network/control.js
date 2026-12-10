@@ -28,7 +28,7 @@ export function neighbourStation(places, id, step) {
 export const stationsOf = (places) => places.filter((p) => STATION_KINDS.has(p.kind)).sort((a, b) => a.chain - b.chain);
 export const facilitiesOf = (places) => places.filter((p) => p.kind === "yard");
 
-const deadhead = (id, fromCp, toCp, dep, service) => {
+export const deadhead = (id, fromCp, toCp, dep, service) => {
   const a = stopByCp[fromCp], b = stopByCp[toCp]; if (!a || !b || a.key === b.key) return null;
   const zero = Object.fromEntries(STOPS.map((s) => [s.key, { board: 0, alight: 0 }]));
   const t = makeTrip(id, a.key, b.key, dep, { service, loads: zero, skip: STOPS.map((s) => s.key).filter((k) => k !== a.key && k !== b.key) });

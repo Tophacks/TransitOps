@@ -44,7 +44,7 @@ test("applyLines on the RUNNING world: future trips replaced, same trains, same 
   const w = await makeNet({ trips: viaScenario({ days: 1 }) }); runFor(w, 3600);
   const ids = [...w.trains.keys()], t0 = w.t, nSets = w.ros.sets.length;
   const L = clone(DEFAULT_LINES); L[1].mode = "frequency"; L[1].periods = [{ name: "all day", from: "08:00", to: "20:00", headwayMin: 60 }];
-  const r = w.applyLines(L, { lead: 600 });
+  const r = w.applyLines(L, { lead: 600, mobilize: false });             // reassignment among working sets only (fleet mobilization: fleet-alloc.test.mjs)
   assert.ok(r.planned > 0); assert.equal(w.ros.sets.length, nSets, "no stock created"); assert.deepEqual([...w.trains.keys()], ids); assert.equal(w.t, t0);
   assert.ok(r.unserved.length > 0, "extra Toronto-Sarnia departures cannot all be served by the existing sets"); assert.ok(r.unserved.every((u) => u.reason));
   runFor(w, 12 * 3600); assert.equal(w.violations, 0); assert.ok(w.missedDepartures().length > 0);
