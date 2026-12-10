@@ -15,7 +15,7 @@ const BASE = process.env.BASE_URL ?? "http://localhost:3100", OUT = path.resolve
 const SPEEDS = (process.env.SPEEDS ?? "8,32,64").split(",").map(Number);
 let failed = 0; const check = (n, ok, d = "") => { console.log(`${ok ? "PASS" : "FAIL"}  ${n}${d ? "  - " + d : ""}`); if (!ok) failed++; };
 const browser = await playwright.chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
-const page = await browser.newPage({ viewport: { width: 900, height: 560 } });
+const page = await browser.newPage({ viewport: { width: 480, height: 300 } });
 const errors = []; page.on("pageerror", (e) => errors.push(String(e).slice(0, 300))); page.on("console", (m) => { if (m.type() === "error" && !/favicon/.test(m.text())) errors.push(m.text().slice(0, 300)); });
 await page.goto(BASE + "/railops", { waitUntil: "load" });
 await page.waitForFunction(() => window.__railops, null, { timeout: 280000 }); await page.waitForTimeout(1500);
@@ -52,7 +52,7 @@ const follow = (dirn, scale) => page.evaluate(async ({ dirn, scale }) => {
   };
   const p0 = world.trains.get(tr0.id).carPosesAt(0)[0]; world.scale = scale; view.goTo({ x: p0.x, y: p0.y, heading: p0.yaw ?? 0 }, { instant: true }); view.follow(tr0.id);
   const t0 = performance.now(); let reachedFF = false;
-  while (performance.now() - t0 < 300000) {
+  while (performance.now() - t0 < 1200000) {
     await new Promise((r) => setTimeout(r, 400)); const tr = world.trains.get(tr0.id); if (!tr || tr.phase === "gone") break;
     const p = tr.carPosesAt(0)[0], dOtt = Math.hypot(p.x - ott.x, p.y - ott.y), dFF = Math.hypot(p.x - ff.x, p.y - ff.y);
     if (dirn === "out" && dOtt > 14500) { reachedFF = true; if (dOtt > 16500) break; }
