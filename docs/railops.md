@@ -58,10 +58,12 @@ RailwayAssets is **never modified**. `frontend/scripts/railops-vendor.mjs sync <
 byte for byte, to `frontend/public/railops/ra/` and writes `MANIFEST.json` (sha256 per file); `npm run railops:verify` checks
 them. The pinned revision is
 
-* repo `Tophacks/RailwayAssets`, branch `claude/v0.1-engineering-foundation`, commit `0266b5894430e4723836a1b229f4fefce3624642`
-  (`corridor-ottawa` is already merged into it). The interface contract is `docs/TRANSITOPS_INTERFACE.md` (vendored).
-* Reviewed and **not** needed for the Ottawa demonstration (not pinned): `stations-gta`, `go-rolling-stock`, `physics-advanced`,
-  `turnouts-signalling`, `stations-ottawa`.
+* repo `Tophacks/RailwayAssets`, branch `claude/integration-v0.2`, commit `b258e3cb2c3bebe11ed8450785aa632bfbc25c71`
+  (previously `claude/v0.1-engineering-foundation` @ `0266b58`; see `docs/railops-infrastructure.md` for the change history).
+  The interface contract is `docs/TRANSITOPS_INTERFACE.md` (vendored).
+* The corridor/GTA/Union stations, yards, GO stock and turnout models are now vendored too and consumed by the
+  registry-driven infrastructure loader at `/railops/infra`; see `docs/railops-infrastructure.md` and the generated
+  `docs/railops-asset-compatibility.md`. Still not pinned: `physics-advanced`.
 
 Reused as-is: the Ottawa station GLB (rev2, placed with its own `gltf_matrix`) and `corridor.OTT.glb` surroundings and equipment
 (live departure boards drawn onto the equipment screens), Venture SCV-42 / coach / cab-car GLBs with door leaf nodes, person and
