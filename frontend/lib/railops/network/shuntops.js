@@ -7,6 +7,28 @@
 // when the track state would make the position jump.
 export const shuntOps = {
   _handed: null,
+  /**
+   * Station a shunter at every GO yard that can host the work (policy, not a fact: the shunter types are CANDIDATES and no real allocation at any
+   * VIA or GO facility is confirmed). A shunter parks on the last stabling track of its yard, so a yard needs at least `minStabling` stabling tracks
+   * (the other tracks build and store consists). It uses up that track for line trains (counted in `report.parkTracks`). Idempotent.
+   * @param {{type?: string, operator?: RegExp, minStabling?: number}} o   type: shunter type from SHUNTERS (default "emd-sw1500").
+   */
+  assignShunters({ type = "emd-sw1500", operator = /^go\./, minStabling = 3 } = {}) {
+    const report = { type, assigned: [], skipped: [], basis: "ASSUMED policy: one candidate shunter per GO yard with >= " + minStabling + " stabling tracks; not a confirmed allocation" };
+    const sh = this.shunting;
+    for (const y of Object.values(this.D.yardGraph?.yards ?? {})) {
+      if (!operator.test(y.id)) continue;
+      const stab = y.tracks.filter((t) => t.role === "stabling");
+      if ([...sh.shunters.values()].some((s) => s.yard === y.id)) { report.skipped.push({ yard: y.id, why: "already has a shunter" }); continue; }
+      if (stab.length < minStabling) { report.skipped.push({ yard: y.id, why: `only ${stab.length} stabling tracks` }); continue; }
+      const track = stab.at(-1), occ = this._yardOccupant(track.id, null);
+      const park = occ ? stab.slice().reverse().find((t) => !this._yardOccupant(t.id, null)) : track;
+      if (!park) { report.skipped.push({ yard: y.id, why: "no free track to park on" }); continue; }
+      try { const s = sh.assignShunter(`SH-${y.id.replace(/^go\./, "")}`, type, y.id, park.id); report.assigned.push({ yard: y.id, shunter: s.id, track: park.id }); }
+      catch (e) { report.skipped.push({ yard: y.id, why: e.message }); }
+    }
+    this.emit("shunters_assigned", { n: report.assigned.length }); return report;
+  },
   /** A Train standing on a yard track body (stabled, or waiting there for its release) becomes a cut under shunting control. */
   handOverToShunting(trainId) {
     const tr = this.trains.get(trainId), f = this.nfleet; if (!tr || tr.phase === "gone") return { ok: false, reason: "no such train" };

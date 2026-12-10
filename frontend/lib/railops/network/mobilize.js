@@ -63,7 +63,7 @@ export const mobilizeOps = {
     }
     return out;
   },
-  _freeStabling(y, reserved) { return y.tracks.filter((t) => t.role === "stabling" && !reserved.has(t.id) && !this._yardOccupant(t.id, null)); },
+  _freeStabling(y, reserved) { return y.tracks.filter((t) => t.role === "stabling" && !reserved.has(t.id) && !this._yardBlocked(t.id, null)); },
   /** What `service` stock could be put to work now, with where it is and when it could be at a platform of its own control point. */
   _mobSources(service, reserved) {
     const f = this.nfleet, now = this.t, out = [], why = [], hold = (this._mobHold ??= new Set());
@@ -243,7 +243,7 @@ export const mobilizeOps = {
   },
   /** Where a set with nothing left to do should go: a connected yard of its service (same place first, else the nearest), or null (stay / siding). */
   _storageFor(service, cp) {
-    const ys = this._mobYards(service), room = ys.filter((y) => y.tracks.some((t) => t.role === "stabling" && !this._yardOccupant(t.id, null)));
+    const ys = this._mobYards(service), room = ys.filter((y) => y.tracks.some((t) => t.role === "stabling" && !this._yardBlocked(t.id, null)));
     const here = room.find((y) => y.cp === cp); if (here) return here;
     const info = this.cps[cp]; if (info?.tracks && info.platformTracks && info.tracks.length > info.platformTracks.length) return null;   // sidings of its own: stays (parks) there
     const near = room.map((y) => ({ y, s: this._posTime(cp, y.cp, service) })).filter((o) => o.s != null && o.s <= MAX_STORE_POSITIONING_S).sort((a, b) => a.s - b.s)[0];

@@ -25,6 +25,8 @@ export const yardOps = {
     }
     return (this._yr[yardId] = out);
   },
+  /** A yard track a line train must not be given: a train stands on it, or shunted stock / a parked shunter does. */
+  _yardBlocked(trackId, exceptId) { return this._yardOccupant(trackId, exceptId) || (this._shunting?.tracks.get(trackId)?.cuts.length ? { id: "shunting" } : null); },
   _yardOccupant(trackId, exceptId) {
     for (const o of this.trains.values()) {
       if (o.id === exceptId || o.phase === "gone") continue;
@@ -35,7 +37,7 @@ export const yardOps = {
   /** A free track of `role` in the yard (the first free one outward from the lead), or null. */
   _yardTrack(tr, yardId, role) {
     const y = this.yardRec(yardId); if (!y) return null;
-    return y.tracks.find((t) => t.role === role && !this._yardOccupant(t.id, tr.id)) ?? null;
+    return y.tracks.find((t) => t.role === role && !this._yardBlocked(t.id, tr.id)) ?? null;
   },
   _yardWant(tr, track) {
     const E = this.net.edges[track.id];

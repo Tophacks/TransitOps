@@ -23,6 +23,7 @@ export function getNetRuntime(io = browserIO()) {
     // the network-wide Ottawa - Sarnia axis lives beside the corridor alignment; `net.main` stays the fitted alignment the
     // Ottawa - Brockville graph was built on (overwriting it used to relocate every corridor section and block window)
     world.net.line = buildMainLine(world.net, world.order, world.cps);
+    world.assignShunters();       // policy: a candidate shunter at every GO yard that can host the work (see shuntops.js); GO consists for extra service are then built by shunting
     const rt = new NetRuntime(world, RA, world.D);
     if (typeof window !== "undefined") window.__railopsRuntime = rt;
     return rt;
