@@ -82,6 +82,14 @@ These were latent defects that only show up when the simulation runs for hours; 
 
 `npm run test:railops:long` runs the continuous scenario for 7 simulated days.
 
+## Coordination notes
+
+* Branch `claude/project-thread-9x7cmq` (commit `35b4ea3`, not merged) keeps departed sim trains in `world.trains` and re-spawns the same `V#` after 600 s,
+  and adds a `World.fleet()` *method*. This work supersedes it: vehicles are persistent objects in `world.fleet` (a `Fleet` instance), and a departed set
+  travels the corridor and re-enters through the boundary. The two cannot be merged as they stand (`world.fleet` is a property here). If that branch is
+  wanted, its test can be ported to `world.fleetReport()` / `world.fleet.list()`; this branch's demonstration run already satisfies its intent
+  (no vehicle is ever deleted; see `fleet-world.test.mjs`).
+
 ## Outstanding / assumptions
 
 * Corridor run times, lengths (`km`), fuel burn on the unmodelled run (`fuelKgPerKm`), fleet size and patterns are assumptions; the modelled
