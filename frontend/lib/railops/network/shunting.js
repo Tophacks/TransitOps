@@ -164,7 +164,8 @@ export class Shunting {
     cuts.splice(cuts.indexOf(b.cut), 1); this._refresh(innerId); this._relayout(a.track);
     this._emit("couple", { consist: innerId, with: outerId, track: a.track.id }); return innerId;
   }
-  _relayout(yt) { let s = Math.max(yt.bufferM, yt.cuts[0]?.s0 ?? yt.bufferM); for (const c of yt.cuts) { c.s0 = s; s += c.lengthM + STOP_GAP_M; } }
+  /** Repack the stack from the innermost cut outward (its position is kept). `tight`: the outermost cut was just closed up to the one before it. */
+  _relayout(yt, tight = false) { let s = Math.max(yt.bufferM, yt.cuts[0]?.s0 ?? yt.bufferM); yt.cuts.forEach((c, i) => { c.s0 = s; s += c.lengthM + (tight && i === yt.cuts.length - 2 ? COUPLE_GAP_M : STOP_GAP_M); }); }
 
   // ------------------------------------------------------------------ movements over the real ladder
   // A move is a chain of LEGS. Every leg is a route over real graph edges (net.route), reserved from the SAME interlocking the line trains use
@@ -230,7 +231,7 @@ export class Shunting {
     sh.state = "reserved"; this.moves.push(mv); this._emit("move_planned", { id: mv.id, consist: consistId, from: mv.from, to: mv.to, shunter: sh.id }); return mv;
   }
   _landed(mv, dest) {
-    const c = this.fleet.consists.get(mv.consist); mv.cut.s0 = dest.bufferM + dest.usedM + (dest.cuts.length ? STOP_GAP_M : 0); dest.cuts.push(mv.cut); this._relayout(dest);
+    const c = this.fleet.consists.get(mv.consist); mv.cut.s0 = dest.bufferM + dest.usedM + (dest.cuts.length ? (mv.couple ? COUPLE_GAP_M : STOP_GAP_M) : 0); dest.cuts.push(mv.cut); this._relayout(dest, mv.couple);
     const y = this.yardOf(dest.id); if (c) this.fleet.settle(c.id, y.id, { track: dest.id, state: "stored", role: this._role(dest.id) });
   }
   _home(mv, sh, shT) { const SH = sh.cut.lengthM; sh.cut.s0 = shT.bufferM + shT.usedM + (shT.cuts.length ? STOP_GAP_M : 0); shT.cuts.push(sh.cut); this._relayout(shT); sh.state = "idle"; }

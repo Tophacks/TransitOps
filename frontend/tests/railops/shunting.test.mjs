@@ -146,3 +146,49 @@ test("hand-over: a stabled GO set becomes a cut where it stands, is shunted, and
   assert.ok(!tr.coverage().has(track) && tr.consistId === cid, `the set left its yard track under movement authority (stage ${tr.stage}, t=${w.t}, dep=${dep})`);
   assert.ok(f.audit().ok, f.audit().problems.join("; ")); assert.equal([...w.trains.values()].filter((t) => t.id === set.id && t.phase !== "gone").length, 1, "exactly one live Train for the set");
 });
+
+// ---- automated assembly planner ---------------------------------------------------------------------------------------------------------
+const drive = (w, maxS = 20000, dt = 0.5) => { let t = 0; const sh = w.shunting, pl = w.assembly; while (pl.jobs.length && t < maxS) { pl.tick(); sh.tick(dt); w.t += dt; t += dt; } return t; };
+
+test("planner: assembles an extra GO consist (loco, 9 coaches, cab) from pool stock by shunting over the real ladder", async () => {
+  const w = await makeNet({ trips: [] }), f = w.nfleet, sh = w.shunting, pl = w.assembly, yard = "go.willowbrook-rmf", y = w.yardRec(yard);
+  const n0 = f.vehicles.size, stab = y.tracks.filter((t) => t.role === "stabling");
+  sh.assignShunter("W1", "emd-sw1500", yard, stab[stab.length - 1].id);
+  const job = pl.requestAssembly({ yard, coaches: 9, readyBy: w.t + 6 * 3600, id: "GC-X1" }); assert.equal(job.late, false);
+  const secs = drive(w); assert.equal(job.state, "done", `${job.state} ${job.reasons}`); assert.ok(secs > 600 && secs < 14400, `${secs} s`);
+  const c = f.consists.get("GC-X1"), kinds = c.vehicles.map((v) => f.vehicles.get(v).kind);
+  assert.equal(c.vehicles.length, 11); assert.equal(kinds[0], "loco"); assert.equal(kinds.at(-1), "cab"); assert.equal(kinds.filter((k) => k === "coach").length, 9);
+  assert.equal(c.cut, false); assert.equal(c.state, "stored"); assert.equal(sh._trackOf("GC-X1"), job.build);
+  assert.equal(f.vehicles.size, n0); assert.ok(f.audit().ok, f.audit().problems.join("; ")); assert.ok(sh.audit().ok, sh.audit().problems.join("; "));
+  assert.equal(Object.keys(w.il.active).filter((r) => r.startsWith("SHUNT.")).length, 0, "no routes left reserved");
+  assert.equal(f.consists.has("GC-X1.c") || f.consists.has("GC-X1.k"), false, "the rakes were coupled into the one consist");
+});
+
+test("planner: refuses what the yard cannot do (no stock, no shunter, late), and digs out a blocking cut", async () => {
+  const w = await makeNet({ trips: [] }), f = w.nfleet, sh = w.shunting, pl = w.assembly, yard = "go.willowbrook-rmf", y = w.yardRec(yard), stab = y.tracks.filter((t) => t.role === "stabling");
+  throws(() => pl.requestAssembly({ yard, coaches: 9 }), "no-shunter");
+  sh.assignShunter("W1", "emd-sw1500", yard, stab.at(-1).id);
+  throws(() => pl.requestAssembly({ yard, coaches: 5000 }), "no-stock");
+  const late = pl.requestAssembly({ yard, coaches: 4, readyBy: w.t + 60, id: "GC-L" }); assert.equal(late.late, true, "reported late up front, not faked");
+  assert.ok(pl.log.some((e) => e.kind === "ASSEMBLY_LATE")); drive(w); assert.equal(late.state, "done"); assert.ok(late.t1 > late.readyBy, "and it really was late");
+  assert.ok(f.audit().ok && sh.audit().ok);
+  // dig-out: bury the next job's loco rake under a standing consist, then ask for another assembly
+  const j2 = pl.requestAssembly({ yard, coaches: 3, id: "GC-D" }); pl.tick();
+  const R = j2.rakes, rk = sh._cutOf(R.loco), blocker = f.assemble("BLK", yard, { coaches: 1 }); assert.ok(blocker.ok);
+  const other = stab.find((t) => !sh.tracks.get(t.id).cuts.length && t.id !== j2.build && t.id !== stab.at(-1).id);
+  sh.standOn("BLK", rk.track.id);
+  assert.notEqual(rk.track.outermost, rk.cut, "the loco rake is now buried");
+  drive(w); assert.equal(j2.state, "done", `${j2.state} ${j2.reasons}`); assert.equal(f.consists.get("GC-D").vehicles.length, 5);
+  assert.ok(f.audit().ok, f.audit().problems.join("; ")); assert.ok(sh.audit().ok, sh.audit().problems.join("; "));
+  void other;
+});
+
+test("planner: disassembly breaks a whole consist into locomotive, coach and cab rakes on separate tracks; same vehicles", async () => {
+  const w = await makeNet({ trips: [] }), f = w.nfleet, sh = w.shunting, pl = w.assembly, yard = "go.willowbrook-rmf", y = w.yardRec(yard), stab = y.tracks.filter((t) => t.role === "stabling");
+  sh.assignShunter("W1", "emd-sw1500", yard, stab.at(-1).id);
+  const c = f.assemble("GC-Z", yard, { coaches: 6 }); assert.ok(c.ok); const veh = [...c.consist.vehicles]; sh.standOn("GC-Z", stab[0].id);
+  const job = pl.requestDisassembly({ consist: "GC-Z" }); drive(w); assert.equal(job.state, "done", `${job.state} ${job.reasons}`);
+  const parts = ["GC-Z", job.parts.coach, job.parts.cab].map((id) => f.consists.get(id)); assert.deepEqual(parts.flatMap((p) => p.vehicles), veh);
+  assert.equal(new Set(parts.map((p) => sh._trackOf(p.id))).size, 3, "three rakes on three tracks"); assert.ok(parts.every((p) => p.cut));
+  assert.ok(f.audit().ok, f.audit().problems.join("; ")); assert.ok(sh.audit().ok, sh.audit().problems.join("; "));
+});

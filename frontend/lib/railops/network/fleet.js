@@ -73,6 +73,15 @@ export class NetFleet {
     vs.forEach((v) => { v.consist = id; v.loc = null; }); this.consists.set(id, c); this._emit("assembled", { consist: id, node, vehicles: c.vehicles });
     return { ok: true, consist: c };
   }
+  /** Gather loose, serviceable vehicles of one yard pool into a rake (a cut: not a train until it is whole). Fails (nothing changes) if any is not there. */
+  rake(id, vids, node) {
+    if (this.consists.has(id)) return { ok: false, reason: `${id} exists` };
+    const vs = vids.map((v) => this.vehicles.get(v)); if (!vs.length || vs.some((v) => !v)) return { ok: false, reason: "unknown vehicle" };
+    if (vs.some((v) => v.consist || v.loc?.kind !== "node" || v.loc.node !== node || v.condition !== "serviceable")) return { ok: false, reason: `not all loose and serviceable at ${node}` };
+    if (new Set(vs.map((v) => v.stock)).size !== 1) return { ok: false, reason: "mixed stock" };
+    const c = { id, stock: vs[0].stock, permanent: false, vehicles: [...vids], loc: { kind: "node", node }, home: node, trainId: null, state: "cut", cut: true };
+    vs.forEach((v) => { v.consist = id; v.loc = null; }); this.consists.set(id, c); this._emit("raked", { consist: id, node, vehicles: vids }); return { ok: true, consist: c };
+  }
   /** Return a GO consist's vehicles to the pool of a yard (which must have room). */
   dissolve(id, node = null) {
     const c = this.consists.get(id); if (!c || c.permanent) return { ok: false, reason: "no such dissolvable consist" };
