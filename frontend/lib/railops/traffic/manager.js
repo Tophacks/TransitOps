@@ -82,7 +82,7 @@ export class TrafficManager {
 
   // ------------------------------------------------------------------ planning (rolling horizon)
   tick() {
-    const w = this.w; if (w.t < this.nextPlan) return; this.nextPlan = w.t + this.period;
+    const w = this.w; this.rec?.sample?.(); if (w.t < this.nextPlan) return; this.nextPlan = w.t + this.period;
     for (const tr of w.trains.values()) { if (tr.phase === "gone") continue; const waiting = ["wait_route", "line_hold"].includes(tr.stage) || (tr.stage === "line_idle" && w.t >= (tr.waitUntil ?? 0) && tr.trip?.state === "running"); if (waiting) { if (!this.waitSince.has(tr.id)) this.waitSince.set(tr.id, w.t); } else if (tr.moving) this.waitSince.delete(tr.id); }
     const trains = []; for (const tr of w.trains.values()) { const x = this.trainInput(tr); if (x && x.route.length >= 1) trains.push(x); }
     if (trains.length < 2) { this.prec = new Map(); this.plan = null; return; }
