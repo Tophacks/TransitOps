@@ -15,6 +15,7 @@ export const shuntOps = {
     if (!["yard_work", "line_idle"].includes(tr.stage) || (tr.stage === "line_idle" && !yv.done)) return { ok: false, reason: `the set is not standing in the yard (${tr.stage})` };
     const cov = tr.coverage(); if (cov.size !== 1 || !cov.has(track)) return { ok: false, reason: "the set is not wholly on its yard track" };
     const c = f?.consists.get(tr.consistId); if (!c) return { ok: false, reason: "the set has no registered consist" };
+    if (this._mobHold?.has(c.id)) return { ok: false, reason: "the consist is booked by a fleet mobilization" };
     const E = this.net.edges[track], front = E.length - tr.s, sh = this.shunting;     // front end: distance from the dead end
     try { var cut = sh.standOn(c.id, track, { s0: front, via: trainId }); } catch (e) { return { ok: false, reason: e.message, code: e.code }; }
     this._handed ??= {}; this._handed[c.id] = { id: tr.id, label: tr.label, set: tr.set, tripIdx: tr.tripIdx, trip: tr.trip, yard: yv.yard, track, stock: c.stock };

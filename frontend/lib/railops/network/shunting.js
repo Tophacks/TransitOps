@@ -138,6 +138,8 @@ export class Shunting {
     const y = this.yardOf(trackId); this.fleet.settle(consistId, y.id, { track: trackId, state: "stored", role: this._role(trackId) });
     this._emit("stand", { consist: consistId, track: trackId }); return cut;
   }
+  /** Consists and vehicles booked by a dynamic-allocation mobilization belong to that plan until it stands them up or releases them. */
+  _held(id) { return !!this.world?._mobHold?.has(id); }
   _role(trackId) { return this.yardOf(trackId)?.tracks.find((t) => t.id === trackId)?.role ?? null; }
   _cutFor(c) { return { id: c.id, consist: c.id, vehicles: [...c.vehicles], lengthM: cutLength(this.fleet, c.vehicles), massKg: cutMass(this.fleet, c.vehicles) }; }
   _trackOf(consistId) { for (const [id, yt] of this.tracks) if (yt.cuts.some((c) => c.consist === consistId)) return id; return null; }
@@ -148,6 +150,7 @@ export class Shunting {
    *  cut; both stay on the track. VIA Venture trainsets are fixed formations and are refused unless `maintenance` is set. */
   uncouple(consistId, at, { maintenance = false } = {}) {
     const where = this._cutOf(consistId); if (!where) throw new ShuntError("not-on-track", consistId);
+    if (this._held(consistId)) throw new ShuntError("booked", `${consistId} is booked by a fleet mobilization`);
     const r = this.fleet.split(consistId, at, { maintenance }); if (!r.ok) throw new ShuntError(r.code ?? "refused", r.reason);
     where.cut.vehicles = [...this.fleet.consists.get(consistId).vehicles]; this._refresh(consistId);
     const outer = this.fleet.consists.get(r.outer), cut = this._cutFor(outer); where.track.cuts.splice(where.track.cuts.indexOf(where.cut) + 1, 0, cut);
@@ -202,6 +205,7 @@ export class Shunting {
   /** Plan a move of the outermost cut on its track to another track of the same yard. Validated now, executed over time by `tick`. */
   planMove(consistId, toTrack, { shunterId = null, couple = false } = {}) {
     const net = this._net(), here = this._cutOf(consistId); if (!here) throw new ShuntError("not-on-track", consistId);
+    if (this._held(consistId)) throw new ShuntError("booked", `${consistId} is booked by a fleet mobilization`);
     if (here.track.outermost !== here.cut) throw new ShuntError("blocked", `${consistId} is not the outermost cut on ${here.track.id}`);
     const dest = this.tracks.get(toTrack); if (!dest) throw new ShuntError("unknown-track", toTrack);
     if (dest === here.track) throw new ShuntError("same-track", toTrack);

@@ -75,9 +75,16 @@ export default function SidePanels({ world, rt, view, follow, setFollow, say, mu
             <h4>Plan check</h4>
             <dl className="kv"><dt>VIA sets needed</dt><dd>{analysis.services.via.setsNeeded}</dd><dt>GO sets needed</dt><dd>{analysis.services.go.setsNeeded}</dd><dt>Sets in the world</dt><dd>{world.ros.sets.length}</dd><dt>Conflicts</dt><dd className={analysis.conflicts.length ? "bad" : "ok"}>{analysis.conflicts.length}</dd></dl>
             {analysis.conflicts.slice(0, 4).map((c: any, i: number) => <small key={i} className="bad" style={{ display: "block" }}>{c.kind} {c.cp ?? c.stretch} {c.at}: {c.trips.join(", ")}</small>)}
-            <div className="row"><button className="roBtn sm primary" onClick={() => { const r = world.applyLines(lines); setOut(`${r.planned} departures planned, ${r.unserved.length} without a set (no stock is created)`); say("Service plan applied"); }}>Apply to running service</button><button className="roBtn sm" onClick={() => setLines(JSON.parse(JSON.stringify(lib.ln.DEFAULT_LINES)))}>Reset</button></div>
+            <div className="row"><button className="roBtn sm primary" onClick={() => { const r = world.applyLines(lines); setOut(`${r.planned} departures planned · ${r.mobilized?.length ?? 0} sets mobilized from yards · ${r.retired?.length ?? 0} sent to storage · ${r.unserved.length} without a set`); say("Service plan applied"); }}>Apply to running service</button><button className="roBtn sm" onClick={() => setLines(JSON.parse(JSON.stringify(lib.ln.DEFAULT_LINES)))}>Reset</button></div>
             {out && <p className="sub">{out}</p>}
             {world.missedDepartures().length > 0 && <p className="bad">Missed departures: {world.missedDepartures().length}</p>}
+            {(() => { const fs = world.fleetStatus?.({ analysis }); if (!fs) return null; return <>
+              <h4>Fleet</h4>
+              <dl className="kv">{(["via", "go"] as const).map((k) => <Fragment key={k}><dt>{k.toUpperCase()} required / assigned</dt><dd className={fs.services[k].required != null && fs.services[k].assigned < fs.services[k].required ? "bad" : "ok"}>{fs.services[k].required ?? "—"} / {fs.services[k].assigned}</dd><dt>{k.toUpperCase()} reserves</dt><dd>{fs.services[k].reservesInConnectedYards} {fs.services[k].reserveUnit} · {fs.services[k].idleSets} idle</dd></Fragment>)}</dl>
+              {fs.mobilizations.length > 0 && <><h4>Mobilizations</h4><ul>{fs.mobilizations.slice(-8).map((m: any) => <li key={m.id}><span className="grow"><b>{m.set}</b> {m.stage}<small>{m.consist ?? (m.source === "assemble" ? "GO consist (to assemble)" : m.source)} · {m.yard ? m.yard.replace(/^(via|go)\./, "") : m.fromCp}{m.releaseAt ? ` · leaves yard ${m.releaseAt}` : ""} · first {m.firstTrip} {m.firstDep}</small></span></li>)}</ul></>}
+              <h4>Next departures</h4><ul>{fs.departures.map((d: any) => <li key={d.trip}><span className="grow"><b>{d.dep}</b> {d.trip}<small>set {d.set}{d.mobilized ? " · mobilized" : ""}</small></span></li>)}</ul>
+              {fs.unserved.length > 0 && <><h4>Unserved ({fs.unserved.length})</h4>{fs.unserved.slice(0, 6).map((u: any) => <small key={u.trip} className="bad" style={{ display: "block" }}>{u.dep} {u.trip}: {u.reason}</small>)}</>}
+            </>; })()}
           </>}
 
           {tab === "dispatch" && rep && <>

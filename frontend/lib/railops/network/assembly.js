@@ -16,7 +16,7 @@ export class AssemblyPlanner {
   get fleet() { return this.w.nfleet; }
   _emit(kind, d) { const e = { t: this.w.t, kind, ...d }; this.log.push(e); if (this.log.length > 500) this.log.shift(); this.w.emit?.(kind, d); }
 
-  _pool(yardId) { return [...this.fleet.vehicles.values()].filter((v) => !v.consist && v.stock === "go" && v.loc?.kind === "node" && v.loc.node === yardId && v.condition === "serviceable"); }
+  _pool(yardId) { return [...this.fleet.vehicles.values()].filter((v) => !v.consist && v.stock === "go" && v.loc?.kind === "node" && v.loc.node === yardId && v.condition === "serviceable" && !this.w._mobHold?.has(v.id)); }   // stock booked by a fleet mobilization is not ours to take
   _free(yard, { except = [], needM = 0, fresh = false } = {}) {
     return yard.tracks.filter((t) => t.role === "stabling" && !except.includes(t.id) && !this.w._yardOccupant(t.id, null) && (!fresh || !this.sh.tracks.get(t.id).cuts.length) && this.sh.tracks.get(t.id).fits(needM));
   }
