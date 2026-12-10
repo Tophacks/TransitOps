@@ -244,7 +244,7 @@ export class World {
     if (this.hopReach < Infinity) {                    // region: authority is granted a bounded distance ahead (rolling extension), never the whole line
       let acc = -((tr.s - tr.path.offsets[plan.iF]) || 0), j = 0;
       for (; j < plan.path.length; j++) { acc += this.net.edges[plan.path[j][0]].length; if (acc > this.hopReach) break; }
-      if (j < plan.path.length) { cuts.length = 0; jMax = Math.max(1, j); }
+      if (j < plan.path.length) { cuts.length = 0; jMax = Math.max(1, j); while (jMax < plan.path.length - 1 && !this._isBlockEdge(plan.path[jMax - 1][0])) jMax++; }   // never cut inside a siding/station window: run on to the next block boundary, else the hold point stays behind us for ever
     }
     // partial hold points: end of an approach piece (assumed block sections), furthest first
     for (let j = jMax; j >= 1; j--) {

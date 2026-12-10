@@ -42,10 +42,17 @@ export class Network {
     for (const s of ott.switches) this.switches[s.id] = { node: s.id, toe: s.toe, normal: s.normal, reverse: s.reverse, position: "normal", turnout: s.turnout, crossover: s.crossover, blocked: null };
   }
   endNode(ref) { const e = this.edges[ref[0]]; return ref[1] === START ? e.start_node : e.end_node; }
+  /** Adjacency index node -> [[edge, "start"|"end"], ...]; built on first use. Call reindex() after adding or re-wiring edges. */
+  reindex() { this._endIdx = null; }
   endsAt(node) {
-    const out = [];
-    for (const e of Object.values(this.edges)) { if (e.start_node === node) out.push([e.id, START]); if (e.end_node === node) out.push([e.id, END]); }
-    return out;
+    if (!this._endIdx) {
+      const ix = (this._endIdx = new Map());
+      for (const e of Object.values(this.edges)) {
+        let a = ix.get(e.start_node); if (!a) ix.set(e.start_node, (a = [])); a.push([e.id, START]);
+        let b = ix.get(e.end_node); if (!b) ix.set(e.end_node, (b = [])); b.push([e.id, END]);
+      }
+    }
+    return (this._endIdx.get(node) ?? []).map((r) => [r[0], r[1]]);
   }
   _sameRef(a, b) { return a[0] === b[0] && a[1] === b[1]; }
   nextEnds(entering) {                               // geometry/network.py next_ends (no crossings at Ottawa)

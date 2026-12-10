@@ -94,7 +94,7 @@ Network.prototype.validate = function validate() {
 };
 
 /** Dijkstra over directed (edge, direction) states, honouring switch topology. Returns [[edge, +1|-1], ...] or null. */
-Network.prototype.route = function route(start, goalEdge, goalDir, maxLen = 4e5) {
+Network.prototype.route = function route(start, goalEdge, goalDir, maxLen = 2e6) {
   const key = (e, d) => `${e}|${d}`, dist = new Map([[key(...start), 0]]), prev = new Map(), heap = [[0, start]];
   const push = (it) => { heap.push(it); let i = heap.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
   const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { let l = 2 * i + 1, r = l + 1, m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
@@ -105,7 +105,7 @@ Network.prototype.route = function route(start, goalEdge, goalDir, maxLen = 4e5)
     if (d0 > maxLen) continue;
     const arrive = [cur[0], cur[1] > 0 ? "end" : "start"];
     for (const o of this.nextEndsAny(arrive)) {
-      const nxt = [o[0], o[1] === "start" ? 1 : -1], nk = key(...nxt), nd = d0 + this.edges[nxt[0]].length;
+      const nxt = [o[0], o[1] === "start" ? 1 : -1], nk = key(...nxt), nd = d0 + (this.costFn ? this.costFn(nxt[0], nxt[1]) : this.edges[nxt[0]].length);
       if (nd < (dist.get(nk) ?? Infinity)) { dist.set(nk, nd); prev.set(nk, k); push([nd, nxt]); }
     }
   }

@@ -18,14 +18,15 @@ const FLOW_PAX_PER_S = 1.1;              // boarding / alighting rate at the doo
 const HOP_REACH = 8000;                  // m of authority granted at a time
 
 export class RegionWorld extends World {
-  constructor({ RA, D, seed = 7, auto = true, dayIndex = 0 } = {}) {
-    const net = buildRegionNetwork(RA, D);
-    super({ RA, seed, script: false, auto, net });
+  /** `net` / `trips` let a larger network (network/world.js: Ottawa - Union - Sarnia) reuse this line layer on its own graph and timetable. */
+  constructor({ RA, D, seed = 7, auto = true, dayIndex = 0, net = null, trips = null, fleetScenario = null, continuous = false } = {}) {
+    const g = net ?? buildRegionNetwork(RA, D);
+    super({ RA, seed, script: false, auto, net: g, fleetScenario, continuous });
     this.D = D; this.G = D.geometry; this.order = this.G.order; this.hopReach = HOP_REACH; this.nextId = 1;
     this._cp();
     this._stretches();
     this._lineSignals();
-    this.trips = tripsFrom(D.timetables[dayIndex]); this.ros = roster(this.trips);
+    this.trips = trips ?? tripsFrom(D.timetables[dayIndex]); this.ros = roster(this.trips);
     this.stations = this._stations();
     this.stats = { arrivals: 0, departures: 0, meets: 0, holdsForMeet: 0, delaySum: 0 };
     this.trips.forEach((x) => (x.state = "scheduled"));
@@ -138,7 +139,8 @@ export class RegionWorld extends World {
     this._beginTrip(tr, trip); tr.waitUntil = trip.dep - 300; tr.pax = 0; this.emit("spawn", { train: tr.id, cp: "BRK" });
     return tr;
   }
-  _trackPath(tid, dir) { const es = this.D.cps[tid.split(".")[0]].tracks[tid].edges.map((p) => p.edge); return dir > 0 ? es.map((e) => [e, 1]) : [...es].reverse().map((e) => [e, -1]); }
+  _cpOfTrack(tid) { return tid.split(".")[0]; }
+  _trackPath(tid, dir) { const es = this.D.cps[this._cpOfTrack(tid)].tracks[tid].edges.map((p) => p.edge); return dir > 0 ? es.map((e) => [e, 1]) : [...es].reverse().map((e) => [e, -1]); }
   _pathS(steps, tid, sTrack) {                    // path chainage of track chainage sTrack on a (+1) track path
     let off = 0;
     for (const [e] of steps) { const E = this.net.edges[e]; if (E.trackS && sTrack >= E.trackS[0] - 1e-6 && sTrack <= E.trackS[1] + 1e-6) return off + (sTrack - E.trackS[0]); off += E.length; }
@@ -255,7 +257,7 @@ export class RegionWorld extends World {
     if (tr.stage === "line_hold" && tr.want?.purpose === "hold" && !tr.holdReleased) { /* re-evaluated below */ }
     for (let k = this._aheadIndex(st[0], d); k >= 0 && k < this.order.length; k += d) {
       const cp = this.order[k], info = this.cps[cp];
-      if (!info.passing) continue;
+      if (!(info.decision ?? info.passing)) continue;
       const disp = this._disposition(tr, info, d);
       if (disp.kind === "pass") continue;
       return disp.want;
@@ -268,6 +270,12 @@ export class RegionWorld extends World {
     if (cp === "OTT" && d > 0) return { kind: "home", want: { type: "home", purpose: "home", cp } };
     const isStop = trip && (trip.dest === cp && d === (trip.dest === "OTT" ? 1 : -1) || trip.stops.slice(tr.stopIdx + 1).some((s) => s.cp === cp));
     if (isStop && trip.dest === cp && tr.stage === "line_hold" && tr.want?.purpose === "hold" && !info.platformTracks.some((t) => this._trackFree(t, tr.id))) return { kind: "hold", want: tr.want };   // keep waiting where it stands
+    if (this.holdForBusyStop && isStop && info.platformTracks.length && !info.platformTracks.some((t) => this._trackFree(t, tr.id))) {
+      // every platform track of this stop is taken: wait on a free non-platform track of the CP (never in the single-track stretch, where
+      // it would block the train that has to leave the platform - the meet deadlock a multi-day run found at Stratford), else queue as before
+      if (tr.stage === "line_hold" && tr.want?.purpose === "hold" && tr.want.cp === cp) return { kind: "hold", want: tr.want };     // keep waiting where it stands
+      const w = this._holdWant(tr, info, d); if (w) return { kind: "hold", want: w };
+    }
     if (isStop) { const w = this._stopWant(tr, info, d); if (w) return { kind: "stop", want: w }; }
     if (!info.doc || !this._stretchAfter(cp, d)) return { kind: "pass" };
     const st = this._stretchAfter(cp, d);
@@ -282,18 +290,18 @@ export class RegionWorld extends World {
     return { kind: "pass" };
   }
   _trackFree(tid, exceptId) {
-    const doc = this.D.cps[tid.split(".")[0]], edges = new Set(doc.tracks[tid].edges.map((p) => p.edge));
+    const doc = this.D.cps[this._cpOfTrack(tid)], edges = new Set(doc.tracks[tid].edges.map((p) => p.edge));
     for (const o of this.trains.values()) {
       if (o.id === exceptId || o.phase === "gone") continue;
       if ([...o.coverage()].some((e) => edges.has(e))) return false;
-      if (o.want?.cp === tid.split(".")[0] && o.want.track === tid) return false;
+      if (o.want?.cp === this._cpOfTrack(tid) && o.want.track === tid) return false;
       const r = o.hopId && this.il.active[o.hopId] && this.il.routes[o.hopId]; if (r && [...r.edges].some((e) => edges.has(e))) return false;
     }
     return true;
   }
   /** (edge, local) of a front position sf on track tid for travel direction d; null when sf falls outside the track's pieces. */
-  _berth(tid, d, fraction, cp, sFront = null) {
-    const doc = this.D.cps[cp], tk = doc.tracks[tid], L = 151.3;
+  _berth(tid, d, fraction, cp, sFront = null, L = 151.3) {
+    const doc = this.D.cps[cp], tk = doc.tracks[tid];
     const sf = sFront ?? (tk.length * fraction + d * L / 2);
     const piece = tk.edges.find((p) => sf >= p.s0 - 1e-6 && sf <= p.s1 + 1e-6); if (!piece) return null;
     return { edge: piece.edge, local: d > 0 ? sf - piece.s0 : piece.s1 - sf, sf };
@@ -304,13 +312,13 @@ export class RegionWorld extends World {
     const cand = info.platformTracks.slice().sort((a, b) => ((a === info.main) - (b === info.main)) * (opposed ? 1 : -1));   // opposed traffic: leave the main track free
     const tid = cand.find((t) => this._trackFree(t, tr.id)) ?? cand[0];
     const face = doc.faces.find((f) => `${cp}.T${f.track}` === tid), sc = (face.s0 + face.s1) / 2, sf = sc + d * L / 2;
-    const b = this._berth(tid, d, 0, cp, sf); if (!b) return null;
+    const b = this._berth(tid, d, 0, cp, sf, L); if (!b) return null;
     return { type: "cpberth", purpose: "stop", cp, track: tid, edge: b.edge, dir: d, local: b.local };
   }
   _holdWant(tr, info, d) {
     const cp = info.id, cand = info.tracks.filter((t) => t !== info.main);
     const tid = cand.find((t) => this._trackFree(t, tr.id)); if (!tid) return null;
-    const b = this._berth(tid, d, 0.5, cp); if (!b) return null;
+    const b = this._berth(tid, d, 0.5, cp, null, this.trainLengthBerth ? tr.L : 151.3); if (!b) return null;
     return { type: "cpberth", purpose: "hold", cp, track: tid, edge: b.edge, dir: d, local: b.local };
   }
 
