@@ -256,6 +256,11 @@ export class RegionWorld extends World {
     if (isStop) { const w = this._stopWant(tr, info, d); if (w) return { kind: "stop", want: w }; }
     if (!info.doc || !this._stretchAfter(cp, d)) return { kind: "pass" };
     const st = this._stretchAfter(cp, d);
+    // terminal capacity: never let a train into a single-track stretch whose far end has no free platform track for it (otherwise it
+    // blocks the stretch while the sets it needs to wait for cannot leave - a deadlock found by the 24 h regression)
+    let ni = this.order.indexOf(cp) + d; while (this.order[ni] && !this.cps[this.order[ni]].passing) ni += d;
+    const next = this.order[ni], term = trip && next && trip.dest === next && this.cps[next]?.doc;
+    if (term && !this.cps[next].platformTracks.some((t) => this._trackFree(t, tr.id))) { const w = this._holdWant(tr, info, d); if (w) return { kind: "hold", want: w }; }
     if (this.stretchUse(st.id, tr.id).size && [...this.stretchUse(st.id, tr.id).values()].some((x) => x !== d)) {
       const w = this._holdWant(tr, info, d); if (w) return { kind: "hold", want: w };
     }
