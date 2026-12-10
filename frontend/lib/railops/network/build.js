@@ -9,6 +9,9 @@ import { buildRegionNetwork } from "../region/build.js";
 import { KMH } from "../sim/geo.js";
 
 export const NET_FILE = "railnet/data/export/network.json";
+/** The same export rebuilt by RailwayAssets' own generator with the sourced Kitchener-line corrections (data/railnet-overlay/corrections.json,
+ *  scripts/railops-railnet-overlay.py). Served beside the pinned files, which stay byte-identical to RailwayAssets. */
+export const NET_OVERLAY_FILE = "../overlay/railnet/network.json";
 export const SPEEDS_FILE = "railnet/data/section_speeds.json";
 export const SCHEMA = "railwayassets.rail-network/1.0.0";
 
