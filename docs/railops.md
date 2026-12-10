@@ -150,6 +150,16 @@ No permanent dashboards. `G` opens a temporary chooser (stations, passing places
 - The Ottawa station GLB is "awaiting visual review" upstream.
 - Web Workers were **not** adopted: see the benchmark below.
 
+### Benchmark (headless node, 5 trains, shared CPU)
+
+| Phase | ms per 0.1 s substep |
+|---|---|
+| 04:00–05:00 | 0.029 |
+| 05:00–09:00 | 0.354 |
+| 09:00–13:00 | 1.590 |
+
+Data load 14 ms, world build 6 ms, spatial index 16 ms (6,346 samples, 148 tiles). At ×1 a frame needs ~1.7 substeps (≈2.7 ms at the midday rate); at ×32 about 5.3 substeps (≈8.5 ms), which fits a 16.7 ms frame, so a Worker is not justified yet. The cost **grows through the day** (50× from early morning to midday); it was measured while the 24 h regression shared the CPU, and the cause (likely an event/message log scanned every step) is not yet profiled. This is an open item: fix it before adding more trains or corridors.
+
 ## Tests and benchmarks
 
 ```bash
