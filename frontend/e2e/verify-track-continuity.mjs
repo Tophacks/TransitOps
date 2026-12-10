@@ -15,7 +15,7 @@ const OTT = { x: 28777, y: 56723 }, FF = { x: 22043, y: 43794 };
 const browser = await playwright.chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 const page = await browser.newPage({ viewport: { width: 1100, height: 650 } });
 const errors = []; page.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
-await page.goto(BASE + "/railops", { waitUntil: "load" });
+await page.goto(BASE + "/railops?debug=1", { waitUntil: "load" });
 await page.waitForFunction(() => window.__railops?.view?.tracks, null, { timeout: 240000 }); await page.waitForTimeout(1000);
 const ev = (f, a) => page.evaluate(f, a);
 

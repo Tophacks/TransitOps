@@ -1,0 +1,48 @@
+name: Security checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 6 * * 1"   # weekly: new advisories appear without a code change
+permissions:
+  contents: read
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Scan tracked files for credentials and private files
+        run: node tools/secret-scan.mjs
+  npm-audit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --ignore-scripts
+      - name: Production dependency vulnerabilities (fails on high/critical)
+        run: npm audit --omit=dev --audit-level=high
+      - name: Verify the lockfile still matches package.json
+        run: npm ci --dry-run --ignore-scripts
+  pip-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pip-audit
+      - name: Backend and SUMO service dependencies
+        run: |
+          pip-audit -r backend/requirements.lock
+          pip-audit -r simulation/requirements.txt

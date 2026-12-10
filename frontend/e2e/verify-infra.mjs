@@ -27,7 +27,7 @@ const shot = (n) => page.screenshot({ path: path.join(OUT, `${n}.png`) });
 const settle = (ms = 1200) => page.waitForTimeout(ms);
 const show = async (id, o) => { await ev(([i, o]) => window.__infra.show(i, o), [id, o]); await settle(1500); };
 
-await page.goto(`${BASE}/railops/infra?env=cp:FF`, { waitUntil: "load" });
+await page.goto(`${BASE}/railops/infra?env=cp:FF&debug=1`, { waitUntil: "load" });
 await page.waitForFunction(() => window.__infra?.env?.report, null, { timeout: 240000 });
 await settle(1500);
 const envs = await ev(() => window.__infra.environments().map(({ id, group, asset, tier, honesty }) => ({ id, group, asset, tier, honesty })));
