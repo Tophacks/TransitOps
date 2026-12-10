@@ -47,3 +47,10 @@ integration decisions, test results, deployment status, remaining limitations.
 * GO line codes/colours and VIA numbers are not re-verified against official sources in this build (see `labels.js` provenance notes).
 * Frame rate / GPU memory still measured on SwiftShader only.
 * The vehicle card docks top-right when the selected vehicle is off-screen.
+
+### Deployment — 2026-12-10
+* `main` @ `66d72cf` (security + labels/commands/yards/scenarios merged with Agents 1/2 work) deployed to production as `dpl_7hpHigXmoWiPM1imCocZ65H9cFYN` — READY, aliased to transitops-phi.vercel.app.
+* Verified: `/railops` HTTP 200 with the new CSP/HSTS/nosniff/frame-deny headers; `/api/health` 200 with API security headers; OpenAPI docs not exposed.
+* Pre-deploy: tsc clean, `test:railops` 133/133, browser e2e (security headers, ops UI 18/18, network world R1–R10) pass on a local production build.
+* **Rollback target:** `dpl_QaTsbDHWQByq7zE93xC8Bt5iS6V3` (`b5022b8`), the previous stable production deployment.
+* Not yet done: real-browser run against the production URL (the build sandbox cannot reach it directly).
