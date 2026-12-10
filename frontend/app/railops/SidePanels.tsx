@@ -105,6 +105,13 @@ export default function SidePanels({ world, rt, view, follow, setFollow, say, mu
             <label><input type="checkbox" checked={auto} onChange={(e) => { setAuto(e.target.checked); world.setAuto(e.target.checked); }} /> Automated controller answers radio</label><br />
             <label><input type="checkbox" checked={mute} onChange={(e) => setMute(e.target.checked)} /> Mute radio</label>
             <h4>Camera</h4><div className="row">{VIEWS.map((v) => <button key={v} className={`roBtn sm ${mode === v ? "primary" : ""}`} onClick={() => { setMode(v); view.setViewMode(v); }}>{v}</button>)}</div>
+            <h4>Graphics</h4><div className="row">{["auto", "high", "medium", "low", "minimal"].map((g) => <button key={g} className={`roBtn sm ${view.health?.qualityMode === g ? "primary" : ""}`} onClick={() => { view.setQuality(g); say(`Graphics: ${g}`); }}>{g}</button>)}</div>
+            {(() => { const p = view.perf?.(); const h = p?.health; if (!h) return null; return <dl className="kv">
+              <dt>Quality</dt><dd>{h.quality}{h.qualityMode === "auto" ? " (auto)" : ""}</dd><dt>Frame rate</dt><dd>{Math.round(p.fps)} fps</dd>
+              <dt>Sim speed</dt><dd className={h.sim.effectiveScale < world.scale * 0.8 ? "bad" : "ok"}>×{h.sim.effectiveScale?.toFixed(1)}{h.sim.effectiveScale < world.scale * 0.8 ? " (CPU-limited)" : ""}</dd>
+              <dt>GPU resets</dt><dd>{h.contextLosses} lost · {h.contextRestores} restored · {h.rendererRebuilds} rebuilt</dd>
+              <dt>Errors</dt><dd className={h.frameErrors + h.sim.simErrors ? "bad" : "ok"}>{h.frameErrors} frame · {h.sim.simErrors} sim</dd><dt>Assets</dt><dd className={h.assets.failed ? "bad" : "ok"}>{h.assets.loaded} loaded · {h.assets.failed} failed</dd>
+              <dt>Memory</dt><dd>{p.geometries} geometries · {p.textures} textures · {p.tilesResident} tiles</dd></dl>; })()}
           </>}
 
           {tab === "analytics" && analysis && rep && <>

@@ -6,7 +6,7 @@
 //   interpolation - vehicles are drawn between the last two 10 Hz physics states
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { makeStage, loadGLB, buildSwitchOne, buildSignalOne, updateSwitchOne, updateSignalOne } from "./env.js";
+import { makeStage, makeRenderer, setEnvironment, assetHealth, loadGLB, buildSwitchOne, buildSignalOne, updateSwitchOne, updateSignalOne, disposeSwitchOne, disposeSignalOne } from "./env.js";
 import { Actors } from "./actors.js";
 import { Frame, Ground, TrackStreamer, StationLayer } from "./stream.js";
 import { StationEnvLayer } from "./stationview.js";
@@ -16,7 +16,25 @@ import { PLATFORM_CENTRE_U } from "../sim/geo.js";
 
 const ACCENT = 0x2dd4a8;
 const HIT_MAT = new THREE.MeshBasicMaterial({ visible: false });
+const HIT_GEO = { mast: new THREE.BoxGeometry(1.4, 6, 1.4), dwarf: new THREE.BoxGeometry(1.4, 2, 1.4), switch: new THREE.BoxGeometry(7, 1.6, 4.5) };   // shared pick volumes
+// Resilience: how long to wait for the browser to restore a lost WebGL context before replacing the renderer outright; simulation
+// budget per frame; adaptive quality levels (pixel ratio, sun shadows) stepped down when frames are slow and back up when they are fast.
+const RESTORE_WAIT_MS = 2500, SIM_BUDGET_MS = 8;
+export const QUALITY = [
+  { name: "high", pixelRatio: 2, shadows: true, shadowSize: 2048 },
+  { name: "medium", pixelRatio: 1.5, shadows: true, shadowSize: 1024 },
+  { name: "low", pixelRatio: 1, shadows: false, shadowSize: 1024 },
+  { name: "minimal", pixelRatio: 0.75, shadows: false, shadowSize: 512 },
+];
+/** Adaptive quality decision (pure): given the current level and recent frame interval (ms), the next level. */
+export function nextQuality(level, frameMs, { slowMs = 30, fastMs = 17, fastFor = 0, fastNeeded = 3 } = {}) {
+  if (frameMs > slowMs && level < QUALITY.length - 1) return level + 1;
+  if (frameMs < fastMs && fastFor >= fastNeeded && level > 0) return level - 1;
+  return level;
+}
+const LINESIDE_R = 1400, LINESIDE_KEEP = 300, LINESIDE_CELL = 500;     // build signals/switches inside R (m), free them beyond R + KEEP
 const NEAR_TRAIN = 1300, FAR_TRAIN = 1800;                     // m from the view target: full GLB cars inside, instanced boxes outside
+const RELEASE_TRAIN = 4500;                                    // a hidden full-detail train this far away is released (rebuilt from the shared GLBs if it comes back)
 const LOOKAHEAD_S = 25, LOOKAHEAD_MIN = 600, LOOKAHEAD_MAX = 4000; // track preload ahead of a followed train: real seconds of travel, clamped (m)
 
 /** Points along a train's own route ahead of its front (s grows in the direction of travel): where track must exist next. */
@@ -56,6 +74,8 @@ class RegionActors extends Actors {
         }
       } else {
         if (tv?.near) { tv.root.visible = false; for (const c of tv.cars) { const k = this.pickRoot.indexOf(c.hit); if (k >= 0) this.pickRoot.splice(k, 1); } tv.near = false; }
+        if (tv && dist > RELEASE_TRAIN) { this._releaseTrain(tr.id, tv); tv = null; }
+        if (n + poses.length > this.far.instanceMatrix.count) this._needFar = n + poses.length;
         for (let i = 0; i < poses.length && n < this.far.instanceMatrix.count; i++, n++) {
           const p = poses[i], car = tr.cars[i];
           F.P(p.x, p.y, 2.0, pos); q.setFromAxisAngle(up, p.yaw); sc.set(car.length - 0.3, 3.8, 3.0);
@@ -64,13 +84,29 @@ class RegionActors extends Actors {
       }
     }
     this.far.count = n; this.far.instanceMatrix.needsUpdate = true; if (this.far.instanceColor) this.far.instanceColor.needsUpdate = true;
-    for (const [id, tv] of this.trains) if (!seen.has(id)) { this.scene.remove(tv.root); if (tv.near) for (const c of tv.cars) { const k = this.pickRoot.indexOf(c.hit); if (k >= 0) this.pickRoot.splice(k, 1); } this.trains.delete(id); }
+    for (const [id, tv] of this.trains) if (!seen.has(id)) this._releaseTrain(id, tv);
+    if (this._needFar) { this._growFar(this._needFar); this._needFar = 0; }
+  }
+  /** Remove a train's full-detail model and free what it owns (pick boxes; car geometry and materials are shared with the GLB templates). */
+  _releaseTrain(id, tv) {
+    this.scene.remove(tv.root); for (const c of tv.cars) { const k = this.pickRoot.indexOf(c.hit); if (k >= 0) this.pickRoot.splice(k, 1); c.hit.geometry.dispose(); }
+    this.trains.delete(id);
+  }
+  /** Distant trains are instanced boxes; the instance buffer grows (doubling) instead of silently not drawing trains past its capacity. */
+  _growFar(need) {
+    const old = this.far, cap = Math.max(need, old.instanceMatrix.count * 2), m = new THREE.InstancedMesh(old.geometry, old.material, cap);
+    m.count = 0; m.frustumCulled = false; m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3);
+    m.boundingSphere = old.boundingSphere; m.userData.pickInst = old.userData.pickInst; m.position.copy(old.position);
+    this.scene.remove(old); old.dispose(); this.scene.add(m); const k = this.pickRoot.indexOf(old); if (k >= 0) this.pickRoot[k] = m; else this.pickRoot.push(m);
+    this.far = m; this.farGrowths = (this.farGrowths ?? 0) + 1;
   }
 }
 
 export class RegionView {
-  constructor(host, rt, { onSelect, onAnchor, onReady } = {}) {
-    this.host = host; this.rt = rt; this.world = rt.world; this.onSelect = onSelect ?? (() => {}); this.onAnchor = onAnchor ?? (() => {}); this.onReady = onReady;
+  constructor(host, rt, { onSelect, onAnchor, onReady, onHealth, quality = "auto" } = {}) {
+    this.host = host; this.rt = rt; this.world = rt.world; this.onSelect = onSelect ?? (() => {}); this.onAnchor = onAnchor ?? (() => {}); this.onReady = onReady; this.onHealth = onHealth ?? (() => {});
+    // view health: everything here is about the picture; the simulation, clock and fleet live in the runtime and are never reset by it
+    this.health = { frameErrors: 0, lastFrameError: null, gpuLost: false, contextLosses: 0, contextRestores: 0, rendererRebuilds: 0, quality: "high", qualityMode: quality, level: 0 };
     const ott = this.world.RA.data.ott.station;
     this.F = new Frame(ott.cp_origin[0], ott.cp_origin[1]);
     this.pickRoot = []; this.sel = null; this.following = null; this.disposed = false; this.keys = new Set(); this.fly = null;
@@ -80,6 +116,53 @@ export class RegionView {
     c.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }; c.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
     this.ray = new THREE.Raycaster(); this.ray.far = 9000;
     this.marker = this._makeMarker(); this.perfAcc = { frames: 0, ms: 0, worst: 0, last: 0 }; this.timing = []; this._bind(); this.resize();
+    if (quality !== "auto") this.setQuality(quality);
+  }
+
+  // ---------------------------------------------------------------- resilience: GPU context, renderer replacement, adaptive quality
+  _watchContext(el) {
+    const H = this.health;
+    this._on(el, "webglcontextlost", (e) => {
+      e.preventDefault(); if (el !== this.renderer.domElement) return;           // allow the browser to restore it
+      H.gpuLost = true; H.contextLosses++; H.lostAt = Date.now(); this._emitHealth("Graphics interrupted - restoring. The simulation keeps running.");
+      clearTimeout(this._restoreTimer); this._restoreTimer = setTimeout(() => { if (H.gpuLost && !this.disposed && el === this.renderer.domElement) this._rebuildRenderer("context not restored"); }, RESTORE_WAIT_MS);
+    });
+    this._on(el, "webglcontextrestored", () => {
+      if (el !== this.renderer.domElement) return;
+      clearTimeout(this._restoreTimer); H.gpuLost = false; H.contextRestores++; this._afterGpuReset(); this._emitHealth("Graphics restored.");
+    });
+  }
+  /** GPU-only state to recreate after a reset: render-target textures have no CPU copy (image-based lighting); everything else re-uploads. */
+  _afterGpuReset() { setEnvironment(this.scene, this.renderer); for (const b of this.boardTex ?? []) b.tx.needsUpdate = true; this._applyQuality(); }
+  /** Replace the renderer (new canvas, new context) when the browser does not restore the old one. The scene graph keeps its CPU data and
+   *  is re-uploaded on the next render; the simulation is not touched. */
+  _rebuildRenderer(reason = "") {
+    const old = this.renderer, H = this.health, q = QUALITY[H.level];
+    old.setAnimationLoop(null); try { old.dispose(); } catch { /* the old context is gone anyway */ } old.domElement.remove();
+    const r = makeRenderer(this.host, { pixelRatio: Math.min(window.devicePixelRatio || 1, q.pixelRatio) }); this.renderer = r;
+    this.controls.disconnect(); this.controls.domElement = r.domElement; this.controls.connect();
+    this._bindCanvas(r.domElement); this.resize(); this._afterGpuReset();
+    H.gpuLost = false; H.rendererRebuilds++; H.rebuildReason = reason; this.last = performance.now();
+    r.setAnimationLoop((t) => this._frame(t)); this._emitHealth("Graphics restarted. The simulation kept running.");
+  }
+  _emitHealth(message) { try { this.onHealth({ ...this.health, message }); } catch { /* a UI callback must not break the view */ } }
+  /** "auto" (adaptive) or a fixed level: "high" | "medium" | "low" | "minimal". View state only. */
+  setQuality(mode) {
+    const H = this.health; H.qualityMode = mode; const i = QUALITY.findIndex((q) => q.name === mode);
+    if (i >= 0) H.level = i; this._applyQuality(); this._emitHealth();
+  }
+  _applyQuality() {
+    const H = this.health, q = QUALITY[H.level], r = this.renderer; H.quality = q.name;
+    const pr = Math.min(window.devicePixelRatio || 1, q.pixelRatio); if (r.getPixelRatio() !== pr) { r.setPixelRatio(pr); this.resize(); }
+    this.sun.castShadow = q.shadows;                                             // changes the lights state: programs follow automatically
+    if (this.sun.shadow.mapSize.x !== q.shadowSize) { this.sun.shadow.mapSize.set(q.shadowSize, q.shadowSize); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; }
+  }
+  _adaptQuality(frameIntervalMs) {
+    const H = this.health; if (H.qualityMode !== "auto") return;
+    const now = performance.now(); if (now - (this._qT ?? 0) < 2000) return; this._qT = now;
+    this._fastFor = frameIntervalMs < 17 ? (this._fastFor ?? 0) + 1 : 0;
+    const next = nextQuality(H.level, frameIntervalMs, { fastFor: this._fastFor });
+    if (next !== H.level) { H.level = next; this._fastFor = 0; this._applyQuality(); this._emitHealth(); }
   }
 
   async init() {
@@ -138,7 +221,10 @@ export class RegionView {
     this.controls.update();
   }
   flyTo(pos, dist = 40) { const f = this.F; this.goTo({ x: pos.x + f.ox, y: -pos.z + f.oy, heading: 0 }, { dist }); }
-  follow(trainId) { this.following = trainId; this.fly = null; this.actors.pinned.add(trainId); }
+  follow(trainId) {                                                            // the previous train is released (it stayed pinned at full detail forever before)
+    const prev = this.following; if (prev && prev !== trainId && !(this.sel?.kind === "car" && this.sel.train === prev)) this.actors.pinned.delete(prev);
+    this.following = trainId; this.fly = null; this.actors.pinned.add(trainId);
+  }
   unfollow() { if (this.following) this.actors.pinned.delete(this.following); this.following = null; }
   resize() { const w = this.host.clientWidth || innerWidth, h = this.host.clientHeight || innerHeight; this.renderer.setSize(w, h); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); }
   _rebaseTo(x, y) {
@@ -183,15 +269,19 @@ export class RegionView {
     }
   }
   _bind() {
-    const el = this.renderer.domElement; let down = null;
     this._on = (t, ty, f, o) => { t.addEventListener(ty, f, o); (this._offs ??= []).push(() => t.removeEventListener(ty, f, o)); };
-    this._on(el, "pointerdown", (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now(), b: e.button }; this.fly = null; });
-    this._on(el, "pointerup", (e) => { if (!down || e.button !== 0) return; const d = Math.hypot(e.clientX - down.x, e.clientY - down.y); if (d < 5 && performance.now() - down.t < 600) this._click(e); down = null; });
     this._on(window, "resize", () => this.resize());
     this._on(window, "keydown", (e) => { if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; this.keys.add(e.key); });
     this._on(window, "keyup", (e) => this.keys.delete(e.key));
+    this._bindCanvas(this.renderer.domElement);
+  }
+  _bindCanvas(el) {                                                            // per canvas: re-run when the renderer is replaced
+    let down = null;
+    this._on(el, "pointerdown", (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now(), b: e.button }; this.fly = null; });
+    this._on(el, "pointerup", (e) => { if (!down || e.button !== 0) return; const d = Math.hypot(e.clientX - down.x, e.clientY - down.y); if (d < 5 && performance.now() - down.t < 600) this._click(e); down = null; });
     this._on(el, "contextmenu", (e) => e.preventDefault());
     this._on(el, "pointermove", (e) => { if (e.buttons) return; this._hover(e); });
+    this._watchContext(el);
   }
   _ndc(e) { const r = this.renderer.domElement.getBoundingClientRect(); return new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); }
   _hit() { const hs = this.ray.intersectObjects(this.pickRoot, false); return hs[0] ?? null; }
@@ -214,27 +304,41 @@ export class RegionView {
   }
 
   // ---------------------------------------------------------------- lineside objects near the view (signals, turnouts)
+  // Positions are static: computed once and bucketed in a coarse grid, so a frame only looks at nearby cells (not ~1,400 objects).
+  // Objects are built inside R and removed and freed beyond R + LINESIDE_KEEP: an extended session no longer accumulates every
+  // signal and switch it has passed (they grew without bound before).
+  _linesideIndex() {
+    const w = this.world, C = LINESIDE_CELL, grid = new Map(), put = (o) => { const k = `${Math.floor(o.x / C)},${Math.floor(o.y / C)}`; (grid.get(k) ?? grid.set(k, []).get(k)).push(o); };
+    for (const sg of w.signals) { const p = w.signalPose(sg); put({ kind: "signal", id: sg.id, sg, x: p.x, y: p.y }); }
+    for (const sw of Object.values(w.net.switches)) { const E = w.net.edges[sw.toe[0]]; if (!E) continue; const p = E.geom.at(sw.toe[1] === "end" ? E.length : 0); put({ kind: "switch", id: sw.node, sw, x: p.x, y: p.y }); }
+    return (this._lsGrid = grid);
+  }
   _lineside(tx, ty) {
-    const w = this.world, R = 1400, Y = new THREE.Vector3(0, 1, 0);
-    for (const sg of w.signals) {
-      const pose = w.signalPose(sg), near = Math.hypot(pose.x - tx, pose.y - ty) < R; let o = this.signals.get(sg.id);
-      if (near && !o) {
-        o = buildSignalOne(this.scene, w, this.F, sg, sg.kind === "mast" ? this.mastGLB : this.dwarfGLB); this.signals.set(sg.id, o);
-        const hh = sg.kind === "mast" ? 6 : 2, h = new THREE.Mesh(new THREE.BoxGeometry(1.4, hh, 1.4), HIT_MAT); h.userData.pick = { kind: "signal", id: sg.id };
-        this.scene.add(h); this.pickRoot.push(h); o.hit = h; o.unHit = this.F.anchor(h, pose.x, pose.y, hh / 2);
+    const w = this.world, R = LINESIDE_R, Y = new THREE.Vector3(0, 1, 0), C = LINESIDE_CELL, grid = this._lsGrid ?? this._linesideIndex();
+    const moved = !this._lsAt || Math.hypot(tx - this._lsAt.x, ty - this._lsAt.y) > 40 || (this._lsN = (this._lsN ?? 0) + 1) % 30 === 0;
+    if (moved) {
+      this._lsAt = { x: tx, y: ty };
+      const r = Math.ceil(R / C), cx = Math.floor(tx / C), cy = Math.floor(ty / C);
+      for (let i = cx - r; i <= cx + r; i++) for (let j = cy - r; j <= cy + r; j++) for (const it of grid.get(`${i},${j}`) ?? []) {
+        if (Math.hypot(it.x - tx, it.y - ty) >= R) continue;
+        if (it.kind === "signal" && !this.signals.has(it.id)) {
+          const sg = it.sg, o = buildSignalOne(this.scene, w, this.F, sg, sg.kind === "mast" ? this.mastGLB : this.dwarfGLB); this.signals.set(sg.id, o);
+          const hh = sg.kind === "mast" ? 6 : 2, h = new THREE.Mesh(sg.kind === "mast" ? HIT_GEO.mast : HIT_GEO.dwarf, HIT_MAT); h.userData.pick = { kind: "signal", id: sg.id };
+          this.scene.add(h); this.pickRoot.push(h); o.hit = h; o.unHit = this.F.anchor(h, it.x, it.y, hh / 2);
+        } else if (it.kind === "switch" && !this.switches.has(it.id)) {
+          const o = buildSwitchOne(this.scene, w, this.F, it.sw); this.switches.set(it.id, o);
+          const h = new THREE.Mesh(HIT_GEO.switch, HIT_MAT); h.rotation.y = o.fwd; h.userData.pick = { kind: "switch", node: it.id };
+          const off = new THREE.Vector3(3, 0, 0).applyAxisAngle(Y, o.fwd); this.scene.add(h); this.pickRoot.push(h); o.hit = h;
+          o.unHit = this.F.anchor(h, it.x + off.x, it.y - off.z, 0.6);
+        }
       }
-      if (o) { o.group.visible = near; o.hit.visible = near; if (near) updateSignalOne(o, w); }
+      const keep = R + LINESIDE_KEEP, sel = this.sel;
+      const drop = (map, o, id, dispose) => { this.scene.remove(o.hit); o.unHit?.(); const k = this.pickRoot.indexOf(o.hit); if (k >= 0) this.pickRoot.splice(k, 1); dispose(this.scene, o); map.delete(id); };
+      for (const [id, o] of this.signals) if (Math.hypot(o.wx - tx, o.wy - ty) > keep && !(sel?.kind === "signal" && sel.id === id)) drop(this.signals, o, id, disposeSignalOne);
+      for (const [id, o] of this.switches) if (Math.hypot(o.wx - tx, o.wy - ty) > keep && !(sel?.kind === "switch" && sel.node === id)) drop(this.switches, o, id, disposeSwitchOne);
     }
-    for (const sw of Object.values(w.net.switches)) {
-      const E = w.net.edges[sw.toe[0]], p = E.geom.at(sw.toe[1] === "end" ? E.length : 0), near = Math.hypot(p.x - tx, p.y - ty) < R; let o = this.switches.get(sw.node);
-      if (near && !o) {
-        o = buildSwitchOne(this.scene, w, this.F, sw); this.switches.set(sw.node, o);
-        const h = new THREE.Mesh(new THREE.BoxGeometry(7, 1.6, 4.5), HIT_MAT); h.rotation.y = o.fwd; h.userData.pick = { kind: "switch", node: sw.node };
-        const off = new THREE.Vector3(3, 0, 0).applyAxisAngle(Y, o.fwd); this.scene.add(h); this.pickRoot.push(h); o.hit = h;
-        o.unHit = this.F.anchor(h, p.x - 0 + off.x, p.y - off.z, 0.6);
-      }
-      if (o) { o.group.visible = near; o.hit.visible = near; if (near) updateSwitchOne(o, w); }
-    }
+    for (const o of this.signals.values()) { const near = Math.hypot(o.wx - tx, o.wy - ty) < R; o.group.visible = near; o.hit.visible = near; if (near) updateSignalOne(o, w); }
+    for (const o of this.switches.values()) { const near = Math.hypot(o.wx - tx, o.wy - ty) < R; o.group.visible = near; o.hit.visible = near; if (near) updateSwitchOne(o, w); }
   }
 
   // ---------------------------------------------------------------- live boards (Ottawa concourse screens)
@@ -269,11 +373,20 @@ export class RegionView {
   }
 
   // ---------------------------------------------------------------- frame
+  /** One frame. Any exception is caught and reported: three.js stops scheduling frames when the loop callback throws, which used to
+   *  freeze (or, after a context loss, black out) the view for good. */
   _frame(now) {
     if (this.disposed) return;
-    const t0 = performance.now(), dt = Math.min(0.1, (now - this.last) / 1000); this.last = now;
+    try { this._frameBody(now); }
+    catch (e) {
+      const H = this.health; H.frameErrors++; H.lastFrameError = { at: Date.now(), message: String(e?.message ?? e).slice(0, 200) };
+      if (H.frameErrors <= 3 || H.frameErrors % 300 === 0) { console.error("RailOps frame failed (the view carries on)", e); this._emitHealth("A rendering error occurred; the view recovered."); }
+    }
+  }
+  _frameBody(now) {
+    const t0 = performance.now(), dt = Math.min(0.1, Math.max(0, (now - this.last) / 1000)); this.last = now;
     const rt = this.rt, w = this.world;
-    rt.step(dt);                                                // the runtime owns time; a view only asks it to advance
+    rt.step(dt, { budgetMs: SIM_BUDGET_MS });                   // the runtime owns time; a view only asks it to advance (time-boxed: never stalls the picture)
     this._alpha = Math.min(0.999, w.acc / w.dt);
     this._keyboard(dt);
     if (this.following) this._followCam(); else if (this.fly) this._flyStep(dt);
@@ -291,9 +404,10 @@ export class RegionView {
     this.sun.position.set(tgt.x + 70, tgt.y + 110, tgt.z + 50); this.sun.target.position.copy(tgt); this.sun.target.updateMatrixWorld();
     this.sky.position.copy(this.camera.position);
     this._updateMarker();
-    this.renderer.render(this.scene, this.camera);
+    if (!this.health.gpuLost) this.renderer.render(this.scene, this.camera);
     if (this.sel) { const p = this._anchor(this.sel, this._v ??= new THREE.Vector3()); if (p) { const q = p.clone().project(this.camera); this.onAnchor(this.sel, { x: (q.x * 0.5 + 0.5) * this.host.clientWidth, y: (-q.y * 0.5 + 0.5) * this.host.clientHeight, visible: q.z < 1 && Math.abs(q.x) < 1.2 && Math.abs(q.y) < 1.2 }); } }
     const ms = performance.now() - t0, a = this.perfAcc; a.frames++; a.ms += ms; a.worst = Math.max(a.worst, ms); a.last = ms; a.interval = (a.interval ?? 0) * 0.9 + dt * 1000 * 0.1;
+    this._adaptQuality(a.interval);
   }
   _flyStep(dt) {
     const f = this.fly; f.t = Math.min(1, f.t + dt / f.dur); const k = f.t * f.t * (3 - 2 * f.t);
@@ -324,12 +438,12 @@ export class RegionView {
     if (v.lengthSq()) { v.normalize().multiplyScalar(dt * Math.max(8, dist * 0.8)); this.controls.target.add(v); this.camera.position.add(v); this.unfollow(); this.fly = null; }
   }
   perf() {
-    const a = this.perfAcc, i = this.renderer.info; return { frames: a.frames, avgMs: a.frames ? a.ms / a.frames : 0, worstMs: a.worst, drawCalls: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures,
+    const a = this.perfAcc, i = this.renderer.info, H = this.health, R = this.rt.health ?? {}; return { health: { ...H, sim: { ...R }, assets: { failed: assetHealth.failed.length, retried: assetHealth.retried, loaded: assetHealth.loaded } }, signalsBuilt: this.signals?.size ?? 0, switchesBuilt: this.switches?.size ?? 0, frames: a.frames, avgMs: a.frames ? a.ms / a.frames : 0, worstMs: a.worst, drawCalls: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures,
       tilesResident: this.tracks.tiles.size, tilesBuilt: this.tracks.stats.built, tilesEvicted: this.tracks.stats.evicted, tileBuildMs: this.tracks.stats.buildMs, nearTrains: this.actors.nearCount, farInstances: this.actors.far.count, rebases: this.F.rebases, fps: a.interval ? 1000 / a.interval : 0 };
   }
   resetPerf() { this.perfAcc = { frames: 0, ms: 0, worst: 0, last: 0 }; }
   dispose() {
-    this.disposed = true; this.renderer.setAnimationLoop(null); for (const f of this._offs ?? []) f();
+    this.disposed = true; clearTimeout(this._restoreTimer); this.renderer.setAnimationLoop(null); for (const f of this._offs ?? []) f();
     this.yardBuildings?.dispose(); this.stationEnv?.dispose(); this.tracks?.dispose(); this.controls.dispose(); this.renderer.dispose(); this.renderer.domElement.remove();
   }
 }

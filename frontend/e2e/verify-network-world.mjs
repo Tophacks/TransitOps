@@ -33,6 +33,6 @@ const tid = await ev(() => { const { world, view } = window.__railops; const tr 
 await ev(() => { window.__railops.world.scale = 8; }); await page.waitForTimeout(6000); await shot("follow"); await ev(() => { window.__railops.world.scale = 1; });
 const s2 = await snap(); check("R6 following keeps clock running", s2.t > s1.t, `${s1.t.toFixed(0)} -> ${s2.t.toFixed(0)}`);
 await page.keyboard.press("g"); await page.waitForTimeout(400); check("R7 location chooser opens on G", (await page.locator(".roWhere").count()) === 1); await shot("chooser"); await page.keyboard.press("Escape");
-check("R8 no permanent toolbars (only brand, radio, follow pill)", (await page.locator("nav, .toolbar, .topbar").count()) === 0);
+check("R8 no permanent toolbars (only brand, radio, follow pill and the collapsed side-panel icon strip)", (await page.locator("nav:not(.roStrip), .toolbar, .topbar").count()) === 0 && (await page.locator(".roStrip").count()) <= 1);
 check("R9 no page errors", errors.length === 0, errors.slice(0, 3).join(" | ")); check("R10 no failed asset responses", bad.length === 0, bad.slice(0, 3).join(" | "));
 await browser.close(); process.exit(failed ? 1 : 0);

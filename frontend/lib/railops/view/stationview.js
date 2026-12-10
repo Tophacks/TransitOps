@@ -13,7 +13,7 @@ function nameBoard(text, w = 12) {
   const c = document.createElement("canvas"); c.width = 768; c.height = 96; const g = c.getContext("2d");
   g.fillStyle = "#12324a"; g.fillRect(0, 0, 768, 96); g.fillStyle = "#f3f6f9"; g.font = "bold 52px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text.toUpperCase(), 384, 50, 730);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 96 / 768), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide })); m.userData.dispose = () => t.dispose(); return m;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 96 / 768), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide })); m.userData.dispose = () => { t.dispose(); m.geometry.dispose(); m.material.dispose(); }; return m;
 }
 
 /** Local frame of a station group: x along the line from the station chainage, z = -lateral (left of the direction of chainage is +lateral). */
