@@ -7,6 +7,7 @@ import { APP_PIECE } from "../sim/network.js";
 import { PathTrack } from "../sim/network.js";
 import { buildNetNetwork } from "./build.js";
 import { addYards } from "./yards.js";
+import { addSecondMain } from "./doubletrack.js";
 import { yardOps } from "./yardops.js";
 import { buildOrder, buildCps } from "./cps.js";
 import { roster } from "../region/services.js";
@@ -18,7 +19,7 @@ let boot = null;
 
 function prepare({ RA, D, N, S, Y }) {
   const order = buildOrder(N, D), netCps = buildCps(N, D, order), net = buildNetNetwork(RA, D, N, S);
-  const yardGraph = addYards(net, Y ?? {});
+  const second = addSecondMain(net, order), yardGraph = addYards(net, Y ?? {});
   const geometry = { ...D.geometry, order, cps: { ...D.geometry.cps } }, cps = { ...D.cps };
   for (const c of Object.values(netCps)) {
     geometry.cps[c.id] = { name: c.name, kind: c.kind, s0: c.x0, length: c.length, origin: null, heading: c.heading, tracks: c.window.tracks };
@@ -28,7 +29,7 @@ function prepare({ RA, D, N, S, Y }) {
   // direction preference on double track (ASSUMED convention, see docs): track 1 carries traffic away from Ottawa, track 2 towards it
   net.costFn = (id, d) => {
     const E = net.edges[id], L = E.length + (net.occ?.has(id) ? 4e5 : 0);          // prefer a free parallel track over one another train is standing on
-    if (!E.exported) return L;
+    if (!E.exported) return E.second ? (d > 0 ? L : L + WRONG_WAY_M) : E.doubled ? (d > 0 ? L + WRONG_WAY_M : L) : L;      // intentional second main: track 2 towards Ottawa (+1), track 1 away; the wrong way only when nothing else reaches the goal
     if (E.kind === "crossover") return L + 1500;
     if (!E.trackNo || E.trackNo > 2) return L;
     const w = E.cp ? net.N.windows.find((x) => x.id === E.cp) : null;
@@ -36,10 +37,10 @@ function prepare({ RA, D, N, S, Y }) {
     const xo = E.kind === "crossover" ? 1500 : 0;                              // a crossover costs like 1.5 km of running: no zig-zagging between the tracks
     return (d > 0) === (E.trackNo === 2) ? L + xo : L * 1.5 + xo;                       // +1 = towards Ottawa
   };
-  return { net, D: { ...D, geometry, cps, netCps, N, S, yardGraph } };
+  return { net, D: { ...D, geometry, cps, netCps, N, S, yardGraph, second } };
 }
 
-const TMC = "via.toronto-maintenance-centre";
+const TMC = "via.toronto-maintenance-centre", WRONG_WAY_M = 150000;
 export class NetWorld extends RegionWorld {
   requestHop(tr, goal, quiet = false) { this.net.occ = this.occupiedExcluding(tr.id); try { return super.requestHop(tr, goal, quiet); } finally { this.net.occ = null; } }
   constructor({ RA, D, N, S, Y = {}, seed = 7, trips = null, auto = true, ...rest } = {}) {
@@ -96,6 +97,9 @@ export class NetWorld extends RegionWorld {
       const reach = this._yardReach(nx.yard), ok = info.platformTracks.filter((t) => reach.has(t));
       if (ok.length) return super._stopWant(tr, { ...info, platformTracks: ok }, d);
     }
+    if (["FF", "SF"].includes(info.id)) {                                  // intentional double track: stop on the track the set continues on (track 2 towards Ottawa, track 1 away)
+      const pref = `${info.id}.T${d > 0 ? 2 : 1}`; if (info.platformTracks.includes(pref) && this._trackFree(pref, tr.id)) return super._stopWant(tr, { ...info, platformTracks: [pref] }, d);
+    }
     return super._stopWant(tr, info, d);
   }
   _beginTrip(tr, trip) { super._beginTrip(tr, trip); if (!trip.startYard) tr.yv = null; tr.yvFull = tr.yvFullReported = undefined; }
@@ -128,7 +132,7 @@ export class NetWorld extends RegionWorld {
         if (k > ia && k < ib) { const doc = this.D.cps[cp]; if (!cps[cp].passing) edges.push(...(this.D.netCps[cp] ? Object.values(cps[cp].doc.tracks)[0].edges.map((q) => q.edge) : [`${cp}.T1`])); }
         if (k < ib) {
           const nb = order[k + 1];
-          if (net.edges[`SEC.${cp}-${nb}`]) edges.push(`SEC.${cp}-${nb}`);          // existing corridor: one single-track section edge
+          if (net.edges[`SEC.${cp}-${nb}`]) { edges.push(`SEC.${cp}-${nb}`); if (net.edges[`SEC.${cp}-${nb}`].doubled || net.edges[`SEC.${cp}-${nb}.2`]) allSingle = false; }          // existing corridor: one single-track section edge (not where the intentional second main runs)
           else if (cp === "KGS.brockville" && nb === "BRK") edges.push("LINK.brockville-sub");   // the 1.96 km Brockville link (one track)
           else { if (!single(k)) allSingle = false; for (const e of blocksBetween.get(k) ?? []) edges.push(e.id); }
         }
@@ -142,6 +146,20 @@ export class NetWorld extends RegionWorld {
   }
   _lineSignals() {
     super._lineSignals();                                                    // existing corridor: block_signals.json
+    for (const s of [...this.signals]) {                                       // the intentional second main carries the same block signals as the first track
+      const e2 = s.edge.endsWith(".T1") ? this.net.edges[s.edge.replace(/\.T1$/, ".T2")] : null; if (!e2?.second) continue;
+      const sg = { ...s, id: `${s.id}.2`, label: `${s.label}.2`, edge: e2.id, protects: [], upgrade: true };
+      const sec = this._nextEdgeFrom(e2.id, s.dir); sg.protects = sec ? [sec] : []; this.signals.push(sg); this.ss.signals[sg.id] = { id: sg.id, controlled: false, protects: sg.protects, nextSignal: null };
+    }
+    for (const y of Object.values(this.D.yardGraph?.yards ?? {})) {            // yard home signals: entry (into the lead) and exit (out of it); stop when the protected section is occupied
+      const E = this.net.edges[y.lead], nxt = (n) => this.net.endsAt(n).map((r) => r[0]).find((e) => e !== y.lead && !this.net.edges[e].start_node?.startsWith?.("ZZ")) ?? null;
+      const after = this.net.endsAt(E.end_node).map((r) => r[0]).find((e) => e !== y.lead), before = this.net.endsAt(E.start_node).map((r) => r[0]).find((e) => e !== y.lead && this.net.edges[e].end_node === E.start_node);
+      for (const [dir, kind, protects, tag] of [[1, "dwarf", after ? [after] : [], "in"], [-1, "dwarf", before ? [before] : [], "out"]]) {
+        const sg = { id: `YS.${y.id}.${tag}`, label: `${y.name} ${tag}`, kind, edge: y.lead, dir, s: 4, track: null, held: false, line: true, yard: y.id, protects, next: null };
+        this.signals.push(sg); this.ss.signals[sg.id] = { id: sg.id, controlled: false, protects, nextSignal: null };
+      }
+      void nxt;
+    }
     const flipped = this.net.flipped;
     const list = this.D.N.signals.filter((s) => flipped.has(s.edge));
     for (const s of list) {
