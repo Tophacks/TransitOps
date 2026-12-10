@@ -202,7 +202,7 @@ export class RegionWorld extends World {
     if (r.granted) { tr.stage = "moving"; tr.stoppedWaitingSince = 0; tr.delayReported = false; } else this._maybeDelay(tr, r.reasons);
   }
   _startLeg(tr, retry = false) {
-    const want = this._planLeg(tr); if (!want) { tr.lastReasons = [this._noPlanWhy?.(tr) ?? "no destination ahead in the direction of travel"]; return; }
+    const want = this._planLeg(tr); if (!want) { if (tr.stage === "line_stop") { tr.lastReasons = []; return; } tr.lastReasons = [tr.stage === "line_hold" && tr.holdWhy ? tr.holdWhy : this._noPlanWhy?.(tr) ?? "no destination ahead in the direction of travel"]; return; }
     tr.want = want; tr.lineLeg = true;
     if (!retry) { tr.legStart = this.t; tr.stoppedWaitingSince = 0; if (tr.trip && tr.trip.state !== "complete") tr.trip.state = "running"; }
     const r = this.requestHop(tr, want, true);
@@ -277,6 +277,12 @@ export class RegionWorld extends World {
       const w = this._holdWant(tr, info, d); if (w) return { kind: "hold", want: w };
     }
     if (isStop) { const w = this._stopWant(tr, info, d); if (w) return { kind: "stop", want: w }; }
+    if (trip && trip.dest === cp && isStop) {                    // never run through its own destination: wait for a track there (it used to carry on past the terminus)
+      const w = (tr.stage === "line_hold" && tr.want?.cp === cp ? tr.want : null) ?? this._holdWant(tr, info, d, true);
+      tr.holdWhy = `waiting to enter ${info.name}: no track there can take the train now`;
+      if (w) return { kind: "hold", want: w };
+      return { kind: "stop", want: tr.want?.cp === cp ? tr.want : this._stopWant(tr, { ...info, platformTracks: info.tracks }, d) ?? tr.want };
+    }
     if (!info.doc || !this._stretchAfter(cp, d)) return { kind: "pass" };
     const st = this._stretchAfter(cp, d);
     // terminal capacity: never let a train into a single-track stretch whose far end has no free platform track for it (otherwise it

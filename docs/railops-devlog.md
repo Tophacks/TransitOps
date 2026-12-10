@@ -54,3 +54,10 @@ integration decisions, test results, deployment status, remaining limitations.
 * Pre-deploy: tsc clean, `test:railops` 133/133, browser e2e (security headers, ops UI 18/18, network world R1–R10) pass on a local production build.
 * **Rollback target:** `dpl_QaTsbDHWQByq7zE93xC8Bt5iS6V3` (`b5022b8`), the previous stable production deployment.
 * Not yet done: real-browser run against the production URL (the build sandbox cannot reach it directly).
+
+## Kitchener line — real Metrolinx infrastructure (overlay) and destination handling
+
+- Simulation runs on a corrected export: three mains Union – Malton (Georgetown South), two tracks and platforms at Guelph Central, the 2.6 km Breslau passing track. Planned work (Acton, Breslau extension, fourth track, Halton Sub) is listed, not modelled. See `railwayassets-upstream-corrections.md`.
+- Fix: a train held at its own destination (platforms busy on arrival) re-plans from the destination itself. It used to skip it and run on (a GO set held at Kitchener drove towards Stratford). Standing at a platform there is the terminal stop; otherwise it waits.
+- Fix: a layover made for a departure that a plan change replaced no longer stops the set from laying over again (a set had sat on Kitchener's only platform for 4.5 h).
+- Busy-day stress run: arrivals 172 → 203, stalls 19 → 17, deadlocks 1 → 0, 0 safety violations. Default day unchanged (135 arrivals, 0 failures).
