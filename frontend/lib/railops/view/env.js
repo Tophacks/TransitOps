@@ -89,9 +89,9 @@ export async function addStation(scene, world, F) {
 }
 
 // ------------------------------------------------------------------ track
-function sampleEdge(edge, step = 2) {
-  const n = Math.max(2, Math.ceil(edge.length / step) + 1), pts = [];
-  for (let i = 0; i < n; i++) { const p = edge.geom.at(Math.min(edge.length, (i / (n - 1)) * edge.length)); pts.push(p); }
+function sampleEdge(edge, step = 2, a = 0, b = edge.length) {
+  const len = b - a, n = Math.max(2, Math.ceil(len / step) + 1), pts = [];
+  for (let i = 0; i < n; i++) { const p = edge.geom.at(Math.min(edge.length, a + (i / (n - 1)) * len)); pts.push(p); }
   return pts;
 }
 
@@ -108,19 +108,24 @@ function extrude(sections, profile) {   // sections: [{x,y,h(heading)}] ; profil
   return { pos, idx };
 }
 
-export function buildTrack(scene, world, F) {
+/** `cull(edge) -> [[s0, s1], ...]` removes procedural trackwork over those chainages of an edge (where an upstream GLB stands in for it). */
+export function buildTrack(scene, world, F, { cull } = {}) {
   const net = world.net, ballast = { pos: [], idx: [] }, rails = { pos: [], idx: [] }, tieM = [];
   const merge = (dst, e) => { const o = dst.pos.length / 3; for (let i = 0; i < e.pos.length; i += 3) dst.pos.push(e.pos[i] - F.ox, e.pos[i + 1], e.pos[i + 2] + F.oy); for (const i of e.idx) dst.idx.push(i + o); };
   const lines = [];                                              // sampled centre-lines for ground picking: [edgeId, x, y]
   for (const edge of Object.values(net.edges)) {
-    const pts = sampleEdge(edge).map((p) => ({ x: p.x, y: p.y, h: p.heading }));
-    for (const p of pts) lines.push({ edge: edge.id, x: p.x, y: p.y });
-    merge(ballast, extrude(pts, [[-2.15, -0.5], [-1.55, -0.14], [1.55, -0.14], [2.15, -0.5]]));
-    for (const side of [-1, 1]) {
-      const c = side * 0.7175;
-      merge(rails, extrude(pts, [[c - 0.045, 0], [c + 0.045, 0], [c + 0.045, -0.16], [c + 0.1, -0.16]]));
+    let runs = [[0, edge.length]];
+    for (const [c0, c1] of cull?.(edge) ?? []) runs = runs.flatMap(([a, b]) => (c1 <= a || c0 >= b ? [[a, b]] : [[a, Math.min(b, c0)], [Math.max(a, c1), b]].filter(([x, y]) => y - x > 0.05)));
+    for (const [a, b] of runs) {
+      const pts = sampleEdge(edge, 2, a, b).map((p) => ({ x: p.x, y: p.y, h: p.heading }));
+      for (const p of pts) lines.push({ edge: edge.id, x: p.x, y: p.y });
+      merge(ballast, extrude(pts, [[-2.15, -0.5], [-1.55, -0.14], [1.55, -0.14], [2.15, -0.5]]));
+      for (const side of [-1, 1]) {
+        const c = side * 0.7175;
+        merge(rails, extrude(pts, [[c - 0.045, 0], [c + 0.045, 0], [c + 0.045, -0.16], [c + 0.1, -0.16]]));
+      }
+      for (let s = a + 0.3; s < b; s += 0.62) { const p = edge.geom.at(s); tieM.push(p.x, p.y, p.heading); }
     }
-    for (let s = 0.3; s < edge.length; s += 0.62) { const p = edge.geom.at(s); tieM.push(p.x, p.y, p.heading); }
   }
   const mk = (g, mat, shadow = false) => {
     const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(g.pos, 3)); geo.setIndex(g.idx); geo.computeVertexNormals();

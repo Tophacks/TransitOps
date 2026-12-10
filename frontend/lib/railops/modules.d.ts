@@ -2,3 +2,4 @@
 declare module "*/railops/ra.js";
 declare module "*/railops/sim/world.js";
 declare module "*/railops/view/railview.js";
+declare module "*/railops/infra/gallery.js";

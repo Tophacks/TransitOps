@@ -9,7 +9,8 @@ export const APPROACH_LENGTH = 900;                 // m of main line modelled w
 export const APP_PIECE = 100;
 
 export class Network {
-  constructor(ott, RA) {
+  /** `approach: false` builds any other control point (Fallowfield, Smiths Falls, Brockville ...) from its routes file: no Ottawa-only approach arc. */
+  constructor(ott, RA, { approach = true } = {}) {
     this.ott = ott;
     const { Track } = RA.modules.track;
     this.Track = Track;
@@ -17,22 +18,25 @@ export class Network {
     for (const [id, t] of Object.entries(ott.tracks)) this.tracks[id] = new Track(t);
     this.edges = {};
     for (const [id, e] of Object.entries(ott.edges)) {
-      const g = e.kind === "crossover" ? new Track({ name: id, length: e.length, closed: false, elements: e.elements })
+      const g = e.kind === "crossover" || (e.elements && !e.track) ? new Track({ name: id, length: e.length, closed: false, elements: e.elements })
         : { at: (u) => this.tracks[e.track].at(e.track_s[0] + u), length: e.length };
       this.edges[id] = { id, kind: e.kind, track: e.track ?? null, trackS: e.track_s ?? null, start_node: e.start_node, end_node: e.end_node, length: e.length, geom: g };
     }
-    // approach: arc continuing track 8 backwards from the window start (same curvature as T8's first element), cut into 100 m
-    // pieces (OTT.APP.0 west ... OTT.APP.8 at the ladder) so that trains can hold at piece boundaries (assumed block sections)
-    const t8 = this.tracks["OTT.T8"], p0 = t8.at(0), k = t8.elements[0].k0, L = APPROACH_LENGTH;
-    const h0 = p0.heading - k * L;
-    const x0 = p0.x - (Math.sin(p0.heading) - Math.sin(h0)) / k, y0 = p0.y + (Math.cos(p0.heading) - Math.cos(h0)) / k;
-    const app = new Track({ name: "OTT.APP", length: L, closed: false, elements: [{ kind: "arc", s0: 0, length: L, k0: k, k1: k, x0, y0, h0 }] });
-    this.approach = app; this.appPieces = [];
-    for (let i = 0; i < L / APP_PIECE; i++) {
-      const id = `OTT.APP.${i}`, last = i === L / APP_PIECE - 1;
-      this.edges[id] = { id, kind: "approach", track: null, trackS: null, start_node: `OTT.APP.n${i}`, end_node: last ? "OTT.W8" : `OTT.APP.n${i + 1}`,
-        length: APP_PIECE, geom: { at: (u) => app.at(i * APP_PIECE + u), length: APP_PIECE } };
-      this.appPieces.push(id);
+    this.approach = null; this.appPieces = [];
+    if (approach) {
+      // approach: arc continuing track 8 backwards from the window start (same curvature as T8's first element), cut into 100 m
+      // pieces (OTT.APP.0 west ... OTT.APP.8 at the ladder) so that trains can hold at piece boundaries (assumed block sections)
+      const t8 = this.tracks["OTT.T8"], p0 = t8.at(0), k = t8.elements[0].k0, L = APPROACH_LENGTH;
+      const h0 = p0.heading - k * L;
+      const x0 = p0.x - (Math.sin(p0.heading) - Math.sin(h0)) / k, y0 = p0.y + (Math.cos(p0.heading) - Math.cos(h0)) / k;
+      const app = new Track({ name: "OTT.APP", length: L, closed: false, elements: [{ kind: "arc", s0: 0, length: L, k0: k, k1: k, x0, y0, h0 }] });
+      this.approach = app; this.appPieces = [];
+      for (let i = 0; i < L / APP_PIECE; i++) {
+        const id = `OTT.APP.${i}`, last = i === L / APP_PIECE - 1;
+        this.edges[id] = { id, kind: "approach", track: null, trackS: null, start_node: `OTT.APP.n${i}`, end_node: last ? "OTT.W8" : `OTT.APP.n${i + 1}`,
+          length: APP_PIECE, geom: { at: (u) => app.at(i * APP_PIECE + u), length: APP_PIECE } };
+        this.appPieces.push(id);
+      }
     }
     this.switches = {};
     for (const s of ott.switches) this.switches[s.id] = { node: s.id, toe: s.toe, normal: s.normal, reverse: s.reverse, position: "normal", turnout: s.turnout, crossover: s.crossover, blocked: null };

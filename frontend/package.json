@@ -10,7 +10,8 @@
     "start": "next start",
     "test:motion": "node --test tests/motion.test.mjs tests/live.test.mjs tests/grt-feed.test.mjs tests/atmosphere.test.mjs",
     "railops:verify": "node scripts/railops-vendor.mjs check",
-    "test:railops": "node --no-warnings --test tests/railops/interlocking.test.mjs tests/railops/world.test.mjs"
+    "test:railops": "node --no-warnings --test tests/railops/interlocking.test.mjs tests/railops/world.test.mjs tests/railops/infra.test.mjs",
+    "railops:report": "node --no-warnings scripts/railops-infra-report.mjs"
   },
   "dependencies": {
     "@deck.gl/core": "^9.2.2",
