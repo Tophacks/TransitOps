@@ -25,7 +25,8 @@ export class AssemblyPlanner {
   /** Seconds a move between two tracks of a yard takes (six legs over the real ladder at 60 % of the shunter's governor speed). */
   estimateMove(yardId, a, b) {
     const net = this.w.net, y = this.w.yardRec(yardId), len = (from, kind) => this.sh._legPath(net, from, from, y.lead, kind).length;
-    const v = 0.6 * 25 / 3.6; return (len(a, "out") + len(b, "in") + len(b, "out") + len(a, "in") + len(a, "out") + len(a, "in")) / v;
+    const sh = [...this.sh.shunters.values()].find((x) => x.yard === yardId), v = 0.6 * Math.min(25, sh?.spec.shuntKmh ?? 25) / 3.6; // a slower shunter type (road-rail mover) takes proportionally longer
+    return (len(a, "out") + len(b, "in") + len(b, "out") + len(a, "in") + len(a, "out") + len(a, "in")) / v;
   }
 
   /** Does this yard have a shunter (so assembly there can be physical rather than the registry's instantaneous one)? */

@@ -196,7 +196,7 @@ test("planner: disassembly breaks a whole consist into locomotive, coach and cab
 test("service frequency drives the planner: a frequency increase has GO consists assembled by shunting, then stood up and run", async () => {
   const { DEFAULT_LINES } = await import("../../lib/railops/network/lines.js"), clone = (o) => JSON.parse(JSON.stringify(o));
   const w = await makeNet(); runFor(w, 3600); const f = w.nfleet, veh = [...f.vehicles.keys()].sort().join(",");
-  for (const y of Object.values(w.D.yardGraph.yards).filter((y) => y.operator !== "VIA Rail" && !y.id.startsWith("via."))) { const t = y.tracks.filter((k) => k.role === "stabling"); if (t.length > 2) w.shunting.assignShunter(`SH-${y.id}`, "emd-sw1500", y.id, t.at(-1).id); }
+  const rep = w.assignShunters(); assert.ok(rep.assigned.length >= 5, JSON.stringify(rep.skipped));
   const L = clone(DEFAULT_LINES); L[1].mode = "frequency"; L[1].periods = [{ name: "day", from: "08:00", to: "14:00", headwayMin: 60 }]; L[2].mode = "frequency"; L[2].periods = [{ name: "peak", from: "06:30", to: "09:00", headwayMin: 30 }];
   const stood = []; w.on((e) => { if (e.kind === "fleet_stood_up") stood.push(e); });
   const r = w.applyLines(L, { lead: 600 }), asm = r.mobilized.filter((m) => m.source === "assemble");
@@ -208,4 +208,15 @@ test("service frequency drives the planner: a frequency increase has GO consists
   assert.equal(w.violations, 0, "no interlocking violations"); assert.equal([...f.vehicles.keys()].sort().join(","), veh, "same vehicles");
   assert.ok(f.audit().ok, f.audit().problems.join("; ")); assert.ok(w.shunting.audit().ok, w.shunting.audit().problems.join("; "));
   assert.ok(w.assembly.log.some((e) => e.kind === "assembly_done"));
+});
+
+test("automatic shunter assignment: one candidate shunter per GO yard that can host the work, idempotent, never on a track a train stands on", async () => {
+  const w = await makeNet({ trips: [] }), rep = w.assignShunters(), sh = w.shunting;
+  const goYards = Object.values(w.D.yardGraph.yards).filter((y) => y.id.startsWith("go."));
+  assert.equal(rep.assigned.length + rep.skipped.length, goYards.length, "every GO yard is either assigned or skipped with a reason");
+  assert.ok(rep.skipped.every((x) => x.why), "skips are explained"); assert.ok(/ASSUMED/.test(rep.basis));
+  assert.ok(!Object.values(w.D.yardGraph.yards).some((y) => y.id.startsWith("via.") && [...sh.shunters.values()].some((s) => s.yard === y.id)), "VIA facilities get none");
+  for (const a of rep.assigned) { const s = sh.shunters.get(a.shunter); assert.equal(s.confirmed, false, "still a candidate, not a confirmed allocation"); assert.equal(sh._trackOf(`SHUNTER-${a.shunter}`) ?? a.track, a.track); assert.ok(w._yardBlocked(a.track, null), "line trains are not given the shunter's track"); }
+  const again = w.assignShunters(); assert.equal(again.assigned.length, 0, "idempotent"); assert.equal(sh.shunters.size, rep.assigned.length);
+  assert.ok(w.nfleet.audit().ok && sh.audit().ok);
 });

@@ -345,7 +345,7 @@ export class NetWorld extends RegionWorld {
   /** Stand a set on a free stabling track of its yard, nose to the dead end, ready for a morning release. */
   _spawnInYard(set, trip) {
     const y = this.yardRec(trip.yard); if (!y) return null;
-    const track = y.tracks.find((t) => t.role === "stabling" && !this._yardOccupant(t.id, set.id)); if (!track) return null;
+    const track = y.tracks.find((t) => t.role === "stabling" && !this._yardBlocked(t.id, set.id)); if (!track) return null;
     const E = this.net.edges[track.id], tr = this.makeTrain({ id: set.id, label: trip.id, steps: [[track.id, 1]], s: E.length - 8, facing: 1, stock: set.service === "go" ? "go" : "via" });
     tr.ma = tr.s; tr.phase = "standing"; tr.stage = "line_idle"; tr.sim.setBrake(1); tr.line = true; tr.set = set; tr.tripIdx = 0;
     this._beginTrip(tr, trip); tr.waitUntil = trip.dep; tr.pax = 0; tr.yv = { yard: trip.yard, steps: [], i: 0, done: true, phase: "out", track: track.id, log: [], visitAt: 0 };
