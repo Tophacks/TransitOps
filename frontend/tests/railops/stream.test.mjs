@@ -24,7 +24,7 @@ test("the network runtime keeps every corridor edge on the fitted alignment (no 
   const truth = new RA.modules.track.Track({ name: "truth", length: D.alignment.quality.length_m, closed: false, elements: D.alignmentElements });
   let worst = 0;
   for (const e of Object.values(net.edges)) {
-    if (!CORRIDOR.test(e.id) || e.exported) continue;
+    if (!CORRIDOR.test(e.id) || e.exported || e.second) continue;         // the intentional second main is offset on purpose
     for (const u of [0, e.length / 2, e.length]) { const p = e.geom.at(u), q = truth.at(e.chain0 + u); worst = Math.max(worst, Math.hypot(p.x - q.x, p.y - q.y)); }
   }
   assert.ok(worst <= JOINT_TOL, `corridor edges within ${JOINT_TOL * 1000} mm of the alignment (worst ${(worst * 1000).toFixed(2)} mm)`);
@@ -35,7 +35,7 @@ test("the network runtime keeps every corridor edge on the fitted alignment (no 
   finally { net.main = saved; }
 });
 
-test("every joint of the Ottawa - Brockville graph closes to < 1 mm; corrections are bounded and reported", async () => {
+test("every joint of the Ottawa - Brockville graph (second main included) closes to < 1 mm; corrections are bounded and reported", async () => {
   const net = (await runtime()).world.net, ends = new Map();
   for (const e of Object.values(net.edges)) {
     if (e.exported) continue;
@@ -52,6 +52,16 @@ test("every joint of the Ottawa - Brockville graph closes to < 1 mm; corrections
   assert.ok(joints.every((x) => x.mm <= JOINT_TOL * 1000), "no correction above tolerance");
   assert.ok(c.filter((x) => x.kind === "length").every((x) => Math.abs(x.usedM - x.exportM) <= 0.011), "section lengths moved by at most the export's rounding");
   assert.ok(!net.gaps.some((g) => /^joint/.test(g)), "no joint left open on the corridor");
+});
+
+test("intentional second main: follows each window's own side, merges onto the Ottawa approach, gentle curves only", async () => {
+  const w = (await runtime()).world, net = w.net, S = w.D.second, m = net.edges["B32.MERGE"], app = net.edges["SEC.B32-OTT"];
+  const a = m.geom.at(m.length), b = app.geom.at(0); assert.ok(Math.hypot(a.x - b.x, a.y - b.y) < 0.001, "merge ends on the single approach (was 60 m off)");
+  const t2 = net.edges["B32.T2"], c = t2.geom.at(t2.length), d = m.geom.at(0); assert.ok(Math.hypot(c.x - d.x, c.y - d.y) < 0.001, "B32.T2 runs straight into the merge");
+  assert.deepEqual(S.sideChanges.map((x) => x.edge), ["SEC.B28-FF.2"], "one change of side, between Loop 2 (+4.5 m) and Fallowfield (-9.52 m)");
+  assert.match(S.sideChanges[0].crossing, /schematic/, "the crossing of track 1 is labelled as an estimated upgrade");
+  let kmax = 0; for (const id of S.sections) { const e = net.edges[id]; for (let u = 0; u <= e.length; u += 2) kmax = Math.max(kmax, Math.abs(e.geom.at(u).curvature ?? 0)); }
+  assert.ok(1 / kmax > 500, `minimum radius ${(1 / kmax).toFixed(0)} m on the second main`);
 });
 
 test("closeJoints closes small steps and refuses to hide real gaps", () => {

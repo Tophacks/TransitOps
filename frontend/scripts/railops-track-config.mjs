@@ -12,8 +12,12 @@ L.push("Public datasets named in the brief (Ontario Railway Network, National Ra
 L.push("## Main tracks by section (from the export `lines[].main_tracks`)\n");
 L.push("| Line | From km | To km | Mains | Status | Note |\n|---|---|---|---|---|---|");
 for (const l of N.lines) for (const m of l.main_tracks ?? []) L.push(`| ${l.code} | ${(m.from_x / 1000).toFixed(0)} | ${(m.to_x / 1000).toFixed(0)} | ${m.count} | ${(m.status ?? "").toUpperCase()} | ${(m.note ?? "").replace(/\|/g, "/")} |`);
-L.push(`| OB (Ottawa – Smiths Falls) | – | – | **2** | **INTENTIONAL UPGRADE** | Second main Smiths Falls – Ottawa throat added by the simulation (${w.D.second.sections.length} edges, ${w.D.second.blocks.length} block pieces, 1 trailing turnout at the single Ottawa approach). Real corridor: single track with passing sidings. |`);
+L.push(`| OB (Ottawa – Smiths Falls) | – | – | **2** | **INTENTIONAL UPGRADE** | Second main Smiths Falls – Ottawa throat added by the simulation (${w.D.second.sections.length} edges, ${w.D.second.blocks.length} block pieces, 1 trailing turnout at the single Ottawa approach, ${w.D.second.sideChanges?.length ?? 0} change of side). Real corridor: single track with passing sidings. |`);
 L.push("| OB (Smiths Falls – Brockville) | – | – | 1 | corridor model | Single track with the modelled passing loop Loop 0 (existing corridor, unchanged). |\n");
+L.push("### Intentional second main: geometry notes\n");
+L.push(`* The second main follows each window's own second track: ${["SF", "L1", "L2", "FF"].join(", ")} windows; the windows do not agree on the side (left at Smiths Falls / Loop 1 / Loop 2, right at Fallowfield).`);
+for (const c of w.D.second.sideChanges ?? []) L.push(`* **${c.edge}**: changes side ${c.from.toFixed(2)} m -> ${c.to.toFixed(2)} m over ${c.length} m, crossing track 1: ${c.crossing}. **ESTIMATED**: no source places this crossing; a real double-tracking would need a flyover or a crossover pair here.`);
+L.push(`* Trailing merge into the single Ottawa approach: ${net.edges["B32.MERGE"]?.length ?? "?"} m S-curve ending on the approach (minimum radius ~730 m). **INTENTIONAL UPGRADE**, geometry estimated.\n`);
 L.push("## Control points (windows)\n");
 L.push("| Window | Kind | Tracks | Mains | Status |\n|---|---|---|---|---|");
 for (const x of N.windows) L.push(`| ${x.name} | ${x.kind} | ${x.tracks} | ${x.mains_lo}/${x.mains_hi} | ${x.status} |`);
