@@ -37,7 +37,7 @@ export class NetWorld extends RegionWorld {
   constructor({ RA, D, N, S, seed = 7, trips = null, auto = true, ...rest } = {}) {
     const p = prepare({ RA, D, N, S });
     super({ RA, D: p.D, seed, auto, net: p.net, trips: trips ?? viaScenario(), ...rest });
-    this.N = N; this.S = S; this.holdForBusyStop = true; this.trainLengthBerth = true;
+    this.N = N; this.S = S; this.smartTurn = true; this.holdForBusyStop = true; this.trainLengthBerth = true;
   }
 
   // ------------------------------------------------------------------ static structure (called from the RegionWorld constructor)

@@ -376,12 +376,17 @@ export class RegionWorld extends World {
     }
     super._dispatchTrain(tr);
   }
+  _needTurn(tr, next) {
+    const here = this.order.indexOf(tr.stopCp), to = this.order.indexOf(next.stops[1]?.cp ?? next.dest);
+    if (here < 0 || to < 0 || to === here) return true;
+    return this._dir(tr) !== (to > here ? 1 : -1);
+  }
   /** The trip has reached its last stop: the set is free for its next assignment. */
   _terminate(tr) {
     const trip = tr.trip; trip.state = "complete"; tr.pax = 0;
     const next = this.nextTrip(tr);
     this.comms.say("operator", `${tr.label} (driver)`, `${tr.label} terminated at ${this.stations[tr.stopCp]?.name ?? tr.stopCp}.${next ? ` Set ${tr.id} next works ${next.id} at ${fmtClock(next.dep)}.` : ""}`, { train: tr.label, kind: "complete" });
-    this.changeEnds(tr);
+    if (!this.smartTurn || !next || this._needTurn(tr, next)) this.changeEnds(tr);        // network: a set that carries on in the direction it arrived does not reverse (Sarnia - Union - Ottawa)
     if (next) { tr.tripIdx++; this._beginTrip(tr, next); tr.plan = this._planFor(next, "service"); tr.waitUntil = next.dep - 300; tr.stage = "line_idle"; tr.want = null; tr.goal = null; }
     else { tr.stage = "line_idle"; tr.waitUntil = Infinity; }
   }
@@ -402,6 +407,7 @@ export class RegionWorld extends World {
   }
   _onArriveOttawa(tr) {                          // after Ottawa's own logic parked the set in the yard: roster-driven readiness
     const next = this.nextTrip(tr);
+    if (tr.stage === "stabled" && tr.job === "prepare" && !next) { tr.job = "stored"; tr.readyAt = Infinity; tr.waitUntil = Infinity; return; }   // no further trip on its roster: the set stays in the yard (it used to be sent out again)
     if (tr.stage === "stabled" && tr.job === "prepare" && next) { tr.readyAt = Math.max(this.t + 240, next.dep - 1500); tr.plan = this._planFor(next, "service"); tr.tripIdx++; this._beginTrip(tr, next); }
   }
 }

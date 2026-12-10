@@ -62,12 +62,18 @@ export function makeTrip(id, from, to, dep, { skip = [], loads = {}, dwell = DWE
 const hm = (h, m = 0) => h * 3600 + m * 60 - DAY_START;
 
 /** The default scenario: a configurable day of VIA services (Ottawa - Toronto, Toronto - Sarnia, one hypothetical through trip each way). */
-export function viaScenario({ through = true, scale = 1 } = {}) {
-  const trips = []; let n = 100;
-  const ot = [[5, 0], [7, 30], [10, 0], [12, 30], [15, 0], [17, 30]];                       // Ottawa - Toronto departures (assumed)
-  ot.forEach(([h, m], i) => { trips.push(makeTrip(`${++n}`, "ottawa", "union", hm(h, m), { skip: [] })); trips.push(makeTrip(`${200 + i}`, "union", "ottawa", hm(h, m + 20), {})); });
-  const us = [[6, 30], [11, 0], [16, 0], [19, 30]];                                         // Toronto - Sarnia departures (assumed)
-  us.forEach(([h, m], i) => { trips.push(makeTrip(`${80 + i}`, "union", "sarnia", hm(h, m), {})); trips.push(makeTrip(`${280 + i}`, "sarnia", "union", hm(h, m + 15), {})); });
-  if (through) { trips.push(makeTrip("901", "ottawa", "sarnia", hm(6, 0), {})); trips.push(makeTrip("902", "sarnia", "ottawa", hm(9, 0), {})); }
-  return trips.filter((t) => t.arr - DAY_START < 48 * 3600).sort((a, b) => a.dep - b.dep);
+export function viaScenario({ through = false, density = "service", days = 1 } = {}) {   // density: "service" (assumed daily pattern) | "dense" (stress: 6 + 4 daily pairs)
+  const out = [];
+  for (let k = 0; k < days; k++) out.push(...viaDay({ through, density, k }));
+  return out.sort((a, b) => a.dep - b.dep);
+}
+function viaDay({ through, density, k }) {
+  const trips = []; let n = 100; const sh = k * 86400, id = (x) => (k ? `${x}.${k}` : `${x}`);
+  const dense = density === "dense";
+  const ot = dense ? [[5, 0], [7, 30], [10, 0], [12, 30], [15, 0], [17, 30]] : [[6, 0], [11, 30], [16, 30]];                       // Ottawa - Toronto departures (assumed)
+  ot.forEach(([h, m], i) => { trips.push(makeTrip(id(++n), "ottawa", "union", hm(h, m) + sh, {})); trips.push(makeTrip(id(200 + i), "union", "ottawa", hm(h, m + 20) + sh, {})); });
+  const us = dense ? [[6, 30], [11, 0], [16, 0], [19, 30]] : [[7, 30], [14, 0]];                                         // Toronto - Sarnia departures (assumed)
+  us.forEach(([h, m], i) => { trips.push(makeTrip(id(80 + i), "union", "sarnia", hm(h, m) + sh, {})); trips.push(makeTrip(id(280 + i), "sarnia", "union", hm(h, m + 15) + sh, {})); });
+  if (through) { trips.push(makeTrip(id(901), "ottawa", "sarnia", hm(6, 0) + sh, {})); trips.push(makeTrip(id(902), "sarnia", "ottawa", hm(9, 0) + sh, {})); }
+  return trips;
 }
