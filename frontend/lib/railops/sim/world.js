@@ -14,7 +14,7 @@ const DOOR_OPEN_DELAY = 5;
 
 export class World {
   constructor({ RA, seed = 7, script = true, auto = true, net = null } = {}) {
-    this.RA = RA; this.dt = 0.1; this.t = 0; this.acc = 0; this.second = 0; this.seed = seed; this.scale = 1;
+    this.RA = RA; this.dt = 0.1; this.t = 0; this.hopReach = Infinity; this.acc = 0; this.second = 0; this.seed = seed; this.scale = 1;
     this.net = net ?? new Network(RA.data.ott, RA);
     this.geo = new Geo(this.net, RA.data.ott, RA.data.nav);
     this.il = new Interlocking(this.net);
@@ -227,9 +227,15 @@ export class World {
     const plan = this._plan(tr, goal);
     if (!plan) { if (!quiet) this._refuse(tr, goal, ["no path"]); return { granted: false, reasons: ["no path"] }; }
     const reasonsAll = [];
-    const cuts = [{ path: plan.path, local: plan.local, hold: goal.type === "home" ? false : false, full: true }];
+    const cuts = [{ path: plan.path, local: plan.local, hold: false, full: true }];
+    let jMax = plan.path.length - 1;
+    if (this.hopReach < Infinity) {                    // region: authority is granted a bounded distance ahead (rolling extension), never the whole line
+      let acc = -((tr.s - tr.path.offsets[plan.iF]) || 0), j = 0;
+      for (; j < plan.path.length; j++) { acc += this.net.edges[plan.path[j][0]].length; if (acc > this.hopReach) break; }
+      if (j < plan.path.length) { cuts.length = 0; jMax = Math.max(1, j); }
+    }
     // partial hold points: end of an approach piece (assumed block sections), furthest first
-    for (let j = plan.path.length - 1; j >= 1; j--) {
+    for (let j = jMax; j >= 1; j--) {
       const [e, d] = plan.path[j - 1];
       if (this._isBlockEdge(e) && cuts.length < 12) cuts.push({ path: plan.path.slice(0, j), local: this.net.edges[e].length - 2, hold: true, full: false });
     }

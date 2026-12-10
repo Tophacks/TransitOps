@@ -56,6 +56,8 @@ export class Train {
   orientation() { return this.facing; }
   sFrontForPose() { return this.facing > 0 ? this.s : this.s - this.L; }
   /** `lead` (m) extrapolates along the path so the 60 Hz view stays smooth between 10 Hz physics steps. */
+  /** Pose for the renderer between two physics steps: alpha in [0,1) is how far the frame is into the next step; the train is drawn at the interpolated position (never ahead of the simulation). */
+  carPosesAt(alpha) { return this.carPoses(((alpha ?? 1) - 1) * (this.ds ?? 0)); }
   carPoses(lead = 0) {
     return this.RA.modules.train_position.placeTrain(this.path, this.pos, this.sFrontForPose() + lead, this.orientation()).vehicles;
   }
@@ -121,7 +123,9 @@ export class Train {
       sim.setThrottle(thr); sim.setBrake(brk);
     }
     if (this.phase === "standing" && this.mode === "ato" && !this.moving) { sim.setThrottle(0); sim.setBrake(1); }
+    const s0 = sim.position;
     sim.step();
+    this.ds = sim.position - s0;                                          // the last step's advance (for render interpolation)
     this.phase = this.moving || (this.stage && ["moving"].includes(this.stage)) ? "moving" : "standing";
   }
   speedKmh() { return Math.abs(this.v) * 3.6; }

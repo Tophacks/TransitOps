@@ -122,6 +122,7 @@ Network.prototype.nextEndsAny = function nextEndsAny(arrive) {
 };
 
 /** Network.shortestPath on the region graph: Dijkstra (the Ottawa DFS enumerates paths and is far too slow for 200 edges). */
+const _shortest = Network.prototype.shortestPath;
 Network.prototype.shortestPath = function shortestPath(start, goalEdge, goalDir) {
-  return this.region ? this.route(start, goalEdge, goalDir) : Object.getPrototypeOf(Network.prototype).shortestPath?.call(this, start, goalEdge, goalDir);
+  return this.region ? this.route(start, goalEdge, goalDir) : _shortest.call(this, start, goalEdge, goalDir);
 };
