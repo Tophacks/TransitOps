@@ -99,6 +99,64 @@ export class NetFleet {
     const had = c.loc.kind === "node" && c.loc.node === node; if (!had && !this._fits(node, c.vehicles.length)) return { ok: false, reason: `${node} is full` };
     c.loc = { kind: "node", node, track, role, physical: true }; c.trainId = trainId; c.state = state; this._emit("settled", { consist: id, node, track, role, state }); return { ok: true };
   }
+
+  // ------------------------------------------------------------------ cuts (shunting): split, join, extract, reinstate
+  // A shunted consist is a CUT: an ordered run of vehicles that stands at a yard. Splitting and joining only re-partition the vehicles of a
+  // yard (never create, copy or delete one), so conservation (audit) always holds. VIA Venture trainsets are fixed formations: they are
+  // split only for maintenance and must be restored to exactly their formation (`formation`) before they run again.
+  _atYard(c) { return c.loc?.kind === "node" && c.state !== "external"; }
+  /** Uncouple between vehicle index `at-1` and `at`. The part toward the ladder end (higher indexes) becomes a new consist `<id>.<n>`. */
+  split(id, at, { maintenance = false } = {}) {
+    const c = this.consists.get(id); if (!c) return { ok: false, code: "no-consist", reason: "no such consist" };
+    if (!this._atYard(c)) return { ok: false, code: "in-service", reason: `${id} is not standing in a yard` };
+    if (at <= 0 || at >= c.vehicles.length) return { ok: false, code: "bad-index", reason: `cannot uncouple at ${at}` };
+    if (c.permanent && !maintenance) return { ok: false, code: "fixed-formation", reason: `${id} is a fixed VIA Venture formation` };
+    const nid = `${id}.${(c.cuts = (c.cuts ?? 0) + 1)}`, outer = c.vehicles.splice(at);
+    if (c.permanent) { c.formation ??= [...c.vehicles, ...outer]; c.permanent = false; c.cutFrom = id; }
+    const o = { id: nid, stock: c.stock, permanent: false, vehicles: outer, loc: { ...c.loc }, home: c.home, trainId: null, state: "cut", cut: true, formation: c.formation, cutFrom: c.cutFrom ?? (c.stock === "go" ? null : id) };
+    for (const vid of outer) this.vehicles.get(vid).consist = nid;
+    c.cut = true; c.state = "cut"; this.consists.set(nid, o); this._emit("split", { consist: id, outer: nid, at });
+    return { ok: true, outer: nid };
+  }
+  /** Couple consist b behind consist a (same yard, same coupler type). A complete GO consist (loco ... cab) or the original VIA formation stops being a cut. */
+  join(aId, bId) {
+    const a = this.consists.get(aId), b = this.consists.get(bId); if (!a || !b) return { ok: false, code: "no-consist", reason: "no such consist" };
+    if (aId === bId) return { ok: false, code: "same", reason: "a consist cannot couple to itself" };
+    if (!this._atYard(a) || !this._atYard(b) || a.loc.node !== b.loc.node) return { ok: false, code: "elsewhere", reason: "both must stand in the same yard" };
+    if (a.permanent || b.permanent) return { ok: false, code: "fixed-formation", reason: "a fixed VIA formation is not coupled to anything" };
+    if (a.stock !== b.stock) return { ok: false, code: "incompatible", reason: `${a.stock} and ${b.stock} stock have different couplers` };
+    const vs = [...a.vehicles, ...b.vehicles], kinds = vs.map((v) => this.vehicles.get(v).kind), locos = kinds.filter((k) => k === "loco").length;
+    if (locos > 1 || (locos === 1 && kinds[0] !== "loco" && kinds.at(-1) !== "loco")) return { ok: false, code: "bad-order", reason: "a locomotive can only be at an end of the consist" };
+    if (a.stock === "via" && (a.cutFrom ?? a.id) !== (b.cutFrom ?? b.id)) return { ok: false, code: "fixed-formation", reason: "VIA vehicles only re-couple into their own formation" };
+    a.vehicles = vs; for (const v of b.vehicles) this.vehicles.get(v).consist = aId; this.consists.delete(bId);
+    const whole = a.stock === "via" ? a.formation && a.vehicles.join() === a.formation.join() : kinds[0] === "loco" && kinds.at(-1) === "cab";
+    if (whole) { a.cut = false; a.state = "stored"; if (a.stock === "via") { a.permanent = true; delete a.cutFrom; delete a.formation; } } else a.cut = true;
+    this._emit("join", { consist: aId, with: bId }); return { ok: true };
+  }
+  /** Take one defective vehicle out of its consist (it becomes a loose vehicle of the yard pool). The remainder is re-partitioned into one or two cuts. */
+  extract(vehicleId, { maintenance = false } = {}) {
+    const v = this.vehicles.get(vehicleId); if (!v?.consist) return { ok: false, code: "loose", reason: "vehicle is not in a consist" };
+    const c = this.consists.get(v.consist); if (!this._atYard(c)) return { ok: false, code: "in-service", reason: `${c.id} is not standing in a yard` };
+    if (c.permanent && !maintenance) return { ok: false, code: "fixed-formation", reason: `${c.id} is a fixed VIA Venture formation` };
+    const i = c.vehicles.indexOf(vehicleId), before = c.vehicles.slice(0, i), after = c.vehicles.slice(i + 1), node = c.loc.node;
+    if (c.permanent) { c.formation = [...c.vehicles]; c.permanent = false; c.cutFrom = c.id; }
+    const out = [];
+    v.consist = null; v.loc = { kind: "node", node };
+    c.vehicles = before; if (after.length) { const nid = `${c.id}.${(c.cuts = (c.cuts ?? 0) + 1)}`, o = { ...c, id: nid, vehicles: after, trainId: null, loc: { ...c.loc } }; for (const x of after) this.vehicles.get(x).consist = nid; this.consists.set(nid, o); out.push(nid); }
+    if (c.vehicles.length) { c.cut = true; c.state = "cut"; out.unshift(c.id); } else this.consists.delete(c.id);
+    for (const id of out) { const k = this.consists.get(id); k.cut = true; k.state = "cut"; }
+    this._emit("extracted", { vehicle: vehicleId, from: c.id, node }); return { ok: true, consists: out };
+  }
+  /** Put a repaired vehicle back where it was in its VIA formation (or at the end of a GO rake): the vehicle must be loose at the same yard. */
+  reinstate(vehicleId, consistId, { index = null } = {}) {
+    const v = this.vehicles.get(vehicleId), c = this.consists.get(consistId); if (!v || !c) return { ok: false, code: "no-consist", reason: "unknown vehicle or consist" };
+    if (v.consist || v.loc?.node !== c.loc?.node) return { ok: false, code: "elsewhere", reason: "vehicle must be loose at the consist's yard" };
+    if (v.condition !== "serviceable") return { ok: false, code: "defective", reason: "vehicle is not repaired" };
+    const at = index ?? (c.formation ? c.formation.indexOf(vehicleId) : c.vehicles.length); if (at < 0) return { ok: false, code: "not-ours", reason: `${vehicleId} does not belong to ${consistId}` };
+    c.vehicles.splice(Math.min(at, c.vehicles.length), 0, vehicleId); v.consist = c.id; v.loc = null;
+    if (c.formation && c.vehicles.join() === c.formation.join()) { c.permanent = c.stock === "via"; c.cut = false; c.state = "stored"; if (c.stock === "via") { delete c.cutFrom; delete c.formation; } }
+    this._emit("reinstated", { vehicle: vehicleId, consist: consistId }); return { ok: true };
+  }
   addDistance(id, m) { const c = this.consists.get(id); if (!c) return; for (const vid of c.vehicles) this.vehicles.get(vid).odometerM += m; }
 
   // ------------------------------------------------------------------ conservation
@@ -108,8 +166,8 @@ export class NetFleet {
     for (const c of this.consists.values()) {
       if (!["node", "network", "boundary", "boundary-inbound"].includes(c.loc?.kind)) p.push(`${c.id}: no location`);
       if (c.loc.kind === "node" && this.yards[c.loc.node] === undefined && c.loc.node != null && !["OTT.yard", "UNI.union"].includes(c.loc.node)) p.push(`${c.id}: unknown node ${c.loc.node}`);
-      if (c.stock === "via" && c.vehicles.length !== VIA_PER_SET) p.push(`${c.id}: VIA trainset has ${c.vehicles.length} vehicles`);
-      if (c.stock === "go") { const ks = c.vehicles.map((id) => this.vehicles.get(id)?.kind); if (ks[0] !== "loco" || ks.at(-1) !== "cab" || ks.filter((k) => k === "loco").length !== 1) p.push(`${c.id}: not loco + cars + cab`); }
+      if (c.stock === "via" && !c.cut && c.vehicles.length !== VIA_PER_SET) p.push(`${c.id}: VIA trainset has ${c.vehicles.length} vehicles`);
+      if (c.stock === "go" && !c.cut) { const ks = c.vehicles.map((id) => this.vehicles.get(id)?.kind); if (ks[0] !== "loco" || ks.at(-1) !== "cab" || ks.filter((k) => k === "loco").length !== 1) p.push(`${c.id}: not loco + cars + cab`); }
       for (const vid of c.vehicles) { const v = this.vehicles.get(vid); if (!v) { p.push(`${c.id}: missing ${vid}`); continue; } if (seen.has(vid)) p.push(`${vid} in two consists`); seen.add(vid); if (v.consist !== c.id) p.push(`${vid}: membership mismatch`); if (v.stock !== c.stock) p.push(`${vid}: incompatible stock in ${c.id}`); }
     }
     for (const v of this.vehicles.values()) {
