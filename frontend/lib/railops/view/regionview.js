@@ -17,6 +17,15 @@ import { PLATFORM_CENTRE_U } from "../sim/geo.js";
 const ACCENT = 0x2dd4a8;
 const HIT_MAT = new THREE.MeshBasicMaterial({ visible: false });
 const NEAR_TRAIN = 1300, FAR_TRAIN = 1800;                     // m from the view target: full GLB cars inside, instanced boxes outside
+const LOOKAHEAD_S = 25, LOOKAHEAD_MIN = 600, LOOKAHEAD_MAX = 4000; // track preload ahead of a followed train: real seconds of travel, clamped (m)
+
+/** Points along a train's own route ahead of its front (s grows in the direction of travel): where track must exist next. */
+export function lookAheadPoints(tr, scale = 1, { seconds = LOOKAHEAD_S, min = LOOKAHEAD_MIN, max = LOOKAHEAD_MAX } = {}) {
+  if (!tr?.path || tr.phase === "gone") return [];
+  const reach = Math.min(max, Math.max(min, Math.abs(tr.v ?? 0) * Math.max(1, scale) * seconds)), L = tr.path.length, out = [];
+  for (const f of [0.34, 0.67, 1]) { const s = Math.min(L, Math.max(0, tr.s + reach * f)); const p = tr.path.at(s); out.push({ x: p.x, y: p.y }); }
+  return out;
+}
 
 class RegionActors extends Actors {
   constructor(scene, world, F, pickRoot) { super(scene, world, F, pickRoot); this.far = null; this.pinned = new Set(); }
@@ -87,7 +96,7 @@ export class RegionView {
     await this.actors.load(); this.actors.initFar();
     await Promise.all([loadGLB("exports/glb/track/signal.generic-mast-3.lod2.glb").then((g) => (this.mastGLB = g)), loadGLB("exports/glb/track/signal.generic-dwarf-2.lod1.glb").then((g) => (this.dwarfGLB = g))]);
     this._homeCamera(); this.last = performance.now(); this.boardT = 0;
-    const fr = this._focusWorld(); this.tracks.update(fr.x, fr.y, 6);          // first frame is not empty
+    const fr = this._focusWorld(); this.tracks.update(fr.x, fr.y, { budget: 6, cam: this._camWorld() });   // first frame is not empty
     this.renderer.setAnimationLoop((t) => this._frame(t));
     this.onReady?.();
   }
@@ -103,6 +112,12 @@ export class RegionView {
 
   // ---------------------------------------------------------------- camera / locations (view state only)
   _focusWorld() { const t = this.controls.target, F = this.F; return { x: t.x + F.ox, y: -t.z + F.oy }; }
+  _camWorld() { const c = this.camera.position, F = this.F; return { x: c.x + F.ox, y: -c.z + F.oy }; }
+  /** Track streaming focus besides the target: the camera's ground point and look-ahead along the followed train's route. */
+  _streamFocus() {
+    const tr = this.following ? this.world.trains.get(this.following) : null;
+    return { cam: this._camWorld(), ahead: tr ? lookAheadPoints(tr, this.world.scale) : [], farRange: Math.min(this.camera.far, this.scene.fog.far + 400) };
+  }
   _setFocusWorld(x, y, h = 0) { this.F.P(x, y, h, this.controls.target); }
   _homeCamera() { this.goTo({ x: this.world.geo.navToWorld(1000, 22)[0], y: this.world.geo.navToWorld(1000, 22)[1], heading: this.world.geo.heading }, { instant: true, dist: 95 }); }
   /** Move the camera to a place. The simulation is not touched: this is the whole of "changing location". */
@@ -267,7 +282,7 @@ export class RegionView {
     if (Math.hypot(tw.x - this.F.ox, tw.y - this.F.oy) > 2500) { this._rebaseTo(tw.x, tw.y); tw = this._focusWorld(); }
     const A = this.actors;
     A.updateTrainsLOD(tw.x, tw.y, this._alpha);
-    this.tracks.update(tw.x, tw.y); this.stations.update(tw.x, tw.y); this.stationEnv?.update(tw.x, tw.y); this._lineside(tw.x, tw.y);
+    this.tracks.update(tw.x, tw.y, this._streamFocus()); this.stations.update(tw.x, tw.y); this.stationEnv?.update(tw.x, tw.y); this._lineside(tw.x, tw.y);
     const ottNear = this.ottStation.near;
     if (ottNear) { if (!this.boardTex && this.ottStation.surInner) this._boards(); A.updatePeople(dt); A.updateStaff(); A.syncEquipment({ deviceNodes: this.deviceNodes ?? new Map() }); this.boardT += dt; if (this.boardT > 1) { this.boardT = 0; this._drawBoards(); } }
     this.ground.follow(this.F, tw.x, tw.y);
