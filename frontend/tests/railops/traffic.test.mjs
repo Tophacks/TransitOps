@@ -93,3 +93,18 @@ test("frequency request: requested, feasible and delivered are reported separate
   assert.equal(r.after.deliveredTrips, 0, "nothing delivered yet: the sets still have to be assembled and positioned"); assert.ok(r.mobilized.length >= 1);
   assert.ok(conservation(w).ok); const a = fleetAllocation(w); assert.ok(a.lines.find((l) => l.id === "go-lakeshore-east").feasibleTrips > 0);
 });
+
+test("planner: a precedence is enforced only for a clear predicted gain (minGain), and never makes the plan worse than first-come-first-served", () => {
+  const trains = [mk("slow", 0, 3, 0, 1), mk("exp", 3, 0, 120, 6)];
+  const strict = optimise(toy, trains, { minGain: 1e9 }), normal = optimise(toy, trains);
+  assert.equal(strict.prec.size, 0, "with an unreachable threshold the planner defers to first-come-first-served");
+  assert.ok(normal.prec.size >= 1 && normal.cost < strict.cost, "with the default threshold the flip is kept");
+  const tiny = optimise(toy, [mk("a", 0, 3, 0, 1), mk("b", 3, 0, 120, 1.01)]); assert.ok(tiny.cost <= tiny.reactiveCost + 1e-6);
+});
+
+test("autonomous controller: planned meets give VIA no more delay than the reactive dispatcher on the same dense half-day", async () => {
+  const mw = (trips) => makeNet({ trips }), r = await runScenario("dense", "reactive", mw, { hours: 12, record: false }), a = await runScenario("dense", "autonomous", mw, { hours: 12, record: false });
+  assert.equal(a.metrics.violations, 0); assert.ok(a.metrics.conservation.ok);
+  assert.ok(a.metrics.delayByService.via <= r.metrics.delayByService.via, `VIA ${a.metrics.delayByService.via}s vs reactive ${r.metrics.delayByService.via}s`);
+  assert.ok(a.metrics.meanDelayS < r.metrics.meanDelayS, `mean ${a.metrics.meanDelayS}s vs ${r.metrics.meanDelayS}s`); assert.ok(a.metrics.stalls <= r.metrics.stalls && a.metrics.completed >= r.metrics.completed);
+});

@@ -8,6 +8,7 @@
 // The model enforces node capacity (a train enters a link only if a track is free at the far node when it arrives, and a waiting train keeps
 // its slot), so a plan that completes is free of capacity deadlock by construction; one that stalls is penalised and never chosen.
 // No safety logic lives here: the world's interlocking independently decides whether any request is granted.
+export const MIN_GAIN = 300;                 // weighted seconds a precedence must save to be enforced
 export const HEADWAY_S = 120, CLEAR_S = 45, STALL_PENALTY = 1e7, MAX_PAIRS = 9;
 
 /**
@@ -83,6 +84,17 @@ export function optimise(topo, trains, opts = {}) {
     use.forEach((p, i) => { const pr = mask >> i & 1 ? [p.b, p.a] : [p.a, p.b]; (prec.get(p.link) ?? prec.set(p.link, []).get(p.link)).push(pr); });
     const sim = simulate(trains.length ? topo : topo, trains, prec, opts), c = cost(trains, sim, base); tried++;
     if (c < best.cost - 1e-6) best = { cost: c, prec, sim };
+  }
+  // keep only the precedences that earn their place: a rule whose removal costs less than MIN_GAIN is noise (the plan is rebuilt every period and
+  // every enforced rule can hold a train), so the controller deviates from first-come-first-served only for a clear predicted gain
+  if (best.prec.size) {
+    const build = (items) => { const m = new Map(); for (const [l, pr] of items) (m.get(l) ?? m.set(l, []).get(l)).push(pr); return m; };
+    let items = [...best.prec].flatMap(([l, ps]) => ps.map((pr) => [l, pr])), cur = best.cost, sim = best.sim;
+    for (const it of items.slice()) {
+      const trial = items.filter((x) => x !== it), sm = simulate(topo, trains, build(trial), opts), c = cost(trains, sm, base); tried++;
+      if (c - cur < (opts.minGain ?? MIN_GAIN)) { items = trial; cur = c; sim = sm; }
+    }
+    best = { cost: cur, prec: build(items), sim };
   }
   return { ...best, base, predicted: reactive.conflicts, reactiveCost: cost(trains, reactive, base), tried, pairs: use.length, truncated: pairs.length - use.length };
 }

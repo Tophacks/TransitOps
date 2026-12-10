@@ -14,11 +14,11 @@ import { optimise, simulate } from "./plan.js";
 export const CONTROLLER_VERSION = "tm-1.0.0";
 export const PRIORITY = { express: 4, via: 3, go: 2.4, nonrevenue: 1 };
 const AGING_S = 600;                          // each 10 minutes of waiting adds one priority point: nothing waits for ever
-const LOOKAHEAD_S = 1500;                     // a planned-earlier train only blocks one that would enter within this long
+const LOOKAHEAD_S = 3600;                     // a planned-earlier train only blocks one that would enter within this long
 
 export class TrafficManager {
-  constructor(world, { period = 20, horizon = 4 * 3600, version = CONTROLLER_VERSION, recorder = null, reserve = true, meets = true } = {}) {
-    this.reserveOn = reserve; this.meetsOn = meets; this.w = world; this.version = version; this.period = period; this.horizon = horizon; this.rec = recorder;
+  constructor(world, { period = 20, horizon = 4 * 3600, version = CONTROLLER_VERSION, recorder = null, reserve = true, meets = true, lookahead = LOOKAHEAD_S, minGain = null } = {}) {
+    this.lookahead = lookahead; this.minGain = minGain; this.reserveOn = reserve; this.meetsOn = meets; this.w = world; this.version = version; this.period = period; this.horizon = horizon; this.rec = recorder;
     this.topo = buildTopology(world); this.plan = null; this.nextPlan = 0; this.waitSince = new Map(); this.prec = new Map();
     this.stats = { plans: 0, conflictsPredicted: 0, conflictsActual: 0, resolutions: 0, refusals: 0, holds: 0, deadlocksPrevented: 0, deadlocksRecovered: 0, deadlocksUnresolved: 0, searchTried: 0, planMs: 0, platformAssigned: 0 };
     this.refusalLog = []; this.predicted = new Map(); this.stuck = new Map();
@@ -87,7 +87,7 @@ export class TrafficManager {
     const trains = []; for (const tr of w.trains.values()) { const x = this.trainInput(tr); if (x && x.route.length >= 1) trains.push(x); }
     if (trains.length < 2) { this.prec = new Map(); this.plan = null; return; }
     const t0 = performance.now();
-    const res = optimise(this.topo, trains, { now: w.t, horizon: this.horizon });
+    const res = optimise(this.topo, trains, { now: w.t, horizon: this.horizon, ...(this.minGain != null ? { minGain: this.minGain } : {}) });
     this.stats.planMs += performance.now() - t0; this.stats.plans++; this.stats.searchTried += res.tried;
     this.prec = res.prec; this.plan = { t: w.t, ...res, trains };
     for (const c of res.predicted) { const key = `${c.link}|${[c.a, c.b].sort().join("|")}`; if (!this.predicted.has(key)) { this.predicted.set(key, { t: w.t, link: c.link, a: c.a, b: c.b, wait: c.wait }); this.stats.conflictsPredicted++; this.rec?.conflict("predicted", { link: c.link, a: c.a, b: c.b, wait: c.wait }); if (res.cost < res.reactiveCost - 1) { this.stats.resolutions++; this.rec?.conflict("resolved", { link: c.link, a: c.a, b: c.b, gain: Math.round(res.reactiveCost - res.cost) }); } } }
@@ -125,7 +125,7 @@ export class TrafficManager {
       const A = this.w.trains.get(a); if (!A || A.phase === "gone") continue;
       if (this.w.stretchUseEx?.(link.stretch ?? link.id, tr.id)?.has(a)) continue;      // already on the link: the stretch rule decides
       const eta = this.plannedEntry(a, link) - this.w.t;
-      if (eta > LOOKAHEAD_S) continue;                                          // far away: do not hold anybody for it (the plan is rebuilt every period)
+      if (eta > this.lookahead) continue;                                          // far away: do not hold anybody for it (the plan is rebuilt every period)
       const key = `${tr.id}>${a}@${link.id}`, since = this.stuck.get(key) ?? (this.stuck.set(key, this.w.t), this.w.t);
       if (this.w.t - since > 900) continue;                                     // waited long enough for a plan that is not materialising: aging override
       if (!peek) this._refuse(tr, `${A.label} first on ${link.id}`);

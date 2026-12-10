@@ -14,4 +14,4 @@ for (const n of names) for (const c of ["reactive", "autonomous"]) {
   if (out) { writeFileSync(`${out}/${n}.${c}.json`, JSON.stringify({ metrics: r.metrics, ...r.recorder.toJSON() })); for (const s of ["service", "conflict", "decision"]) writeFileSync(`${out}/${n}.${c}.${s}.csv`, r.recorder.toCSV(s)); }
   console.log(JSON.stringify(r.metrics));
 }
-console.table(rows.map((m) => ({ scenario: m.scenario, ctl: m.controller, done: `${m.completed}/${m.revenueTrips}`, missed: m.missedDepartures, viol: m.violations, stalls: m.stalls, deadlocks: m.deadlocks, delayS: m.meanDelayS, util: m.fleetUtilization, fleetOk: m.conservation.ok, wallS: m.wallS })));
+console.table(rows.map((m) => ({ scenario: m.scenario, ctl: m.controller, done: `${m.completed}/${m.revenueTrips}`, missed: m.missedDepartures, viol: m.violations, stalls: m.stalls, deadlocks: m.deadlocks, delayS: m.meanDelayS, viaS: m.delayByService?.via, goS: m.delayByService?.go, waitMin: m.conflictWaitMin, util: m.fleetUtilization, fleetOk: m.conservation.ok, wallS: m.wallS })));

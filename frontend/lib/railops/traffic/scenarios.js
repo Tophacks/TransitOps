@@ -22,16 +22,18 @@ export async function runScenario(name, controller, makeWorld, { hours = null, s
   const trips = sc.build(), H = hours ?? sc.hours, w = await makeWorld(trips, seed);
   const rec = record ? new Recorder(w, { scenario: name, seed, controller, version: controller === "autonomous" ? "tm-1.0.0" : null }) : null;
   attachCommands(w); if (controller === "autonomous") installTraffic(w, { recorder: rec, ...options });
-  const faults = [...(sc.faults ?? [])]; let movingS = 0, liveS = 0, wait = 0; const t0 = performance.now(), dt = 60, steps = Math.round(dt / w.dt);
+  { const o = w._enterLineStop; if (o) { w._tmDelay = { via: [0, 0], go: [0, 0] }; w._enterLineStop = function (tr, g) { const r = o.call(this, tr, g); if (tr.trip && !tr.trip.kind && tr.lateS != null) { const d = w._tmDelay[tr.trip.service === "go" ? "go" : "via"]; d[0] += Math.max(0, tr.lateS); d[1]++; } return r; }; } }
+  const faults = [...(sc.faults ?? [])]; let movingS = 0, liveS = 0, waitS = 0; const t0 = performance.now(), dt = 60, steps = Math.round(dt / w.dt);
   for (let t = 0; t < H * 3600; t += dt) {
     for (let i = 0; i < steps; i++) w.substep();
     for (const tr of w.trains.values()) if (tr.phase !== "gone" && !["stabled", "yard_work"].includes(tr.stage) && tr.trip?.state === "running") { liveS += dt; if (tr.moving) movingS += dt; }
+    for (const tr of w.trains.values()) if (tr.phase !== "gone" && !tr.moving && tr.trip?.state === "running" && ["wait_route", "line_hold"].includes(tr.stage)) waitS += dt;
     while (faults.length && w.t >= faults[0].t) inject(w, faults.shift());
   }
-  const r = w.operationalReport(), complete = trips.filter((x) => x.state === "complete" && !x.kind).length, rev = trips.filter((x) => !x.kind).length, st = w.stats ?? {};
+  const arrOrig = w._enterLineStop; const r = w.operationalReport(), complete = trips.filter((x) => x.state === "complete" && !x.kind).length, rev = trips.filter((x) => !x.kind).length, st = w.stats ?? {};
   const m = { scenario: name, controller, seed, hours: H, revenueTrips: rev, completed: complete, missedDepartures: r.missed.length, violations: w.violations,
     stalls: r.byKind.STALL ?? 0, deadlocks: r.byKind.DEADLOCK ?? 0, failuresTotal: r.total, meanDelayS: st.arrivals ? Math.round(st.delaySum / st.arrivals) : 0, arrivals: st.arrivals ?? 0,
-    fleetUtilization: liveS ? +(movingS / liveS).toFixed(3) : 0, conservation: conservation(w), wallS: +((performance.now() - t0) / 1000).toFixed(1) };
+    fleetUtilization: liveS ? +(movingS / liveS).toFixed(3) : 0, conflictWaitMin: Math.round(waitS / 60), delayByService: w._tmDelay ? Object.fromEntries(Object.entries(w._tmDelay).map(([k, v]) => [k, v[1] ? Math.round(v[0] / v[1]) : 0])) : null, conservation: conservation(w), wallS: +((performance.now() - t0) / 1000).toFixed(1) };
   if (w.tm) m.traffic = { ...w.tm.stats, planMs: Math.round(w.tm.stats.planMs), version: w.tm.version };
   return { metrics: m, world: w, recorder: rec };
 }
