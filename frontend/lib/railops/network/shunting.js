@@ -34,7 +34,8 @@ export const stockOf = (v) => STOCK[v.spec] ?? DEFAULT_STOCK;
 export const COUPLE_MAX_MS = 1.0;            // closing speed at which a coupling is made (about 3.6 km/h; above it the coupling is refused)
 export const COUPLE_GAP_M = 0.4;             // buffer-to-buffer distance when standing coupled
 export const STOP_GAP_M = 3;                 // a moving cut must stop this far short of standing stock unless it is to couple
-export const BUFFER_STOP_M = 2;              // clear distance kept at a dead end
+export const BUFFER_STOP_M = 2;
+export const CLEAR_M = 8;                    // clear distance kept beyond the last turnout when a rake waits on the lead before reversing              // clear distance kept at a dead end
 /** Can a shunter couple to this vehicle directly, or must it be adapted? Scharfenberg stock is moved by an adapter (rescue coupler) only. */
 export const canTow = (shunter, vehicle) => {
   const c = stockOf(vehicle).coupler;
@@ -101,8 +102,8 @@ export class ShuntError extends Error { constructor(code, msg) { super(msg); thi
  *  registry through NetFleet's split/join so conservation always holds. `world` is optional: with it, movements ask the interlocking
  *  whether the yard is free (no line train inside, lead not reserved); without it, the yard is private to the shunter (unit tests). */
 export class Shunting {
-  constructor({ fleet, yards, world = null, now = () => 0 } = {}) {
-    this.fleet = fleet; this.yards = yards; this.world = world; this.now = now;
+  constructor({ fleet, yards, world = null, now = null } = {}) {
+    this.fleet = fleet; this.yards = yards; this.world = world; this.now = now ?? (() => world?.t ?? this._t ?? 0);
     this.tracks = new Map();                   // trackId -> YardTrack
     this.shunters = new Map();                 // id -> { id, type, yard, track, state }
     this.moves = []; this.log = []; this.seq = 0;
@@ -161,64 +162,101 @@ export class Shunting {
   }
   _relayout(yt) { let s = yt.bufferM; for (const c of yt.cuts) { c.s0 = s; s += c.lengthM + STOP_GAP_M; } }
 
-  /** Plan a move of the outermost cut on `from` to `to` through the lead: validated now, executed over time by `tick`.
-   *  Needs a free shunter in the yard (or the cut's own locomotive for a whole set). */
+  // ------------------------------------------------------------------ movements over the real ladder
+  // A move is a chain of LEGS. Every leg is a route over real graph edges (net.route), reserved from the SAME interlocking the line trains use
+  // (switch positions set and locked, sections that are occupied refuse the route), driven at low speed to a stopping place, then released.
+  //   shunter alone:  park track -> lead -> cut's track (stop at contact)  [skipped when it already stands on the cut's track: not allowed]
+  //   rake (shunter + cut):  cut's track -> lead (whole rake clear of the ladder)  ->  reverse  ->  lead -> destination track (set back)
+  //   shunter alone:  destination track -> lead -> park track
+  // The reversal at the lead is physical: the points in a comb ladder cannot be passed from one track to another without it.
+  _net() { if (!this.world) throw new ShuntError("no-world", "shunting needs the world's graph and interlocking"); return this.world.net; }
+  /** Edges physically occupied by shunting: bodies of tracks that hold a cut, and every edge under a moving rake. */
+  occupiedEdges() {
+    const o = new Set();
+    for (const [id, yt] of this.tracks) if (yt.cuts.length) o.add(id);
+    for (const mv of this.moves) for (const e of mv.cover ?? []) o.add(e);
+    return o;
+  }
+  _trainOccupied() { const o = new Set(); for (const t of this.world.trains.values()) if (t.phase !== "gone") for (const e of t.coverage()) o.add(e); return o; }
+  _legPath(net, from, to, lead, kind) {
+    const steps = kind === "out" ? net.route([from, -1], lead, -1) : net.route([lead, 1], to, 1);
+    if (!steps) throw new ShuntError("no-route", `${kind === "out" ? from : to}: no route ${kind === "out" ? "to the lead" : "from the lead"}`);
+    const offs = [0]; for (const [e] of steps) offs.push(offs.at(-1) + net.edges[e].length);
+    return { steps, offs, length: offs.at(-1), leadAt: steps.findIndex(([e]) => e === lead) };
+  }
+  _leg(net, kind, trackId, lead, o) {
+    const P = this._legPath(net, trackId, trackId, lead, kind), leadLen = net.edges[lead].length;
+    const leg = { kind, label: o.label, track: trackId, ...P, rakeLen: o.rakeLen, towKg: o.towKg ?? 0, shunter: o.shunter, vlimit: o.vlimit, arriveMs: o.arriveMs, exclude: new Set(o.exclude ?? [trackId]), onStart: o.onStart, onDone: o.onDone };
+    if (kind === "out") {                                         // stop with the whole rake on the lead, CLEAR_M clear of the ladder
+      leg.s = o.front0; leg.target = P.offs[P.leadAt] + o.rakeLen + CLEAR_M;
+      if (o.rakeLen + 2 * CLEAR_M > leadLen) throw new ShuntError("lead-too-short", `${o.rakeLen.toFixed(0)} m does not clear the ladder on a ${leadLen.toFixed(0)} m lead`);
+    } else { leg.s = leadLen - CLEAR_M; leg.target = P.length - o.deadDist; }
+    if (leg.target < leg.s) throw new ShuntError("no-room", `${trackId}: stopping place is behind the start of the leg`);
+    leg.v = 0; return leg;
+  }
+  /** Plan a move of the outermost cut on its track to another track of the same yard. Validated now, executed over time by `tick`. */
   planMove(consistId, toTrack, { shunterId = null, couple = false } = {}) {
-    const here = this._cutOf(consistId); if (!here) throw new ShuntError("not-on-track", consistId);
+    const net = this._net(), here = this._cutOf(consistId); if (!here) throw new ShuntError("not-on-track", consistId);
     if (here.track.outermost !== here.cut) throw new ShuntError("blocked", `${consistId} is not the outermost cut on ${here.track.id}`);
     const dest = this.tracks.get(toTrack); if (!dest) throw new ShuntError("unknown-track", toTrack);
     if (dest === here.track) throw new ShuntError("same-track", toTrack);
-    const y1 = this.yardOf(here.track.id), y2 = this.yardOf(toTrack); if (y1 !== y2) throw new ShuntError("other-yard", "a shunter works inside one yard");
-    if (!couple && !dest.fits(here.cut.lengthM)) throw new ShuntError("track-full", `${toTrack} has no room for ${here.cut.lengthM.toFixed(0)} m`);
-    const sh = shunterId ? this.shunters.get(shunterId) : [...this.shunters.values()].find((s) => s.yard === y1.id && s.state === "idle");
-    if (!sh) throw new ShuntError("no-shunter", `no idle shunter at ${y1.id}`);
-    if (sh.spec.maxTowKg && here.cut.massKg > sh.spec.maxTowKg) throw new ShuntError("too-heavy", `${(here.cut.massKg / 1000).toFixed(0)} t exceeds ${(sh.spec.maxTowKg / 1000).toFixed(0)} t tow limit of ${sh.spec.name}`);
-    const need = here.cut.vehicles.map((id) => this.fleet.vehicles.get(id)).find((v) => !canTow(sh.spec, v));
-    if (need) throw new ShuntError("cannot-couple", `${sh.spec.name} cannot couple to ${need.id} (${stockOf(need).coupler})`);
-    if (this.world && !this.world.yardFreeForShunt?.(y1.id)) throw new ShuntError("no-authority", `a line train occupies ${y1.id}`);
-    const lead = y1.tracks.find((t) => t.id === here.track.id);
-    const distOut = here.track.length - (here.cut.s0 + here.cut.lengthM) + (this.yardLeadM ?? 120);   // to the lead, beyond the points
-    const mv = { id: ++this.seq, consist: consistId, from: here.track.id, to: toTrack, shunter: sh.id, phase: "out", st: { s: 0, v: 0 }, dist: distOut, mass: here.cut.massKg, t0: this.now(), couple, log: [], maxV: 0 };
-    sh.state = "working"; this.moves.push(mv); this._emit("move_planned", { id: mv.id, consist: consistId, from: mv.from, to: mv.to }); return mv;
+    const y = this.yardOf(here.track.id), y2 = this.yardOf(toTrack); if (y !== y2) throw new ShuntError("other-yard", "a shunter works inside one yard");
+    const cands = shunterId ? [this.shunters.get(shunterId)] : [...this.shunters.values()].filter((s) => s.yard === y.id && s.state === "idle");
+    const sh = cands.find((c) => c && c.track !== here.track.id && this.tracks.get(c.track).outermost === c.cut);
+    if (!sh) throw new ShuntError("no-shunter", `no idle shunter at ${y.id} that can leave its track and is not on ${here.track.id}`);
+    if (sh.state !== "idle") throw new ShuntError("busy", sh.id);
+    const cut = here.cut, SH = sh.cut.lengthM;
+    if (sh.spec.maxTowKg && cut.massKg > sh.spec.maxTowKg) throw new ShuntError("too-heavy", `${(cut.massKg / 1000).toFixed(0)} t exceeds ${(sh.spec.maxTowKg / 1000).toFixed(0)} t tow limit of ${sh.spec.name}`);
+    const bad = cut.vehicles.map((id) => this.fleet.vehicles.get(id)).find((v) => !canTow(sh.spec, v));
+    if (bad) throw new ShuntError("cannot-couple", `${sh.spec.name} cannot couple to ${bad.id} (${stockOf(bad).coupler})`);
+    const gap = couple ? COUPLE_GAP_M : STOP_GAP_M, need = cut.lengthM + COUPLE_GAP_M + SH;
+    if (!dest.fits(need + (couple ? 0 : 0))) throw new ShuntError("track-full", `${toTrack} has no room for ${need.toFixed(0)} m (cut and shunter)`);
+    const lead = y.lead, mv = { id: ++this.seq, consist: consistId, from: here.track.id, to: toTrack, shunter: sh.id, i: 0, legs: [], cover: new Set(), t0: this.now(), couple, maxV: 0, log: [], wait: null };
+    const ST = sh.spec, shT = this.tracks.get(sh.track), shFront = sh.cut.s0 + SH;
+    const rakeLen = cut.lengthM + COUPLE_GAP_M + SH, towAll = cut.massKg;
+    const destDead = dest.bufferM + dest.usedM + (dest.cuts.length ? gap : 0);     // front of the cut stops this far from the dead end
+    mv.legs.push(
+      this._leg(net, "out", sh.track, lead, { label: "light out", front0: shFront, rakeLen: SH, shunter: sh, vlimit: 15 / 3.6, arriveMs: 0.25, onStart: () => { shT.cuts.splice(shT.cuts.indexOf(sh.cut), 1); this._relayout(shT); sh.state = "working"; } }),
+      this._leg(net, "in", here.track.id, lead, { label: "light in", rakeLen: SH, shunter: sh, vlimit: 15 / 3.6, arriveMs: 0.4, deadDist: here.cut.s0 + cut.lengthM + COUPLE_GAP_M + SH, exclude: [here.track.id] }),
+      this._leg(net, "out", here.track.id, lead, { label: "pull out", front0: cut.s0 + cut.lengthM + COUPLE_GAP_M + SH, rakeLen, towKg: towAll, shunter: sh, vlimit: 15 / 3.6, arriveMs: 0.25, onStart: () => { here.track.cuts.splice(here.track.cuts.indexOf(cut), 1); this._relayout(here.track); mv.cut = cut; } }),
+      this._leg(net, "in", toTrack, lead, { label: "set back", rakeLen, towKg: towAll, shunter: sh, vlimit: couple ? 1.5 : 15 / 3.6, arriveMs: couple ? 0.6 : 0.4, deadDist: destDead, exclude: [toTrack], onDone: (m, leg) => { m.closing = leg.v; this._landed(m, dest); } }),
+      this._leg(net, "out", toTrack, lead, { label: "shunter out", front0: destDead + cut.lengthM + COUPLE_GAP_M + SH, rakeLen: SH, shunter: sh, vlimit: 15 / 3.6, arriveMs: 0.25 }),
+      this._leg(net, "in", sh.track, lead, { label: "shunter home", rakeLen: SH, shunter: sh, vlimit: 15 / 3.6, arriveMs: 0.4, deadDist: shT.bufferM + shT.usedM + (shT.cuts.length ? STOP_GAP_M : 0) + SH, exclude: [sh.track], onDone: (m) => this._home(m, sh, shT) }),
+    );
+    sh.state = "reserved"; this.moves.push(mv); this._emit("move_planned", { id: mv.id, consist: consistId, from: mv.from, to: mv.to, shunter: sh.id }); return mv;
   }
-
-  /** Advance every movement by dt: pull the cut out to the lead (accelerate, cruise, brake to stop at the lead limit), set back into the
-   *  destination track (stop short of standing stock, or close at coupling speed when coupling), then commit the new position. */
+  _landed(mv, dest) {
+    const c = this.fleet.consists.get(mv.consist); mv.cut.s0 = dest.bufferM + dest.usedM + (dest.cuts.length ? STOP_GAP_M : 0); dest.cuts.push(mv.cut); this._relayout(dest);
+    const y = this.yardOf(dest.id); if (c) this.fleet.settle(c.id, y.id, { track: dest.id, state: "stored", role: this._role(dest.id) });
+  }
+  _home(mv, sh, shT) { const SH = sh.cut.lengthM; sh.cut.s0 = shT.bufferM + shT.usedM + (shT.cuts.length ? STOP_GAP_M : 0); shT.cuts.push(sh.cut); this._relayout(shT); sh.state = "idle"; }
+  _cover(leg) { const o = new Set(), rear = leg.s - leg.rakeLen; leg.steps.forEach(([e], i) => { if (leg.offs[i] < leg.s + 0.01 && leg.offs[i + 1] > rear - 0.01) o.add(e); }); return o; }
+  /** Advance every movement by dt (sub-stepped at <= 0.25 s so a fast-forwarded world integrates stably). */
   tick(dt) {
-    for (const mv of [...this.moves]) {
-      const sh = this.shunters.get(mv.shunter), d = { shunter: sh.spec, towKg: mv.mass };
-      const dest = this.tracks.get(mv.to), here = this.tracks.get(mv.from), cut = here.cuts.find((c) => c.consist === mv.consist) ?? null;
-      if (mv.phase === "out") {                                         // pull out over the ladder to the lead (yard speed 15 km/h cap)
-        const cmd = driveTo(mv.st, mv.dist, { ...d, vlimit: 15 / 3.6 });
-        mv.st = stepShunt(mv.st, cmd, dt, d); mv.maxV = Math.max(mv.maxV, mv.st.v);
-        if (mv.st.s >= mv.dist - 0.05 && mv.st.v < 0.05) {
-          here.cuts.splice(here.cuts.indexOf(cut), 1); this._relayout(here);            // the cut is now on the lead, owned by the move only
-          mv.cut = cut; mv.phase = "in"; mv.st = { s: 0, v: 0 };
-          const standing = dest.cuts.length ? dest.slotFor(0) - STOP_GAP_M + 0 : dest.bufferM;
-          const standOff = mv.couple ? COUPLE_GAP_M : STOP_GAP_M;
-          // distance to travel in the destination: from the points to the stopping place (outer end of the standing cuts + standoff)
-          const room = dest.length - (dest.cuts.length ? dest.bufferM + dest.usedM : dest.bufferM) - standOff - cut.lengthM;
-          mv.dist = Math.max(0, room); mv.in0 = this.yardLeadM ?? 120;
-          if (mv.dist < 0) mv.dist = 0;
-        }
-      } else if (mv.phase === "in") {
-        const cmd = driveTo(mv.st, mv.dist, { ...d, vlimit: mv.couple ? 1.5 : 15 / 3.6, arriveMs: mv.couple ? 0.6 : 0.4 });
-        mv.st = stepShunt(mv.st, cmd, dt, d); mv.maxV = Math.max(mv.maxV, mv.st.v);
-        if (mv.st.s >= mv.dist - 0.05 && mv.st.v < 0.8) { mv.closing = mv.st.v; this._finish(mv); }
-      }
+    let left = dt; while (left > 1e-9) { const h = Math.min(0.25, left); left -= h; for (const mv of [...this.moves]) this._step(mv, h); }
+  }
+  _step(mv, dt) {
+    const leg = mv.legs[mv.i], sh = this.shunters.get(mv.shunter), net = this.world.net, il = this.world.il;
+    if (!leg.rid) {                                                   // reserve the route: switches set and locked, sections free
+      const occ = new Set([...this._trainOccupied(), ...this.occupiedEdges()]);
+      for (const e of mv.cover) occ.delete(e); for (const e of leg.exclude) occ.delete(e);
+      const rid = `SHUNT.${mv.id}.${mv.i}`; il.defineRoute(rid, leg.steps, null, null, null);
+      const res = il.request(rid, occ, { heldSignals: this.world.heldSignals });
+      if (!res.granted) { if (!mv.wait) { mv.wait = { leg: mv.i, reasons: res.reasons.slice(0, 2), since: this.now() }; this._emit("move_wait", { id: mv.id, leg: leg.label, reasons: mv.wait.reasons }); } return; }
+      mv.wait = null; leg.rid = rid; leg.onStart?.(mv, leg); mv.cover = this._cover(leg); return;
+    }
+    const d = { shunter: sh.spec, towKg: leg.towKg };
+    const cmd = driveTo({ s: leg.s, v: leg.v }, leg.target, { ...d, vlimit: leg.vlimit, arriveMs: leg.arriveMs });
+    const nx = stepShunt({ s: leg.s, v: leg.v }, cmd, dt, d); leg.s = nx.s; leg.v = nx.v; mv.maxV = Math.max(mv.maxV, nx.v); mv.cover = this._cover(leg);
+    if (leg.s >= leg.target - 0.05 && leg.v < 0.8 && (leg.v < 0.05 || leg.arriveMs > 0.5)) {
+      il.release(leg.rid, new Set()); leg.done = true; leg.onDone?.(mv, leg);
+      if (++mv.i >= mv.legs.length) { mv.cover = new Set(); this.moves.splice(this.moves.indexOf(mv), 1); mv.t1 = this.now(); this._emit("move_done", { id: mv.id, consist: mv.consist, to: mv.to, closing: mv.closing }); mv.onDone?.(mv); }
     }
   }
-  _finish(mv) {
-    const sh = this.shunters.get(mv.shunter), dest = this.tracks.get(mv.to);
-    mv.cut.s0 = 0; dest.cuts.push(mv.cut); this._relayout(dest);
-    const y = this.yardOf(mv.to); const c = this.fleet.consists.get(mv.consist);
-    if (c) this.fleet.settle(c.id, y.id, { track: mv.to, state: "stored", role: this._role(mv.to) });
-    sh.state = "idle"; sh.track = mv.to; mv.phase = "done"; mv.t1 = this.now();
-    this.moves.splice(this.moves.indexOf(mv), 1); this._emit("move_done", { id: mv.id, consist: mv.consist, to: mv.to, closing: mv.closing });
-    mv.onDone?.(mv);
-  }
-  /** Run until all movements finish (tests and the automated planner). Returns elapsed simulated seconds. */
-  settle(dt = 0.25, maxS = 3600) { let t = 0; while (this.moves.length && t < maxS) { this.tick(dt); t += dt; this.now = ((n) => () => n + dt)(this.now()); } return t; }
+  /** Run until all movements finish (tests, the automated planner). Returns simulated seconds. `world.t` is not advanced: pass `step` to also tick the world. */
+  settle(dt = 0.25, maxS = 7200) { let t = 0; while (this.moves.length && t < maxS) { this.tick(dt); t += dt; this._t = (this._t ?? 0) + dt; } return t; }
+  /** World position of a moving rake's front (for drawing) or null. */
+  pose(mv) { const leg = mv.legs[mv.i]; if (!leg?.rid) return null; const k = this.world.net.edges, P = leg; let i = 0; while (i < P.steps.length - 1 && P.offs[i + 1] <= leg.s) i++; const [e, dir] = P.steps[i], u = leg.s - P.offs[i], E = k[e]; return { edge: e, ...E.geom.at(dir > 0 ? u : E.length - u) }; }
 
   /** Take a defective vehicle out of its consist (GO: split the rake around it; VIA: only for maintenance) and leave it on a workshop track as
    *  its own one-vehicle cut. The vehicle keeps its identity and odometer. */
@@ -253,7 +291,7 @@ export class Shunting {
       }
       if (end > yt.length + 1e-6) p.push(`${tid}: cuts extend beyond the track (${end.toFixed(1)} > ${yt.length.toFixed(1)})`);
     }
-    for (const mv of this.moves) for (const vid of mv.cut?.vehicles ?? this._cutOf(mv.consist)?.cut.vehicles ?? []) if (seen.has(vid)) p.push(`${vid} is on a track while in motion`);
+    for (const mv of this.moves) for (const vid of mv.cut?.vehicles ?? []) if (seen.has(vid)) p.push(`${vid} is on a track while in motion`);
     return { ok: p.length === 0, problems: p };
   }
 }

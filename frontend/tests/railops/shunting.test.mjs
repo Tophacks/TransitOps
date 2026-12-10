@@ -6,7 +6,7 @@ import { makeNet } from "./_net.mjs";
 import { Shunting, SHUNTERS, ShuntError, stepShunt, driveTo, userCommand, stopSpeed, COUPLE_MAX_MS } from "../../lib/railops/network/shunting.js";
 
 const setup = async () => {
-  const w = await makeNet({ trips: [] }), f = w.nfleet, yards = w.D.yardGraph.yards, sh = new Shunting({ fleet: f, yards });
+  const w = await makeNet({ trips: [] }), f = w.nfleet, yards = w.D.yardGraph.yards, sh = w.shunting;
   return { w, f, yards, sh };
 };
 const goAt = (f, node, id, coaches = 9) => { const r = f.assemble(id, node, { coaches }); assert.ok(r.ok, r.reason); return f.consists.get(id); };
@@ -42,7 +42,7 @@ test("GO consist: uncouple, move the outer cut to another track, couple back; sa
   const { outer } = sh.uncouple("GC-T1", 6); assert.deepEqual([...f.consists.get("GC-T1").vehicles, ...f.consists.get(outer).vehicles], before, "order preserved");
   assert.ok(f.audit().ok, f.audit().problems.join("; ")); assert.ok(sh.audit().ok, sh.audit().problems.join("; "));
   throws(() => sh.planMove("GC-T1", stab[2].id), "blocked");                           // the inner cut is not outermost: the outer one must go first
-  sh.planMove(outer, stab[2].id); const secs = sh.settle(); assert.ok(secs > 10 && secs < 600, `${secs} s`);
+  sh.planMove(outer, stab[2].id); const secs = sh.settle(); assert.ok(secs > 300 && secs < 5400, `${secs} s: six legs over a ~1 km ladder at yard speed`);
   assert.equal(sh._trackOf(outer), stab[2].id); assert.equal(sh._trackOf("GC-T1"), stab[0].id);
   assert.ok(f.audit().ok && sh.audit().ok);
   sh.planMove(outer, stab[0].id, { couple: true }); const mv = sh.moves[0]; sh.settle();
@@ -81,7 +81,7 @@ test("VIA Venture trainsets stay fixed in routine operation; maintenance split r
 });
 
 test("yard capacity and track allocation: never overfill a track, never move a buried cut, never squeeze into a full yard", async () => {
-  const { f, yards, sh } = await setup(), y = yards["go.willowbrook-rmf"], st = y.tracks.filter((t) => t.role === "stabling");
+  const { w, f, yards, sh } = await setup(), y = yards["go.willowbrook-rmf"], st = y.tracks.filter((t) => t.role === "stabling");
   goAt(f, y.id, "G1"); goAt(f, y.id, "G2"); sh.standOn("G1", st[0].id);
   const cap = sh.tracks.get(st[0].id); const fits = cap.fits(sh._cutFor(f.consists.get("G2")).lengthM);
   if (fits) sh.standOn("G2", st[0].id); else throws(() => sh.standOn("G2", st[0].id), "track-full");
@@ -89,14 +89,32 @@ test("yard capacity and track allocation: never overfill a track, never move a b
   sh.assignShunter("S", "emd-mp15dc", y.id, st[3].id);
   if (fits) throws(() => sh.planMove("G1", st[2].id), "blocked");
   assert.ok(sh.audit().ok, sh.audit().problems.join("; "));
-  const rrv = new Shunting({ fleet: f, yards }); rrv.standOn("G1", st[0].id); rrv.assignShunter("R", "road-rail-mover", y.id, st[1].id);
+  const rrv = new Shunting({ fleet: f, yards, world: w }); rrv.standOn("G1", st[0].id); rrv.assignShunter("R", "road-rail-mover", y.id, st[1].id);
   const mv = rrv.planMove("G1", st[2].id); rrv.settle(); assert.ok(mv.maxV <= 8 / 3.6 + 0.01, `mover limited to its own 8 km/h, saw ${mv.maxV}`);   // the mover is slower than the switcher
 });
 
-test("movement authority: a line train in the yard blocks the move; a defective vehicle is never teleported", async () => {
-  const { f, yards } = await setup(), y = yards["go.willowbrook-rmf"], st = y.tracks.filter((t) => t.role === "stabling");
-  const busy = new Shunting({ fleet: f, yards, world: { yardFreeForShunt: () => false } }); goAt(f, y.id, "H"); busy.standOn("H", st[0].id); busy.assignShunter("S", "emd-sw1500", y.id, st[1].id);
-  throws(() => busy.planMove("H", st[2].id), "no-authority");
-  throws(() => busy.removeDefective("GO-BL-999"), "no-vehicle");
-  assert.ok(f.audit().ok);
+test("movement authority: the move waits on the real interlocking while a conflicting route is set, then proceeds; switches are set and locked", async () => {
+  const { w, f, yards, sh } = await setup(), y = yards["go.willowbrook-rmf"], st = y.tracks.filter((t) => t.role === "stabling");
+  goAt(f, y.id, "H"); sh.standOn("H", st[0].id); sh.assignShunter("S", "emd-sw1500", y.id, st[1].id);
+  // a line route over the lead blocks the yard
+  const steps = w.net.route([y.lead, 1], st[3].id, 1), blocker = "TEST.BLOCK"; w.il.defineRoute(blocker, steps, null, null, null); assert.ok(w.il.request(blocker, new Set()).granted);
+  const mv = sh.planMove("H", st[2].id); for (let i = 0; i < 40; i++) sh.tick(0.25);
+  assert.ok(mv.wait && mv.i === 0 && !mv.legs[0].rid, `held by the interlocking: ${JSON.stringify(mv.wait)}`);
+  assert.ok(f.audit().ok && sh.audit().ok);
+  w.il.release(blocker, new Set()); sh.settle();
+  assert.equal(sh._trackOf("H"), st[2].id); assert.equal(mv.i, mv.legs.length, "all six legs completed");
+  assert.equal(Object.keys(w.il.active).filter((r) => r.startsWith("SHUNT.")).length, 0, "every shunting route released");
+  assert.ok(sh.shunters.get("S").state === "idle" && sh.tracks.get(st[1].id).cuts.some((c) => c.shunter), "shunter back on its own track");
+  assert.ok(mv.maxV <= 25 / 3.6 && mv.maxV > 1, `peak ${mv.maxV} m/s`);
+  assert.ok(f.audit().ok && sh.audit().ok);
+});
+
+test("the shunter occupies real graph sections: a line train is not routed over a track being shunted; unknown vehicle never teleports", async () => {
+  const { w, f, yards, sh } = await setup(), y = yards["go.willowbrook-rmf"], st = y.tracks.filter((t) => t.role === "stabling");
+  goAt(f, y.id, "K"); sh.standOn("K", st[0].id); sh.assignShunter("S", "emd-sw1500", y.id, st[1].id);
+  assert.ok(w.occupiedExcluding(null).has(st[0].id), "standing cut shows as occupied to the line interlocking");
+  sh.planMove("K", st[2].id); let sawLead = false;
+  for (let i = 0; i < 4000 && sh.moves.length; i++) { sh.tick(0.25); if (w.occupiedExcluding(null).has(y.lead)) sawLead = true; assert.ok(sh.audit().ok, sh.audit().problems.join("; ")); }
+  assert.ok(sawLead, "the rake was on the lead at some point and the world saw it");
+  throws(() => sh.removeDefective("GO-BL-999"), "no-vehicle");
 });
