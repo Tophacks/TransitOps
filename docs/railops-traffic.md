@@ -47,6 +47,9 @@ Reproduce: `node --no-warnings scripts/railops-traffic-bench.mjs normal failures
 - Only one seed; the scenarios are deterministic, so seeds do not vary them.
 - The controller is not exposed in the UI.
 
+## Relation to `network/opscmd.js` (UI command layer, another workstream)
+`opscmd.js` is the world-integrated, UI-facing command queue (reposition, change line, turn around, hold/resume, maintenance, storage, shunting request; "now / in N min / at HH:MM"). `traffic/commands.js` was written in parallel and **overlaps** it. It adds what `opscmd.js` lacks: terminate at a suitable station (short-turn, with the following positioning move), reverse direction, begin a new service with a custom stopping pattern, and the `after_service` / `when_available` triggers. It should be folded into `opscmd.js` (same queue, same preview/refusal format) rather than kept as a second queue; that merge was not done here to avoid editing another agent's module without coordination.
+
 ## Interfaces
 Agent 2 (yards): `sendToMaintenance`, `applyLines`/`mobilize`, `_storageFor` are called, never reimplemented. Agent 3 (stations/stability): the manager reads `trip.stops`, `cps[*].platformTracks` and the dispatch ledger (`operationalReport`, `waitFor`, `detectDeadlocks`).
 
