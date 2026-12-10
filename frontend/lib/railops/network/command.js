@@ -14,7 +14,8 @@ export const STAGES = {
 const TRAIN_OPS = new Set(["hold", "resume", "turnaround", "reposition", "changeLine", "maintenance", "storage", "shunting"]);
 const YARD_OPS = new Set(["assemble", "disassemble", "move", "handover", "return"]);
 const BOOK_OPS = new Set(["reserve", "release"]);
-const NAMES = { assemble: "Assemble a consist", disassemble: "Disassemble a consist", move: "Move rolling stock", handover: "Hand over to shunting", return: "Release onto the mainline", reserve: "Reserve equipment", release: "Release a reservation" };
+const SERVICE_OPS = new Set(["service"]);
+const NAMES = { service: "Run a service", assemble: "Assemble a consist", disassemble: "Disassemble a consist", move: "Move rolling stock", handover: "Hand over to shunting", return: "Release onto the mainline", reserve: "Reserve equipment", release: "Release a reservation" };
 const refuse = (reason, alternatives = []) => ({ ok: false, reason, alternatives });
 
 export const commandOps = {
@@ -30,6 +31,7 @@ export const commandOps = {
         if (!target.train) r = refuse("no train was named");
         else { r = this.scheduleCommand(target.train, op, args, when); if (r.ok) r.entry.source = source; }
       } else if (YARD_OPS.has(op)) r = this._yardCommand(op, target, args, source);
+      else if (SERVICE_OPS.has(op)) r = this._serviceCommand(args, when, source);
       else if (BOOK_OPS.has(op)) r = this._bookCommand(op, args, source);
       else r = refuse(`unknown request "${op}"`);
     } catch (e) { r = refuse(e.message); }
@@ -50,6 +52,11 @@ export const commandOps = {
     const e = this._ledger({ cmd: op, kind: "booking", args, source, state: "done", note: r.note ?? "", booking: r.booking?.id ?? args.id, label: r.booking?.label });
     return { ok: true, id: e.id, entry: e, result: r };
   },
+  _serviceCommand(args, when, source) {
+    const r = this.createService({ ...args, when }); if (!r.ok) return r;
+    const e = this._ledger({ cmd: "service", kind: "train", train: r.set, yard: r.rec.yard ?? null, args, source, state: "done", trips: [r.trip.id], note: r.held ? "held for your departure authorization" : "", label: `${r.trip.id}` });
+    return { ok: true, id: e.id, entry: e, result: r };
+  },
   _yardCommand(op, target, args, source) {
     const yard = target.yard ?? args.yard; if (!yard) return refuse("no facility was named");
     const r = this.requestYardOperation(yard, op, args); if (!r.ok) return r;
@@ -61,6 +68,7 @@ export const commandOps = {
     const out = [];
     if (op === "turnaround" && /moving/.test(reason)) out.push("Schedule it for after the train next stands, or hold it first.");
     if (op === "assemble" && /no-stock|coaches|locomotive|cab/.test(reason)) out.push("Pick another yard, or ask for fewer coaches.");
+    if (op === "service" && /earliest/.test(reason)) out.push("Choose a later departure time, or use Now for the earliest possible one.");
     if (op === "reserve" && /already reserved/.test(reason)) out.push("Release the existing reservation first.");
     if (op === "reposition" && /late/.test(reason)) out.push("Schedule the move after the next departure.");
     return out;

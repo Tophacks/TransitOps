@@ -6,8 +6,8 @@
 // accepted request with its id and stage, or the refusal with its reason. Information requests are answered from the live simulation (platform
 // occupancy, yard stock, a train's next stop). Voice can be added later by feeding recognised text to `radioSend` and reading `reply.text`; nothing
 // in the railway engine depends on how the text was produced.
-import { cpName, serviceLabel, yardName, PUBLIC_NAME } from "./labels.js";
-import { fmtHM } from "./lines.js";
+import { cpName, serviceLabel, stopsAhead, yardName, PUBLIC_NAME } from "./labels.js";
+import { DEFAULT_LINES, fmtHM } from "./lines.js";
 import { STAGES } from "./command.js";
 
 const norm = (s) => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9: ]+/g, " ").replace(/\s+/g, " ").trim();
@@ -34,6 +34,7 @@ export const radioOps = {
     void uni; return rows.sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind]);
   },
   radioHistory(channel) { return this._radio.hist.get(channel) ?? []; },
+  radioUnreadTotal() { let n = 0; for (const v of this._radio.unread.values()) n += v; return n; },
   radioUnread(channel) { return this._radio.unread.get(channel) ?? 0; },
   radioMarkRead(channel) { this._radio.unread.delete(channel); },
   _radioPush(channel, m) {
@@ -51,6 +52,23 @@ export const radioOps = {
     const m = this._radioPush(channel, { dir: "in", text: r.text, status: r.status ?? "info", cmd: r.cmd ?? null, options: r.options ?? null });
     this._radio.unread.delete(channel);
     return { ok: true, reply: m };
+  },
+
+  /** Everything a station controller can tell you, read from the live world: platforms, arrivals, departures, upcoming services, staged equipment, pending requests, restrictions. */
+  stationView(cp) {
+    const info = this.cps[cp]; if (!info) return null;
+    const lab = (t) => serviceLabel(t.trip, { train: t, trips: this.trips }), live = [...this.trains.values()].filter((t) => t.phase !== "gone");
+    const platforms = (info.platformTracks ?? []).map((t) => { const o = this._yardOccupant(t, null); return { track: t, n: t.split(".T").pop(), train: o?.id ?? null, label: o ? lab(o).primary : null, state: o ? String(o.stage).replace(/_/g, " ") : "free" }; });
+    const here = (t) => t.stopCp === cp || (t.stage === "line_idle" && (t.set?.at ?? t.trip?.origin) === cp && !t.moving);
+    const arriving = live.filter((t) => !here(t) && (t.trip?.stops ?? []).slice((t.stopIdx ?? 0) + 1).find((s) => s.call || s.cp === t.trip.dest)?.cp === cp).map((t) => { const a = stopsAhead(t, { t: this.t }); return { train: t.id, label: lab(t).primary, eta: a.next?.etaClock ?? "", held: !!t.holdDep }; });
+    const atStop = live.filter((t) => here(t));
+    const departing = atStop.filter((t) => t.trip?.origin === cp || t.stage === "line_stop").map((t) => ({ train: t.id, label: lab(t).primary, dep: fmtHM(t.trip?.dep ?? this.t), held: t.holdDep ?? null, stage: String(t.stage).replace(/_/g, " ") }));
+    const staged = atStop.filter((t) => t.stage === "line_idle").map((t) => ({ train: t.id, label: lab(t).primary, next: this.nextRevenueOf(t) ?? "no further working", held: t.holdDep ?? null }));
+    const upcoming = this.ros.sets.flatMap((s) => s.trips.filter((t) => !t.kind && t.origin === cp && t.dep >= this.t - 300 && !["cancelled", "complete"].includes(t.state)).map((t) => ({ trip: t.id, label: serviceLabel(t, { trips: this.trips }).primary, dep: t.dep, clock: fmtHM(t.dep), state: t.state }))).sort((a, b) => a.dep - b.dep).slice(0, 5);
+    const ids = new Set([...arriving, ...departing, ...staged].map((x) => x.train));
+    const pending = this.ops.queue.filter((e) => e.train && ids.has(e.train) && !["refused", "cancelled", "failed"].includes(e.state)).map((e) => ({ id: e.id, ...this.commandStage(e), name: this.commandName(e), train: e.train })).filter((e) => e.stage !== "completed");
+    const restrictions = [...departing, ...staged].filter((x) => x.held).map((x) => `${x.label}: departure held (${x.held})`);
+    return { cp, name: this.stations[cp]?.name ?? cpName(cp), platforms, arriving, departing, staged, upcoming, pending, restrictions, free: platforms.filter((p) => !p.train).length };
   },
 
   // ----------------------------------------------------------------------------------------------------------------- understanding
@@ -105,9 +123,17 @@ export const radioOps = {
       const cp = place?.cp; if (!cp) return { text: `${speaker}: where to? Name a station, e.g. "reposition to Union Station".`, status: "refused", options: this._stationOptions() };
       return ask("reposition", { train: tr.id }, { cp });
     }
-    if (has(/change line|different line|reassign|assign.*line|extra service|additional service|\bextra\b/)) {
+    if (has(/\b(run|operate|start|dispatch|put|use)\b.*\b(service|express|kitchener|oshawa|lakeshore|line)\b|custom service|extra service|additional service|\bextra\b/) && !has(/change line|different line/)) {
+      const lineId = this._radioLine(q); if (!lineId) return { text: `${speaker}: which line should it run? ${((this._lines ?? DEFAULT_LINES)).filter((l) => l.enabled !== false).map((l) => l.name).join("; ")}.`, status: "refused" };
+      let cid = this._radioConsist(q), tr2 = train ?? (dir.train ? this.trains.get(dir.train) : null);
+      if (!cid && !tr2) { const mine = this.bookings().filter((b) => b.kind === "consist" && (!yard || b.where === yard)); if (mine.length === 1) cid = mine[0].ref; }
+      if (!cid && !tr2) return { text: `${speaker}: which equipment? Name a consist ("run consist GC-A1 as a Kitchener express") or call the train's crew.`, status: "refused" };
+      const hold = !/(without|no) hold|immediately|right away/.test(q);
+      return ask("service", {}, cid && !(tr2 && !this.nfleet.consists.has(cid)) ? { consist: cid, lineId, hold, reverse: /reverse|opposite/.test(q) } : { train: tr2.id, lineId, hold, reverse: /reverse|opposite/.test(q) }, when);
+    }
+    if (has(/change line|different line|reassign|assign.*line/)) {
       if (!tr) return this._needTrain(speaker);
-      const lineId = this._radioLine(q); if (!lineId) return { text: `${speaker}: which line? ${(this._lines ?? []).map((l) => l.name).join(", ")}.`, status: "refused" };
+      const lineId = this._radioLine(q); if (!lineId) return { text: `${speaker}: which line? ${((this._lines ?? DEFAULT_LINES)).map((l) => l.name).join(", ")}.`, status: "refused" };
       return ask("changeLine", { train: tr.id }, { lineId });
     }
     return { text: `${speaker}: I did not understand that. ${dir.kind === "crew" ? "Try: status, hold, release, turn around, reposition to Union Station, go to maintenance." : dir.kind === "station" ? "Try: platform availability, hold the <train>, release the <train>, status." : "Try: status, assemble 9 coaches, reserve consist <id>, hold the <train>."} (Say "help" for the list.)`, status: "refused" };
@@ -119,8 +145,8 @@ export const radioOps = {
   _radioCommand(speaker, source, req) {
     const when = req.when ?? { mode: "now" }, r = this.command({ source, op: req.op, target: req.target, args: req.args, when });
     if (!r.ok) return { text: `${speaker}: Unable — ${r.reason}.${r.alternatives?.length ? ` ${r.alternatives.join(" ")}` : ""}`, status: "refused", cmd: r.id };
-    const st = this.commandStage(r.entry), e = r.entry, what = this._describe(req, e, r);
-    return { text: `${speaker}: Accepted ${r.id} — ${what} Now: ${st.label.toLowerCase()}${st.detail ? ` (${st.detail})` : ""}.`, status: "accepted", cmd: r.id };
+    const e = r.entry, what = this._describe(req, e, r);
+    return { text: `${speaker}: Accepted ${r.id} — ${what}`, status: "accepted", cmd: r.id };
   },
   _describe(req, e, r) {
     const a = req.args ?? {}, tr = req.target?.train ? this.trains.get(req.target.train) : null, who = tr ? serviceLabel(tr.trip, { train: tr, trips: this.trips }).primary : "";
@@ -129,6 +155,7 @@ export const radioOps = {
       case "resume": return `${who} released; it departs when route and authority are clear.`;
       case "turnaround": return `${who} will change ends${e.at > this.t ? ` at ${fmtHM(e.at)}` : " when it next stands"}.`;
       case "reposition": return `${who} positions to ${cpName(a.cp)}${e.at > this.t ? ` from ${fmtHM(e.at)}` : ""}.`;
+      case "service": return `${a.consist ?? who} will run ${serviceLabel(r.result.trip, { trips: this.trips }).primary} departing ${fmtHM(r.result.dep)}${r.result.held ? "; it will wait for your departure authorization" : ""}.`;
       case "changeLine": return `${who} takes the next waiting departure of that line.`;
       case "maintenance": return `${who} goes to ${yardName(a.yard)} after its current working.`;
       case "storage": return `${who} returns to storage after its current working.`;
@@ -195,7 +222,7 @@ export const radioOps = {
   },
   _yardAt(cp) { const ys = Object.values(this.D.yardGraph?.yards ?? {}).filter((y) => y.cp === cp); return ys.length === 1 ? ys[0].id : null; },
   _maintFor(tr) { const svc = tr.set?.service ?? "via"; const y = Object.values(this.D.yardGraph?.yards ?? {}).find((x) => x.kind === "maintenance" && (svc === "go") === x.id.startsWith("go.")); return y?.id ?? null; },
-  _radioLine(q) { const ls = this._lines ?? []; let best = null; for (const l of ls) { const hit = [norm(l.name), norm(l.code ?? "")].filter((x) => x.length > 1).some((n) => q.includes(n)); if (hit && (!best || l.name.length > best.name.length)) best = l; } if (!best && /kitchener|\bki\b/.test(q)) best = ls.find((l) => /kitchener/i.test(l.name)); if (!best && /oshawa|lakeshore|\ble\b/.test(q)) best = ls.find((l) => /lakeshore/i.test(l.name)); return best?.id ?? null; },
+  _radioLine(q) { const ls = (this._lines ?? DEFAULT_LINES); let best = null; for (const l of ls) { const hit = [norm(l.name), norm(l.code ?? "")].filter((x) => x.length > 1).some((n) => q.includes(n)); if (hit && (!best || l.name.length > best.name.length)) best = l; } if (!best && /kitchener|\bki\b/.test(q)) best = ls.find((l) => /kitchener/i.test(l.name)); if (!best && /oshawa|lakeshore|\ble\b/.test(q)) best = ls.find((l) => /lakeshore/i.test(l.name)); return best?.id ?? null; },
   _radioWhen(q) {
     const at = q.match(/\bat (\d{1,2}):?(\d{2})\b/); if (at) return { mode: "at", clock: `${at[1]}:${at[2]}` };
     const inn = q.match(/\bin (\d{1,3}) ?(?:min|minute)/); if (inn) return { mode: "in", minutes: Number(inn[1]) };

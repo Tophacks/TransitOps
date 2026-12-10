@@ -49,7 +49,7 @@ await shot("05-reposition");
 await page.evaluate(() => window.__railops.view.clearSelection());
 
 // yard panel
-await page.click('button[aria-label="Maintenance & yards"]'); await page.waitForTimeout(500);
+await page.click('button[aria-label="Yards"]'); await page.waitForTimeout(500);
 await page.fill('input[aria-label="Search yards"]', "bathurst"); await page.waitForTimeout(300);
 await page.click('.roPane button:has-text("Open")'); await page.waitForTimeout(1200);
 check("yard card shows stock and tracks", (await page.$$(".roTracks li")).length >= 3 && (await page.textContent(".roYard")).includes("Locomotives loose"));
@@ -65,7 +65,7 @@ check("yard shows work in progress or the result", await page.evaluate(() => { c
 await page.click('button[aria-label="Stations"]'); await page.waitForTimeout(500);
 check("compact network overview with live trains", (await page.$$(".roOverview .dot")).length >= 5 && (await page.$$(".roOverview .tick")).length >= 8);
 await shot("08-stations");
-await page.click('button[aria-label="Settings"]'); await page.waitForTimeout(400);
+await page.click('button[aria-label="Network Control"]'); await page.click('.roPane [role=tab]:has-text("Settings")'); await page.waitForTimeout(400);
 await page.fill('input[aria-label="Scenario name"]', "e2e plan"); await page.click('.roPane button:has-text("Save")'); await page.waitForTimeout(300);
 check("scenario saved", (await page.textContent(".roPane")).includes("Saved “e2e plan”"));
 await page.click('.roPane button:has-text("Load")'); await page.waitForTimeout(800);

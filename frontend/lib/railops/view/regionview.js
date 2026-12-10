@@ -206,7 +206,7 @@ export class RegionView {
   _homeCamera() { this.goTo({ x: this.world.geo.navToWorld(1000, 22)[0], y: this.world.geo.navToWorld(1000, 22)[1], heading: this.world.geo.heading }, { instant: true, dist: 95 }); }
   /** Move the camera to a place. The simulation is not touched: this is the whole of "changing location". */
   goTo(p, { instant = false, dist = 70 } = {}) {
-    this.following = null;
+    this.following = null; this.followObj = null;
     const h = (p.heading ?? 0) - Math.PI / 2, off = { x: Math.cos(h + 0.4) * dist, y: Math.sin(h + 0.4) * dist };
     const target = { x: p.x, y: p.y }, cam = { x: p.x + off.x, y: p.y + off.y };
     if (instant) { this._rebaseTo(p.x, p.y); this._setFocusWorld(target.x, target.y, 1.5); this.F.P(cam.x, cam.y, dist * 0.35 + 6, this.camera.position); this.controls.update(); return; }
@@ -226,7 +226,24 @@ export class RegionView {
     const prev = this.following; if (prev && prev !== trainId && !(this.sel?.kind === "car" && this.sel.train === prev)) this.actors.pinned.delete(prev);
     this.following = trainId; this.fly = null; this.actors.pinned.add(trainId);
   }
-  unfollow() { if (this.following) this.actors.pinned.delete(this.following); this.following = null; }
+  unfollow() { if (this.following) this.actors.pinned.delete(this.following); this.following = null; this.followObj = null; }
+  /** World position (x, y) of a yard object — { shunter } | { consist } | { track } — read from what the shunting layer is drawing, or null. */
+  yardObjPos(t) {
+    const L = this.shunterLayer, sh = this.world._shunting; if (!sh) return null;
+    if (t.shunter) { const o = L?.objs.get(`S:${t.shunter}`); return o?.g.visible ? { x: o.x, y: o.y } : null; }
+    if (t.consist) { const c = this.world.nfleet.consists.get(t.consist), vid = c?.vehicles?.[Math.floor((c.vehicles.length - 1) / 2)], o = vid ? L?.objs.get(`V:${vid}`) : null; return o?.g.visible ? { x: o.x, y: o.y } : null; }
+    if (t.track) { const E = this.world.net.edges[t.track]; if (!E) return null; const p = E.geom.at(E.length * 0.5); return { x: p.x, y: p.y }; }
+    return null;
+  }
+  /** Fly to a yard track, a consist's rake or a shunting locomotive and (for the last two) keep following it while it moves. View state only. */
+  focusYard(t, { follow = true } = {}) {
+    const p = this.yardObjPos(t); if (!p) return false;
+    this.goTo({ x: p.x, y: p.y, heading: 0 }, { dist: 38 }); if (follow && !t.track) this.followObj = t; return true;
+  }
+  _followYardObj() {
+    const p = this.yardObjPos(this.followObj); if (!p) { this.followObj = null; return; }
+    const mid = this.F.P(p.x, p.y, 2), d = mid.sub(this.controls.target); this.controls.target.add(d); this.camera.position.add(d);
+  }
   resize() { const w = this.host.clientWidth || innerWidth, h = this.host.clientHeight || innerHeight; this.renderer.setSize(w, h); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); }
   _rebaseTo(x, y) {
     const F = this.F, dx = x - F.ox, dy = y - F.oy; if (Math.hypot(dx, dy) < 1) return;
@@ -390,7 +407,7 @@ export class RegionView {
     rt.step(dt, { budgetMs: SIM_BUDGET_MS });                   // the runtime owns time; a view only asks it to advance (time-boxed: never stalls the picture)
     this._alpha = Math.min(0.999, w.acc / w.dt);
     this._keyboard(dt);
-    if (this.following) this._followCam(); else if (this.fly) this._flyStep(dt);
+    if (this.following) this._followCam(); else if (this.fly) this._flyStep(dt); else if (this.followObj) this._followYardObj();
     this.controls.update();
     let tw = this._focusWorld();
     if (Math.hypot(tw.x - this.F.ox, tw.y - this.F.oy) > 2500) { this._rebaseTo(tw.x, tw.y); tw = this._focusWorld(); }

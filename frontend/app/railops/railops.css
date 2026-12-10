@@ -147,3 +147,26 @@
 .roPane input[type=search], .roPane select { width:100%; }
 .roTracks li { gap:6px; } .roTracks li span:first-child { line-height:1.05; }
 .roPane { scrollbar-width:thin; }
+
+/* ---- radio, station control, reservations ---- */
+.roChips{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.roDir{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px}
+.roDirBtn{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:6px 8px;border-radius:6px;cursor:pointer;background:rgba(255,255,255,.04)}
+.roDirBtn:hover,.roDirBtn:focus-visible{background:rgba(255,255,255,.1);outline:1px solid #6fb1ff}
+.roDirBtn b{display:block;font-size:12.5px}.roDirBtn small{display:block;opacity:.7;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
+.roDir .tag{font-style:normal;font-size:10px;font-weight:700;border-radius:4px;padding:2px 4px;background:#31506d;color:#dcebf8;min-width:22px;text-align:center}
+.roDir .tag.station{background:#2f6b4a}.roDir .tag.yard,.roDir .tag.maintenance{background:#7a5a22}.roDir .tag.crew{background:#4b3f7a}.roDir .tag.control{background:#8a3535}
+.roChan{display:flex;flex-direction:column;gap:6px}
+.roChanHead{display:flex;align-items:center;gap:6px}.roChanHead small{display:block;opacity:.7;font-size:11px}
+.grow{flex:1;min-width:0}
+.roLog{list-style:none;margin:0;padding:6px;display:flex;flex-direction:column;gap:5px;max-height:240px;overflow-y:auto;background:rgba(0,0,0,.25);border-radius:6px}
+.roLog .m{max-width:92%;padding:5px 8px;border-radius:8px;font-size:12px;line-height:1.35}
+.roLog .m p{margin:0}.roLog .m.out{align-self:flex-end;background:#2b5f93}.roLog .m.in{align-self:flex-start;background:#2a3642}
+.roLog .m.refused{border-left:3px solid #d86a5a}.roLog .m.accepted{border-left:3px solid #5cc08a}
+.stage{display:inline-block;margin-top:3px;padding:1px 6px;border-radius:9px;font-size:10.5px;background:#3a4756;color:#e7eef6}
+.stage.completed{background:#2f6b4a}.stage.refused,.stage.cancelled{background:#7a3a35}.stage.executing{background:#2b5f93}.stage.authority{background:#7a5a22}
+.roMini{display:inline-flex;gap:4px;margin-left:6px}
+.roStn h5,.roBook h5{margin:8px 0 3px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.7}
+.roStn .roPlain li,.roBook .roPlain li{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.roStn em{opacity:.75;font-style:normal;margin-left:auto}
+.roLog .m .stage{display:block;width:fit-content;margin-top:4px}

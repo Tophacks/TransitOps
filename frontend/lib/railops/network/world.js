@@ -27,6 +27,7 @@ import { opsOps } from "./opscmd.js";
 import { commandOps } from "./command.js";
 import { bookingOps } from "./bookings.js";
 import { radioOps } from "./radio.js";
+import { customOps } from "./custom.js";
 import { AssemblyPlanner } from "./assembly.js";
 let boot = null;
 
@@ -245,7 +246,7 @@ export class NetWorld extends RegionWorld {
   /** Sections held by line trains AND by shunted cuts / moving rakes: a line train is never routed over stock the shunter is working. */
   occupiedExcluding(id) { const o = super.occupiedExcluding(id); if (this._shunting) for (const e of this._shunting.occupiedEdges()) o.add(e); return o; }
   _shuntTick() { const sh = this._shunting; if (this._assembly?.jobs.length) this._assembly.tick(); if (!sh?.moves.length) { this._st = this.t; return; } const dt = Math.max(0, Math.min(this.t - (this._st ?? this.t), 120)); this._st = this.t; if (dt) sh.tick(dt); }
-  dispatch() { this._yardTick(); this._mobTick?.(); this._shuntTick(); this._opsTick(); this._bookTick(); this._stageLog(); if (this.layoverInYard && Math.floor(this.t) % 30 === 0) this._layoverTick(); super.dispatch(); this._fleetTick(); const k = Math.floor(this.t / 15); if (k !== this._dl) { this._dl = k; this.detectDeadlocks(); } }
+  dispatch() { this._yardTick(); this._mobTick?.(); this._shuntTick(); this._opsTick(); this._bookTick(); this._customTick(); this._stageLog(); if (this.layoverInYard && Math.floor(this.t) % 30 === 0) this._layoverTick(); super.dispatch(); this._fleetTick(); const k = Math.floor(this.t / 15); if (k !== this._dl) { this._dl = k; this.detectDeadlocks(); } }
   placesFn() { return listNetPlaces(this); }
   _cpOfTrack(tid) { return tid.replace(/\.T\d+$/, ""); }
   _stretches() {
@@ -390,4 +391,4 @@ export class NetWorld extends RegionWorld {
   }
 }
 Object.assign(NetWorld.prototype, shuntOps, yardOps, controlOps, lineOps, dispatchOps, mobilizeOps);
-for (const mix of [opsOps, commandOps, bookingOps, radioOps]) for (const k of Object.keys(Object.getOwnPropertyDescriptors(mix))) Object.defineProperty(NetWorld.prototype, k, Object.getOwnPropertyDescriptor(mix, k));   // keeps the `ops` getter a getter
+for (const mix of [opsOps, commandOps, bookingOps, radioOps, customOps]) for (const k of Object.keys(Object.getOwnPropertyDescriptors(mix))) Object.defineProperty(NetWorld.prototype, k, Object.getOwnPropertyDescriptor(mix, k));   // keeps the `ops` getter a getter

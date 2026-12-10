@@ -185,6 +185,7 @@ export const mobilizeOps = {
       const { rec, set, s } = item; if (!force && now < item.standAt) continue; if (now < item.standAt) continue;
       const y = this.yardRec(s.yard);
       if (s.kind === "assemble" && this._shunting && this.assembly.shunted(s.yard)) { this._mobPhysical(item, y); continue; }      // a shunter works there: the consist is built by shunting
+      if (s.kind === "booked") { this._mobStandBooked(item, y); continue; }                              // a consist the user built and reserved: stood up where it stands
       const track = this._freeStabling(y, new Set())[0];
       if (!track) {
         if (!rec.waitingTrack) { rec.waitingTrack = now; this.emit("MOBILIZE_WAIT", { set: set.id, yard: s.yard, why: "no free stabling track" }); }
