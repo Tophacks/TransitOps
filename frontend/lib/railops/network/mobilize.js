@@ -86,7 +86,7 @@ export const mobilizeOps = {
       } else {
         const pool = [...f.vehicles.values()].filter((v) => !v.consist && v.stock === "go" && v.loc?.kind === "node" && v.loc.node === y.id && v.condition === "serviceable" && !reserved.has(v.id) && !hold.has(v.id));
         const n = { loco: 0, coach: 0, cab: 0 }; for (const v of pool) n[v.kind]++;
-        if (!n.loco || !n.cab || n.coach < GO_COACHES) { if (pool.length) why.push(`${y.name}: incomplete consist (${n.loco} locomotives, ${n.coach} coaches, ${n.cab} cab cars)`); continue; }
+        if (!n.loco || !n.cab || n.coach < GO_COACHES) { const kept = [...f.vehicles.values()].filter((v) => !v.consist && v.stock === "go" && v.loc?.node === y.id && this.isReserved?.(v.id)).length; if (kept) why.push(`${y.name}: ${kept} vehicle${kept === 1 ? "" : "s"} reserved by the controller`); if (pool.length) why.push(`${y.name}: incomplete consist (${n.loco} locomotives, ${n.coach} coaches, ${n.cab} cab cars)`); continue; }
         out.push({ kind: "assemble", yard: y.id, cp: y.cp, ready: up(now + this._assemblySeconds(y.id, { selecting: true }) + PREP_S) + TRAVEL_BACK_S });
       }
     }

@@ -300,7 +300,8 @@ export class Shunting {
       }
       if (end > yt.length + 1e-6) p.push(`${tid}: cuts extend beyond the track (${end.toFixed(1)} > ${yt.length.toFixed(1)})`);
     }
-    for (const mv of this.moves) for (const vid of mv.cut?.vehicles ?? []) if (seen.has(vid)) p.push(`${vid} is on a track while in motion`);
+    for (const mv of this.moves) { if ([...this.tracks.values()].some((yt) => yt.cuts.includes(mv.cut))) continue;   // already landed on its track: only the shunter's return legs remain
+      for (const vid of mv.cut?.vehicles ?? []) if (seen.has(vid)) p.push(`${vid} is on a track while in motion`); }
     return { ok: p.length === 0, problems: p };
   }
 }

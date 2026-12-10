@@ -20,7 +20,7 @@ export class AssemblyPlanner {
   /** Free stabling tracks with room; never a build track of an active job (another job's rakes must not be placed on it). */
   _free(yard, { except = [], needM = 0, fresh = false } = {}) {
     const builds = new Set(this.jobs.filter((j) => j.build).map((j) => j.build));
-    return yard.tracks.filter((t) => t.role === "stabling" && !builds.has(t.id) && !except.includes(t.id) && !this.w._yardOccupant(t.id, null) && (!fresh || !this.sh.tracks.get(t.id).cuts.length) && this.sh.tracks.get(t.id).fits(needM));
+    return yard.tracks.filter((t) => t.role === "stabling" && !builds.has(t.id) && !except.includes(t.id) && !this.w._bookedTrackSet?.has(t.id) && !this.w._yardOccupant(t.id, null) && (!fresh || !this.sh.tracks.get(t.id).cuts.length) && this.sh.tracks.get(t.id).fits(needM));
   }
   /** Seconds a move between two tracks of a yard takes (six legs over the real ladder at 60 % of the shunter's governor speed). */
   estimateMove(yardId, a, b) {
