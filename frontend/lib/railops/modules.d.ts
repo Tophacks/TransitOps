@@ -8,3 +8,6 @@ declare module "*/railops/view/regionview.js";
 declare module "*/railops/network/runtime.js";
 declare module "*/railops/network/control.js";
 declare module "*/railops/network/lines.js";
+declare module "*/railops/network/opscmd.js";
+declare module "*/railops/network/labels.js";
+declare module "*/railops/network/scenario.js";

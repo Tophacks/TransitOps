@@ -1,0 +1,179 @@
+"use client";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { useMemo, useState } from "react";
+import { COMMANDS } from "../../lib/railops/network/opscmd.js";
+import { DEFAULT_LINES, fmtHM } from "../../lib/railops/network/lines.js";
+import { cpName, serviceLabel, stageText, stopsAhead, yardName } from "../../lib/railops/network/labels.js";
+
+type When = { mode: "now" | "in" | "at"; minutes: number; clock: string };
+const CMD_ORDER = ["reposition", "changeLine", "turnaround", "hold", "resume", "maintenance", "storage", "shunting"] as const;
+
+/** The passenger-facing card of one vehicle: what it is running as, where it goes next, and what the operator can order. */
+export function VehicleCard({ world, tr, places, say }: { world: any; tr: any; places: any[]; say: (t: string) => void }) {
+  const [cmd, setCmd] = useState<string | null>(null);
+  const [when, setWhen] = useState<When>({ mode: "now", minutes: 10, clock: "" });
+  const [arg, setArg] = useState<any>({});
+  const [more, setMore] = useState(false);
+  const [err, setErr] = useState("");
+  const label = serviceLabel(tr.trip, { train: tr, trips: world.trips });
+  const ahead = stopsAhead(tr, { t: world.t });
+  const service = tr.set?.service ?? "via";
+  const upcoming = (tr.set?.trips ?? []).slice((tr.tripIdx ?? 0) + 1).filter((t: any) => t.state !== "cancelled").slice(0, 3);
+  const stations = useMemo(() => places.filter((p) => ["station", "hub", "boundary"].includes(p.kind)), [places]);
+  const yards = useMemo(() => places.filter((p) => p.kind === "yard" && (service === "go") === (String(p.yard ?? "").startsWith("go.")) && p.layout !== "unverified"), [places, service]);
+  const lines = ((world._lines ?? DEFAULT_LINES) as any[]).filter((l) => l.enabled && l.service === service);
+  const mine = world.commandsFor(tr.id) as any[];
+  const status = tr.holdDep ? `Held — ${tr.holdDep}` : stageText(tr.stage);
+  const kmh = Math.round(Math.abs(tr.v) * 3.6), late = ahead.lateMin;
+
+  const args = cmd === "reposition" ? { cp: arg.cp } : cmd === "changeLine" ? { lineId: arg.lineId } : cmd === "maintenance" ? { yard: arg.yard, heavy: !!arg.heavy } : {};
+  const preview = cmd ? world.previewCommand(tr.id, cmd, args) : null;
+  const whenObj = when.mode === "in" ? { mode: "in", minutes: when.minutes } : when.mode === "at" ? { mode: "at", clock: when.clock } : { mode: "now" };
+
+  const submit = () => {
+    const r = world.scheduleCommand(tr.id, cmd, args, whenObj);
+    if (!r.ok) { setErr(r.reason ?? "Not possible"); return; }
+    setErr(""); setCmd(null); say(when.mode === "now" ? `${COMMANDS[cmd as keyof typeof COMMANDS].name}: ordered` : `${COMMANDS[cmd as keyof typeof COMMANDS].name} scheduled`);
+  };
+
+  return (
+    <div className="roSvc">
+      <div className="roSvcHead" style={{ borderLeftColor: label.color ?? "#6b7f92" }}>
+        <b>{label.primary}</b>
+        <small>{label.secondary}</small>
+        {label.hypothetical && label.revenue && <span className="chip warn" title={label.hypotheticalWhy}>Scenario service</span>}
+        {!label.revenue && <span className="chip">No passengers</span>}
+      </div>
+      <p className="roStatus"><span>{status}{tr.moving ? ` · ${kmh} km/h` : ""}</span>{late > 1 && <span className="late">+{late} min</span>}</p>
+      {ahead.next && (
+        <div className="roNext">
+          <span>Next stop</span><b>{ahead.next.name}</b><em>{ahead.next.etaClock}{late > 1 ? <small> (sched. {ahead.next.schedClock})</small> : null}</em>
+        </div>
+      )}
+      {ahead.remaining.length > 1 && (
+        <>
+          <ul className="roStops" aria-label="Remaining stops">
+            {(more ? ahead.remaining.slice(1) : ahead.remaining.slice(1, 4)).map((s: any) => <li key={s.i}><span>{s.name}</span><em>{s.etaClock}</em></li>)}
+          </ul>
+          {ahead.remaining.length > 4 && <button className="roLink" onClick={() => setMore(!more)}>{more ? "Show fewer stops" : `+${ahead.remaining.length - 4} more stops`}</button>}
+        </>
+      )}
+      {upcoming.length > 0 && <p className="roUp"><span>Then</span> {upcoming.map((t: any) => `${serviceLabel(t, { train: tr, trips: world.trips }).primary} ${fmtHM(t.dep)}`).join(" · ")}</p>}
+
+      <div className="roCmds" role="group" aria-label="Operational commands">
+        {CMD_ORDER.map((c) => <button key={c} className={`roBtn sm ${cmd === c ? "primary" : ""}`} aria-pressed={cmd === c} onClick={() => { setCmd(cmd === c ? null : c); setErr(""); }}>{c === "resume" && tr.holdDep ? "Resume" : COMMANDS[c].name}</button>)}
+      </div>
+
+      {cmd && (
+        <div className="roCmdForm">
+          {cmd === "reposition" && <select aria-label="Reposition to" value={arg.cp ?? ""} onChange={(e) => setArg({ ...arg, cp: e.target.value })}><option value="">Reposition to…</option>{stations.map((p: any) => <option key={p.id} value={p.cp}>{cpName(p.cp)}</option>)}</select>}
+          {cmd === "changeLine" && <select aria-label="Change to line" value={arg.lineId ?? ""} onChange={(e) => setArg({ ...arg, lineId: e.target.value })}><option value="">Change to line…</option>{lines.map((l: any) => <option key={l.id} value={l.id}>{l.code} — {l.name}</option>)}</select>}
+          {cmd === "maintenance" && <>
+            <select aria-label="Facility" value={arg.yard ?? ""} onChange={(e) => setArg({ ...arg, yard: e.target.value })}><option value="">Facility…</option>{yards.map((y: any) => <option key={y.id} value={y.yard}>{yardName(y.yard)}</option>)}</select>
+            <label className="roCk"><input type="checkbox" checked={!!arg.heavy} onChange={(e) => setArg({ ...arg, heavy: e.target.checked })} /> Heavy maintenance</label>
+          </>}
+          <div className="roWhen" role="group" aria-label="When">
+            {(["now", "in", "at"] as const).map((m) => <button key={m} className={`roBtn sm ${when.mode === m ? "primary" : ""}`} onClick={() => setWhen({ ...when, mode: m })}>{m === "now" ? "Now" : m === "in" ? "In…" : "At…"}</button>)}
+            {when.mode === "in" && <label className="roCk"><input type="number" min={0} max={1440} value={when.minutes} onChange={(e) => setWhen({ ...when, minutes: +e.target.value })} aria-label="Minutes from now" /> min</label>}
+            {when.mode === "at" && <input type="time" value={when.clock} onChange={(e) => setWhen({ ...when, clock: e.target.value })} aria-label="Clock time" />}
+          </div>
+          {preview && (preview.ok
+            ? <ol className="roPrev" aria-label="Movement plan">{preview.steps.map((s: any, i: number) => <li key={i}>{s.clock && <b>{s.clock}</b>} {s.text}{s.arriveClock ? <em> → {s.arriveClock}</em> : null}</li>)}</ol>
+            : <p className="roNote">{preview.reason}</p>)}
+          {err && <p className="roNote">{err}</p>}
+          <div className="roRow"><button className="roBtn sm primary" disabled={!preview?.ok || (when.mode === "at" && !when.clock)} onClick={submit}>{when.mode === "now" ? "Do it now" : "Schedule"}</button><button className="roBtn sm" onClick={() => setCmd(null)}>Cancel</button></div>
+        </div>
+      )}
+
+      {mine.length > 0 && (
+        <ul className="roProg" aria-label="Your commands">
+          {mine.slice().reverse().map((e: any) => { const p = world.commandProgress(e); return (
+            <li key={e.id} className={e.state}>
+              <span><b>{COMMANDS[e.cmd as keyof typeof COMMANDS]?.name}</b> · {e.state === "pending" ? `${fmtHM(e.at)}${e.note ? ` · ${e.note}` : ""}` : e.state === "done" ? (p.total ? `${p.done}/${p.total} legs done` : "done") : e.state}</span>
+              {e.state === "pending" && <button className="roBtn sm" onClick={() => { world.cancelCommand(e.id); say("Command cancelled"); }}>Cancel</button>}
+              {e.state === "refused" && <small className="bad">{e.note}</small>}
+              {e.state === "done" && p.total > 0 && <span className="bar"><i style={{ width: `${Math.round(p.fraction * 100)}%` }} /></span>}
+              {e.state === "done" && p.rows.map((r: any) => <small key={r.id}>{r.clock} {r.text} · {r.state}</small>)}
+            </li>); })}
+        </ul>
+      )}
+
+      <details className="roAdv">
+        <summary>Technical details</summary>
+        <dl className="roKv">
+          <dt>Train id</dt><dd>{tr.id}</dd><dt>Trip</dt><dd>{tr.trip?.id ?? "—"}</dd><dt>Roster set</dt><dd>{tr.set?.id ?? "—"}</dd><dt>Consist</dt><dd>{tr.consistId ?? "—"}</dd><dt>Trainset</dt><dd>{tr.trainset ?? "—"}</dd><dt>Stage</dt><dd>{tr.stage}</dd>
+        </dl>
+      </details>
+    </div>
+  );
+}
+
+const pct = (n: number, d: number) => `${Math.max(0, Math.min(100, Math.round((n / Math.max(1, d)) * 100)))}%`;
+
+/** A yard or maintenance facility: stock, tracks, work in progress and requests. Everything shown is read from the registries the shunting subsystem owns. */
+export function YardCard({ world, yardId, say }: { world: any; yardId: string; say: (t: string) => void }) {
+  const [coaches, setCoaches] = useState(9);
+  const [readyIn, setReadyIn] = useState(90);
+  const [mv, setMv] = useState<any>({});
+  const [out, setOut] = useState("");
+  const v = world.yardView(yardId);
+  if (!v) return <p className="sub">Unknown facility.</p>;
+  const go = v.operator === "GO Transit" || yardId.startsWith("go.");
+  const wholeConsists = v.consists.filter((c: any) => c.track && !c.train);
+  const run = (op: string, a: any, ok: string) => { const r = world.requestYardOperation(yardId, op, a); setOut(r.ok ? `${ok}${r.late ? " (will be late)" : ""}` : r.reason ?? "Refused"); if (r.ok) say(ok); };
+  return (
+    <div className="roYard">
+      <h4>{yardName(yardId)} <small>{v.operator} · {v.cp ? cpName(v.cp) : ""}</small></h4>
+      <dl className="roKv">
+        <dt>Locomotives loose</dt><dd>{v.loose.loco}</dd><dt>Coaches loose</dt><dd>{v.loose.coach}</dd><dt>Cab cars loose</dt><dd>{v.loose.cab}</dd>
+        <dt>Consists</dt><dd>{v.consists.length}</dd><dt>Staged trains</dt><dd>{v.staged.length}</dd>
+      </dl>
+
+      <h5>Tracks</h5>
+      <ul className="roTracks">{v.tracks.map((t: any) => (
+        <li key={t.id} title={`${t.role} · ${Math.round(t.length)} m`}><span>{t.n}<small>{t.role}</small></span><span className="bar"><i style={{ width: pct(t.usedM, t.length) }} /></span><em>{t.cuts.length ? t.cuts.join(", ") : `${t.free} m free`}</em></li>
+      ))}</ul>
+
+      {v.maintenance.length > 0 && <><h5>Maintenance</h5><ul className="roPlain">{v.maintenance.map((m: any) => <li key={m.train}><b>{m.label}</b> <small>{m.consist} · {m.step}</small></li>)}</ul></>}
+      {(v.pending.length > 0 || v.jobs.length > 0) && <h5>In progress</h5>}
+      {v.jobs.length > 0 && <ul className="roPlain">{v.jobs.map((j: any) => <li key={j.id} className={j.late ? "bad" : ""}><b>{j.kind === "assemble" ? "Assembling consist" : "Breaking up consist"}</b> <small>{j.id} · stage {j.phase}{j.late ? " · running late" : ""}{j.reasons?.length ? ` · ${j.reasons[0]}` : ""}</small></li>)}</ul>}
+      {v.pending.length > 0 && <ul className="roPlain">{v.pending.map((m: any) => <li key={m.id}><b>{m.consist}</b> {m.from} → {m.to} <small>{m.leg} ({m.i + 1}/{m.legs}){m.wait ? ` · waiting: ${m.wait}` : ""}</small><span className="bar"><i style={{ width: pct(m.i, m.legs) }} /></span></li>)}</ul>}
+      {v.upcoming.length > 0 && <><h5>Upcoming departures</h5><ul className="roPlain">{v.upcoming.map((u: any) => <li key={u.trip}><b>{u.clock}</b> {u.label}</li>)}</ul></>}
+
+      <h5>Requests</h5>
+      {go && (
+        <div className="roRow">
+          <label className="roCk">Coaches <input type="number" min={1} max={12} value={coaches} onChange={(e) => setCoaches(+e.target.value)} aria-label="Coaches" /></label>
+          <label className="roCk">ready in <input type="number" min={10} max={600} value={readyIn} onChange={(e) => setReadyIn(+e.target.value)} aria-label="Minutes until needed" /> min</label>
+          <button className="roBtn sm primary" onClick={() => run("assemble", { coaches, readyBy: world.t + readyIn * 60 }, "Consist assembly requested")}>Assemble consist</button>
+        </div>
+      )}
+      {go && wholeConsists.length > 0 && <div className="roRow"><select aria-label="Consist" value={mv.consist ?? ""} onChange={(e) => setMv({ ...mv, consist: e.target.value })}><option value="">Consist…</option>{wholeConsists.map((c: any) => <option key={c.id} value={c.id}>{c.id} · {c.cars} cars · track {String(c.track).match(/T\d+/)?.[0]}</option>)}</select>
+        <button className="roBtn sm" disabled={!mv.consist} onClick={() => run("disassemble", { consist: mv.consist }, "Disassembly requested")}>Disassemble</button></div>}
+      {wholeConsists.length > 0 && <div className="roRow"><select aria-label="Move consist" value={mv.m ?? ""} onChange={(e) => setMv({ ...mv, m: e.target.value })}><option value="">Move / stage consist…</option>{wholeConsists.map((c: any) => <option key={c.id} value={c.id}>{c.id}</option>)}</select>
+        <select aria-label="To track" value={mv.to ?? ""} onChange={(e) => setMv({ ...mv, to: e.target.value })}><option value="">to track…</option>{v.tracks.filter((t: any) => t.role === "stabling").map((t: any) => <option key={t.id} value={t.id}>{t.n} ({t.free} m free)</option>)}</select>
+        <button className="roBtn sm" disabled={!mv.m || !mv.to} onClick={() => run("move", { consist: mv.m, toTrack: mv.to }, "Shunting move requested")}>Request move</button></div>}
+      {out && <p className="roNote">{out}</p>}
+      <details className="roAdv"><summary>Technical details</summary>
+        <dl className="roKv"><dt>Facility id</dt><dd>{yardId}</dd><dt>Basis</dt><dd>{v.status}</dd><dt>Switchers</dt><dd>{v.shunters.length ? v.shunters.map((s: any) => `${s.id} (${s.state})`).join(", ") : "stationed on first request"}</dd></dl>
+        {v.done.map((j: any) => <small key={j.id} style={{ display: "block" }}>{j.id}: {j.state}{j.reasons?.length ? ` — ${j.reasons[0]}` : ""}</small>)}
+      </details>
+    </div>
+  );
+}
+
+/** Compact network overview: the corridor as one strip, stations as ticks, live trains as coloured dots. Clicking a station goes there. */
+export function Overview({ world, onGo, onTrain }: { world: any; onGo: (cpId: string) => void; onTrain: (id: string) => void }) {
+  const o = world.networkOverview();
+  const hi = Math.max(1, ...o.stations.map((s: any) => s.idx));
+  const x = (i: number) => `${(Math.min(i, hi) / hi) * 100}%`;
+  return (
+    <div className="roOverview" aria-label="Network overview">
+      <div className="strip">
+        {o.stations.map((s: any) => <button key={s.id} className="tick" style={{ left: x(s.idx) }} title={cpName(s.id)} aria-label={`Go to ${cpName(s.id)}`} onClick={() => onGo(s.id)} />)}
+        {o.trains.map((t: any) => <button key={t.id} className={`dot ${t.held ? "held" : ""}`} style={{ left: x(t.idx), background: t.color }} title={t.label} aria-label={`Follow ${t.label}`} onClick={() => onTrain(t.id)} />)}
+      </div>
+      <div className="ends"><span>{o.stations.length ? cpName(o.stations.reduce((a: any, b: any) => (b.idx < a.idx ? b : a)).id) : ""}</span><span>{o.stations.length ? cpName(o.stations.reduce((a: any, b: any) => (b.idx > a.idx ? b : a)).id) : ""}</span></div>
+    </div>
+  );
+}

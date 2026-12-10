@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./railops.css";
 import SidePanels from "./SidePanels";
+import { VehicleCard } from "./ServiceCards";
 
 const STAGE: Record<string, string> = {
   approach: "approaching Ottawa", wait_assign: "holding for a platform", wait_route: "waiting for a route", moving: "under way",
@@ -38,6 +39,9 @@ export default function RailOps() {
   const selRef = useRef<any>(null); selRef.current = sel;
   const movingRef = useRef<string | null>(null); movingRef.current = moving;
 
+  // a selection starts docked at the top right; the view moves the card next to the object while the object is on screen
+  useEffect(() => { if (sel && panelRef.current) { panelRef.current.hidden = false; panelRef.current.style.transform = `translate(${Math.max(10, window.innerWidth - 314)}px, 52px)`; } }, [sel]);
+
   const say = useCallback((t: string) => { setToast(t); window.setTimeout(() => setToast((x) => (x === t ? "" : x)), 2200); }, []);
 
   // ------------------------------------------------------------------ start
@@ -60,8 +64,9 @@ export default function RailOps() {
           },
           onAnchor: (s: any, a: any) => {
             const el = panelRef.current; if (!el) return;
-            el.hidden = !a.visible; if (!a.visible) return;
+            el.hidden = false;
             const w = el.offsetWidth, h = el.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+            if (!a.visible) { el.style.transform = `translate(${Math.max(10, vw - w - 14)}px, 52px)`; return; }          // the object is off-screen (selected from a list): dock the card instead of losing it
             let x = a.x + 18, y = a.y - 26; if (x + w > vw - 10) x = a.x - w - 18;
             x = Math.max(10, Math.min(vw - w - 10, x)); y = Math.max(52, Math.min(vh - h - 10, y));
             el.style.transform = `translate(${x}px, ${y}px)`;
@@ -155,6 +160,9 @@ export default function RailOps() {
     const fleetInfo = fts && fveh ? { ts: fts, veh: fveh, state: String(fts.state).replace(/_/g, " "), working: fts.assignment ? world.fleet.assignments.get(fts.assignment)?.trainNumber : null } : null;
     return (
       <>
+        <VehicleCard world={world} tr={tr} places={rtRef.current?.places ?? []} say={say} />
+        <div className="roRow"><button className="roBtn sm" onClick={() => { if (follow === tr.id) { view.unfollow(); setFollow(null); } else { view.follow(tr.id); setFollow(tr.id); } }}>{follow === tr.id ? "Free camera" : "Follow train"}</button></div>
+        <details className="roAdv"><summary>This car, doors and driving</summary>
         <header><h2>{tr.label} · {kind}</h2><span className={`chip ${manual ? "warn" : "on"}`}>{manual ? "Manual" : "ATO"}</span></header>
         <p className="sub">{where}{tr.moving ? ` · ${kmh} km/h` : ""}{tr.stage === "wait_route" && tr.lastReasons?.length ? " · held by interlocking" : ""}</p>
         <div className="roRow">
@@ -182,6 +190,7 @@ export default function RailOps() {
         {manual && isCab && Drive({ tr })}
         {manual && !isCab && isEndCab && <p className="roKeys">Select the leading cab to drive.</p>}
         {note && <p className="roNote">{note}</p>}
+        </details>
       </>
     );
   }
