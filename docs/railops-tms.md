@@ -18,3 +18,13 @@ movement authority; the interlocking still refuses anything unsafe.
 
 ## Measured (see Benchmarks below) and not yet done
 Measured results are in the benchmark section; anything not listed was **not** validated. Not implemented in v1: Web Workers (forecast cost is ~1–2 ms per tick, so it stays on the main thread), automatic platform re-allocation, overtaking plans, alternative-route selection, automatic storage of idle sets, energy modelling, maintenance rescheduling, infrastructure-closure and vehicle-failure scenarios, multi-day runs. Infrastructure was not changed to hide dispatching deficiencies; passing loops / double track west of Georgetown are a separate engineering evaluation.
+
+## Benchmarks (measured; same seed 7, timetable and infrastructure; `node scripts/railops-benchmark.mjs <normal|hf> <hours>`)
+| scenario | controller | completed | avg delay | max delay | passenger-weighted delay | stalls | deadlocks | violations |
+|---|---|---|---|---|---|---|---|---|
+| normal day, 26 h | reactive | 28/28 | 72 s | 1618 s | 14,228 pax-min | 0 | 0 | 0 |
+| normal day, 26 h | tms-1 | 28/28 | 72 s | 1618 s | 14,228 pax-min | 0 | 0 | 0 |
+| dense GO + VIA, 16 h | reactive | 48/58 | 280 s | 5666 s | 115,163 pax-min | 3 | 0 | 0 |
+| dense GO + VIA, 16 h | tms-1 | 48/58 | 272 s | 5666 s | 99,422 pax-min | 3 | 0 | 0 |
+
+Reading: on a normal day the TMS changes nothing measurable (3 holds). On the dense timetable it cuts passenger-weighted delay by about 14 % (21 holds, 68 recorded decisions) but does **not** reduce the 3 stalls, the maximum delay or the 10 services that do not complete (Oshawa terminal clog and the single track west of Georgetown remain capacity limits, not dispatching problems the TMS can hold its way out of). One seed, one timetable per row: this is evidence of a modest effect, not a general claim. TMS cost: ~0.5 s CPU per simulated day, worst tick ~2 ms. Zero safety violations in all runs.
