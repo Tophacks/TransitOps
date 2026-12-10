@@ -10,7 +10,7 @@
     "start": "next start",
     "test:motion": "node --test tests/motion.test.mjs tests/live.test.mjs tests/grt-feed.test.mjs tests/atmosphere.test.mjs",
     "railops:verify": "node scripts/railops-vendor.mjs check",
-    "test:railops": "node --no-warnings --test tests/railops/interlocking.test.mjs tests/railops/world.test.mjs tests/railops/fleet.test.mjs tests/railops/fleet-world.test.mjs tests/railops/infra.test.mjs tests/railops/region.test.mjs tests/railops/network.test.mjs tests/railops/yards.test.mjs tests/railops/track.test.mjs tests/railops/stations.test.mjs tests/railops/control.test.mjs tests/railops/lines.test.mjs tests/railops/dispatch.test.mjs",
+    "test:railops": "node --no-warnings --test tests/railops/interlocking.test.mjs tests/railops/world.test.mjs tests/railops/fleet.test.mjs tests/railops/fleet-world.test.mjs tests/railops/infra.test.mjs tests/railops/region.test.mjs tests/railops/network.test.mjs tests/railops/yards.test.mjs tests/railops/track.test.mjs tests/railops/stations.test.mjs tests/railops/control.test.mjs tests/railops/lines.test.mjs tests/railops/dispatch.test.mjs tests/railops/tms.test.mjs",
     "test:railops:long": "RAILOPS_HOURS=168 node --no-warnings --test tests/railops/fleet-world.test.mjs",
     "railops:trackconfig": "node --no-warnings scripts/railops-track-config.mjs",
     "railops:audit": "node --no-warnings scripts/railops-topology-audit.mjs",

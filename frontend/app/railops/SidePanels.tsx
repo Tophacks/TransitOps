@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 
 const TABS: [string, string, string][] = [
-  ["stations", "🚉", "Stations"], ["trains", "🚆", "Trains"], ["lines", "🛤", "Lines"], ["dispatch", "🚦", "Dispatching"],
+  ["stations", "🚉", "Stations"], ["trains", "🚆", "Trains"], ["lines", "🛤", "Lines"], ["tms", "🧭", "Traffic management"], ["dispatch", "🚦", "Dispatching"],
   ["infra", "🏗", "Infrastructure"], ["yards", "🔧", "Maintenance & yards"], ["settings", "⚙", "Settings"], ["analytics", "📊", "Analytics"],
 ];
 const VIEWS = ["free", "overhead", "platform", "cab"];
@@ -30,6 +30,8 @@ export default function SidePanels({ world, rt, view, follow, setFollow, say, mu
   const trains = tab === "trains" || tab === "yards" ? world.trainDirectory() : [];
   const analysis = tab === "lines" || tab === "analytics" ? lib.ln.analyseLines(lines ?? lib.ln.DEFAULT_LINES, { world }) : null;
   const rep = tab === "dispatch" || tab === "analytics" ? world.operationalReport() : null;
+  const tms = tab === "tms" ? world.tmsReport() : null, svc = tab === "tms" ? world.tms.serviceLevels() : null;
+  const save = (name: string, mime: string, body: string) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([body], { type: mime })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
   const sc = (l: any) => lines!.map((x) => (x.id === l.id ? l : x));
 
   return (
@@ -78,6 +80,23 @@ export default function SidePanels({ world, rt, view, follow, setFollow, say, mu
             <div className="row"><button className="roBtn sm primary" onClick={() => { const r = world.applyLines(lines); setOut(`${r.planned} departures planned, ${r.unserved.length} without a set (no stock is created)`); say("Service plan applied"); }}>Apply to running service</button><button className="roBtn sm" onClick={() => setLines(JSON.parse(JSON.stringify(lib.ln.DEFAULT_LINES)))}>Reset</button></div>
             {out && <p className="sub">{out}</p>}
             {world.missedDepartures().length > 0 && <p className="bad">Missed departures: {world.missedDepartures().length}</p>}
+          </>}
+
+          {tab === "tms" && tms && <>
+            <div className="row">{["manual", "assisted", "autonomous"].map((m) => <button key={m} className={`roBtn sm ${tms.mode === m ? "primary" : ""}`} onClick={() => { world.tms.setMode(m); setOut(`Control mode: ${m}`); }}>{m}</button>)}</div>
+            <p className="note">Controller {tms.controller} v{tms.version} · forecast {tms.horizonMin} min · {tms.reservations} planning reservations (the interlocking still decides what is safe).</p>
+            <h4>Forecast</h4>
+            <ul><li><span className="grow"><b>{tms.predicted}</b> predicted conflicts · <b>{tms.avoided}</b> avoided · <b>{tms.resolved}</b> resolved</span></li>
+              {world.tms.forecast.conflicts.slice(0, 6).map((c: any) => <li key={c.id}><span className="grow"><b>{c.kind}</b> {c.resource}<small>{c.detail}</small></span></li>)}</ul>
+            {tms.pending.length > 0 && <><h4>Recommendations</h4><ul>{tms.pending.map((p: any) => <li key={p.id}><span className="grow"><b>{p.text}</b><small>{p.conflict}</small></span><button className="roBtn sm" onClick={() => world.tms.approve(p.id)}>Approve</button><button className="roBtn sm" onClick={() => world.tms.dismiss(p.id)}>Dismiss</button></li>)}</ul></>}
+            <h4>Service levels (requested / feasible / delivered)</h4>
+            <ul>{svc!.map((l: any) => <li key={l.line}><span className="grow"><b>{l.code}</b> {l.enabled ? "" : "(off) "}{l.requested} / {l.feasible} / {l.delivered}<small>{l.constraint ?? "no constraint identified"}</small></span></li>)}</ul>
+            <h4>Holds in force ({tms.holds.length})</h4>
+            <ul>{tms.holds.map((h: any) => <li key={h.train}><span className="grow"><b>{h.train}</b> until {h.until}<small>{h.conflict}</small></span></li>)}</ul>
+            <h4>Decisions</h4>
+            <ul>{tms.decisions.slice(0, 8).map((d: any) => <li key={d.id}><span className="grow"><b>{d.action}</b> {d.train ?? ""} · {d.status}<small>{d.explain}</small></span></li>)}</ul>
+            {tms.incidents.length > 0 && <><h4>Deadlock incidents</h4><ul>{tms.incidents.map((i: any) => <li key={i.id}><span className="grow"><b>{i.trains.join(" ⇄ ")}</b> · {i.status}<small>{i.selected ?? "escalated"}</small></span></li>)}</ul></>}
+            <div className="row"><button className="roBtn sm" onClick={() => save("railops-oplog.json", "application/json", JSON.stringify(world.tmsExport()))}>Export JSON</button><button className="roBtn sm" onClick={() => save("railops-decisions.csv", "text/csv", world.tmsExport("decisions"))}>Decisions CSV</button><button className="roBtn sm" onClick={() => save("railops-trajectories.csv", "text/csv", world.tmsExport("trajectory"))}>Trajectories CSV</button></div>
           </>}
 
           {tab === "dispatch" && rep && <>

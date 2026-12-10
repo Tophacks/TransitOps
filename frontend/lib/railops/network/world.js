@@ -14,6 +14,7 @@ import { yardOps } from "./yardops.js";
 import { controlOps } from "./control.js";
 import { lineOps } from "./lines.js";
 import { dispatchOps, FAIL_KINDS } from "./dispatch.js";
+import { Tms, tmsOps } from "./tms.js";
 import { buildOrder, buildCps } from "./cps.js";
 import { roster } from "../region/services.js";
 import { viaScenario, goScenario } from "./services.js";
@@ -52,14 +53,14 @@ function prepare({ RA, D, N, S, Y }) {
 
 const TMC = "via.toronto-maintenance-centre", WRONG_WAY_M = 150000;
 export class NetWorld extends RegionWorld {
-  emit(kind, data) { const e = super.emit(kind, data); if (FAIL_KINDS.has(kind)) this._fail(e); return e; }
+  emit(kind, data) { const e = super.emit(kind, data); if (FAIL_KINDS.has(kind)) this._fail(e); this.tms?.onEvent(e); return e; }
   requestHop(tr, goal, quiet = false) { this.net.occ = this.occupiedExcluding(tr.id); try { return super.requestHop(tr, goal, quiet); } finally { this.net.occ = null; } }
   constructor({ RA, D, N, S, Y = {}, seed = 7, trips = null, auto = true, ...rest } = {}) {
     const p = prepare({ RA, D, N, S, Y });
     let self = null;
     boot = { fleet: new NetFleet({ yards: yardCapacities(N, Y, { "OTT.yard": { units: 8, kind: "via" }, "UNI.union": { units: 6, kind: "via", reserve: 2 } }), now: () => self?.t ?? 0 }), bind: (w) => { self = w; } };
     super({ RA, D: p.D, seed, auto, net: p.net, trips: trips ?? defaultTrips(), ...rest });
-    boot.bind(this); this.N = N; this.S = S; this.smartTurn = true; this.holdOnMain = true; this.preferDirTrack = false; this.holdForBusyStop = true; this.trainLengthBerth = true;
+    boot.bind(this); this.N = N; this.S = S; this.smartTurn = true; this.holdOnMain = true; this.tms = new Tms(this, { mode: rest.tmsMode ?? "autonomous", controller: rest.tmsController ?? "tms-1", scenario: { seed } }); this.preferDirTrack = false; this.holdForBusyStop = true; this.trainLengthBerth = true;
   }
 
   // ------------------------------------------------------------------ static structure (called from the RegionWorld constructor)
@@ -136,7 +137,7 @@ export class NetWorld extends RegionWorld {
     return super._onArrive(tr, goal);
   }
   _consistOf(tr) { return tr.consistId ?? null; }
-  dispatch() { this._yardTick(); super.dispatch(); this._fleetTick(); const k = Math.floor(this.t / 15); if (k !== this._dl) { this._dl = k; this.detectDeadlocks(); } }
+  dispatch() { this._yardTick(); super.dispatch(); this._fleetTick(); this.tms?.tick(); const k = Math.floor(this.t / 15); if (k !== this._dl) { this._dl = k; this.detectDeadlocks(); } }
   placesFn() { return listNetPlaces(this); }
   _cpOfTrack(tid) { return tid.replace(/\.T\d+$/, ""); }
   _stretches() {
@@ -280,4 +281,4 @@ export class NetWorld extends RegionWorld {
     return tr;
   }
 }
-Object.assign(NetWorld.prototype, yardOps, controlOps, lineOps, dispatchOps);
+Object.assign(NetWorld.prototype, yardOps, controlOps, lineOps, dispatchOps, tmsOps);
