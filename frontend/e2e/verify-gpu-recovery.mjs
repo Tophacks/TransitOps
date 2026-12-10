@@ -14,7 +14,7 @@ let failed = 0; const check = (n, ok, d = "") => { console.log(`${ok ? "PASS" : 
 const browser = await playwright.chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 const page = await browser.newPage({ viewport: { width: 900, height: 560 } });
 const errors = []; page.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
-await page.goto(BASE + "/railops", { waitUntil: "load" });
+await page.goto(BASE + "/railops?debug=1", { waitUntil: "load" });
 await page.waitForFunction(() => window.__railops?.view?.tracks, null, { timeout: 240000 }); await page.waitForFunction(() => window.__railops.view.perfAcc.frames > 8, null, { timeout: 120000 });
 const ev = (f, a) => page.evaluate(f, a);
 const snap = () => ev(() => { const { world, view, rt } = window.__railops; return { uid: rt.uid, t: world.t, trains: [...world.trains.keys()].sort().join(","), frames: view.perfAcc.frames, h: { ...view.health }, canvas: view.renderer.domElement === document.querySelector("canvas") }; });

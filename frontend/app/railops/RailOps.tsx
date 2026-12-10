@@ -70,7 +70,7 @@ export default function RailOps() {
         viewRef.current = view;
         await view.init();
         if (dead) { view.dispose(); return; }
-        (window as any).__railops = { world, view, rt };
+        if (debugEnabled()) (window as any).__railops = { world, view, rt };      // test / debugging handle: not exposed in production unless ?debug=1
         setMsgs([...world.comms.messages].reverse().slice(0, 60));
         off = world.comms.on((m: any) => {
           setMsgs([...world.comms.messages].reverse().slice(0, 60));
@@ -334,5 +334,7 @@ export default function RailOps() {
   );
 }
 
+/** The `window.__railops` debugging handle exists in development, or in production only when the URL carries `?debug=1`. */
+function debugEnabled() { return process.env.NODE_ENV !== "production" || new URLSearchParams(window.location.search).get("debug") === "1"; }
 function fmtClock(t: number) { const s = Math.floor(t + 4 * 3600) % 86400; return `${String(Math.floor(s / 3600)).padStart(2, "0")}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}`; }
 function fmt(t: number) { const m = Math.floor(t / 60), s = Math.floor(t % 60); return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`; }

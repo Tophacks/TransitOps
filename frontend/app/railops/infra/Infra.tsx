@@ -36,7 +36,7 @@ export default function Infra() {
         const { InfraGallery } = await import("../../../lib/railops/infra/gallery.js");
         g = new InfraGallery(host.current!, { onSelect: (s: any) => setSel(s), onChange: (s: any) => setState(s) });
         await g.init(); if (dead) { g.dispose(); return; }
-        gal.current = g; (window as any).__infra = g; pin.current = g.reg.pin;
+        gal.current = g; if (process.env.NODE_ENV !== "production" || new URLSearchParams(window.location.search).get("debug") === "1") (window as any).__infra = g; pin.current = g.reg.pin;
         setEnvs(g.environments()); setStatus("ready");
         const q = new URLSearchParams(location.search).get("env");
         await open(q || "cp:FF");
