@@ -2,10 +2,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { makeNet } from "./_net.mjs";
+import { buildMainLine } from "../../lib/railops/network/places.js";
 import { SpatialIndex, TILE } from "../../lib/railops/region/spatial.js";
 import { EdgeCache, LOD_SPEC, tileSegments, tileSleepers, runsAround, nodeBridges, bridgeSegments, BALLAST_HALF } from "../../lib/railops/view/trackgeo.js";
 
-const world = await makeNet(), net = world.net, cache = new EdgeCache(net), index = new SpatialIndex(net);
+// The browser runtime (network/runtime.js) replaces net.main by the Ottawa - Sarnia overview polyline; the geometry must not depend on it.
+const world = await makeNet(); world.net.main = buildMainLine(world.net, world.order, world.cps);
+const net = world.net, cache = new EdgeCache(net), index = new SpatialIndex(net);
 const covered = (segs, x, y, half = BALLAST_HALF, pad = 0.25) => {      // a drawn piece is its chord plus the pad that overlaps its neighbours
   for (let i = 0; i < segs.length; i += 4) {
     const dx = x - segs[i], dy = y - segs[i + 1], h = segs[i + 3] / 2 + pad / 2; if (Math.abs(dx) > h + half || Math.abs(dy) > h + half) continue;
@@ -69,8 +72,7 @@ test("sleepers are on a per-edge grid: a tile only emits the ones inside it and 
   const spacing = Math.hypot(all[3] - all[0], all[4] - all[1]); assert.ok(Math.abs(spacing - 0.62) < 0.02, `sleeper spacing ${spacing.toFixed(3)}`);
 });
 
-test("node bridges: the only places where edges meeting at a node do not share an end point are reported (Brockville link)", () => {
-  const b = nodeBridges(net).map((x) => x.node).sort();
-  assert.deepEqual(b, ["BRK.W1", "KGS.brockville.T1.lo"]);
-  assert.equal(nodeBridges(net, { min: 0.5, max: 100 }).length, 0, "no other discontinuity above 0.5 m");
+test("graph nodes are geometrically continuous: the only places where edges meeting at a node do not share an end point are the two Brockville link joints", () => {
+  const b = nodeBridges(net, { max: Infinity }).map((x) => `${x.node} ${x.gap.toFixed(0)} m`).sort();
+  assert.deepEqual(b, ["BRK.W1 241 m", "KGS.brockville.T1.lo 252 m"], "any other entry is an edge drawn in the wrong place (e.g. geometry evaluated through the replaced net.main)");
 });

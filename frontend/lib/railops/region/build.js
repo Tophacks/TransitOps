@@ -16,7 +16,9 @@ export function buildRegionNetwork(RA, D) {
   const { Track } = RA.modules.track;
   const net = Object.create(Network.prototype);
   net.RA = RA; net.Track = Track; net.region = true; net.gaps = [];
-  net.main = new Track({ name: "main", length: D.alignment.quality.length_m, closed: false, elements: D.alignmentElements });
+  // `alignment` is the fitted Brockville - Ottawa curve that section / block / approach edges are cut from. `main` starts as the same object but a
+  // larger network may replace it (network/runtime.js sets it to the Ottawa - Sarnia overview polyline), so edge geometry must never read `net.main`.
+  net.alignment = new Track({ name: "main", length: D.alignment.quality.length_m, closed: false, elements: D.alignmentElements }); net.main = net.alignment;
   net.tracks = {}; net.edges = {}; net.switches = {}; net.cpOf = {};
   const G = D.geometry, order = G.order;
   // ---- per-CP tracks / edges / switches
@@ -34,7 +36,7 @@ export function buildRegionNetwork(RA, D) {
   for (const cp of order) {
     const c = G.cps[cp]; if (D.cps[cp]) continue;
     const id = `${cp}.T1`;
-    net.edges[id] = { id, cp, kind: "block", track: null, trackS: null, start_node: `${cp}.W1`, end_node: `${cp}.E1`, length: c.length, chain0: c.s0, geom: { at: (u) => net.main.at(c.s0 + u), length: c.length } };
+    net.edges[id] = { id, cp, kind: "block", track: null, trackS: null, start_node: `${cp}.W1`, end_node: `${cp}.E1`, length: c.length, chain0: c.s0, geom: { at: (u) => net.alignment.at(c.s0 + u), length: c.length } };
   }
   // ---- which node each CP exposes to the line (the track whose route needs no reverse switch)
   const approach = (cp, side) => {
@@ -49,17 +51,17 @@ export function buildRegionNetwork(RA, D) {
   for (let i = 0; i + 1 < order.length; i++) {
     const a = order[i], b = order[i + 1], id = `SEC.${a}-${b}`, sec = G.edges[id];
     const s0 = G.cps[a].s0 + G.cps[a].length, L = sec.length;
-    net.edges[id] = { id, cp: null, kind: "section", track: null, trackS: null, start_node: approach(a, "east"), end_node: approach(b, "west"), length: L, chain0: s0, geom: { at: (u) => net.main.at(s0 + u), length: L } };
+    net.edges[id] = { id, cp: null, kind: "section", track: null, trackS: null, start_node: approach(a, "east"), end_node: approach(b, "west"), length: L, chain0: s0, geom: { at: (u) => net.alignment.at(s0 + u), length: L } };
   }
   // ---- Ottawa approach: last 900 m of SEC.B32-OTT as nine 100 m pieces
   const sec = net.edges["SEC.B32-OTT"], endNode = sec.end_node, keep = sec.length - APP_LENGTH;
-  net.approach = { at: (s) => net.main.at(sec.chain0 + keep + s), length: APP_LENGTH };
-  sec.length = keep; sec.geom = { at: (u) => net.main.at(sec.chain0 + u), length: keep }; sec.end_node = "OTT.APP.n0";
+  net.approach = { at: (s) => net.alignment.at(sec.chain0 + keep + s), length: APP_LENGTH };
+  sec.length = keep; sec.geom = { at: (u) => net.alignment.at(sec.chain0 + u), length: keep }; sec.end_node = "OTT.APP.n0";
   net.appPieces = [];
   for (let i = 0; i < APP_LENGTH / APP_PIECE; i++) {
     const id = `OTT.APP.${i}`, last = i === APP_LENGTH / APP_PIECE - 1;
     net.edges[id] = { id, cp: "OTT", kind: "approach", track: null, trackS: null, start_node: `OTT.APP.n${i}`, end_node: last ? endNode : `OTT.APP.n${i + 1}`, length: APP_PIECE, chain0: sec.chain0 + keep + i * APP_PIECE,
-      geom: { at: (u) => net.main.at(sec.chain0 + keep + i * APP_PIECE + u), length: APP_PIECE } };
+      geom: { at: (u) => net.alignment.at(sec.chain0 + keep + i * APP_PIECE + u), length: APP_PIECE } };
     net.appPieces.push(id);
   }
   net.speedOf = (id) => speedFor(net, D, id);

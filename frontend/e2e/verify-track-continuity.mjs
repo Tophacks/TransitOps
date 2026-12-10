@@ -48,7 +48,7 @@ const follow = (dirn, scale) => page.evaluate(async ({ dirn, scale }) => {
     // the train's planned path ahead (next 1.5 km): detail geometry must be resident before the train gets there
     const q = tr.path.at(Math.min(tr.path.length, tr.s + 1000)); const ra = T.probe(q.x, q.y); if (!ra.detail) rec.ahead++;
     rec.maxQueued = Math.max(rec.maxQueued, T.stats.queued); rec.maxDeferred = Math.max(rec.maxDeferred, T.stats.deferred);
-    const f = poses[0]; if (prev) { const d = Math.hypot(f.x - prev.x, f.y - prev.y); rec.maxStepM = Math.max(rec.maxStepM, d); travelled += d; } prev = f;
+    const f = poses[0]; if (prev) { const d = Math.hypot(f.x - prev.x, f.y - prev.y); rec.maxStepM = Math.max(rec.maxStepM, d); if (d < 2000) travelled += d; } prev = f;
   };
   const p0 = world.trains.get(tr0.id).carPosesAt(0)[0]; world.scale = scale; view.goTo({ x: p0.x, y: p0.y, heading: p0.yaw ?? 0 }, { instant: true }); view.follow(tr0.id);
   const t0 = performance.now(); let reachedFF = false;
@@ -66,6 +66,7 @@ for (const dirn of ["out", "in"]) for (const scale of SPEEDS) {
   await page.goto(BASE + "/railops", { waitUntil: "load" }); await page.waitForFunction(() => window.__railops, null, { timeout: 280000 }); await page.waitForTimeout(1500);   // a fresh simulation per run
   const r = await follow(dirn, scale);
   console.log(`  ${dirn === "out" ? "Ottawa -> Fallowfield" : "Fallowfield -> Ottawa"} x${scale}: ${r.frames} frames, ${r.travelledKm.toFixed(1)} km followed, ${r.built} tiles built, worst frame ${r.worstMs.toFixed(0)} ms, max step ${r.maxStepM.toFixed(0)} m/frame, max queue ${r.maxQueued}`);
+  check(`F${dirn}${scale}j the train never jumps (largest per-frame step, m; 160 km/h at x64 is 70 m a frame)`, r.maxStepM < 400, `${r.maxStepM.toFixed(0)} m`);
   check(`F${dirn}${scale}0 the train was really followed (> 10 km), so the checks below are not vacuous`, r.travelledKm > 10, `${r.travelledKm.toFixed(1)} km`);
   check(`F${dirn}${scale}a no frame with bare ground under the train (front, middle, rear)`, r.bare === 0, r.samples.map((s) => JSON.stringify(s)).join(" "));
   check(`F${dirn}${scale}b detailed track under the train whenever it is within 2.5 km of the view`, r.noDetail === 0, `${r.noDetail} probes without detail, ${r.partial} mid-fade`);
