@@ -147,3 +147,12 @@
 .roPane input[type=search], .roPane select { width:100%; }
 .roTracks li { gap:6px; } .roTracks li span:first-child { line-height:1.05; }
 .roPane { scrollbar-width:thin; }
+
+/* Shunter cab: direct driving of a yard move */
+.roCab { margin-top:6px; padding:8px; border:1px solid var(--line-strong); border-radius:8px; background:var(--surface-2); }
+.roCab:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+.roCab .gauge { display:grid; grid-template-columns:auto 1fr; align-items:baseline; gap:2px 8px; margin-bottom:6px; }
+.roCab .gauge b { font-size:22px; font-variant-numeric:tabular-nums; }
+.roCab .gauge .bar { grid-column:1 / -1; }
+.roCab .warn { color:var(--danger); }
+.roCab .hint { opacity:.7; align-self:center; }

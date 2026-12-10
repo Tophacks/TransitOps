@@ -34,6 +34,7 @@ export const stockOf = (v) => STOCK[v.spec] ?? DEFAULT_STOCK;
 export const COUPLE_MAX_MS = 1.0;            // closing speed at which a coupling is made (about 3.6 km/h; above it the coupling is refused)
 export const COUPLE_GAP_M = 0.4;             // buffer-to-buffer distance when standing coupled
 export const STOP_GAP_M = 3;                 // a moving cut must stop this far short of standing stock unless it is to couple
+export const MANUAL_STOP_M = 1.0;
 export const BUFFER_STOP_M = 2;
 export const CLEAR_M = 8;                    // clear distance kept beyond the last turnout when a rake waits on the lead before reversing              // clear distance kept at a dead end
 /** Can a shunter couple to this vehicle directly, or must it be adapted? Scharfenberg stock is moved by an adapter (rescue coupler) only. */
@@ -79,7 +80,8 @@ export function userCommand(st, cmd, { shunter, towKg = 0, authorityEnd, vlimit 
   const vmax = Math.min(vlimit ?? Infinity, shunter.shuntKmh / 3.6);
   const vsafe = Math.min(vmax, stopSpeed(shunter, towKg, (authorityEnd ?? Infinity) - st.s - 0.2));
   const over = st.v > vsafe - 0.3, atEnd = (authorityEnd ?? Infinity) - st.s < 0.3;
-  return { throttle: over || atEnd || st.v >= vmax ? 0 : cmd.throttle ?? 0, brake: Math.max(cmd.brake ?? 0, over || atEnd ? 1 : 0), clamped: over || atEnd };
+  const fast = st.v > vmax + 0.02;   // ease off over the last 0.7 m/s so a full lever settles at the limit; above it: service brake                                    // above the limit: service brake until back under it
+  return { throttle: over || atEnd ? 0 : Math.min(cmd.throttle ?? 0, Math.max(0, (vmax - st.v) / 0.7)), brake: Math.max(cmd.brake ?? 0, over || atEnd || fast ? 1 : 0), clamped: over || atEnd || fast };
 }
 
 /** A yard track as an ordered stack of cuts, measured from the dead end (the buffer stop) towards the ladder. `cap` in metres. */
@@ -203,7 +205,7 @@ export class Shunting {
     leg.v = 0; return leg;
   }
   /** Plan a move of the outermost cut on its track to another track of the same yard. Validated now, executed over time by `tick`. */
-  planMove(consistId, toTrack, { shunterId = null, couple = false } = {}) {
+  planMove(consistId, toTrack, { shunterId = null, couple = false, driven = false } = {}) {
     const net = this._net(), here = this._cutOf(consistId); if (!here) throw new ShuntError("not-on-track", consistId);
     if (this._held(consistId)) throw new ShuntError("booked", `${consistId} is booked by a fleet mobilization`);
     if (here.track.outermost !== here.cut) throw new ShuntError("blocked", `${consistId} is not the outermost cut on ${here.track.id}`);
@@ -220,7 +222,7 @@ export class Shunting {
     if (bad) throw new ShuntError("cannot-couple", `${sh.spec.name} cannot couple to ${bad.id} (${stockOf(bad).coupler})`);
     const gap = couple ? COUPLE_GAP_M : STOP_GAP_M, need = cut.lengthM + COUPLE_GAP_M + SH;
     if (!dest.fits(need + (couple ? 0 : 0))) throw new ShuntError("track-full", `${toTrack} has no room for ${need.toFixed(0)} m (cut and shunter)`);
-    const lead = y.lead, mv = { id: ++this.seq, consist: consistId, from: here.track.id, to: toTrack, shunter: sh.id, i: 0, legs: [], cover: new Set(), t0: this.now(), couple, maxV: 0, log: [], wait: null };
+    const lead = y.lead, mv = { id: ++this.seq, consist: consistId, from: here.track.id, to: toTrack, shunter: sh.id, i: 0, legs: [], cover: new Set(), t0: this.now(), couple, maxV: 0, log: [], wait: null, driver: driven ? { throttle: 0, brake: 1 } : null };
     const ST = sh.spec, shT = this.tracks.get(sh.track), shFront = sh.cut.s0 + SH;
     const rakeLen = cut.lengthM + COUPLE_GAP_M + SH, towAll = cut.massKg;
     const destDead = dest.bufferM + dest.usedM + (dest.cuts.length ? gap : 0);     // front of the cut stops this far from the dead end
@@ -255,12 +257,27 @@ export class Shunting {
       mv.wait = null; leg.rid = rid; leg.onStart?.(mv, leg); mv.cover = this._cover(leg); return;
     }
     const d = { shunter: sh.spec, towKg: leg.towKg };
-    const cmd = driveTo({ s: leg.s, v: leg.v }, leg.target, { ...d, vlimit: leg.vlimit, arriveMs: leg.arriveMs });
+    const man = mv.driver;                                              // direct control: the player's lever, clamped to the leg's authority
+    const cmd = man ? userCommand({ s: leg.s, v: leg.v }, man, { ...d, authorityEnd: leg.target, vlimit: leg.vlimit }) : driveTo({ s: leg.s, v: leg.v }, leg.target, { ...d, vlimit: leg.vlimit, arriveMs: leg.arriveMs });
+    if (man) mv.clamped = cmd.clamped;
     const nx = stepShunt({ s: leg.s, v: leg.v }, cmd, dt, d); leg.s = nx.s; leg.v = nx.v; mv.maxV = Math.max(mv.maxV, nx.v); mv.cover = this._cover(leg);
-    if (leg.s >= leg.target - 0.05 && leg.v < 0.8 && (leg.v < 0.05 || leg.arriveMs > 0.5)) {
+    const arrived = man ? (leg.target - leg.s < MANUAL_STOP_M && leg.v < 0.8 && (leg.v < 0.05 || leg.arriveMs > 0.5 || leg.target - leg.s < 0.05)) : (leg.s >= leg.target - 0.05 && leg.v < 0.8 && (leg.v < 0.05 || leg.arriveMs > 0.5));
+    if (arrived) { if (man) leg.s = leg.target;                         // the clamp stops a hand-driven cut a little short of the stop mark: close that last stretch
       il.release(leg.rid, new Set()); leg.done = true; leg.onDone?.(mv, leg);
       if (++mv.i >= mv.legs.length) { mv.cover = new Set(); this.moves.splice(this.moves.indexOf(mv), 1); mv.t1 = this.now(); this._emit("move_done", { id: mv.id, consist: mv.consist, to: mv.to, closing: mv.closing }); mv.onDone?.(mv); }
     }
+  }
+  /** Direct control. The player takes the lever of a planned move: throttle and brake are theirs, but the leg's route, speed limit and end of
+   *  authority are still enforced (`userCommand`), and the interlocking still has to grant each leg before the shunter may move. */
+  takeControl(moveId) { const mv = this.moves.find((m) => m.id === moveId); if (!mv) throw new ShuntError("no-move", String(moveId)); mv.driver = mv.driver ?? { throttle: 0, brake: 1 }; this._emit("driver_on", { id: mv.id }); return mv; }
+  setLever(moveId, { throttle = 0, brake = 0 } = {}) { const mv = this.moves.find((m) => m.id === moveId); if (!mv?.driver) throw new ShuntError("not-driven", String(moveId)); mv.driver = { throttle: Math.max(0, Math.min(1, throttle)), brake: Math.max(0, Math.min(1, brake)) }; return mv.driver; }
+  /** Give the move back to the automatic driver; a moving cut is brought to its stop mark by it. */
+  handBack(moveId) { const mv = this.moves.find((m) => m.id === moveId); if (!mv) throw new ShuntError("no-move", String(moveId)); mv.driver = null; this._emit("driver_off", { id: mv.id }); return mv; }
+  /** What the driver sees: the leg, speed, distance to the end of authority, the limit and whether the controller is being clamped. */
+  cab(moveId) {
+    const mv = this.moves.find((m) => m.id === moveId); if (!mv) return null; const leg = mv.legs[mv.i], sh = this.shunters.get(mv.shunter);
+    return { id: mv.id, shunter: sh.id, type: sh.spec.name, leg: leg.label, i: mv.i, legs: mv.legs.length, driven: !!mv.driver, lever: mv.driver ?? null, waiting: !leg.rid, wait: mv.wait?.reasons?.[0] ?? null,
+      v: leg.v, kmh: leg.v * 3.6, limitKmh: Math.min(leg.vlimit ?? Infinity, sh.spec.shuntKmh / 3.6) * 3.6, toGo: Math.max(0, leg.target - leg.s), tonnes: leg.towKg / 1000, couple: mv.couple && mv.i === 3, clamped: !!mv.clamped };
   }
   /** Run until all movements finish (tests, the automated planner). Returns simulated seconds. `world.t` is not advanced: pass `step` to also tick the world. */
   settle(dt = 0.25, maxS = 7200) { let t = 0; while (this.moves.length && t < maxS) { this.tick(dt); t += dt; this._t = (this._t ?? 0) + dt; } return t; }
