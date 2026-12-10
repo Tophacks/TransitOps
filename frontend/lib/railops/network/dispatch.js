@@ -18,13 +18,14 @@ export const dispatchOps = {
     const edges = new Map(), cover = new Map();
     for (const o of this.trains.values()) if (o.phase !== "gone") for (const e of o.coverage()) cover.set(e, o.id);
     const byHop = new Map([...this.trains.values()].filter((t) => t.hopId).map((t) => [t.hopId, t.id]));
+    const byLabel = new Map(); for (const t of this.trains.values()) if (t.phase !== "gone") { byLabel.set(t.label, t.id); byLabel.set(t.id, t.id); }     // reasons name trains by their trip label
     for (const tr of this.trains.values()) {
       if (tr.phase === "gone" || !["wait_route", "line_hold"].includes(tr.stage) || !tr.lastReasons?.length) continue;
       const w = new Set();
       for (const r of tr.lastReasons) {
         let m = r.match(/section (\S+?) (?:at the switch )?is occupied/); if (m && cover.get(m[1]) && cover.get(m[1]) !== tr.id) w.add(cover.get(m[1]));
         m = r.match(/active route (R:\S+?)(?::| \()/) ?? r.match(/active route (R:[^:]+)/); if (m) { for (const [h, id] of byHop) if (h.startsWith(m[1]) && id !== tr.id) w.add(id); }
-        m = r.match(/in use by (\S+)/); if (m) w.add(m[1]);
+        m = r.match(/in use by (\S+)/); if (m) { const id = byLabel.get(m[1]); if (id && id !== tr.id) w.add(id); }
       }
       if (w.size) edges.set(tr.id, [...w]);
     }
@@ -32,7 +33,7 @@ export const dispatchOps = {
   },
   /** Cycles in the wait-for graph (a deadlock). Reported once per distinct cycle; trains are never moved by this. */
   detectDeadlocks() {
-    const g = this.waitFor(), found = [], seen = new Set(this._cycles ??= new Set()); const state = new Map();
+    const g = this.waitFor(), found = [], seen = (this._cycles ??= new Set()); const state = new Map();
     const dfs = (n, path) => {
       state.set(n, 1); path.push(n);
       for (const m of g.get(n) ?? []) { if (state.get(m) === 1) { const cyc = path.slice(path.indexOf(m)); found.push(cyc); } else if (!state.get(m)) dfs(m, path); }

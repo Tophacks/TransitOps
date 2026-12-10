@@ -1,0 +1,56 @@
+# RailOps shared development log
+
+One log for all three workstreams (traffic/fleet, physical infrastructure/shunting, UX/stability/integration). Newest first. Each entry: what was done,
+integration decisions, test results, deployment status, remaining limitations.
+
+## 2026-12-10 — UX, security and integration (workstream 3)
+
+### Completed
+* **Security** (see [Security](#security-measures)): CSP and security headers, backend rate limit / body limit / concurrency gate / job timeout, SUMO WebSocket
+  origin + connection caps, feed-processing limits for GRT GTFS, request validation, lockfiles (`frontend/package-lock.json` now tracked, `backend/requirements.lock`
+  with hashes), CI `npm ci`, dependency audit, in-repo secret scan, private env files ignored, `window.__railops` only with `?debug=1` in production, API docs off in production.
+* **Passenger service labels** (`lib/railops/network/labels.js`): `KI — Kitchener Express`, `LE — Union Station`, `VIA 48 — Ottawa`, `VIA 41 — Toronto`;
+  non-revenue moves read `Positioning to Union Station`, `Staging for KI — …`, `Returning to Willowbrook`, `Maintenance — TMC`. Internal ids stay on the objects
+  and are shown only under "Technical details".
+* **Vehicle card** replaces the technical train panel: line, destination, next stop, remaining stops with estimated times, express/all-stop, status, next workings.
+* **Operational commands** (`lib/railops/network/opscmd.js`): reposition, change line, turn around, hold, resume, maintenance, return to storage, shunting request —
+  each previewed, schedulable ("now / in N min / at HH:MM"), tracked to completion; all executed by the existing control-room operations. No manual-driving controls were added.
+* **Yard panel**: stock, tracks, consists, maintenance, shunting moves and assembly jobs read from the real registries; assemble / disassemble / move requests go to the
+  shunting subsystem. A switcher is stationed on first request (ASSUMED one per yard; before this no yard had one, so no request could run).
+* **Network overview**, searchable trains/stations/yards, **scenario save/load** (plan + queued commands + camera/graphics; validated; never restarts the world).
+
+### Integration decisions
+* Commands are a thin layer over `controlOps` / `lineOps` / `Shunting` / `AssemblyPlanner`; nothing moves a train itself. Refusals carry the world's reason verbatim.
+* Scenarios store the *plan*, not train positions (a file must not be able to place trains).
+* VIA train numbers are applied in departure order from the published 4x/5x series; every scenario trip is flagged `hypothetical` because no timetable is verified here.
+
+### Tests
+* `npm run test:fast` (labels, feed limits, GRT feed), `tests/railops/{labels,ops,scenario}.test.mjs`, backend `tests/test_security.py` (8),
+  browser: `e2e/verify-security-headers.mjs`, `e2e/verify-ops-ui.mjs` (18 checks).
+
+### Security measures
+| Finding / area | Measure |
+|---|---|
+| Unbounded API requests | 64 KiB body cap, per-IP sliding-window rate limit (120/min, 12/min on `/api/simulate*`), 2 concurrent simulations, 25 s timeout (slot held until the thread truly ends) |
+| SUMO WebSocket | origin allow-list (`TRANSITOPS_ALLOWED_ORIGINS`), 2 connections per IP / 8 total, 15 min lifetime, no exception text sent to clients, `/network/ensure` rate-limited and serialised |
+| Input validation | id patterns, list lengths, incident-rate bounds, line + scenario validators |
+| External feeds | download size cap while streaming, zip-bomb guard (entry size, total, ratio), CSV row caps, shapes `id` validation, per-IP limit on feed routes |
+| Supply chain | lockfiles, `npm ci`, `npm audit --audit-level=high`, `pip-audit`, weekly scheduled scan |
+| Secrets | `tools/secret-scan.mjs` in CI, `.env*` / key files git-ignored and blocked |
+| Browser | CSP (no plugins, no framing, `wasm-unsafe-eval` only for Pyodide/WebAssembly, workers `self`/`blob:`), nosniff, frame deny, referrer, permissions, HSTS, COOP/CORP |
+| Debug | OpenAPI/docs off in production; `__railops` handle opt-in |
+
+### Remaining limitations
+* Rate limits are per serverless instance; add a Vercel Firewall rate rule for a global limit (a dashboard setting, not code).
+* `npm audit` reports 3 *moderate* findings (glob via protobufjs-cli, a build-time dependency of gtfs-realtime-bindings); not reachable at runtime, CI fails only on high/critical.
+* `script-src 'unsafe-inline'` is required by Next.js inline bootstrap scripts (a nonce would make every page dynamic).
+* GO line codes/colours and VIA numbers are not re-verified against official sources in this build (see `labels.js` provenance notes).
+* Frame rate / GPU memory still measured on SwiftShader only.
+* The vehicle card docks top-right when the selected vehicle is off-screen.
+
+### Deployment — 2026-12-10
+* `main` @ `66d72cf` (security + labels/commands/yards/scenarios merged with Agents 1/2 work) deployed to production as `dpl_7hpHigXmoWiPM1imCocZ65H9cFYN` — READY, aliased to transitops-phi.vercel.app.
+* Verified: `/railops` HTTP 200 with the new CSP/HSTS/nosniff/frame-deny headers; `/api/health` 200 with API security headers; OpenAPI docs not exposed.
+* Pre-deploy: tsc clean, `test:railops` 133/133, browser e2e (security headers, ops UI 18/18, network world R1–R10) pass on a local production build.
+* **Rollback target:** `dpl_QaTsbDHWQByq7zE93xC8Bt5iS6V3` (`b5022b8`), the previous stable production deployment.
+* Not yet done: real-browser run against the production URL (the build sandbox cannot reach it directly).

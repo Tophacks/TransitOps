@@ -1,6 +1,7 @@
 import GtfsRealtimeBindings from "gtfs-realtime-bindings";
 
 import type { GrtFleet, GrtMode, GrtVehicle } from "../../../lib/grtTypes";
+import { rateLimit } from "../../../lib/rateLimit.ts";
 import { GRT_FEEDS, getSchedule, matchShape, readFeed, tripProgress } from "../../../lib/grt/schedule.ts";
 
 const MAX_POSITION_AGE = 120;
@@ -68,7 +69,9 @@ async function loadFleet(mode: GrtMode): Promise<FleetPart> {
 
 let cachedFleet: { expires: number; data: Promise<GrtFleet> } | undefined;
 
-export async function GET() {
+export async function GET(request?: Request) {
+  const limited = request ? rateLimit(request, "fleet", 90) : null;
+  if (limited) return limited;
   if (!cachedFleet || cachedFleet.expires <= Date.now()) {
     const data = Promise.all([loadFleet("bus"), loadFleet("ion")]).then(([bus, ion]): GrtFleet => ({
       feeds: { bus: bus.status, ion: ion.status },
