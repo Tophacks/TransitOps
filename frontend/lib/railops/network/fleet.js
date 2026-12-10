@@ -73,6 +73,15 @@ export class NetFleet {
     vs.forEach((v) => { v.consist = id; v.loc = null; }); this.consists.set(id, c); this._emit("assembled", { consist: id, node, vehicles: c.vehicles });
     return { ok: true, consist: c };
   }
+  /** Form a GO consist from NAMED loose vehicles at a yard (loco first, cab car last, only coaches between). Nothing changes if any check fails. */
+  assembleFrom(id, node, vehicleIds, { track = null } = {}) {
+    if (this.consists.has(id)) return { ok: false, reason: `${id} exists` };
+    const vs = vehicleIds.map((v) => this.vehicles.get(v)); if (vs.some((v) => !v)) return { ok: false, reason: "unknown vehicle" };
+    if (vs.length < 3 || vs[0].kind !== "loco" || vs.at(-1).kind !== "cab" || vs.slice(1, -1).some((v) => v.kind !== "coach")) return { ok: false, reason: "a GO consist is a locomotive, coaches and a cab car" };
+    if (vs.some((v) => v.stock !== "go" || v.consist || v.condition !== "serviceable" || v.loc?.kind !== "node" || v.loc.node !== node)) return { ok: false, reason: `vehicles must be serviceable, loose GO stock at ${node}` };
+    const c = { id, stock: "go", permanent: false, vehicles: vehicleIds.slice(), loc: { kind: "node", node, track, role: "assembly", physical: false }, home: node, trainId: null, state: "formed" };
+    vs.forEach((v) => { v.consist = id; v.loc = null; }); this.consists.set(id, c); this._emit("assembled", { consist: id, node, vehicles: c.vehicles, track }); return { ok: true, consist: c };
+  }
   /** Return a GO consist's vehicles to the pool of a yard (which must have room). */
   dissolve(id, node = null) {
     const c = this.consists.get(id); if (!c || c.permanent) return { ok: false, reason: "no such dissolvable consist" };

@@ -11,6 +11,7 @@ import { Actors } from "./actors.js";
 import { Frame, Ground, TrackStreamer, StationLayer } from "./stream.js";
 import { StationEnvLayer } from "./stationview.js";
 import { buildYardBuildings } from "./yardview.js";
+import { ShuntLayer } from "./shuntview.js";
 import { SpatialIndex } from "../region/spatial.js";
 import { PLATFORM_CENTRE_U } from "../sim/geo.js";
 
@@ -81,6 +82,7 @@ export class RegionView {
     this.stations = new StationLayer(scene, F, world);
     this._stationDefs();
     this.yardBuildings = buildYardBuildings(scene, world, F);
+    this.shuntLayer = world.shunting ? new ShuntLayer(scene, F, world) : null;
     this.stationEnv = world.D.stationEnv ? new StationEnvLayer(scene, F, world) : null;
     this.switches = new Map(); this.signals = new Map();
     this.actors = new RegionActors(scene, world, F, this.pickRoot);
@@ -267,7 +269,7 @@ export class RegionView {
     if (Math.hypot(tw.x - this.F.ox, tw.y - this.F.oy) > 2500) { this._rebaseTo(tw.x, tw.y); tw = this._focusWorld(); }
     const A = this.actors;
     A.updateTrainsLOD(tw.x, tw.y, this._alpha);
-    this.tracks.update(tw.x, tw.y); this.stations.update(tw.x, tw.y); this.stationEnv?.update(tw.x, tw.y); this._lineside(tw.x, tw.y);
+    this.tracks.update(tw.x, tw.y); this.stations.update(tw.x, tw.y); this.stationEnv?.update(tw.x, tw.y); this.shuntLayer?.update(tw.x, tw.y); this._lineside(tw.x, tw.y);
     const ottNear = this.ottStation.near;
     if (ottNear) { if (!this.boardTex && this.ottStation.surInner) this._boards(); A.updatePeople(dt); A.updateStaff(); A.syncEquipment({ deviceNodes: this.deviceNodes ?? new Map() }); this.boardT += dt; if (this.boardT > 1) { this.boardT = 0; this._drawBoards(); } }
     this.ground.follow(this.F, tw.x, tw.y);
@@ -315,6 +317,6 @@ export class RegionView {
   resetPerf() { this.perfAcc = { frames: 0, ms: 0, worst: 0, last: 0 }; }
   dispose() {
     this.disposed = true; this.renderer.setAnimationLoop(null); for (const f of this._offs ?? []) f();
-    this.yardBuildings?.dispose(); this.stationEnv?.dispose(); this.tracks?.dispose(); this.controls.dispose(); this.renderer.dispose(); this.renderer.domElement.remove();
+    this.yardBuildings?.dispose(); this.shuntLayer?.dispose(); this.stationEnv?.dispose(); this.tracks?.dispose(); this.controls.dispose(); this.renderer.dispose(); this.renderer.domElement.remove();
   }
 }

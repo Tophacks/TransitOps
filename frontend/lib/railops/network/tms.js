@@ -227,7 +227,7 @@ export class Tms {
   onEvent(e) {
     const k = e.kind; if (k === "VIOLATION" || k === "refused" || k === "authority") this.log.rec("authority", { t: Math.round(e.t), train: e.train ?? null, result: k, detail: e.reasons?.[0] ?? e.why ?? "" });
     if (["arrive", "left", "hold", "STALL", "DEADLOCK", "defect", "spawn", "despawn", "lines_applied"].includes(k)) this.log.rec("events", { t: Math.round(e.t), kind: k, train: e.train ?? null, detail: e.reasons?.[0] ?? e.cp ?? e.trip ?? "" });
-    if (["maintenance_started", "maintenance_done", "maintenance_booked", "yard_in", "yard_out"].includes(k)) this.log.rec("maintenance", { t: Math.round(e.t), kind: k, train: e.train ?? null, yard: e.yard ?? null, detail: e.trips?.join(" ") ?? "" });
+    if (["maintenance_started", "maintenance_done", "maintenance_booked", "yard_in", "yard_out", "shunt_queued", "shunt_started", "shunt_done", "shunt_refused", "couple", "uncouple", "consist_formed", "consist_split", "staged"].includes(k)) this.log.rec("maintenance", { t: Math.round(e.t), kind: k, train: e.train ?? null, yard: e.yard ?? null, detail: e.trips?.join(" ") ?? "" });
     if (k === "arrive") { const tr = this.w.trains.get(e.train), trip = tr?.trip; if (trip && e.goal?.cp === trip.dest && trip.arr != null && trip.kind !== "yard") this.log.rec("service", { t: Math.round(e.t), train: e.train, trip: trip.id, line: trip.lineId ?? null, sched_arr: Math.round(trip.arr), actual_arr: Math.round(e.t), delay_s: Math.round(e.t - trip.arr), pax: trip.stops.reduce((a, x) => a + (x.board ?? 0), 0) }); }
     if (k === "lines_applied" || k === "defect" || k === "service_assigned") this.invalidate();
   }

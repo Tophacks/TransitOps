@@ -18,6 +18,7 @@ export default function SidePanels({ world, rt, view, follow, setFollow, say, mu
   const [lib, setLib] = useState<any>(null);
   const [mode, setMode] = useState("free");
   const [out, setOut] = useState("");
+  const [sh, setSh] = useState({ yard: "go.don-yard", kind: "assemble", consist: "", coaches: 9 });
   useEffect(() => { (async () => { setLib({ ctl: await import("../../lib/railops/network/control.js"), ln: await import("../../lib/railops/network/lines.js") }); })(); }, []);
   const places = rt.places as any[];
   const stations = useMemo(() => (lib ? lib.ctl.searchPlaces(lib.ctl.stationsOf(places), q) : []), [lib, places, q]);
@@ -116,6 +117,12 @@ export default function SidePanels({ world, rt, view, follow, setFollow, say, mu
 
           {tab === "yards" && <>
             <ul>{yards.map((y: any) => { const f = world.nfleet; const n = f ? f.vehiclesAt(y.yard) : 0; return <li key={y.id}><span className="grow"><b>{y.name}</b><small>{y.operator} · {y.tracks} tracks · {n} vehicles{y.layout ? ` · ${y.layout}` : ""}</small></span><button className="roBtn sm" onClick={() => go(y)}>Go</button></li>; })}</ul>
+            <h4>Shunting</h4>
+            <div className="row"><select value={sh.yard} onChange={(e) => setSh({ ...sh, yard: e.target.value })} aria-label="Shunting yard">{yards.map((y: any) => <option key={y.id} value={y.yard}>{y.name}</option>)}</select></div>
+            <div className="row"><select value={sh.kind} onChange={(e) => setSh({ ...sh, kind: e.target.value })} aria-label="Shunting request">{["assemble", "disassemble", "stage", "store", "maintenance", "turnaround", "retrieve", "reposition"].map((k) => <option key={k} value={k}>{k}</option>)}</select>
+              {sh.kind === "assemble" ? <input type="number" min={2} max={12} value={sh.coaches} onChange={(e) => setSh({ ...sh, coaches: +e.target.value })} aria-label="Coaches" /> : <input type="text" placeholder="Consist id" value={sh.consist} onChange={(e) => setSh({ ...sh, consist: e.target.value })} aria-label="Consist" />}</div>
+            <div className="row"><button className="roBtn sm primary" onClick={() => { const r = world.shuntRequest({ kind: sh.kind, yard: sh.yard, consist: sh.consist || undefined, coaches: sh.coaches }); setOut(r.ok ? `Queued ${r.job.id}: ${r.job.steps} steps` : `Refused: ${r.reason}`); }}>Request</button></div>
+            <ul>{world.shuntJobs().slice(-6).reverse().map((j: any) => <li key={j.id}><span className="grow"><b>{j.id} {j.kind}</b> · {j.status} {j.steps ? `${j.step}/${j.steps}` : ""}<small>{j.reason ?? j.waiting ?? j.plan[Math.max(0, j.step - 1)] ?? ""}</small></span></li>)}</ul>
             <h4>In facilities now</h4><ul>{trains.filter((t: any) => t.stage === "yard_work").map((t: any) => <li key={t.id}><span className="grow"><b>{t.label}</b><small>{t.place} · {t.consist}</small></span></li>)}</ul>
           </>}
 

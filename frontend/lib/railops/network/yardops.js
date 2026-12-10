@@ -25,7 +25,8 @@ export const yardOps = {
     }
     return (this._yr[yardId] = out);
   },
-  _yardOccupant(trackId, exceptId) {
+  _yardOccupant(trackId, exceptId, { shunt = true } = {}) {
+    if (shunt && this.shunting?.occupies(trackId)) return { id: "shunting", label: "a shunting movement" };
     for (const o of this.trains.values()) {
       if (o.id === exceptId || o.phase === "gone") continue;
       if (o.yv?.track === trackId || o.coverage().has(trackId) || o.coverage().has(trackId.replace(/\.b$/, ""))) return o;
