@@ -114,6 +114,14 @@ export class RegionView {
     const f = this._focusWorld(), d = Math.hypot(p.x - f.x, p.y - f.y);
     this.fly = { from: f, to: target, cam, dist, t: 0, dur: Math.min(3.2, 0.9 + Math.sqrt(d) / 70), camFrom: null };
   }
+  /** Camera presentation: "free" (orbit), "overhead" (looking down), "platform" (standing beside the track), "cab" (driver's eye of the followed train). View state only. */
+  setViewMode(mode) {
+    this.viewMode = mode; const t = this.controls.target, c = this.camera.position;
+    if (mode === "overhead") { c.set(t.x + 0.01, t.y + Math.max(120, c.distanceTo(t) * 1.4), t.z + 6); this.controls.minPolarAngle = 0; }
+    else if (mode === "platform") { const h = this.world.geo?.heading ?? 0; c.set(t.x + Math.sin(h) * 9, t.y + 1.7 - 1.5, t.z + Math.cos(h) * 9); }
+    else if (mode === "free") { const d = Math.max(60, c.distanceTo(t)); c.set(t.x + d * 0.6, t.y + d * 0.35, t.z + d * 0.6); }
+    this.controls.update();
+  }
   flyTo(pos, dist = 40) { const f = this.F; this.goTo({ x: pos.x + f.ox, y: -pos.z + f.oy, heading: 0 }, { dist }); }
   follow(trainId) { this.following = trainId; this.fly = null; this.actors.pinned.add(trainId); }
   unfollow() { if (this.following) this.actors.pinned.delete(this.following); this.following = null; }
@@ -284,7 +292,13 @@ export class RegionView {
   }
   _followCam() {
     const tr = this.world.trains.get(this.following); if (!tr || tr.phase === "gone") { this.unfollow(); return; }
-    const poses = tr.carPosesAt(this._alpha), a = poses[0], b = poses[poses.length - 1], mid = this.F.P((a.x + b.x) / 2, (a.y + b.y) / 2, 2);
+    const poses = tr.carPosesAt(this._alpha);
+    if (this.viewMode === "cab") {                                           // driver's eye: front of the leading car, looking along the track
+      const lead = tr.facing > 0 ? poses[0] : poses[poses.length - 1], dir = tr.facing > 0 ? 1 : -1, yaw = lead.yaw + (dir > 0 ? 0 : Math.PI);
+      const p = this.F.P(lead.x + Math.cos(yaw) * 10, lead.y + Math.sin(yaw) * 10, 3.4), q = this.F.P(lead.x + Math.cos(yaw) * 80, lead.y + Math.sin(yaw) * 80, 3);
+      this.camera.position.copy(p); this.controls.target.copy(q); return;
+    }
+    const a = poses[0], b = poses[poses.length - 1], mid = this.F.P((a.x + b.x) / 2, (a.y + b.y) / 2, 2);
     const d = mid.sub(this.controls.target); this.controls.target.add(d); this.camera.position.add(d);
   }
   _keyboard(dt) {

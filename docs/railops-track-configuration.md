@@ -63,9 +63,3 @@ Public datasets named in the brief (Ontario Railway Network, National Railway Ne
 * switches 461 (yard 77, upgrade 1); crossover edges 192
 * signals 947 (export/corridor 889, second main 38, yard home 20)
 * occupancy detection: every edge is a detection section; movement authority is granted by the interlocking per route (`requestHop`).
-
-## Notes on evidence and upstream requests
-
-* **Intentional upgrade, not real configuration:** the second main Ottawa – Smiths Falls (`SEC.*.2`, `*.T2`) exists only in the simulation; the real corridor is single track. It is flagged `upgrade:"intentional"` in the graph and never reported as sourced.
-* **Not imported (no outbound access to ORN/NRN/OSM here):** Brockville–Kingston and the Union–Bramalea quadruple/triple configuration are as in the export (Kingston Sub double, triple Union–Guildwood, assumed double Union–Georgetown). Upstream requests for RailwayAssets: real Union–Bramalea mains count, Pickering Junction position, Heritage Road and Don Yard lead positions, Sarnia yard spec, confirmed passing-loop sites west of Georgetown.
-* **Signals / occupancy / authority:** every edge is a detection section; signals (export/corridor, copied to the second main, yard home signals) are interlocked by `requestHop`, which grants movement authority only over unoccupied, correctly-set sections.

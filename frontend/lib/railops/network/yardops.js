@@ -99,7 +99,7 @@ export const yardOps = {
   _yardTick() {
     for (const tr of this.trains.values()) {
       const yv = tr.yv; if (!yv || tr.phase === "gone") continue;
-      if (tr.stage === "yard_work" && this.t >= yv.until) {
+      if (tr.stage === "yard_work" && this.t >= yv.until && !(tr.holdDep && yv.steps[yv.i]?.release)) {
         const step = yv.steps[yv.i];
         if (step.role !== "stabling") { const c = this.nfleet?.consists.get(tr.consistId); if (c) for (const vid of c.vehicles) this.nfleet.vehicles.get(vid).services++; }
         yv.log.push({ role: step.role, track: yv.track, from: yv.at, to: this.t });

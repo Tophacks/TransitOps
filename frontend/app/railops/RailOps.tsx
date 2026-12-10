@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./railops.css";
+import SidePanels from "./SidePanels";
 
 const STAGE: Record<string, string> = {
   approach: "approaching Ottawa", wait_assign: "holding for a platform", wait_route: "waiting for a route", moving: "under way",
@@ -308,6 +309,7 @@ export default function RailOps() {
               </div>
             )}
           </div>
+          <SidePanels world={world} rt={rtRef.current} view={view} follow={follow} setFollow={setFollow} say={say} mute={mute} setMute={setMute} auto={auto} setAuto={setAuto} />
           {where && rtRef.current && (
             <div className="roWhere" role="dialog" aria-label="Go to">
               <header><strong>Go to</strong><span className="clk">{fmtClock(world.t)}</span></header>
