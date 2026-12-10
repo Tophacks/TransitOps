@@ -1,8 +1,8 @@
 // RegionView: the single full-screen 3D scene for the whole line. A client of the persistent RegionRuntime: it never creates, resets or
 // steps vehicles itself (the runtime advances time; this only draws and reports interaction). Disposing a view and creating another one
 // (switching the rendered environment) therefore cannot touch the simulation.
-//   streaming  - track tiles (3 LODs, LRU), station environments by distance, signals/switches near the view only
-//   instancing - ties per tile, distant trains as one instanced mesh
+//   streaming  - whole-network track skeleton + 1 km detail tiles (3 LODs, predictive, cross-faded), station environments by distance, signals/switches near the view only
+//   instancing - ballast, rails and sleepers (shared unit meshes, one matrix per piece), distant trains as one instanced mesh
 //   interpolation - vehicles are drawn between the last two 10 Hz physics states
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -83,7 +83,7 @@ export class RegionView {
     await this.actors.load(); this.actors.initFar();
     await Promise.all([loadGLB("exports/glb/track/signal.generic-mast-3.lod2.glb").then((g) => (this.mastGLB = g)), loadGLB("exports/glb/track/signal.generic-dwarf-2.lod1.glb").then((g) => (this.dwarfGLB = g))]);
     this._homeCamera(); this.last = performance.now(); this.boardT = 0;
-    const fr = this._focusWorld(); this.tracks.update(fr.x, fr.y, 6);          // first frame is not empty
+    const fr = this._focusWorld(); this.tracks.sync(fr.x, fr.y);               // first frame is not empty: tiles around the view are built and opaque
     this.renderer.setAnimationLoop((t) => this._frame(t));
     this.onReady?.();
   }
@@ -106,9 +106,10 @@ export class RegionView {
     this.following = null;
     const h = (p.heading ?? 0) - Math.PI / 2, off = { x: Math.cos(h + 0.4) * dist, y: Math.sin(h + 0.4) * dist };
     const target = { x: p.x, y: p.y }, cam = { x: p.x + off.x, y: p.y + off.y };
-    if (instant) { this._rebaseTo(p.x, p.y); this._setFocusWorld(target.x, target.y, 1.5); this.F.P(cam.x, cam.y, dist * 0.35 + 6, this.camera.position); this.controls.update(); return; }
-    const f = this._focusWorld(), d = Math.hypot(p.x - f.x, p.y - f.y);
-    this.fly = { from: f, to: target, cam, dist, t: 0, dur: Math.min(3.2, 0.9 + Math.sqrt(d) / 70), camFrom: null };
+    if (instant) { this._rebaseTo(p.x, p.y); this._setFocusWorld(target.x, target.y, 1.5); this.F.P(cam.x, cam.y, dist * 0.35 + 6, this.camera.position); this.controls.update(); this.tracks.sync(p.x, p.y); return; }
+    const f = this._focusWorld(), d = Math.hypot(p.x - f.x, p.y - f.y), dur = Math.min(3.2, 0.9 + Math.sqrt(d) / 70);
+    this.tracks.hint(p.x, p.y, { ttl: dur + 4, r2: 900, r1: 3400 });          // the destination's track is requested before the camera leaves
+    this.fly = { from: f, to: target, cam, dist, t: 0, dur, camFrom: null };
   }
   flyTo(pos, dist = 40) { const f = this.F; this.goTo({ x: pos.x + f.ox, y: -pos.z + f.oy, heading: 0 }, { dist }); }
   follow(trainId) { this.following = trainId; this.fly = null; this.actors.pinned.add(trainId); }
@@ -255,7 +256,9 @@ export class RegionView {
     if (Math.hypot(tw.x - this.F.ox, tw.y - this.F.oy) > 2500) { this._rebaseTo(tw.x, tw.y); tw = this._focusWorld(); }
     const A = this.actors;
     A.updateTrainsLOD(tw.x, tw.y, this._alpha);
-    this.tracks.update(tw.x, tw.y); this.stations.update(tw.x, tw.y); this._lineside(tw.x, tw.y);
+    const cp = this.camera.position;
+    this.tracks.update(tw.x, tw.y, { dt, cam: { x: cp.x + this.F.ox, y: -cp.z + this.F.oy, h: Math.max(0, cp.y) }, pinned: A.pinned });
+    this.stations.update(tw.x, tw.y); this._lineside(tw.x, tw.y);
     const ottNear = this.ottStation.near;
     if (ottNear) { if (!this.boardTex && this.ottStation.surInner) this._boards(); A.updatePeople(dt); A.updateStaff(); A.syncEquipment({ deviceNodes: this.deviceNodes ?? new Map() }); this.boardT += dt; if (this.boardT > 1) { this.boardT = 0; this._drawBoards(); } }
     this.ground.follow(this.F, tw.x, tw.y);
@@ -292,7 +295,7 @@ export class RegionView {
   }
   perf() {
     const a = this.perfAcc, i = this.renderer.info; return { frames: a.frames, avgMs: a.frames ? a.ms / a.frames : 0, worstMs: a.worst, drawCalls: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures,
-      tilesResident: this.tracks.tiles.size, tilesBuilt: this.tracks.stats.built, tilesEvicted: this.tracks.stats.evicted, tileBuildMs: this.tracks.stats.buildMs, nearTrains: this.actors.nearCount, farInstances: this.actors.far.count, rebases: this.F.rebases, fps: a.interval ? 1000 / a.interval : 0 };
+      tilesResident: this.tracks.tiles.size, tilesBuilt: this.tracks.stats.built, tilesEvicted: this.tracks.stats.evicted, tileBuildMs: this.tracks.stats.buildMs, tileBuildMsMax: this.tracks.stats.buildMsMax, tilesQueued: this.tracks.stats.queued, skeletonChunks: this.tracks.stats.skeletonChunks, skeletonInstances: this.tracks.stats.skeletonInstances, nearTrains: this.actors.nearCount, farInstances: this.actors.far.count, rebases: this.F.rebases, fps: a.interval ? 1000 / a.interval : 0 };
   }
   resetPerf() { this.perfAcc = { frames: 0, ms: 0, worst: 0, last: 0 }; }
   dispose() {
