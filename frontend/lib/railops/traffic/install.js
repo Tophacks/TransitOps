@@ -1,0 +1,30 @@
+// Attach / detach the autonomous controller to a world. The reactive dispatcher stays in place underneath: every hook calls the original first
+// and only ADDS restrictions or choices; `setController("reactive")` removes the hooks. Safety is untouched: the interlocking is not wrapped.
+import { TrafficManager, CONTROLLER_VERSION } from "./manager.js";
+import { Recorder } from "./recorder.js";
+
+export function installTraffic(world, opts = {}) {
+  if (world.tm) return world.tm;
+  const rec = opts.recorder ?? world.recorder ?? null, tm = new TrafficManager(world, { ...opts, recorder: rec }); world.tm = tm; world.controller = "autonomous";
+  const orig = { dispatch: world.dispatch, extraRouteCheck: world.extraRouteCheck, _disposition: world._disposition, _stopWant: world._stopWant };
+  world._tmOrig = orig;
+  world.dispatch = function () { tm.tick(); return orig.dispatch.call(this); };
+  world.extraRouteCheck = function (tr, path) {
+    const r = orig.extraRouteCheck.call(this, tr, path); if (r) return r;
+    const seen = new Set();
+    for (const [e, d] of path) { const sid = this.stretchOf?.[e]; if (!sid || seen.has(sid)) continue; seen.add(sid); const why = tm.admit(tr, sid, d); if (why) return why; }
+    return null;
+  };
+  world._disposition = function (tr, info, d) {
+    const r = orig._disposition.call(this, tr, info, d);
+    if (r.kind !== "pass") return r;
+    const st = this._stretchAfter?.(info.id, d); if (!st) return r;
+    if (tm.admit(tr, st.id, d, { peek: true })) { const w = this._holdWant(tr, info, d) ?? (this.holdOnMain ? this._holdWant(tr, info, d, true) : null); if (w) { tm.stats.holds++; return { kind: "hold", want: w }; } }
+    return r;
+  };
+  return tm;
+}
+export function removeTraffic(world) {
+  if (!world.tm) return; const o = world._tmOrig; for (const k of Object.keys(o)) world[k] = o[k]; delete world._tmOrig; delete world.tm; world.controller = "reactive";
+}
+export { CONTROLLER_VERSION };
