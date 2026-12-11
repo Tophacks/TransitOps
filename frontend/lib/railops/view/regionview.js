@@ -72,7 +72,7 @@ class RegionActors extends Actors {
         for (let i = 0; i < poses.length; i++) {
           const p = poses[i], c = tv.cars[i];
           F.P(p.x, p.y, 0, c.g.position); c.g.rotation.y = p.yaw;
-          if (c.leaves.length) for (const { n: node, lf, doors } of c.leaves) node.position.fromArray(doorsMod.doorTranslation(doors, lf, tr.doorPs?.[i]?.[lf.y_surface >= 0 ? 0 : 1] ?? tr.doorP[i] ?? 0));
+          if (c.leaves.length) for (const { n: node, lf, li, doors } of c.leaves) node.position.fromArray(doorsMod.doorTranslation(doors, lf, tr.doorPs?.[i]?.[li] ?? tr.doorP[i] ?? 0));
         }
       } else {
         if (tv?.near) { tv.root.visible = false; for (const c of tv.cars) { const k = this.pickRoot.indexOf(c.hit); if (k >= 0) this.pickRoot.splice(k, 1); } tv.near = false; }

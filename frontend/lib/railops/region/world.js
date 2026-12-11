@@ -6,7 +6,7 @@
 //   * timetable-driven service assignments (services.js): one set runs several trips in a row;
 //   * station stops with a persistent passenger ledger and staff per station.
 // Nothing about the view lives here: the simulation never learns which location the user is looking at.
-import { doorPlan, isRevenueTrip } from "../network/doorside.js";
+import { doorPlan, glbDoorPlan, isRevenueTrip } from "../network/doorside.js";
 import { World } from "../sim/world.js";
 import { PathTrack, APP_PIECE } from "../sim/network.js";
 import { KMH } from "../sim/geo.js";
@@ -371,6 +371,7 @@ export class RegionWorld extends World {
   _doorPlanAt(tr) {
     const env = this.D.stationEnv, rec = env?.stations?.[env?.byCp?.[tr.stopCp]];
     if (!rec || typeof tr.stopTrack !== "string") return null;
+    if (rec.visual === "glb") return glbDoorPlan({ net: this.net, rec, trackKey: tr.stopTrack, poses: tr.carPoses(), cars: tr.cars });
     return doorPlan({ F: this.net.frame, rec, trackKey: tr.stopTrack, poses: tr.carPoses(), cars: tr.cars });
   }
   _doorMaskFor(tr) {

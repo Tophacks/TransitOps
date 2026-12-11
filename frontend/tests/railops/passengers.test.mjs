@@ -6,7 +6,7 @@ import { getRA } from "./_ra.mjs";
 import { makeNet } from "./_net.mjs";
 import { scenarioTrips } from "./_bench.mjs";
 import { World } from "../../lib/railops/sim/world.js";
-import { doorPlan, isRevenueTrip, platformFaces } from "../../lib/railops/network/doorside.js";
+import { doorPlan, glbDoorPlan, isRevenueTrip, platformFaces } from "../../lib/railops/network/doorside.js";
 import { walkable, layout, locate, routeTo, routeOut } from "../../lib/railops/network/riders.js";
 
 const RA = await getRA();
@@ -29,11 +29,35 @@ test("platform side: only the doors facing the platform open, island and side pl
     for (const l of p2.leaves) assert.equal(l.open, l.lat > p2.trackLat, `T2 turned=${turned}`);
     const p3 = doorPlan({ F, rec, trackKey: "S.T3", poses: poses(4, 3, 150, turned), cars: Array(4).fill(coach) });
     for (const l of p3.leaves) assert.equal(l.open, l.lat < p3.trackLat, `T3 turned=${turned}`);
-    assert.ok(p1.mask.every((m) => m[0] !== m[1]), "exactly one local side of every car opens");
+    assert.ok(p1.mask.every((m) => m.filter(Boolean).length === 2), "exactly the two leaves on the platform side of every car open");
   }
   // the local side that opens swaps with the orientation, the station side does not
   const a = doorPlan({ F, rec, trackKey: "S.T1", poses: poses(2, 1, 150, false), cars: [coach, coach] }), b = doorPlan({ F, rec, trackKey: "S.T1", poses: poses(2, 1, 150, true), cars: [coach, coach] });
   assert.notDeepEqual(a.mask[0], b.mask[0]);
+});
+
+test("each door leaf is judged on its own: a car straddling the end of the deck opens only the doors that stand on it", () => {
+  const short = { ...rec, platforms: [{ ...rec.platforms[0], x1: 100 }, rec.platforms[1]] };
+  // one car centred at chainage 108 on T1: leaves at 99..100 (on the deck) and 116..117 (beyond it)
+  const ps = poses(1, 1, 108, false), plan = doorPlan({ F, rec: short, trackKey: "S.T1", poses: ps, cars: [coach] });
+  const open = plan.leaves.filter((l) => l.open);
+  assert.ok(open.length >= 1 && open.length < 2, `only the door on the deck opens (${open.map((l) => l.x.toFixed(0))})`); assert.ok(plan.mask[0].some(Boolean) && !plan.mask[0].every(Boolean));
+});
+
+test("stations without deck geometry (Fallowfield / Smiths Falls style): side taken from the track graph, island between its two tracks, outer side platform opposite", () => {
+  const line = (y) => ({ length: 900, at: () => ({ x: 450, y, heading: 0 }) }), net = { tracks: { "G.T1": line(0), "G.T2": line(4.5) } };
+  const grec = { visual: "glb", platforms: [{ id: "P1", kind: "side", serves: [1] }, { id: "P2", kind: "island", serves: [1, 2] }, { id: "P3", kind: "side", serves: [2] }] };
+  const car = (y) => ({ x: 450, y, yaw: 0 });
+  for (const turned of [false, true]) {
+    const yaw = turned ? Math.PI : 0, mk = (y) => [{ x: 450, y, yaw }];
+    const t1 = glbDoorPlan({ net, rec: grec, trackKey: "G.T1", poses: mk(0), cars: [coach] }), t2 = glbDoorPlan({ net, rec: grec, trackKey: "G.T2", poses: mk(4.5), cars: [coach] });
+    assert.deepEqual(t1.faces.map((f) => [f.platform, f.side]), [["P1", -1], ["P2", 1]], "T1: outer platform on the far side, island toward T2");
+    assert.deepEqual(t2.faces.map((f) => [f.platform, f.side]), [["P2", -1], ["P3", 1]]);
+    assert.ok(t1.leaves.every((l) => l.open), "both sides of T1 face a platform"); 
+  }
+  const only = glbDoorPlan({ net, rec: { ...grec, platforms: [grec.platforms[1]] }, trackKey: "G.T1", poses: [{ x: 450, y: 0, yaw: 0 }], cars: [coach] });
+  assert.ok(only.leaves.filter((l) => l.open).every((l) => l.lat > only.trackLat) && only.leaves.some((l) => l.open) && only.leaves.some((l) => !l.open));
+  assert.equal(glbDoorPlan({ net, rec: { visual: "glb", platforms: [] }, trackKey: "G.T1", poses: [car(0)], cars: [coach] }), null);
 });
 
 test("doors beyond the platform stay closed (train longer than the deck), and unserved sides stay closed", () => {
@@ -53,7 +77,7 @@ test("a train in motion never has an open door, and doors on the non-platform si
       if (tr.phase === "gone" || !tr.doorP) continue;
       const moving = tr.moving || Math.abs(tr.v) > 0.05;
       if (moving) assert.ok(tr.doorP.every((p) => p <= 0.001), `${tr.label} moves with open doors`);
-      if (tr.doorPlan && tr.stage === "line_stop") for (let c = 0; c < tr.cars.length; c++) for (let l = 0; l < 2; l++) { checked++; if (!tr.doorPlan.mask[c][l]) assert.ok((tr.doorPs?.[c]?.[l] ?? 0) <= 0.001, `${tr.label} car ${c} side ${l} opened away from the platform`); else if ((tr.doorPs[c][l]) > 0.5) opened++; }
+      if (tr.doorPlan && tr.stage === "line_stop") for (let c = 0; c < tr.cars.length; c++) for (let l = 0; l < (tr.doorPs[c]?.length ?? 0); l++) { checked++; if (!tr.doorPlan.mask[c][l]) assert.ok((tr.doorPs?.[c]?.[l] ?? 0) <= 0.001, `${tr.label} car ${c} side ${l} opened away from the platform`); else if ((tr.doorPs[c][l]) > 0.5) opened++; }
       if (tr.stage === "line_depart" ) assert.ok(tr.closed, "closing is requested before departure");
     }
   }
@@ -122,7 +146,7 @@ test("Ottawa station: only the platform-side doors open, every car, any orientat
     w.substep();
     for (const tr of w.trains.values()) {
       if (tr.phase === "gone" || !tr.doorMask) continue;
-      for (let c = 0; c < tr.cars.length; c++) if (tr.cars[c].hasDoors) for (let l = 0; l < 2; l++) if (!tr.doorMask[c][l]) assert.ok(tr.doorPs[c][l] <= 0.001, `${tr.label} car ${c} side ${l}`); else if (tr.doorPs[c][l] > 0.5) n++;
+      for (let c = 0; c < tr.cars.length; c++) if (tr.cars[c].hasDoors) for (let l = 0; l < tr.doorPs[c].length; l++) if (!tr.doorMask[c][l]) assert.ok(tr.doorPs[c][l] <= 0.001, `${tr.label} car ${c} side ${l}`); else if (tr.doorPs[c][l] > 0.5) n++;
       if (tr.moving) assert.ok(tr.doorP.every((p) => p <= 0.001));
     }
   }
