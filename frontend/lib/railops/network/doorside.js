@@ -26,7 +26,7 @@ export function platformFaces(rec, trackKey) {
  * Door plan of a stopped train.
  *  poses: carPoses() entries ({x, y, yaw}); cars: train.cars (hasDoors, doors.leaves {x_range, y_surface}).
  * Returns { faces, mask, leaves, openCars, beyond, plan } where
- *   mask[i] = [allowLocalPositive, allowLocalNegative] for car i (local side = sign of leaf y_surface),
+ *   mask[i][leaf] = whether that door leaf of car i may open (each leaf is judged by where it stands against the deck, so a door off the platform end stays shut while its car-mates open),
  *   leaves = [{car, local: 0|1, x, lat, side, face, open}] (station frame positions), beyond = cars with a door off the platform,
  *   openCars = cars with at least one door allowed.
  * Returns null where the station has no platform geometry (the caller keeps its existing behaviour).
@@ -34,20 +34,22 @@ export function platformFaces(rec, trackKey) {
 export function doorPlan({ F, rec, trackKey, poses, cars }) {
   const faces = platformFaces(rec, trackKey); if (!faces || !faces.length) return null;
   const k = Number(String(trackKey).split(".T")[1]), trackLat = (k - 1) * (rec.trackSpacing ?? 4.5);
-  const mask = cars.map(() => [false, false]), leaves = [], beyond = new Set(), openCars = new Set();
+  return planFor({ faces, trackLat, poses, cars, toSt: (x, y) => toStation(F, x, y) });
+}
+/** Shared by the registry stations (station frame) and the stations without platform geometry (frame from the track graph, see glbDoorPlan). */
+export function planFor({ faces, trackLat, poses, cars, toSt }) {
+  const mask = cars.map((c) => (c.hasDoors ? c.doors.leaves.map(() => false) : [])), leaves = [], beyond = new Set(), openCars = new Set();
   for (let i = 0; i < cars.length; i++) {
     const car = cars[i], p = poses[i]; if (!car.hasDoors || !p) continue;
-    const c = Math.cos(p.yaw), s = Math.sin(p.yaw), ok = [true, true], has = [false, false];
-    for (const lf of car.doors.leaves) {
-      const xm = (lf.x_range[0] + lf.x_range[1]) / 2, w = toStation(F, p.x + c * xm - s * lf.y_surface, p.y + s * xm + c * lf.y_surface);
-      const local = lf.y_surface >= 0 ? 0 : 1, side = w.lat >= trackLat ? 1 : -1;
+    const c = Math.cos(p.yaw), s = Math.sin(p.yaw);
+    car.doors.leaves.forEach((lf, li) => {
+      const xm = (lf.x_range[0] + lf.x_range[1]) / 2, w = toSt(p.x + c * xm - s * lf.y_surface, p.y + s * xm + c * lf.y_surface);
+      const side = w.lat >= trackLat ? 1 : -1;
       const face = faces.find((f) => f.side === side && w.x >= f.x0 - EPS && w.x <= f.x1 + EPS) ?? null;
-      has[local] = true; if (!face) ok[local] = false;
       if (!face && faces.some((f) => f.side === side)) beyond.add(i);
-      leaves.push({ car: i, local, x: w.x, lat: w.lat, side, face: face?.platform ?? null, open: !!face });
-    }
-    for (let l = 0; l < 2; l++) mask[i][l] = has[l] && ok[l];
-    if (mask[i][0] || mask[i][1]) openCars.add(i);
+      mask[i][li] = !!face; if (face) openCars.add(i);
+      leaves.push({ car: i, leaf: li, local: li, x: w.x, lat: w.lat, side, face: face?.platform ?? null, open: !!face });
+    });
   }
   return { faces, mask, leaves, beyond: [...beyond], openCars: [...openCars], trackLat };
 }
@@ -58,3 +60,25 @@ export const mayOpenDoors = (tr, eps = 0.05) => !tr.moving && Math.abs(tr.v ?? 0
 /** Non-revenue movements (positioning, yard and shunting work, staging) never open doors for passengers. */
 export const NON_REVENUE_KINDS = new Set(["positioning", "yard", "shunt", "staging", "light"]);
 export const isRevenueTrip = (trip) => !!trip && !NON_REVENUE_KINDS.has(trip.kind);
+
+/**
+ * Door plan for the stations that carry no deck geometry in the export (the RailwayAssets station models: Fallowfield, Smiths Falls). The side of each platform
+ * comes from the track graph: tracks are located in a frame along the stopped track, a platform serving the track and another track is the island between
+ * them (side toward that track), a platform serving only this track is on the outside. Platform lengths are not in the export: ASSUMED to cover the whole stopping
+ * area, so overhang cannot be detected there (the side rule still holds).
+ */
+export function glbDoorPlan({ net, rec, trackKey, poses, cars }) {
+  const [cp, kk] = String(trackKey).split(".T"), k = Number(kk), T = net.tracks?.[trackKey]; if (!T || !rec?.platforms?.length) return null;
+  const S = 450, o = T.at(Math.min(S, (T.length ?? 900) / 2)), h = o.heading, n = { x: -Math.sin(h), y: Math.cos(h) }, d = { x: Math.cos(h), y: Math.sin(h) };
+  const latOf = (j) => { const t = net.tracks[`${cp}.T${j}`]; if (!t) return null; const q = t.at(Math.min(S, (t.length ?? 900) / 2)); return (q.x - o.x) * n.x + (q.y - o.y) * n.y; };
+  const others = [1, 2, 3, 4, 5, 6].filter((j) => j !== k).map((j) => ({ j, lat: latOf(j) })).filter((x) => x.lat != null);
+  const faces = [];
+  for (const p of rec.platforms) {
+    if (!p.serves.includes(k)) continue;
+    const mate = p.serves.filter((j) => j !== k).map((j) => others.find((x) => x.j === j)).find(Boolean);
+    const side = mate ? Math.sign(mate.lat) || 1 : (others.length ? -Math.sign(others.reduce((a, b) => a + b.lat, 0) / others.length) || -1 : -1);
+    faces.push({ platform: p.id, kind: p.kind, side, x0: -1e9, x1: 1e9, assumedExtent: true });
+  }
+  if (!faces.length) return null;
+  return planFor({ faces, trackLat: 0, poses, cars, toSt: (x, y) => ({ x: (x - o.x) * d.x + (y - o.y) * d.y, lat: (x - o.x) * n.x + (y - o.y) * n.y }) });
+}

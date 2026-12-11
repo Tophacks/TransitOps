@@ -16,8 +16,11 @@ specification. Passengers are bodies that walk along fixed paths and are paced b
 * Doors never open on a moving train: `_setDoors(true)` refuses (`doors_refused` event) and `_doorAnim` forces the target to 0 whenever the train is not standing.
   Departure (`line_depart`) still waits for every door to reach closed. Ottawa station uses the platform faces of the stopped track with the same rule
   (face side in the nav frame, face chainage range).
-* Stations without platform geometry in the export (the three RailwayAssets station models: Ottawa uses its own faces, Fallowfield and Smiths Falls keep the legacy
-  all-door behaviour) fall back to the previous behaviour; `doorPlan` returns `null` there.
+* Fallowfield and Smiths Falls (RailwayAssets station models, no deck geometry in the export): `glbDoorPlan()` takes the side from the track graph — the tracks are located
+  laterally against the stopped track, a platform serving this and another track is the island toward that track, a platform serving only this track is on the outside.
+  Platform lengths are not in the export, so they are ASSUMED to cover the stopping area (overhang cannot be detected there; the side rule holds). A track served by two
+  platforms (Fallowfield T1: side + island) opens both sides. Ottawa uses its own platform faces. Crowds are not built for these three station models: they have no
+  walkable building / bridge / deck data in the export, and inventing it could put people through the model's walls.
 
 ## 2. Passenger behaviour (`network/riders.js`)
 
@@ -32,7 +35,7 @@ Per station with a platform record, created only while a train is due (≤ 7 min
    line (deep queues spill along the platform, never past the back edge). Doors that are closed or off the platform have no queue.
 5. **Alight before boarding** — the existing flow ordering (alight, then board) paces the bodies: alighters step out when `tr.flow.done` passes their index; a boarder is
    released only once `done > alight + j`, the door is ≥ 80 % open and they have reached the queue.
-6. **Exit / transfer** — alighters walk back to the building door and leave; about a fifth, at a station with another train calling soon, transfer: they go to that
+6. **Exit / transfer** — alighters walk back to the building door and leave; a share that depends on the station class (assumed: 35 % hub, 25 % major, 20 % terminal, 12 % other), when another train calls soon, transfer: they go to that
    service's platform (via the footbridge) and wait for it.
 7. Late arrivals run (2.1 m/s) from the entrance to the doors. Whoever has not boarded when the doors close (bounded grace, `BOARD_GRACE_S = 30 s`) stays on the platform
    and waits for the next service (`riders.stats.missed`).

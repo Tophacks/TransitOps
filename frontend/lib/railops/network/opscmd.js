@@ -190,7 +190,7 @@ export const opsOps = {
     }
     const tracks = y.tracks.map((t) => { const yt = sh.tracks.get(t.id); return { id: t.id, n: trackNo(t.id), role: t.role, length: t.length, usedM: yt ? Math.round(yt.usedM) : 0, cuts: yt ? yt.cuts.filter((c) => !c.shunter).map((c) => c.consist ?? c.id) : [], free: yt ? Math.max(0, Math.round(t.length - yt.bufferM - yt.usedM)) : t.length }; });
     const maintenance = [...this.trains.values()].filter((t) => t.phase !== "gone" && t.yv?.yard === yardId && t.stage === "yard_work").map((t) => ({ train: t.id, consist: t.consistId, label: serviceLabel(t.trip, { train: t }).primary, step: t.yv?.sub ?? t.yv?.phase ?? "working" }));
-    const pending = sh.moves.filter((m) => sh.yardOf(m.from)?.id === yardId).map((m) => ({ id: m.id, consist: m.consist, from: trackNo(m.from), to: trackNo(m.to), couple: m.couple, shunter: m.shunter, leg: m.legs?.[m.i]?.label ?? "waiting", i: m.i, legs: m.legs?.length ?? 6, wait: m.wait ?? null }));
+    const pending = sh.moves.filter((m) => sh.yardOf(m.from)?.id === yardId).map((m) => ({ id: m.id, consist: m.consist, from: trackNo(m.from), to: trackNo(m.to), couple: m.couple, shunter: m.shunter, leg: m.legs?.[m.i]?.label ?? "waiting", cab: sh.cab(m.id), i: m.i, legs: m.legs?.length ?? 6, wait: m.wait?.reasons?.[0] ?? null }));
     const jobs = asm.jobs.filter((j) => j.yard === yardId).map((j) => ({ id: j.id, kind: j.kind, phase: j.phase, step: j.step, late: !!j.late, readyBy: j.readyBy, eta: j.eta ?? null, state: j.state, reasons: j.reasons }));
     const staged = consists.filter((c) => c.train && ["line_idle", "yard_work"].includes(this.trains.get(c.train)?.stage)).map((c) => ({ ...c, next: this.nextRevenueOf?.(this.trains.get(c.train)) ?? null }));
     const upcoming = this.ros.sets.flatMap((s) => s.trips.filter((t) => !t.kind && t.origin === y.cp && t.dep >= this.t - 600 && !["cancelled", "complete"].includes(t.state)).map((t) => ({ set: s.id, trip: t.id, label: serviceLabel(t, { trips: this.trips }).primary, dep: t.dep, clock: fmtHM(t.dep) }))).sort((a, b) => a.dep - b.dep).slice(0, 4);
@@ -212,7 +212,10 @@ export const opsOps = {
       if (["assemble", "disassemble", "move"].includes(op)) { const e = this.ensureShunter(yardId); if (!e.ok) return e; }
       if (op === "assemble") { const coaches = Math.max(1, Math.min(12, Math.round(args.coaches ?? 9))); const j = this.assembly.requestAssembly({ yard: yardId, coaches, readyBy: args.readyBy ?? Infinity }); return { ok: true, job: j.id, late: j.late, eta: j.eta }; }
       if (op === "disassemble") { const j = this.assembly.requestDisassembly({ consist: args.consist, readyBy: args.readyBy ?? Infinity }); return { ok: true, job: j.id }; }
-      if (op === "move") { const m = this.shunting.planMove(args.consist, args.toTrack, { couple: !!args.couple }); return { ok: true, move: m.id }; }
+      if (op === "move") { const m = this.shunting.planMove(args.consist, args.toTrack, { couple: !!args.couple, driven: !!args.driven }); return { ok: true, move: m.id }; }
+      if (op === "drive") { this.shunting.takeControl(args.move); return { ok: true }; }
+      if (op === "lever") { this.shunting.setLever(args.move, args); return { ok: true }; }
+      if (op === "handback") { this.shunting.handBack(args.move); return { ok: true }; }
       if (op === "handover") return this.handOverToShunting(args.train);
       if (op === "return") return this.returnToService(args.consist);
     } catch (e) { return { ok: false, reason: e.message, code: e.code }; }

@@ -220,3 +220,21 @@ test("automatic shunter assignment: one candidate shunter per GO yard that can h
   const again = w.assignShunters(); assert.equal(again.assigned.length, 0, "idempotent"); assert.equal(sh.shunters.size, rep.assigned.length);
   assert.ok(w.nfleet.audit().ok && sh.audit().ok);
 });
+
+test("direct driving: a hand-driven move still waits on the interlocking, cannot pass the end of authority, and can be handed back", async () => {
+  const { f, yards, sh } = await setup(), y = yards["go.willowbrook-rmf"], stab = y.tracks.filter((t) => t.role === "stabling");
+  goAt(f, "go.willowbrook-rmf", "GC-T1"); sh.standOn("GC-T1", stab[0].id); sh.assignShunter("S1", "emd-sw1500", y.id, stab[1].id);
+  const m = sh.planMove("GC-T1", stab[2].id, { driven: true }); assert.ok(sh.cab(m.id).driven && sh.cab(m.id).v === 0);
+  throws(() => sh.setLever(999, { throttle: 1 }), "not-driven");
+  let t = 0, clamped = 0, legsSeen = new Set(), handed = false, tooFast = 0, peak = 0;
+  while (sh.moves.length && t < 7200) {
+    const c = sh.cab(m.id); if (c) {
+      legsSeen.add(c.i); if (c.clamped) clamped++; peak = Math.max(peak, c.kmh); if (c.driven && c.kmh > c.limitKmh + 0.3) tooFast++;
+      if (c.driven) sh.setLever(m.id, { throttle: 1, brake: 0 });                    // a driver who never lifts: the clamp is what stops the cut
+      if (c.i === 3 && c.driven && !handed) { sh.handBack(m.id); handed = true; assert.equal(sh.cab(m.id).driven, false); }   // hand the set-back leg to the automatic driver
+    }
+    sh.tick(0.25); t += 0.25; sh._t = (sh._t ?? 0) + 0.25;
+  }
+  assert.ok(!sh.moves.length, "move finished"); assert.equal(legsSeen.size, 6); assert.ok(clamped > 0, "the controller was clamped at the end of authority"); assert.equal(tooFast, 0, `limit exceeded, peak ${peak}`);
+  assert.equal(sh._trackOf("GC-T1"), stab[2].id); assert.ok(f.audit().ok && sh.audit().ok);
+});

@@ -41,7 +41,7 @@ export class Actors {
       const leaves = [];
       if (c.hasDoors && !c.glb?.startsWith("go")) {
         const meta = c.kind === "cab" ? world.RA.data.cabMeta : world.RA.data.coachMeta;
-        for (const o of [a, b]) for (const lf of meta.doors.leaves) { const n = o.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(lf.node)); if (n) leaves.push({ n, lf, doors: meta.doors }); }
+        for (const o of [a, b]) meta.doors.leaves.forEach((lf, li) => { const n = o.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(lf.node)); if (n) leaves.push({ n, lf, li, doors: meta.doors }); });
       }
       const g = new THREE.Group(); g.add(lod);
       const hit = hitBox(c.length, 4.3, 3.2, { kind: "car", train: tr.id, car: i }); hit.position.y = 2.2; g.add(hit);
@@ -61,7 +61,7 @@ export class Actors {
       for (let i = 0; i < poses.length; i++) {
         const p = poses[i], c = tv.cars[i];
         F.P(p.x, p.y, 0, c.g.position); c.g.rotation.y = p.yaw;
-        if (c.leaves.length) for (const { n, lf, doors } of c.leaves) n.position.fromArray(doorsMod.doorTranslation(doors, lf, tr.doorPs?.[i]?.[lf.y_surface >= 0 ? 0 : 1] ?? tr.doorP[i] ?? 0));
+        if (c.leaves.length) for (const { n, lf, li, doors } of c.leaves) n.position.fromArray(doorsMod.doorTranslation(doors, lf, tr.doorPs?.[i]?.[li] ?? tr.doorP[i] ?? 0));
       }
     }
     for (const [id, tv] of this.trains) if (!seen.has(id)) { this.scene.remove(tv.root); this.world.fleet?.setRendered(tv.tr.trainset, false); for (const c of tv.cars) { const k = this.pickRoot.indexOf(c.hit); if (k >= 0) this.pickRoot.splice(k, 1); } this.trains.delete(id); }

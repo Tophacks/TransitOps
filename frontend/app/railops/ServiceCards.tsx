@@ -1,6 +1,6 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useMemo, useState } from "react";
+import { useMemo, useState, type KeyboardEvent } from "react";
 import { COMMANDS } from "../../lib/railops/network/opscmd.js";
 import { DEFAULT_LINES, fmtHM } from "../../lib/railops/network/lines.js";
 import { cpName, serviceLabel, stageText, stopsAhead, yardName } from "../../lib/railops/network/labels.js";
@@ -118,6 +118,36 @@ export function VehicleCard({ world, tr, places, say }: { world: any; tr: any; p
 const focusYard = (d: any) => window.dispatchEvent(new CustomEvent("railops:focusyard", { detail: d }));
 const pct = (n: number, d: number) => `${Math.max(0, Math.min(100, Math.round((n / Math.max(1, d)) * 100)))}%`;
 
+/** The cab of a shunting move: the player's throttle and brake. The leg's route, speed limit and end of authority are still enforced by the
+ *  simulation (the controller is clamped), and the move still waits for the interlocking before it may start each leg. */
+function ShuntCab({ world, yardId, m, say }: { world: any; yardId: string; m: any; say: (t: string) => void }) {
+  const c = m.cab; if (!c) return null;
+  const send = (op: string, a: any = {}) => { const r = world.requestYardOperation(yardId, op, { move: m.id, ...a }); if (!r.ok) say(r.reason ?? "Refused"); };
+  const th = c.lever?.throttle ?? 0, br = c.lever?.brake ?? 0;
+  const key = (e: KeyboardEvent) => {
+    if (!c.driven) return;
+    if (e.key === "ArrowUp") { e.preventDefault(); send("lever", { throttle: Math.min(1, th + 0.25), brake: 0 }); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); send("lever", { throttle: Math.max(0, th - 0.25), brake: 0 }); }
+    else if (e.key === " ") { e.preventDefault(); send("lever", { throttle: 0, brake: 1 }); }
+  };
+  if (!c.driven) return <div className="roRow"><button className="roBtn sm" onClick={() => { send("drive"); say(`Driving ${c.shunter}`); }}>Drive this move</button></div>;
+  return (
+    <div className="roCab" tabIndex={0} onKeyDown={key} aria-label={`Cab of ${c.shunter}`}>
+      <div className="gauge"><b>{c.kmh.toFixed(1)}</b><small>km/h of {c.limitKmh.toFixed(0)}</small><span className="bar"><i style={{ width: pct(c.kmh, c.limitKmh) }} /></span></div>
+      <dl className="roKv"><dt>Locomotive</dt><dd>{c.type}</dd><dt>Leg</dt><dd>{c.leg} ({c.i + 1}/{c.legs})</dd><dt>To end of authority</dt><dd>{c.toGo.toFixed(1)} m</dd><dt>Tow</dt><dd>{c.tonnes ? `${c.tonnes.toFixed(0)} t` : "light"}</dd></dl>
+      {c.waiting && <p className="roNote">Waiting for the interlocking{c.wait ? `: ${c.wait}` : ""}. The locomotive cannot move until the route is granted.</p>}
+      {c.clamped && !c.waiting && <p className="roNote warn">The simulation is holding the controller: speed limit or end of authority.</p>}
+      {c.couple && <p className="roNote">This leg couples: approach under {COUPLE_KMH} km/h.</p>}
+      <div className="roRow" role="group" aria-label="Throttle">
+        {[0, 0.25, 0.5, 1].map((n) => <button key={n} className={`roBtn sm ${th === n && !br ? "primary" : ""}`} aria-pressed={th === n && !br} onClick={() => send("lever", { throttle: n, brake: 0 })}>{n === 0 ? "Idle" : `${n * 100}%`}</button>)}
+        <button className={`roBtn sm danger ${br ? "primary" : ""}`} aria-pressed={!!br} onClick={() => send("lever", { throttle: 0, brake: 1 })}>Brake</button>
+      </div>
+      <div className="roRow"><button className="roBtn sm" onClick={() => { send("handback"); say(`${c.shunter} handed back to the automatic driver`); }}>Hand back to automatic</button><small className="hint">Arrow up/down: throttle · Space: brake</small></div>
+    </div>
+  );
+}
+const COUPLE_KMH = 3.6;
+
 /** A yard or maintenance facility: stock, tracks, work in progress and requests. Everything shown is read from the registries the shunting subsystem owns. */
 export function YardCard({ world, yardId, say }: { world: any; yardId: string; say: (t: string) => void }) {
   const [coaches, setCoaches] = useState(9);
@@ -145,7 +175,7 @@ export function YardCard({ world, yardId, say }: { world: any; yardId: string; s
       {v.maintenance.length > 0 && <><h5>Maintenance</h5><ul className="roPlain">{v.maintenance.map((m: any) => <li key={m.train}><b>{m.label}</b> <small>{m.consist} · {m.step}</small></li>)}</ul></>}
       {(v.pending.length > 0 || v.jobs.length > 0) && <h5>In progress</h5>}
       {v.jobs.length > 0 && <ul className="roPlain">{v.jobs.map((j: any) => <li key={j.id} className={j.late ? "bad" : ""}><b>{j.kind === "assemble" ? "Assembling consist" : "Breaking up consist"}</b> <button className="roLink" onClick={() => focusYard({ consist: j.kind === "assemble" ? j.id : j.consist ?? j.id.replace(/\.D$/, "") })}>Follow</button> <small>{j.id} · stage {j.phase}{j.late ? " · running late" : ""}{j.reasons?.length ? ` · ${j.reasons[0]}` : ""}</small></li>)}</ul>}
-      {v.pending.length > 0 && <ul className="roPlain">{v.pending.map((m: any) => <li key={m.id}><b>{m.consist}</b> <button className="roLink" onClick={() => focusYard({ consist: m.consist })}>Follow</button> {m.from} → {m.to} <small>{m.leg} ({m.i + 1}/{m.legs}){m.wait ? ` · waiting: ${m.wait}` : ""}</small><span className="bar"><i style={{ width: pct(m.i, m.legs) }} /></span></li>)}</ul>}
+      {v.pending.length > 0 && <ul className="roPlain">{v.pending.map((m: any) => <li key={m.id}><b>{m.consist}</b> <button className="roLink" onClick={() => focusYard({ consist: m.consist })}>Follow</button> {m.from} → {m.to} <small>{m.leg} ({m.i + 1}/{m.legs}){m.wait ? ` · waiting: ${m.wait}` : ""}</small><span className="bar"><i style={{ width: pct(m.i, m.legs) }} /></span><ShuntCab world={world} yardId={yardId} m={m} say={say} /></li>)}</ul>}
       {v.upcoming.length > 0 && <><h5>Upcoming departures</h5><ul className="roPlain">{v.upcoming.map((u: any) => <li key={u.trip}><b>{u.clock}</b> {u.label}</li>)}</ul></>}
 
       <h5>Requests</h5>
@@ -160,7 +190,8 @@ export function YardCard({ world, yardId, say }: { world: any; yardId: string; s
         <button className="roBtn sm" disabled={!mv.consist} onClick={() => run("disassemble", { consist: mv.consist }, "Disassembly requested")}>Disassemble</button></div>}
       {wholeConsists.length > 0 && <div className="roRow"><select aria-label="Move consist" value={mv.m ?? ""} onChange={(e) => setMv({ ...mv, m: e.target.value })}><option value="">Move / stage consist…</option>{wholeConsists.map((c: any) => <option key={c.id} value={c.id}>{c.id}</option>)}</select>
         <select aria-label="To track" value={mv.to ?? ""} onChange={(e) => setMv({ ...mv, to: e.target.value })}><option value="">to track…</option>{v.tracks.filter((t: any) => t.role === "stabling").map((t: any) => <option key={t.id} value={t.id}>{t.n} ({t.free} m free)</option>)}</select>
-        <button className="roBtn sm" disabled={!mv.m || !mv.to} onClick={() => run("move", { consist: mv.m, toTrack: mv.to }, "Shunting move requested")}>Request move</button></div>}
+        <label className="roCk"><input type="checkbox" checked={!!mv.drive} onChange={(e) => setMv({ ...mv, drive: e.target.checked })} /> I'll drive</label>
+        <button className="roBtn sm" disabled={!mv.m || !mv.to} onClick={() => run("move", { consist: mv.m, toTrack: mv.to, driven: !!mv.drive }, mv.drive ? "Shunting move planned: take the controls below" : "Shunting move requested")}>Request move</button></div>}
       {wholeConsists.length > 0 && (
         <details className="roAdv"><summary>Reserve and run a consist…</summary>
           <div className="roRow"><select aria-label="Consist to reserve or run" value={mv.r ?? ""} onChange={(e) => setMv({ ...mv, r: e.target.value })}><option value="">Consist…</option>{wholeConsists.map((c: any) => <option key={c.id} value={c.id}>{c.id} · {c.cars} cars · track {c.track}</option>)}</select>

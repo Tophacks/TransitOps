@@ -10,7 +10,7 @@
 // the vehicle or of passengers in the vehicle, nothing is added to train mass or load. Agents are created only for stations with a train due soon.
 import { toStation, isRevenueTrip } from "./doorside.js";
 
-const SILL = 0.9, WALK = 1.3, RUSH = 2.1, LEAD_S = 420, LATE_BOARD_S = 30, MAX_BOARDERS = 80, MAX_ALIGHT = 80, DOOR_OPEN = 0.8;
+const TRANSFER_SHARE = { hub: 35, terminal: 20, major: 25, halt: 12 }, SILL = 0.9, WALK = 1.3, RUSH = 2.1, LEAD_S = 420, LATE_BOARD_S = 30, MAX_BOARDERS = 80, MAX_ALIGHT = 80, DOOR_OPEN = 0.8;
 const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 
@@ -186,7 +186,7 @@ export class Riders {
   _atStop(c, tr) {
     const flow = tr.flow, plan = tr.doorPlan; if (!flow || flow.nonRevenue || !plan || !tr.doorsOpened) return;
     const st = tr.riders ??= { setup: false, alight: [], board: [], leaves: [], plat: null, track: null };
-    const open = (lf) => (tr.doorPs?.[lf.car]?.[lf.local] ?? 0) >= DOOR_OPEN;
+    const open = (lf) => (tr.doorPs?.[lf.car]?.[lf.leaf] ?? 0) >= DOOR_OPEN;
     if (!st.setup) {
       st.setup = true; st.track = tr.stopTrack; st.plat = this._platformFor(c, tr.stopTrack); st.leaves = plan.leaves.filter((l) => l.open);
       this.lastTrack[c.cp + "|" + (tr.trip.direction ?? "x")] = tr.stopTrack;
@@ -224,12 +224,12 @@ export class Riders {
     }
     for (const b of st.board) {
       const a = b.agent; if (a.released || a.state === "gone") continue;
-      if (done > Math.min(flow.alight, MAX_ALIGHT) + b.j && a.state === "queue" && open(a.door)) { a.released = true; a.releasedAt = this.w.t; a.doorRef = { tr, car: a.door.car, local: a.door.local }; if (a.dest && !down.has(a.dest)) this.stats.wrongTrain++; st.firstBoardAt ??= this.w.t; a.state = "board"; a.path = [{ x: a.entry.x, lat: a.entry.lat, z: p.z }]; a.pi = 0; a.speed = 1.6; }
+      if (done > Math.min(flow.alight, MAX_ALIGHT) + b.j && a.state === "queue" && open(a.door)) { a.released = true; a.releasedAt = this.w.t; a.doorRef = { tr, car: a.door.car, local: a.door.leaf }; if (a.dest && !down.has(a.dest)) this.stats.wrongTrain++; st.firstBoardAt ??= this.w.t; a.state = "board"; a.path = [{ x: a.entry.x, lat: a.entry.lat, z: p.z }]; a.pi = 0; a.speed = 1.6; }
     }
   }
   /** A share of alighting passengers at stations with other services transfers: they wait on the platform of another train calling here soon. */
   _maybeTransfer(c, a, tr) {
-    if (a.seed % 100 >= 22) return false;
+    if (a.seed % 100 >= (TRANSFER_SHARE[c.rec.class] ?? 12)) return false;           // share of alighters who change here: more at hubs and major stations (ASSUMED)
     const t = this.w.t; let pick = null;
     for (const o of this.w.trains.values()) {
       if (o === tr || o.phase === "gone" || !o.trip || !isRevenueTrip(o.trip) || o.trip.id === tr.trip.id) continue;
