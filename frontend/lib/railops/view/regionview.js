@@ -15,6 +15,7 @@ import { buildYardBuildings } from "./yardview.js";
 import { ShunterLayer } from "./shunterview.js";
 import { SpatialIndex } from "../region/spatial.js";
 import { PLATFORM_CENTRE_U } from "../sim/geo.js";
+import { actionFor, isTypingTarget, moveVector, moveSpeed, clampHeight, pushOutOfBox, lightingFor, hourOfWorld, planShots } from "./controls.js";
 
 const ACCENT = 0x2dd4a8;
 const HIT_MAT = new THREE.MeshBasicMaterial({ visible: false });
@@ -105,17 +106,18 @@ class RegionActors extends Actors {
 }
 
 export class RegionView {
-  constructor(host, rt, { onSelect, onAnchor, onReady, onHealth, quality = "auto" } = {}) {
-    this.host = host; this.rt = rt; this.world = rt.world; this.onSelect = onSelect ?? (() => {}); this.onAnchor = onAnchor ?? (() => {}); this.onReady = onReady; this.onHealth = onHealth ?? (() => {});
+  constructor(host, rt, { onSelect, onAnchor, onReady, onHealth, onContext, onCommand, quality = "auto" } = {}) {
+    this.host = host; this.rt = rt; this.world = rt.world; this.onSelect = onSelect ?? (() => {}); this.onAnchor = onAnchor ?? (() => {}); this.onReady = onReady; this.onHealth = onHealth ?? (() => {}); this.onContext = onContext ?? (() => {}); this.onCommand = onCommand ?? (() => {});
     // view health: everything here is about the picture; the simulation, clock and fleet live in the runtime and are never reset by it
     this.health = { frameErrors: 0, lastFrameError: null, gpuLost: false, contextLosses: 0, contextRestores: 0, rendererRebuilds: 0, quality: "high", qualityMode: quality, level: 0 };
     const ott = this.world.RA.data.ott.station;
     this.F = new Frame(ott.cp_origin[0], ott.cp_origin[1]);
-    this.pickRoot = []; this.sel = null; this.following = null; this.disposed = false; this.keys = new Set(); this.fly = null;
+    this.pickRoot = []; this.sel = null; this.following = null; this.disposed = false; this.keys = new Set(); this.fly = null; this.viewMode = "free"; this._blend = null; this._cine = null; this.tod = "day"; this._todT = 0; this.recording = null;
     Object.assign(this, makeStage(host));
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     const c = this.controls; c.enableDamping = true; c.dampingFactor = 0.08; c.screenSpacePanning = false; c.maxPolarAngle = Math.PI / 2 - 0.015; c.minDistance = 3; c.maxDistance = 6000;
-    c.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }; c.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+    c.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.ROTATE, RIGHT: THREE.MOUSE.PAN };   // left click selects (a drag also looks around, for trackpads); right-drag pans, middle-drag rotates; the wheel zooms
+    c.zoomSpeed = 0.9; c.rotateSpeed = 0.8; c.panSpeed = 1.0; c.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
     this.ray = new THREE.Raycaster(); this.ray.far = 9000;
     this.marker = this._makeMarker(); this.perfAcc = { frames: 0, ms: 0, worst: 0, last: 0 }; this.timing = []; this._bind(); this.resize();
     if (quality !== "auto") this.setQuality(quality);
@@ -215,18 +217,41 @@ export class RegionView {
     const f = this._focusWorld(), d = Math.hypot(p.x - f.x, p.y - f.y);
     this.fly = { from: f, to: target, cam, dist, t: 0, dur: Math.min(3.2, 0.9 + Math.sqrt(d) / 70), camFrom: null };
   }
-  /** Camera presentation: "free" (orbit), "overhead" (looking down), "platform" (standing beside the track), "cab" (driver's eye of the followed train). View state only. */
+  /** Camera presentation: "free" (orbit), "overhead" (looking down), "platform" (standing beside the track), "cab" (driver's eye of the followed
+   *  train) or "cinematic" (automatic shots). Changes glide (the camera's offset decays), never jump. View state only. Returns { ok, reason }. */
   setViewMode(mode) {
-    this.viewMode = mode; const t = this.controls.target, c = this.camera.position;
+    if (mode !== "cinematic" && this._cine) this.stopCinematic(false);
+    if ((mode === "cab" || mode === "platform") && !this.following) {
+      const car = this.sel?.kind === "car" ? this.sel.train : null;
+      if (!car) return { ok: false, reason: "Select a train first (click it), then choose this view." };
+      this.follow(car);
+    }
+    if (mode === "cinematic") return this.startCinematic();
+    this._beginBlend(0.9); this.viewMode = mode; this._plat = null; const t = this.controls.target, c = this.camera.position;
     if (mode === "overhead") { c.set(t.x + 0.01, t.y + Math.max(120, c.distanceTo(t) * 1.4), t.z + 6); this.controls.minPolarAngle = 0; }
-    else if (mode === "platform") { const h = this.world.geo?.heading ?? 0; c.set(t.x + Math.sin(h) * 9, t.y + 1.7 - 1.5, t.z + Math.cos(h) * 9); }
-    else if (mode === "free") { const d = Math.max(60, c.distanceTo(t)); c.set(t.x + d * 0.6, t.y + d * 0.35, t.z + d * 0.6); }
-    this.controls.update();
+    else if (mode === "platform") { /* placed each frame beside the followed train */ }
+    else if (mode === "free") { const d = Math.max(60, c.distanceTo(t)); c.set(t.x + d * 0.6, t.y + d * 0.35, t.z + d * 0.6); this.controls.minPolarAngle = 0; }
+    this.controls.update(); return { ok: true };
   }
+  _beginBlend(dur = 0.9) { this._blend = { t: 0, dur, pos: this.camera.position.clone(), tgt: this.controls.target.clone(), off: null, applied: null }; }
+  /** Follow the selected train, or stop following. */
+  toggleFollowSelected() {
+    if (this.following) { this.unfollow(); return { ok: true, following: false }; }
+    const car = this.sel?.kind === "car" ? this.sel.train : null; if (!car) return { ok: false, reason: "Select a train first (click it), then press F." };
+    this.follow(car); return { ok: true, following: true };
+  }
+  /** Back to a known, sensible view: stop following and any cinematic, free camera, default field of view, over the current location. */
+  resetCamera() {
+    this.stopCinematic(false); this.unfollow(); this.viewMode = "free"; this._plat = null; this.controls.minPolarAngle = 0; this.setFov(50);
+    const id = this.rt.focus?.id, p = this.rt.places.find((x) => x.id === id && x.x != null) ?? null;
+    if (p) this.goTo(p, { dist: 90 }); else { const f = this._focusWorld(), nearest = this.rt.places.filter((x) => x.x != null && x.kind !== "loop").sort((a, b) => Math.hypot(a.x - f.x, a.y - f.y) - Math.hypot(b.x - f.x, b.y - f.y))[0]; if (nearest) this.goTo(nearest, { dist: 90 }); else this._homeCamera(); }
+  }
+  setFov(deg) { this.fov = Math.max(20, Math.min(90, Number(deg) || 50)); this.camera.fov = this.fov; this.camera.updateProjectionMatrix(); }
   flyTo(pos, dist = 40) { const f = this.F; this.goTo({ x: pos.x + f.ox, y: -pos.z + f.oy, heading: 0 }, { dist }); }
   follow(trainId) {                                                            // the previous train is released (it stayed pinned at full detail forever before)
     const prev = this.following; if (prev && prev !== trainId && !(this.sel?.kind === "car" && this.sel.train === prev)) this.actors.pinned.delete(prev);
-    this.following = trainId; this.fly = null; this.actors.pinned.add(trainId);
+    if (this.following !== trainId) this._beginBlend(0.9);
+    this.following = trainId; this.fly = null; this.actors.pinned.add(trainId); this._plat = null;
   }
   unfollow() { if (this.following) this.actors.pinned.delete(this.following); this.following = null; this.followObj = null; }
   /** World position (x, y) of a yard object — { shunter } | { consist } | { track } — read from what the shunting layer is drawing, or null. */
@@ -291,30 +316,83 @@ export class RegionView {
   _bind() {
     this._on = (t, ty, f, o) => { t.addEventListener(ty, f, o); (this._offs ??= []).push(() => t.removeEventListener(ty, f, o)); };
     this._on(window, "resize", () => this.resize());
-    this._on(window, "keydown", (e) => { if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; this.keys.add(e.key); });
-    this._on(window, "keyup", (e) => this.keys.delete(e.key));
+    const ARROWS = { ArrowUp: "KeyW", ArrowDown: "KeyS", ArrowLeft: "KeyA", ArrowRight: "KeyD" };
+    this._on(window, "keydown", (e) => {
+      if (ARROWS[e.code]) { if (isTypingTarget(e.target) || e.ctrlKey || e.metaKey || e.altKey) return; this.keys.add(ARROWS[e.code]); e.preventDefault(); return; }
+      const a = actionFor(e); if (!a) return;
+      if (a.action === "move" || a.action === "vertical") { this.keys.add(e.code); e.preventDefault(); return; }
+      if (e.repeat && a.action !== "speed") return;
+      e.preventDefault(); this.onCommand(a, e);
+    });
+    this._on(window, "keyup", (e) => { this.keys.delete(ARROWS[e.code] ?? e.code); });
+    this._on(window, "blur", () => this.keys.clear());
     this._bindCanvas(this.renderer.domElement);
   }
   _bindCanvas(el) {                                                            // per canvas: re-run when the renderer is replaced
-    let down = null;
-    this._on(el, "pointerdown", (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now(), b: e.button }; this.fly = null; });
-    this._on(el, "pointerup", (e) => { if (!down || e.button !== 0) return; const d = Math.hypot(e.clientX - down.x, e.clientY - down.y); if (d < 5 && performance.now() - down.t < 600) this._click(e); down = null; });
+    // left click selects; two quick taps in one place focus the camera; right click (or a touch held still) opens the operations menu;
+    // dragging (left, middle or right) belongs to the camera controls and never selects or opens a menu
+    let down = null, lastTap = null, hold = null;
+    const dist = (e) => Math.hypot(e.clientX - down.x, e.clientY - down.y);
+    this._on(el, "pointerdown", (e) => {
+      down = { x: e.clientX, y: e.clientY, t: performance.now(), b: e.button, touch: e.pointerType === "touch", moved: false, long: false }; this.fly = null; this.followObj = null;
+      if (this._cine) this.stopCinematic(); clearTimeout(hold);
+      if (down.touch && e.isPrimary) { const at = { clientX: e.clientX, clientY: e.clientY }; hold = setTimeout(() => { if (down && !down.moved) { down.long = true; this._context(at); } }, 550); }
+    });
+    this._on(el, "pointermove", (e) => { if (down && !down.moved && dist(e) > (down.touch ? 10 : 5)) { down.moved = true; clearTimeout(hold); } if (!e.buttons) this._hover(e); });
+    this._on(el, "pointercancel", () => { clearTimeout(hold); down = null; });
+    this._on(el, "pointerup", (e) => {
+      clearTimeout(hold); if (!down) return; const d = dist(e), quick = performance.now() - down.t < 600, tap = d < (down.touch ? 10 : 5) && quick && !down.long, now = performance.now(), b = down.b; down = null;
+      if (!tap) return;
+      if (b === 2) { this._context(e); return; }
+      if (b !== 0) return;
+      if (lastTap && now - lastTap.t < 380 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 24) { lastTap = null; this._focusAt(e); return; }
+      lastTap = { x: e.clientX, y: e.clientY, t: now }; this._click(e);
+    });
     this._on(el, "contextmenu", (e) => e.preventDefault());
-    this._on(el, "pointermove", (e) => { if (e.buttons) return; this._hover(e); });
     this._watchContext(el);
   }
   _ndc(e) { const r = this.renderer.domElement.getBoundingClientRect(); return new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); }
   _hit() { const hs = this.ray.intersectObjects(this.pickRoot, false); return hs[0] ?? null; }
   _pickData(hit) { const o = hit.object; if (o.userData.pickInst) return o.userData.pickInst(hit.instanceId); return o.userData.pick; }
   _hover(e) { const now = performance.now(); if (now - (this._hv ?? 0) < 90) return; this._hv = now; this.ray.setFromCamera(this._ndc(e), this.camera); const h = this._hit(); this.renderer.domElement.style.cursor = h && this._pickData(h) ? "pointer" : ""; }
-  _click(e) {
+  /** What is under the pointer: a train car, signal, switch, platform, track, or a station / yard area; null over open ground. Does not select. */
+  _pickAt(e) {
     this.ray.setFromCamera(this._ndc(e), this.camera);
     const hit = this._hit(), d = hit && this._pickData(hit);
-    if (d) { this.select({ ...d, point: hit.point.clone() }); return; }
+    if (d) return { ...d, point: hit.point.clone() };
     const pl = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.0), pt = new THREE.Vector3();
-    if (this.ray.ray.intersectPlane(pl, pt)) { const g = this._groundAt(pt.x + this.F.ox, -pt.z + this.F.oy, pt); if (g) { this.select(g); return; } }
-    this.clearSelection();
+    if (!this.ray.ray.intersectPlane(pl, pt)) return null;
+    const g = this._groundAt(pt.x + this.F.ox, -pt.z + this.F.oy, pt); if (g) return g;
+    const place = this._placeNear(pt.x + this.F.ox, -pt.z + this.F.oy); return place ? { kind: "place", id: place.id, place, point: pt.clone() } : { kind: "ground", point: pt.clone() };
   }
+  /** The station, hub or yard whose area contains a world point (stations 300 m, yards 170 m), nearest first. */
+  _placeNear(wx, wy, extra = 0) {
+    let best = null, bd = Infinity;
+    for (const p of this.rt.places) { if (p.x == null || !["station", "hub", "yard", "boundary"].includes(p.kind)) continue; const r = (p.kind === "yard" ? 170 : 300) + extra, d = Math.hypot(p.x - wx, p.y - wy); if (d < r && d < bd) { best = p; bd = d; } }
+    return best;
+  }
+  _click(e) {
+    const t = this._pickAt(e);
+    if (t && t.kind !== "ground") this.select(this._withPlace(t)); else this.clearSelection();
+  }
+  _withPlace(t) { if (t.kind === "platform" || t.kind === "track") { const w = this._pointWorld(t.point); const p = w && this._placeNear(w.x, w.y); if (p) return { ...t, place: p }; } return t; }
+  _pointWorld(pt) { return pt ? { x: pt.x + this.F.ox, y: -pt.z + this.F.oy } : null; }
+  /** Right click / long press: select what is there (if anything) and ask the interface for its operations menu at the pointer. */
+  _context(e) {
+    const t = this._pickAt(e), r = this.renderer.domElement.getBoundingClientRect();
+    if (t && t.kind !== "ground") this.select(this._withPlace(t));
+    this.onContext(t ? this._withPlace(t) : null, { x: e.clientX - r.left, y: e.clientY - r.top });
+  }
+  /** Double click / double tap: bring the camera to it (and follow, for a train). */
+  _focusAt(e) {
+    const t = this._pickAt(e); if (!t) return;
+    if (t.kind === "car") { this.select(t); this.follow(t.train); this.viewMode = this.viewMode === "cab" || this.viewMode === "platform" ? this.viewMode : "free"; this.flyToNear(t.train); return; }
+    const w = this._pointWorld(t.point); if (!w) return;
+    if (t.kind !== "ground") this.select(this._withPlace(t));
+    this.unfollow(); this.goTo({ x: t.place?.x ?? w.x, y: t.place?.y ?? w.y, heading: t.place?.heading ?? 0 }, { dist: t.kind === "place" ? 90 : 45 });
+  }
+  /** Bring a followed train's current offset to a comfortable chase distance, smoothly. */
+  flyToNear() { const t = this.controls.target, c = this.camera.position, d = c.distanceTo(t); if (d > 140 || d < 12) { const k = 55 / Math.max(1, d); this._beginBlend(1.0); c.set(t.x + (c.x - t.x) * k, t.y + 14, t.z + (c.z - t.z) * k); this.controls.update(); } }
   _groundAt(wx, wy, pt) {
     const w = this.world, g = w.geo, [u, v] = g.worldToNav(wx, wy);
     if (Math.hypot(wx - g.origin[0], wy - g.origin[1]) < 1500) for (const p of w.RA.data.nav.platforms) if (u >= p.x0 && u <= p.x1 && v >= p.y_lo && v <= p.y_hi) return { kind: "platform", id: p.id, u, v, point: pt.clone() };
@@ -408,9 +486,11 @@ export class RegionView {
     const rt = this.rt, w = this.world;
     rt.step(dt, { budgetMs: SIM_BUDGET_MS });                   // the runtime owns time; a view only asks it to advance (time-boxed: never stalls the picture)
     this._alpha = Math.min(0.999, w.acc / w.dt);
+    this._unblend();
     this._keyboard(dt);
-    if (this.following) this._followCam(); else if (this.fly) this._flyStep(dt); else if (this.followObj) this._followYardObj();
+    if (this._cine) this._cineStep(dt); else if (this.following) this._followCam(); else if (this.fly) this._flyStep(dt); else if (this.followObj) this._followYardObj();
     this.controls.update();
+    this._reblend(dt); this._collide();
     let tw = this._focusWorld();
     if (Math.hypot(tw.x - this.F.ox, tw.y - this.F.oy) > 2500) { this._rebaseTo(tw.x, tw.y); tw = this._focusWorld(); }
     const A = this.actors;
@@ -421,7 +501,8 @@ export class RegionView {
     this.ground.follow(this.F, tw.x, tw.y);
     const tgt = this.controls.target, h = Math.max(1, this.camera.position.y);
     this.scene.fog.far = Math.min(9000, Math.max(1700, h * 5)); this.scene.fog.near = Math.min(900, 260 + h * 0.6);
-    this.sun.position.set(tgt.x + 70, tgt.y + 110, tgt.z + 50); this.sun.target.position.copy(tgt); this.sun.target.updateMatrixWorld();
+    if (this.tod !== "day" && (this._todT -= dt) <= 0) { this._todT = 0.5; this._applyLighting(this.tod === "sim" ? hourOfWorld(w.t) : this.tod); }
+    const sd = this._sunDir ?? [0.55, 0.85, 0.4]; this.sun.position.set(tgt.x + sd[0] * 130, tgt.y + sd[1] * 130, tgt.z + sd[2] * 130); this.sun.target.position.copy(tgt); this.sun.target.updateMatrixWorld();
     this.sky.position.copy(this.camera.position);
     this._updateMarker();
     if (!this.health.gpuLost) this.renderer.render(this.scene, this.camera);
@@ -448,15 +529,96 @@ export class RegionView {
       this.camera.position.copy(p); this.controls.target.copy(q); return;
     }
     const a = poses[0], b = poses[poses.length - 1], mid = this.F.P((a.x + b.x) / 2, (a.y + b.y) / 2, 2);
+    if (this.viewMode === "platform") {                                      // a person standing beside the track: fixed spot, the train passes
+      const yaw = poses[Math.floor(poses.length / 2)].yaw, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, fx = Math.cos(yaw), fy = Math.sin(yaw);
+      const along = this._plat ? (mx - this._plat.x) * fx + (my - this._plat.y) * fy : -999;
+      if (!this._plat || along > 90 || along < -260) { const dirS = tr.facing >= 0 ? 1 : -1, ahead = 70 + Math.min(120, Math.abs(tr.v ?? 0) * 6); this._plat = { x: mx + fx * dirS * ahead - fy * 8.5, y: my + fy * dirS * ahead + fx * 8.5 }; }
+      this.F.P(this._plat.x, this._plat.y, 1.7, this.camera.position); this.controls.target.copy(mid).setY(2.2); return;
+    }
     const d = mid.sub(this.controls.target); this.controls.target.add(d); this.camera.position.add(d);
   }
+  // ---------------------------------------------------------------- glides: a camera change leaves an offset that decays to nothing, so the new view is reached without a jump even while the subject moves
+  _unblend() { const b = this._blend; if (b?.applied) { this.camera.position.sub(b.applied.pos); this.controls.target.sub(b.applied.tgt); b.applied = null; } }
+  _reblend(dt) {
+    const b = this._blend; if (!b) return;
+    if (!b.off) b.off = { pos: b.pos.clone().sub(this.camera.position), tgt: b.tgt.clone().sub(this.controls.target) };      // old pose minus the new pose, measured on the first frame
+    b.t = Math.min(1, b.t + dt / b.dur); const k = 1 - b.t * b.t * (3 - 2 * b.t);
+    b.applied = { pos: b.off.pos.clone().multiplyScalar(k), tgt: b.off.tgt.clone().multiplyScalar(k) };
+    this.camera.position.add(b.applied.pos); this.controls.target.add(b.applied.tgt);
+    if (b.t >= 1) { this.camera.position.sub(b.applied.pos); this.controls.target.sub(b.applied.tgt); this._blend = null; }
+  }
+  /** Camera never goes through the ground or a nearby car (lifted over the roof instead). The cab view sits inside its own train on purpose. */
+  _collide() {
+    const c = this.camera.position; c.y = clampHeight(c.y);
+    if (this.viewMode === "cab" || !this.actors.nearCount) return;
+    const alpha = this._alpha ?? 0, v = this._cv ??= new THREE.Vector3();
+    for (const tr of this.world.trains.values()) {
+      const tv = this.actors.trains.get(tr.id); if (tr.phase === "gone" || !tv?.near) continue;
+      const poses = tr.carPosesAt(alpha);
+      for (let i = 0; i < poses.length; i++) {
+        const p = poses[i]; this.F.P(p.x, p.y, 0, v); const dx = c.x - v.x, dz = c.z - v.z; if (Math.abs(dx) > 40 || Math.abs(dz) > 40) continue;
+        const cs = Math.cos(p.yaw), sn = Math.sin(p.yaw), lx = dx * cs - dz * sn, lz = dx * sn + dz * cs;       // car frame: x along the car (yaw about +y)
+        const r = pushOutOfBox({ x: lx, y: c.y, z: lz }, { x: (tr.cars[i]?.length ?? 20) / 2, y: 4.0, z: 1.7 }, 1.0);
+        if (r.moved) { c.y = r.y; break; }
+      }
+    }
+  }
+  /** Held keys move the camera in real time (not simulation time): W/S forward-back, A/D sideways, Q/E down-up. Horizontal movement is the user taking over, so it stops following. */
   _keyboard(dt) {
     if (!this.keys.size) return;
-    const dir = new THREE.Vector3(); this.camera.getWorldDirection(dir); dir.y = 0; if (dir.lengthSq() < 1e-6) return; dir.normalize();
-    const right = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)), v = new THREE.Vector3(), dist = this.camera.position.distanceTo(this.controls.target);
-    const k = this.keys; if (k.has("ArrowUp")) v.add(dir); if (k.has("ArrowDown")) v.sub(dir); if (k.has("ArrowRight")) v.add(right); if (k.has("ArrowLeft")) v.sub(right);
-    if (v.lengthSq()) { v.normalize().multiplyScalar(dt * Math.max(8, dist * 0.8)); this.controls.target.add(v); this.camera.position.add(v); this.unfollow(); this.fly = null; }
+    const mv = moveVector(this.keys); if (!mv.forward && !mv.right && !mv.up) return;
+    const dir = new THREE.Vector3(); this.camera.getWorldDirection(dir); dir.y = 0; if (dir.lengthSq() < 1e-6) dir.set(0, 0, -1); dir.normalize();
+    const right = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)), v = new THREE.Vector3(), step = moveSpeed(this.camera.position.y + 0.62) * dt;
+    v.addScaledVector(dir, mv.forward).addScaledVector(right, mv.right); if (v.lengthSq()) v.normalize().multiplyScalar(step);
+    v.y = mv.up * step * 0.8;
+    if (mv.forward || mv.right) { if (this.following) this.unfollow(); if (this.viewMode === "cab" || this.viewMode === "platform") this.viewMode = "free"; if (this._cine) this.stopCinematic(false); this.fly = null; this.followObj = null; }
+    this.controls.target.add(v); this.camera.position.add(v); if (this.controls.target.y < 0) { this.camera.position.y -= this.controls.target.y; this.controls.target.y = 0; }
   }
+
+  // ---------------------------------------------------------------- cinematic mode: automatic shots, field of view, day / night, screenshots and recording
+  /** Automatic camera: chase, trackside, station and yard orbits and an aerial of a moving train, each with a glide between them. User input stops it. */
+  startCinematic() {
+    this.unfollow(); this.fly = null; this._beginBlend(1.4); this.viewMode = "cinematic"; this._plat = null; this._cineN = (this._cineN ?? 0) + 1;
+    const trains = this.rt.trainSummary().map((t) => ({ id: t.id, kmh: t.kmh, pax: t.pax })), shots = planShots({ trains, places: this.rt.places, focus: this.rt.focus?.kind === "place" ? this.rt.focus.id : null, seed: this._cineN });
+    this._cine = { shots, i: -1, t: 0, shot: null, pinned: null }; this._nextShot(); return { ok: true };
+  }
+  stopCinematic(restore = true) { const c = this._cine; if (!c) return; if (c.pinned && c.pinned !== this.following && !(this.sel?.kind === "car" && this.sel.train === c.pinned)) this.actors.pinned.delete(c.pinned); this._cine = null; if (restore) { this.viewMode = "free"; this.onCommand({ action: "cinemaStopped" }); } }
+  _nextShot() {
+    const c = this._cine; if (c.pinned && c.pinned !== this.following) this.actors.pinned.delete(c.pinned);
+    c.i++; if (c.i >= c.shots.length) { c.i = 0; const trains = this.rt.trainSummary().map((t) => ({ id: t.id, kmh: t.kmh, pax: t.pax })); c.shots = planShots({ trains, places: this.rt.places, focus: null, seed: ++this._cineN }); }
+    const sh = (c.shot = { ...c.shots[c.i], a0: Math.random() * Math.PI * 2 }); c.t = 0; c.pinned = sh.train ?? null; if (c.pinned) this.actors.pinned.add(c.pinned);
+    const tr = sh.train && this.world.trains.get(sh.train); if (sh.train && (!tr || tr.phase === "gone")) { if (c.shots.length > 1) return this._nextShot(); }
+    if (sh.kind === "trackside" && tr) { const poses = tr.carPosesAt(this._alpha ?? 0), p = poses[Math.floor(poses.length / 2)], d = tr.facing >= 0 ? 1 : -1, ahead = 90 + Math.min(200, Math.abs(tr.v ?? 0) * 7); sh.spot = { x: p.x + Math.cos(p.yaw) * d * ahead - Math.sin(p.yaw) * 14, y: p.y + Math.sin(p.yaw) * d * ahead + Math.cos(p.yaw) * 14 }; }
+    if (c.i > 0 || this._blend == null) this._beginBlend(1.6);
+  }
+  _cineStep(dt) {
+    const c = this._cine; c.t += dt; const sh = c.shot, F = this.F, tr = sh.train ? this.world.trains.get(sh.train) : null;
+    if (c.t > sh.dur || (sh.train && (!tr || tr.phase === "gone"))) { this._nextShot(); return this._cineStep(0); }
+    const cam = this.camera.position, tgt = this.controls.target, k = c.t, mid = tr ? (() => { const ps = tr.carPosesAt(this._alpha ?? 0); return ps[Math.floor(ps.length / 2)]; })() : null;
+    if (sh.kind === "chase" && mid) { const side = Math.sin(k * 0.25) * 16, back = 38, h = 9 + Math.sin(k * 0.17) * 3, d = tr.facing >= 0 ? 1 : -1, ux = Math.cos(mid.yaw) * d, uy = Math.sin(mid.yaw) * d; F.P(mid.x - ux * back - uy * side, mid.y - uy * back + ux * side, h, cam); F.P(mid.x + ux * 6, mid.y + uy * 6, 2.5, tgt); }
+    else if (sh.kind === "trackside" && mid && sh.spot) { F.P(sh.spot.x, sh.spot.y, 2.1, cam); F.P(mid.x, mid.y, 2.6, tgt); }
+    else if (sh.kind === "aerial" && mid) { const a = sh.a0 + k * 0.1, r = 95; F.P(mid.x + Math.cos(a) * r, mid.y + Math.sin(a) * r, 62, cam); F.P(mid.x, mid.y, 1.5, tgt); }
+    else { const p = this.rt.places.find((x) => x.id === sh.place) ?? this.rt.places.find((x) => x.kind === "station"); if (!p) return; const a = sh.a0 + k * 0.12, r = sh.low ? 55 : 85, h = sh.low ? 9 : 24; F.P(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r, h, cam); F.P(p.x, p.y, 3, tgt); }
+  }
+  /** "day" (the default look), "sim" (follows the simulation clock) or an hour 0-24. View only. */
+  setTimeOfDay(mode) { this.tod = mode === "day" || mode === "sim" ? mode : Math.max(0, Math.min(24, Number(mode) || 12)); this._todT = 0; if (this.tod === "day") this._applyLighting(12, true); }
+  _applyLighting(hour, legacy = false) {
+    const L = lightingFor(hour), col = (a) => new THREE.Color(a[0] / 255, a[1] / 255, a[2] / 255), u = this.sky.material.uniforms;
+    this.sun.intensity = legacy ? 2.4 : L.sunIntensity; this.sun.color.copy(col(legacy ? [255, 241, 220] : L.sunColor)); this.hemi.intensity = legacy ? 0.55 : L.hemi; this.scene.environmentIntensity = legacy ? 0.55 : L.env;
+    this.renderer.toneMappingExposure = legacy ? 1.05 : L.exposure; this.scene.fog.color.copy(col(legacy ? [185, 199, 212] : L.fog));
+    u.top.value.copy(col(legacy ? [95, 143, 198] : L.skyTop)); u.mid.value.copy(col(legacy ? [185, 199, 212] : L.skyMid)); u.low.value.copy(col(legacy ? [201, 204, 196] : L.skyLow)); this._sunDir = legacy ? [0.55, 0.85, 0.4] : L.sunDir;
+  }
+  /** A PNG of the current picture (data URL), rendered now so the drawing buffer is valid. */
+  screenshot() { if (this.health.gpuLost) return null; this.renderer.render(this.scene, this.camera); return this.renderer.domElement.toDataURL("image/png"); }
+  /** Start recording the canvas to a WebM clip; stopRecording() resolves to the Blob. Unsupported browsers get { ok: false }. */
+  startRecording({ fps = 30, bitsPerSecond = 8e6 } = {}) {
+    const cv = this.renderer.domElement; if (this.recording) return { ok: false, reason: "already recording" };
+    if (typeof MediaRecorder === "undefined" || !cv.captureStream) return { ok: false, reason: "this browser cannot record video; use screenshots" };
+    const type = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"].find((t) => MediaRecorder.isTypeSupported(t)); if (!type) return { ok: false, reason: "no supported video format" };
+    const chunks = [], rec = new MediaRecorder(cv.captureStream(fps), { mimeType: type, videoBitsPerSecond: bitsPerSecond });
+    rec.ondataavailable = (e) => { if (e.data?.size) chunks.push(e.data); }; rec.start(1000); this.recording = { rec, chunks, type, t0: performance.now() }; return { ok: true };
+  }
+  stopRecording() { const r = this.recording; if (!r) return Promise.resolve(null); this.recording = null; return new Promise((res) => { r.rec.onstop = () => res(new Blob(r.chunks, { type: r.type })); r.rec.stop(); }); }
   perf() {
     const a = this.perfAcc, i = this.renderer.info, H = this.health, R = this.rt.health ?? {}; return { health: { ...H, sim: { ...R }, assets: { failed: assetHealth.failed.length, retried: assetHealth.retried, loaded: assetHealth.loaded } }, signalsBuilt: this.signals?.size ?? 0, switchesBuilt: this.switches?.size ?? 0, frames: a.frames, avgMs: a.frames ? a.ms / a.frames : 0, worstMs: a.worst, drawCalls: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures,
       tilesResident: this.tracks.tiles.size, tilesBuilt: this.tracks.stats.built, tilesEvicted: this.tracks.stats.evicted, tileBuildMs: this.tracks.stats.buildMs, nearTrains: this.actors.nearCount, farInstances: this.actors.far.count, rebases: this.F.rebases, fps: a.interval ? 1000 / a.interval : 0 };

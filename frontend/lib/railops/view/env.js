@@ -67,7 +67,7 @@ export function makeStage(host) {
   }));
   sky.renderOrder = -10; scene.add(sky);
   const camera = new THREE.PerspectiveCamera(50, 1, 0.3, 6000);
-  return { renderer, scene, camera, sun, sky };
+  return { renderer, scene, camera, sun, sky, hemi };
 }
 
 function noiseTexture(size, base, spread) {
