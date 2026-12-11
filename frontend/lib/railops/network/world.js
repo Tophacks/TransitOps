@@ -15,6 +15,7 @@ import { controlOps, deadhead } from "./control.js";
 import { lineOps } from "./lines.js";
 import { mobilizeOps } from "./mobilize.js";
 import { dispatchOps, FAIL_KINDS } from "./dispatch.js";
+import { Tms, tmsOps } from "./tms.js";
 import { buildOrder, buildCps } from "./cps.js";
 import { roster } from "../region/services.js";
 import { viaScenario, goScenario } from "./services.js";
@@ -61,7 +62,7 @@ function prepare({ RA, D, N, S, Y }) {
 
 const TMC = "via.toronto-maintenance-centre", WRONG_WAY_M = 150000, LAYOVER_YARD_S = 75 * 60;
 export class NetWorld extends RegionWorld {
-  emit(kind, data) { const e = super.emit(kind, data); if (FAIL_KINDS.has(kind)) this._fail(e); return e; }
+  emit(kind, data) { const e = super.emit(kind, data); if (FAIL_KINDS.has(kind)) this._fail(e); this.tms?.onEvent(e); return e; }
   /** Current of traffic on multi-track sections: one track of the section between two control points carries one direction at a time, so two
    *  trains can never meet head-on on it (a train running on the wrong line used to meet one coming the right way between crossovers). */
   _trackRunKey(e) { const E = this.net.edges[e]; return E?.exported && E.section && E.trackNo ? `${E.section}#${E.trackNo}` : null; }
@@ -89,7 +90,7 @@ export class NetWorld extends RegionWorld {
     let self = null;
     boot = { fleet: new NetFleet({ yards: yardCapacities(N, Y, { "OTT.yard": { units: 8, kind: "via" }, "UNI.union": { units: 6, kind: "via", reserve: 2 } }), now: () => self?.t ?? 0 }), bind: (w) => { self = w; } };
     super({ RA, D: p.D, seed, auto, net: p.net, trips: trips ?? defaultTrips(), ...rest });
-    boot.bind(this); this.N = N; this.S = S; this.smartTurn = true; this.holdOnMain = true; this.preferDirTrack = false; this.holdForBusyStop = true; this.trainLengthBerth = true;
+    boot.bind(this); this.N = N; this.S = S; this.smartTurn = true; this.holdOnMain = true; this.tms = new Tms(this, { mode: rest.tmsMode ?? "autonomous", controller: rest.tmsController ?? "tms-1", scenario: { seed } }); this.preferDirTrack = false; this.holdForBusyStop = true; this.trainLengthBerth = true;
     this.downstreamRoom = true; this.layoverInYard = true;
   }
 
@@ -246,7 +247,7 @@ export class NetWorld extends RegionWorld {
   /** Sections held by line trains AND by shunted cuts / moving rakes: a line train is never routed over stock the shunter is working. */
   occupiedExcluding(id) { const o = super.occupiedExcluding(id); if (this._shunting) for (const e of this._shunting.occupiedEdges()) o.add(e); return o; }
   _shuntTick() { const sh = this._shunting; if (this._assembly?.jobs.length) this._assembly.tick(); if (!sh?.moves.length) { this._st = this.t; return; } const dt = Math.max(0, Math.min(this.t - (this._st ?? this.t), 120)); this._st = this.t; if (dt) sh.tick(dt); }
-  dispatch() { this._yardTick(); this._mobTick?.(); this._shuntTick(); this._opsTick(); this._bookTick(); this._customTick(); this._stageLog(); if (this.layoverInYard && Math.floor(this.t) % 30 === 0) this._layoverTick(); super.dispatch(); this._fleetTick(); const k = Math.floor(this.t / 15); if (k !== this._dl) { this._dl = k; this.detectDeadlocks(); } }
+  dispatch() { this._yardTick(); this._mobTick?.(); this._shuntTick(); this._opsTick(); this._bookTick(); this._customTick(); this._stageLog(); if (this.layoverInYard && Math.floor(this.t) % 30 === 0) this._layoverTick(); super.dispatch(); this._fleetTick(); this.tms?.tick(); const k = Math.floor(this.t / 15); if (k !== this._dl) { this._dl = k; this.detectDeadlocks(); } }
   placesFn() { return listNetPlaces(this); }
   _cpOfTrack(tid) { return tid.replace(/\.T\d+$/, ""); }
   _stretches() {
@@ -390,5 +391,5 @@ export class NetWorld extends RegionWorld {
     return tr;
   }
 }
-Object.assign(NetWorld.prototype, shuntOps, yardOps, controlOps, lineOps, dispatchOps, mobilizeOps);
+Object.assign(NetWorld.prototype, shuntOps, yardOps, controlOps, lineOps, dispatchOps, mobilizeOps, tmsOps);
 for (const mix of [opsOps, commandOps, bookingOps, radioOps, customOps]) for (const k of Object.keys(Object.getOwnPropertyDescriptors(mix))) Object.defineProperty(NetWorld.prototype, k, Object.getOwnPropertyDescriptor(mix, k));   // keeps the `ops` getter a getter

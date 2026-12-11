@@ -11,7 +11,7 @@ import { fmtHM } from "../../lib/railops/network/lines.js";
 const TABS: [string, string, string][] = [
   ["radio", "📻", "Radio"], ["lines", "🛤", "Lines"], ["trains", "🚆", "Trains"], ["stations", "🚉", "Stations"], ["yards", "🔧", "Yards"], ["control", "🧭", "Network Control"],
 ];
-const CONTROL_SUBS: [string, string][] = [["dispatch", "Dispatch"], ["reserve", "Reservations"], ["infra", "Infrastructure"], ["analytics", "Analytics"], ["settings", "Settings"]];
+const CONTROL_SUBS: [string, string][] = [["dispatch", "Dispatch"], ["tms", "Traffic management"], ["reserve", "Reservations"], ["infra", "Infrastructure"], ["analytics", "Analytics"], ["settings", "Settings"]];
 const VIEWS = ["free", "overhead", "platform", "cab"];
 
 /** Small retractable panels: an icon strip (always there) and one 280 px pane for the chosen tab. Everything here is a client of the one simulation. */
@@ -53,6 +53,8 @@ export default function SidePanels({ world, rt, view, follow, setFollow, say, mu
   })();
   const analysis = cur === "lines" || cur === "analytics" ? lib.ln.analyseLines(lines ?? lib.ln.DEFAULT_LINES, { world }) : null;
   const rep = cur === "dispatch" || cur === "analytics" || tab === "control" ? world.operationalReport() : null;
+  const tms = cur === "tms" ? world.tmsReport() : null, svc = cur === "tms" ? world.tms.serviceLevels() : null;
+  const save = (name: string, mime: string, body: string) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([body], { type: mime })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
   const sc = (l: any) => lines!.map((x) => (x.id === l.id ? l : x));
 
   return (
@@ -118,6 +120,23 @@ export default function SidePanels({ world, rt, view, follow, setFollow, say, mu
               <h4>Next departures</h4><ul>{fs.departures.map((d: any) => <li key={d.trip}><span className="grow"><b>{d.dep}</b> {d.trip}<small>set {d.set}{d.mobilized ? " · mobilized" : ""}</small></span></li>)}</ul>
               {fs.unserved.length > 0 && <><h4>Unserved ({fs.unserved.length})</h4>{fs.unserved.slice(0, 6).map((u: any) => <small key={u.trip} className="bad" style={{ display: "block" }}>{u.dep} {u.trip}: {u.reason}</small>)}</>}
             </>; })()}
+          </>}
+
+          {cur === "tms" && tms && <>
+            <div className="row">{["manual", "assisted", "autonomous"].map((m) => <button key={m} className={`roBtn sm ${tms.mode === m ? "primary" : ""}`} onClick={() => { world.tms.setMode(m); setOut(`Control mode: ${m}`); }}>{m}</button>)}</div>
+            <p className="note">Controller {tms.controller} v{tms.version} · forecast {tms.horizonMin} min · {tms.reservations} planning reservations (the interlocking still decides what is safe).</p>
+            <h4>Forecast</h4>
+            <ul><li><span className="grow"><b>{tms.predicted}</b> predicted conflicts · <b>{tms.avoided}</b> avoided · <b>{tms.resolved}</b> resolved</span></li>
+              {world.tms.forecast.conflicts.slice(0, 6).map((c: any) => <li key={c.id}><span className="grow"><b>{c.kind}</b> {c.resource}<small>{c.detail}</small></span></li>)}</ul>
+            {tms.pending.length > 0 && <><h4>Recommendations</h4><ul>{tms.pending.map((p: any) => <li key={p.id}><span className="grow"><b>{p.text}</b><small>{p.conflict}</small></span><button className="roBtn sm" onClick={() => world.tms.approve(p.id)}>Approve</button><button className="roBtn sm" onClick={() => world.tms.dismiss(p.id)}>Dismiss</button></li>)}</ul></>}
+            <h4>Service levels (requested / feasible / delivered)</h4>
+            <ul>{svc!.map((l: any) => <li key={l.line}><span className="grow"><b>{l.code}</b> {l.enabled ? "" : "(off) "}{l.requested} / {l.feasible} / {l.delivered}<small>{l.constraint ?? "no constraint identified"}</small></span></li>)}</ul>
+            <h4>Holds in force ({tms.holds.length})</h4>
+            <ul>{tms.holds.map((h: any) => <li key={h.train}><span className="grow"><b>{h.train}</b> until {h.until}<small>{h.conflict}</small></span></li>)}</ul>
+            <h4>Decisions</h4>
+            <ul>{tms.decisions.slice(0, 8).map((d: any) => <li key={d.id}><span className="grow"><b>{d.action}</b> {d.train ?? ""} · {d.status}<small>{d.explain}</small></span></li>)}</ul>
+            {tms.incidents.length > 0 && <><h4>Deadlock incidents</h4><ul>{tms.incidents.map((i: any) => <li key={i.id}><span className="grow"><b>{i.trains.join(" ⇄ ")}</b> · {i.status}<small>{i.selected ?? "escalated"}</small></span></li>)}</ul></>}
+            <div className="row"><button className="roBtn sm" onClick={() => save("railops-oplog.json", "application/json", JSON.stringify(world.tmsExport()))}>Export JSON</button><button className="roBtn sm" onClick={() => save("railops-decisions.csv", "text/csv", world.tmsExport("decisions"))}>Decisions CSV</button><button className="roBtn sm" onClick={() => save("railops-trajectories.csv", "text/csv", world.tmsExport("trajectory"))}>Trajectories CSV</button></div>
           </>}
 
           {cur === "dispatch" && rep && <>
