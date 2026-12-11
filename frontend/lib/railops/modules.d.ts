@@ -12,3 +12,8 @@ declare module "*/railops/network/opscmd.js";
 declare module "*/railops/network/labels.js";
 declare module "*/railops/network/scenario.js";
 declare module "*/railops/network/command.js";
+declare module "*/railops/network/mapdata.js";
+declare module "*/railops/network/presets.js";
+declare module "*/railops/network/session.js";
+declare module "*/railops/view/controls.js";
+declare module "*/railops/view/ctxmenu.js";

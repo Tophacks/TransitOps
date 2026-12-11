@@ -21,6 +21,10 @@ test("shortcuts never fire while typing (radio messages, search fields) or with 
   assert.equal(actionFor(ev("KeyR", { ctrlKey: true })), null); assert.equal(actionFor(ev("KeyH", { metaKey: true })), null); assert.equal(actionFor(ev("KeyM", { altKey: true })), null);
   assert.equal(isTypingTarget(null), false);
 });
+test("Space on a focused button activates the button, not the pause shortcut; other keys still work from a button", () => {
+  assert.equal(actionFor(ev("Space", { target: { tagName: "BUTTON" } })), null);
+  assert.equal(actionFor(ev("KeyF", { target: { tagName: "BUTTON" } }))?.action, "follow");
+});
 test("held movement keys combine, opposite keys cancel", () => {
   assert.deepEqual(moveVector(new Set(["KeyW", "KeyD"])), { forward: 1, right: 1, up: 0 });
   assert.deepEqual(moveVector(new Set(["KeyW", "KeyS", "KeyE"])), { forward: 0, right: 0, up: 1 });

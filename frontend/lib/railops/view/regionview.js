@@ -326,6 +326,7 @@ export class RegionView {
     });
     this._on(window, "keyup", (e) => { this.keys.delete(ARROWS[e.code] ?? e.code); });
     this._on(window, "blur", () => this.keys.clear());
+    this._on(window, "click", (e) => { if (e.detail > 0 && e.target?.closest?.("button") && !e.target.closest(".roMenu")) setTimeout(() => e.target.closest("button")?.blur?.(), 0); });   // a mouse / touch click must not leave Space bound to that button
     this._bindCanvas(this.renderer.domElement);
   }
   _bindCanvas(el) {                                                            // per canvas: re-run when the renderer is replaced
@@ -334,14 +335,14 @@ export class RegionView {
     let down = null, lastTap = null, hold = null;
     const dist = (e) => Math.hypot(e.clientX - down.x, e.clientY - down.y);
     this._on(el, "pointerdown", (e) => {
-      down = { x: e.clientX, y: e.clientY, t: performance.now(), b: e.button, touch: e.pointerType === "touch", moved: false, long: false }; this.fly = null; this.followObj = null;
+      down = { x: e.clientX, y: e.clientY, t: e.timeStamp, b: e.button, touch: e.pointerType === "touch", moved: false, long: false }; this.fly = null; this.followObj = null;
       if (this._cine) this.stopCinematic(); clearTimeout(hold);
       if (down.touch && e.isPrimary) { const at = { clientX: e.clientX, clientY: e.clientY }; hold = setTimeout(() => { if (down && !down.moved) { down.long = true; this._context(at); } }, 550); }
     });
     this._on(el, "pointermove", (e) => { if (down && !down.moved && dist(e) > (down.touch ? 10 : 5)) { down.moved = true; clearTimeout(hold); } if (!e.buttons) this._hover(e); });
     this._on(el, "pointercancel", () => { clearTimeout(hold); down = null; });
     this._on(el, "pointerup", (e) => {
-      clearTimeout(hold); if (!down) return; const d = dist(e), quick = performance.now() - down.t < 600, tap = d < (down.touch ? 10 : 5) && quick && !down.long, now = performance.now(), b = down.b; down = null;
+      clearTimeout(hold); if (!down) return; const d = dist(e), quick = e.timeStamp - down.t < 600, tap = d < (down.touch ? 10 : 5) && quick && !down.long, now = e.timeStamp, b = down.b; down = null;     // event time, not handling time: a slow frame must not turn a click into a long press
       if (!tap) return;
       if (b === 2) { this._context(e); return; }
       if (b !== 0) return;

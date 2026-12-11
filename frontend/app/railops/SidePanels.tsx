@@ -34,6 +34,7 @@ export default function SidePanels({ world, rt, view, follow, setFollow, say, mu
   const [scName, setScName] = useState("");
   const [scMsg, setScMsg] = useState("");
   useEffect(() => { const on = (e: any) => { const ok = view.focusYard?.(e.detail ?? {}); if (!ok) say("Not visible yet — it appears once the shunter starts working"); else setFollow(null); }; window.addEventListener("railops:focusyard", on); return () => window.removeEventListener("railops:focusyard", on); }, [view, say, setFollow]);
+  useEffect(() => { const on = (e: any) => { if (e.detail?.tab) setTab(e.detail.tab); }; window.addEventListener("railops:tab", on); return () => window.removeEventListener("railops:tab", on); }, []);
   useEffect(() => { const on = (e: any) => { setTab("radio"); setChannel(e.detail?.channel ?? null); }; window.addEventListener("railops:radio", on); return () => window.removeEventListener("railops:radio", on); }, []);
   useEffect(() => { try { setSaved(JSON.parse(localStorage.getItem("railops.scenarios.index") ?? "[]")); } catch { setSaved([]); } }, []);
   useEffect(() => { (async () => { setLib({ ctl: await import("../../lib/railops/network/control.js"), ln: await import("../../lib/railops/network/lines.js") }); })(); }, []);

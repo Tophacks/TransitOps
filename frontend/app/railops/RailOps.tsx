@@ -5,6 +5,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import "./railops.css";
 import SidePanels from "./SidePanels";
 import { VehicleCard } from "./ServiceCards";
+import Toolbar, { ControlsRef, CinemaPanel } from "./Toolbar";
+import ContextMenu from "./ContextMenu";
+import NetMap from "./NetMap";
+import Scenarios, { sharedFromHash } from "./Scenarios";
+import Tutorial, { TOUR_KEY } from "./Tutorial";
+import { callOperator } from "./ControlCards";
+import { menuFor } from "../../lib/railops/view/ctxmenu.js";
+import { CAMERA_VIEWS } from "../../lib/railops/view/controls.js";
+import { presetById, BASIS_TEXT } from "../../lib/railops/network/presets.js";
 
 const STAGE: Record<string, string> = {
   approach: "approaching Ottawa", wait_assign: "holding for a platform", wait_route: "waiting for a route", moving: "under way",
@@ -36,6 +45,20 @@ export default function RailOps() {
   const [auto, setAuto] = useState(true);
   const [mute, setMute] = useState(false);
   const [hint, setHint] = useState(true);
+  const [rtState, setRtState] = useState<any>(null);                  // the simulation this view draws; replaced when a scenario is launched or a checkpoint restored
+  const [loadMsg, setLoadMsg] = useState<{ text: string; pct: number } | null>(null);
+  const [menu, setMenu] = useState<any>(null);
+  const [mapOpen, setMapOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [scenOpen, setScenOpen] = useState(false);
+  const [cinemaOpen, setCinemaOpen] = useState(false);
+  const [cinemaOn, setCinemaOn] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [tour, setTour] = useState(false);
+  const [welcome, setWelcome] = useState(false);
+  const [viewMode, setViewMode] = useState("free");
+  const [shared, setShared] = useState<any>(null);
+  const cmdRef = useRef<(a: any, e?: any) => void>(() => {});
   const selRef = useRef<any>(null); selRef.current = sel;
   const movingRef = useRef<string | null>(null); movingRef.current = moving;
 
@@ -45,18 +68,37 @@ export default function RailOps() {
   const say = useCallback((t: string) => { setToast(t); window.setTimeout(() => setToast((x) => (x === t ? "" : x)), 2200); }, []);
 
   // ------------------------------------------------------------------ start
+  // stage 1: the simulation (a page-lifetime singleton for the default session; a launched scenario or restored checkpoint replaces it)
   useEffect(() => {
+    let dead = false;
+    (async () => {
+      try {
+        const [{ browserIO }, { getNetRuntime }] = await Promise.all([import("../../lib/railops/ra.js"), import("../../lib/railops/network/runtime.js")]);
+        const rt = await getNetRuntime(browserIO()); if (!dead) setRtState(rt);
+      } catch (e: any) { console.error(e); if (!dead) { setError(String(e?.message ?? e)); setStatus("error"); } }
+    })();
+    try { if (!localStorage.getItem(TOUR_KEY)) setWelcome(true); } catch { /* storage unavailable */ }
+    const sh = sharedFromHash(); if (sh) { setShared(sh); setScenOpen(true); }
+    return () => { dead = true; };
+  }, []);
+
+  // stage 2: the 3D view of that simulation
+  useEffect(() => {
+    if (!rtState) return;
     let dead = false, view: any = null, off: (() => void) | null = null, timer = 0;
     (async () => {
       try {
-        const [{ browserIO }, { getNetRuntime }, { RegionView }] = await Promise.all([import("../../lib/railops/ra.js"), import("../../lib/railops/network/runtime.js"), import("../../lib/railops/view/regionview.js")]);
-        // the simulation is a page-lifetime singleton: remounting this component (or switching the rendered environment) never recreates it
-        const rt = await getNetRuntime(browserIO());
-        if (dead) return;
-        const world = rt.world; worldRef.current = world; rtRef.current = rt;
+        const { RegionView } = await import("../../lib/railops/view/regionview.js");
+        const rt = rtState, world = rt.world; worldRef.current = world; rtRef.current = rt;
         view = new RegionView(host.current!, rt, {
           onHealth: (h: any) => { if (h?.message) say(h.message); },
+          onCommand: (a: any, e: any) => cmdRef.current(a, e),
+          onContext: (t: any, at: any) => {
+            window.dispatchEvent(new CustomEvent("railops:menu"));
+            const m = menuFor(world, rt, t); setMenu({ ...m, x: at.x, y: at.y });
+          },
           onSelect: (s: any) => {
+            setMenu(null);
             if (movingRef.current && s && (s.kind === "platform")) {                       // finishing a move
               const id = world.moveEquipment(movingRef.current, s.u, s.v); setMoving(null); say(id ? "Equipment moved" : "Could not move"); view.clearSelection(); return;
             }
@@ -66,7 +108,7 @@ export default function RailOps() {
             const el = panelRef.current; if (!el) return;
             el.hidden = false;
             const w = el.offsetWidth, h = el.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
-            if (!a.visible) { el.style.transform = `translate(${Math.max(10, vw - w - 14)}px, 52px)`; return; }          // the object is off-screen (selected from a list): dock the card instead of losing it
+            if (!a.visible || s.kind === "car" || vw < 700) { el.style.transform = `translate(${Math.max(10, vw - w - 14)}px, 52px)`; return; }          // off-screen (selected from a list) or a long train: dock the card instead of covering the object
             let x = a.x + 18, y = a.y - 26; if (x + w > vw - 10) x = a.x - w - 18;
             x = Math.max(10, Math.min(vw - w - 10, x)); y = Math.max(52, Math.min(vh - h - 10, y));
             el.style.transform = `translate(${x}px, ${y}px)`;
@@ -81,13 +123,28 @@ export default function RailOps() {
           setMsgs([...world.comms.messages].reverse().slice(0, 60));
           if (!m.outgoing && m.unread && m.status !== "answered") radio(m);
         });
-        setStatus("ready");
+        const f = rt.focus?.kind === "place" ? rt.places.find((p: any) => p.id === rt.focus.id) : null; if (rt.preset && f) view.goTo(f, { instant: true, dist: 110 });
+        setSel(null); setFollow(null); setStatus("ready"); setLoadMsg(null);
         timer = window.setInterval(() => setTick((n) => n + 1), 300);
       } catch (e: any) { console.error(e); if (!dead) { setError(String(e?.message ?? e)); setStatus("error"); } }
     })();
     return () => { dead = true; off?.(); window.clearInterval(timer); view?.dispose(); viewRef.current = null; delete (window as any).__railops; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [rtState]);
+
+  /** Start a ready-to-play scenario or restore a checkpoint as a NEW simulation (progress shown; a refused checkpoint changes nothing). */
+  const launch = useCallback(async (opts: { preset?: string; checkpoint?: any }) => {
+    setScenOpen(false); setMenu(null); setLoadMsg({ text: opts.checkpoint ? "Rebuilding the saved scenario…" : "Preparing the scenario…", pct: 0 });
+    try {
+      const [{ browserIO }, { createNetRuntime }] = await Promise.all([import("../../lib/railops/ra.js"), import("../../lib/railops/network/runtime.js")]);
+      const r = await createNetRuntime(browserIO(), { preset: opts.preset ?? null, checkpoint: opts.checkpoint ?? null, onProgress: (p: number) => setLoadMsg({ text: opts.checkpoint ? "Rebuilding the saved scenario…" : "Preparing the scenario…", pct: p }) });
+      if (!r.ok) { setLoadMsg(null); say(`Not restored: ${r.reason}`); return; }
+      if (opts.checkpoint?.view?.focus) r.rt.focus = { kind: "place", id: opts.checkpoint.view.focus };
+      else if (opts.preset) r.rt.focus = { kind: "place", id: presetById(opts.preset)?.focus ?? "OTT" };
+      setStatus("loading"); setRtState(r.rt); setMapOpen(false);
+      if (window.location.hash.startsWith("#cp=")) history.replaceState(null, "", window.location.pathname);
+    } catch (e: any) { console.error(e); setLoadMsg(null); say(`Could not start: ${String(e?.message ?? e)}`); }
+  }, [say]);
 
   // audible radio alert (WebAudio; unlocked by the first pointer/key gesture)
   useEffect(() => {
@@ -107,23 +164,27 @@ export default function RailOps() {
     n.buffer = b; const g = ctx.createGain(); g.gain.value = 0.02; n.connect(g); g.connect(ctx.destination); n.start(t0 + tones[tones.length - 1][1] + 0.12);
   }
 
-  // keyboard: time scale (T), manual driving (W/S throttle, Space/X brake) for the train under manual control
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const w = worldRef.current; if (!w || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName)) return;
-      if (e.key === "g" || e.key === "G") { setWhere((x) => !x); return; }
-      if (e.key === "Escape") setWhere(false);
-      if (e.key === "t" || e.key === "T") { const sc = [1, 2, 4, 8]; w.scale = sc[(sc.indexOf(w.scale) + 1) % sc.length]; say(`Time ×${w.scale}`); return; }
-      const s = selRef.current; if (!s || s.kind !== "car") return;
-      const tr = w.trains.get(s.train); if (!tr || tr.mode !== "manual") return;
-      const m = tr.manual;
-      if (e.key === "w" || e.key === "W") { w.manualInput(tr.id, { throttle: m.throttle + 0.1, brake: 0 }); e.preventDefault(); }
-      else if (e.key === "s" || e.key === "S") { w.manualInput(tr.id, { throttle: m.throttle - 0.1 }); e.preventDefault(); }
-      else if (e.key === " " || e.key === "x" || e.key === "X") { w.manualInput(tr.id, { throttle: 0, brake: Math.min(1, m.brake + 0.25) }); e.preventDefault(); }
-      else if (e.key === "z" || e.key === "Z") { w.manualInput(tr.id, { brake: Math.max(0, m.brake - 0.25) }); e.preventDefault(); }
-    };
-    window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey);
-  }, [say]);
+  // keyboard and mouse actions arrive from the view as commands (see lib/railops/view/controls.js: one table, never while typing)
+  cmdRef.current = (a: any) => {
+    const v = viewRef.current, rt = rtRef.current, w = worldRef.current; if (!v || !rt || !w) return;
+    switch (a.action) {
+      case "follow": { const r = v.toggleFollowSelected(); if (!r.ok) say(r.reason); else setFollow(v.following); break; }
+      case "map": setMapOpen((x) => !x); break;
+      case "pause": say(rt.togglePause() ? "Paused" : "Running"); break;
+      case "speed": { const r = rt.stepSpeed(a.dir); say(r.ok ? `Speed ×${rt.speed}` : r.reason); break; }
+      case "hide": setHidden((x) => !x); break;
+      case "reset": v.resetCamera(); setViewMode("free"); setFollow(null); say("Camera reset"); break;
+      case "view": { const next = CAMERA_VIEWS[(CAMERA_VIEWS.indexOf(viewMode) + 1) % CAMERA_VIEWS.length]; const r = v.setViewMode(next); if (r?.ok === false) say(r.reason); else setViewMode(next); break; }
+      case "goto": setWhere((x) => !x); break;
+      case "help": setHelpOpen((x) => !x); break;
+      case "cinemaStopped": setCinemaOn(false); setHidden(false); setViewMode("free"); break;
+      case "escape":
+        if (menu) setMenu(null); else if (helpOpen || scenOpen || where) { setHelpOpen(false); setScenOpen(false); setWhere(false); }
+        else if (cinemaOn) { v.stopCinematic(); }
+        else if (hidden) setHidden(false); else if (v.sel) v.clearSelection(); else if (mapOpen) setMapOpen(false); else if (cinemaOpen) setCinemaOpen(false);
+        break;
+    }
+  };
 
   const world = worldRef.current, view = viewRef.current;
   const res = (r: any, ok?: string) => { if (r && r.ok === false) setNote(r.reason ?? "Not possible right now."); else { setNote(""); if (ok) say(ok); } };
@@ -145,13 +206,14 @@ export default function RailOps() {
     if (sel.kind === "equipment") return EquipmentPanel();
     if (sel.kind === "track") return TrackPanel();
     if (sel.kind === "platform") return PlatformPanel();
+    if (sel.kind === "place") return PlacePanel();
     return null;
   }
 
   function CarPanel() {
     const tr = world.trains.get(sel.train); if (!tr || tr.phase === "gone") return <div className="roPanel"><p className="sub">This train has left Ottawa.</p></div>;
-    const car = tr.cars[sel.car], info = world.carInfo(sel.train, sel.car), manual = tr.mode === "manual";
-    const cabIdx = tr.facing > 0 ? 0 : tr.cars.length - 1, isCab = sel.car === cabIdx, isEndCab = sel.car === 0 || sel.car === tr.cars.length - 1;
+    const car = tr.cars[sel.car], info = world.carInfo(sel.train, sel.car);
+    const isEndCab = sel.car === 0 || sel.car === tr.cars.length - 1;
     const kind = car.kind === "loco" ? "Locomotive" : car.kind === "cab" ? "Cab car" : `Coach ${sel.car}`;
     const where = tr.stage === "at_stop" || tr.stage === "wait_depart" ? `at platform ${tr.stopTrack}` : tr.stage === "stabled" ? (tr.stopTrack ? `stabled on track ${tr.stopTrack}` : "stabled") : STAGE[tr.stage] ?? tr.stage;
     const v = world.visits.get(tr.id), vs = v && !v.done ? v.stats() : null, kmh = Math.round(Math.abs(tr.v) * 3.6);
@@ -162,13 +224,11 @@ export default function RailOps() {
       <>
         <VehicleCard world={world} tr={tr} places={rtRef.current?.places ?? []} say={say} />
         <div className="roRow"><button className="roBtn sm" onClick={() => { if (follow === tr.id) { view.unfollow(); setFollow(null); } else { view.follow(tr.id); setFollow(tr.id); } }}>{follow === tr.id ? "Free camera" : "Follow train"}</button></div>
-        <details className="roAdv"><summary>This car, doors and driving</summary>
-        <header><h2>{tr.label} · {kind}</h2><span className={`chip ${manual ? "warn" : "on"}`}>{manual ? "Manual" : "ATO"}</span></header>
+        <details className="roAdv"><summary>This car and its doors</summary>
+        <header><h2>{tr.label} · {kind}</h2></header>
         <p className="sub">{where}{tr.moving ? ` · ${kmh} km/h` : ""}{tr.stage === "wait_route" && tr.lastReasons?.length ? " · held by interlocking" : ""}</p>
         <div className="roRow">
           <button className="roBtn sm" onClick={() => { if (follow === tr.id) { view.unfollow(); setFollow(null); } else { view.follow(tr.id); setFollow(tr.id); } }}>{follow === tr.id ? "Free camera" : "Follow train"}</button>
-          {(isCab || isEndCab) && !manual && <button className="roBtn sm primary" onClick={() => res(world.takeControl(tr.id), `Driving ${tr.label}`)}>Take control</button>}
-          {manual && <button className="roBtn sm primary" onClick={() => res(world.releaseControl(tr.id), `${tr.label} back on ATO`)}>Return to ATO</button>}
         </div>
         {fleetInfo && <dl className="roKv"><dt>Trainset</dt><dd>{fleetInfo.ts.id} · {fleetInfo.state}</dd><dt>Vehicle</dt><dd>{fleetInfo.veh.id}</dd><dt>Working</dt><dd>{fleetInfo.working ?? "none"}</dd><dt>Distance run</dt><dd>{(fleetInfo.veh.odometerM / 1000).toFixed(1)} km</dd>{fleetInfo.veh.fuelKg != null && <><dt>Fuel</dt><dd>{Math.round(fleetInfo.veh.fuelKg)} kg</dd></>}</dl>}
         {car.hasDoors && (
@@ -187,24 +247,9 @@ export default function RailOps() {
           {["at_stop", "wait_depart", "stabled"].includes(tr.stage) && <button className="roBtn sm" onClick={() => res(world.commandDepart(tr.id), tr.stage === "stabled" ? "Sent out" : "Clearing to depart")}>{tr.stage === "stabled" ? "Send out" : "Clear to depart"}</button>}
           {standing && isEndCab && <button className="roBtn sm" onClick={() => res(world.commandChangeEnds(tr.id), "Changing ends")}>Change ends</button>}
         </div>
-        {manual && isCab && Drive({ tr })}
-        {manual && !isCab && isEndCab && <p className="roKeys">Select the leading cab to drive.</p>}
         {note && <p className="roNote">{note}</p>}
         </details>
       </>
-    );
-  }
-
-  function Drive({ tr }: { tr: any }) {
-    const m = tr.manual, kmh = Math.round(Math.abs(tr.v) * 3.6), lim = tr.limitAt ? Math.round((tr.limitAt(tr.s) ?? 0) * 3.6) : 0, ma = tr.maDistance?.() ?? null;
-    return (
-      <div className="roDrive">
-        <div className="big"><b>{kmh} <small style={{ fontSize: 12, fontWeight: 400 }}>km/h</small></b><span>limit {lim}{ma != null ? ` · authority ${Math.max(0, Math.round(ma))} m` : ""}</span></div>
-        <label>Power<input type="range" min={0} max={100} value={Math.round(m.throttle * 100)} onChange={(e) => world.manualInput(tr.id, { throttle: +e.target.value / 100, brake: 0 })} /><span>{Math.round(m.throttle * 100)}</span></label>
-        <label>Brake<input type="range" min={0} max={100} value={Math.round(m.brake * 100)} onChange={(e) => world.manualInput(tr.id, { brake: +e.target.value / 100, throttle: 0 })} /><span>{Math.round(m.brake * 100)}</span></label>
-        <div className="roRow"><button className="roBtn sm danger" onClick={() => { world.manualInput(tr.id, { throttle: 0, brake: 1 }); }}>Stop</button></div>
-        <p className="roKeys">W/S power · Space brake · Z release. Movement authority and speed protection still apply.</p>
-      </div>
     );
   }
 
@@ -285,12 +330,25 @@ export default function RailOps() {
     );
   }
 
+  function PlacePanel() {
+    const rt = rtRef.current, m = menuFor(world, rt, sel), api = { view, say, callOperator, setFollow };
+    return (
+      <>
+        <header><h2>{sel.place.name}</h2><span className="chip">{sel.place.kind === "yard" ? "Yard" : "Station"}</span></header>
+        <div className="roRow">{m.items.filter((i: any) => i.run).map((i: any) => <button key={i.id} className="roBtn sm" onClick={() => i.run(api)}>{i.label}</button>)}</div>
+        {m.items.filter((i: any) => i.info).map((i: any) => <details key={i.id} className="roAdv" open><summary>{i.label}</summary>{i.info().map((l: string, k: number) => <p key={k} className="sub">{l}</p>)}</details>)}
+        <p className="roKeys">Right-click for the operations menu.</p>
+      </>
+    );
+  }
+
+  const preset = rtRef.current?.preset ? presetById(rtRef.current.preset) : null;
   // ------------------------------------------------------------------ render
   return (
-    <div className="roStage" role="application" aria-label="RailOps 3D railway environment">
+    <div className={`roStage ${hidden ? "roHide" : ""} ${mapOpen ? "mapOpen" : ""}`} role="application" aria-label="RailOps 3D railway environment">
       <div ref={host} style={{ position: "absolute", inset: 0 }} />
       <Link href="/" className="roBrand" aria-label="Back to TransitOps" title="Back to TransitOps">T</Link>
-      {status === "loading" && <div className="roLoad"><div><strong>RailOps</strong><span>Loading the Ottawa – Toronto Union – Sarnia network…</span><span className="bar"><i /></span></div></div>}
+      {(status === "loading" || loadMsg) && !error && <div className="roLoad"><div><strong>RailOps</strong><span>{loadMsg ? loadMsg.text : "Loading the Ottawa – Toronto Union – Sarnia network…"}</span>{loadMsg && loadMsg.pct > 0 ? <span className="bar"><i style={{ width: `${Math.round(loadMsg.pct * 100)}%`, animation: "none" }} /></span> : <span className="bar"><i /></span>}</div></div>}
       {status === "error" && <div className="roLoad"><div className="roErr"><strong>RailOps could not start</strong><span>{error}</span><Link className="roBtn" href="/">Back to TransitOps</Link></div></div>}
       {status === "ready" && (
         <>
@@ -334,7 +392,24 @@ export default function RailOps() {
           )}
           {follow && !where && <div className="roFollow"><span>Following {world.trains.get(follow)?.label}{(() => { const t = rtRef.current?.trainSummary().find((x: any) => x.id === follow); return t?.place ? ` · ${t.place}` : ""; })()}</span><button className="roBtn sm" onClick={() => { view.unfollow(); setFollow(null); }}>Stop</button></div>}
           {sel && <div className="roPanel" ref={panelRef} role="dialog" aria-label="Selected object">{Panel()}</div>}
-          {hint && !sel && <div className="roHint">Click anything · drag to look · scroll to zoom · G to go somewhere</div>}
+          {hint && !sel && !tour && !welcome && <div className="roHint">Click a train · right-click for actions · scroll to zoom · F follows · ? shows all controls</div>}
+          {preset && preset.basis === "hypothetical" && <div className="roBadge" title="This scenario is a what-if, not a service that operates.">{BASIS_TEXT.hypothetical}: {preset.name}</div>}
+          <Toolbar rt={rtRef.current} view={view} mapOpen={mapOpen} onMap={() => setMapOpen((x) => !x)} onScenarios={() => setScenOpen(true)} onHelp={() => setHelpOpen(true)} onCinema={() => setCinemaOpen((x) => !x)} say={say} viewMode={viewMode} setViewMode={setViewMode} />
+          {mapOpen && <NetMap rt={rtRef.current} view={view} tick={sel} selected={sel?.kind === "car" ? sel.train : follow} say={say} onClose={() => setMapOpen(false)}
+            onTrain={(id: string) => { view.follow(id); setFollow(id); view.select({ kind: "car", train: id, car: 0 }); rtRef.current.setFocus("train", id); }}
+            onPlace={(p: any) => { view.goTo(p, { dist: 100 }); rtRef.current.setFocus("place", p.id); setFollow(null); }} />}
+          {cinemaOpen && <CinemaPanel view={view} rt={rtRef.current} say={say} active={cinemaOn} setActive={setCinemaOn} onHideUi={setHidden} onClose={() => setCinemaOpen(false)} />}
+          {menu && <ContextMenu menu={menu} api={{ view, say, callOperator, setFollow }} onClose={() => setMenu(null)} />}
+          {helpOpen && <ControlsRef onClose={() => setHelpOpen(false)} onTour={() => { setHelpOpen(false); setTour(true); }} />}
+          {scenOpen && <Scenarios rt={rtRef.current} shared={shared} say={say} onClose={() => setScenOpen(false)} onLaunch={(id: string) => launch({ preset: id })} onRestore={(cp: any) => launch({ checkpoint: cp })} />}
+          {tour && <Tutorial rt={rtRef.current} view={view} world={world} say={say} onClose={() => setTour(false)} openTab={(tab: string) => window.dispatchEvent(new CustomEvent("railops:tab", { detail: { tab } }))} />}
+          {welcome && !tour && !scenOpen && (
+            <div className="roWelcome" role="dialog" aria-label="Welcome">
+              <b>Welcome to RailOps</b><p>A live, working railway from Ottawa to Toronto and Sarnia. Click a train to see where it is going, right-click for what you can ask it to do, and scroll to zoom.</p>
+              <div className="roRow"><button className="roBtn primary" onClick={() => { setWelcome(false); setTour(true); }}>Take the 1-minute tour</button><button className="roBtn" onClick={() => { setWelcome(false); setScenOpen(true); }}>Pick a scenario</button><button className="roBtn" onClick={() => { setWelcome(false); try { localStorage.setItem(TOUR_KEY, "skipped"); } catch { /* storage unavailable */ } }}>Just explore</button></div>
+            </div>
+          )}
+          {hidden && <div className="roShow">Interface hidden · press H to show</div>}
           {moving && <div className="roHint" style={{ animation: "none" }}>Click a platform to place the equipment</div>}
           {toast && <div className="roToast" role="status">{toast}</div>}
         </>

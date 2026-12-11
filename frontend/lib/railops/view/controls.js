@@ -41,6 +41,8 @@ export function isTypingTarget(el) {
  *  `held` keys (WASD/QE) are reported as { action:"move" } and tracked by the caller. */
 export function actionFor(e) {
   if (!e || e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target)) return null;
+  const tag = String(e.target?.tagName ?? "").toUpperCase();
+  if (e.code === "Space" && (tag === "BUTTON" || tag === "A" || tag === "SUMMARY" || e.target?.getAttribute?.("role") === "button")) return null;   // Space activates a focused control (keyboard users); pointer clicks blur buttons so Space pauses again
   for (const k of KEYS) if (k.codes?.includes(e.code) || k.chars?.includes(e.key)) {
     if (k.action === "speed") return { action: "speed", dir: e.key === "-" || e.key === "_" || e.code === "NumpadSubtract" ? -1 : 1 };
     return { action: k.action, hold: !!k.hold, code: e.code };
