@@ -33,9 +33,9 @@ import { customOps } from "./custom.js";
 import { AssemblyPlanner } from "./assembly.js";
 let boot = null;
 
-function prepare({ RA, D, N, S, Y }) {
+function prepare({ RA, D, N, S, Y, noSecondMain = false }) {
   const order = buildOrder(N, D), netCps = buildCps(N, D, order), net = buildNetNetwork(RA, D, N, S);
-  const second = addSecondMain(net, order), yardGraph = addYards(net, Y ?? {});
+  const second = noSecondMain ? { sections: [], blocks: [], switches: [] } : addSecondMain(net, order), yardGraph = addYards(net, Y ?? {});
   const geometry = { ...D.geometry, order, cps: { ...D.geometry.cps } }, cps = { ...D.cps };
   for (const c of Object.values(netCps)) {
     geometry.cps[c.id] = { name: c.name, kind: c.kind, s0: c.x0, length: c.length, origin: null, heading: c.heading, tracks: c.window.tracks };
@@ -86,8 +86,8 @@ export class NetWorld extends RegionWorld {
     return null;
   }
   requestHop(tr, goal, quiet = false) { this.net.occ = this.occupiedExcluding(tr.id); try { return super.requestHop(tr, goal, quiet); } finally { this.net.occ = null; } }
-  constructor({ RA, D, N, S, Y = {}, seed = 7, trips = null, auto = true, ...rest } = {}) {
-    const p = prepare({ RA, D, N, S, Y });
+  constructor({ RA, D, N, S, Y = {}, seed = 7, trips = null, auto = true, noSecondMain = false, ...rest } = {}) {
+    const p = prepare({ RA, D, N, S, Y, noSecondMain });
     let self = null;
     boot = { fleet: new NetFleet({ yards: yardCapacities(N, Y, { "OTT.yard": { units: 8, kind: "via" }, "UNI.union": { units: 6, kind: "via", reserve: 2 } }), now: () => self?.t ?? 0 }), bind: (w) => { self = w; } };
     super({ RA, D: p.D, seed, auto, net: p.net, trips: trips ?? defaultTrips(), ...rest });
