@@ -6,7 +6,7 @@ Public datasets named in the brief (Ontario Railway Network, National Railway Ne
 
 ## Sourced corrections applied (Kitchener line)
 
-The export used here is RailwayAssets' own generator run on its pinned data (2a7c2db) with these corrections (`data/railnet-overlay/corrections.json`, `scripts/railops-railnet-overlay.py`); they are proposed upstream in `docs/railwayassets-upstream-corrections.md`.
+The export used here is RailwayAssets' own generator run on its pinned data (0bde2ba) with these corrections (`data/railnet-overlay/corrections.json`, `scripts/railops-railnet-overlay.py`); they are proposed upstream in `docs/railwayassets-upstream-corrections.md`.
 
 * **Union - Bramalea: 3 main tracks (was 2 ASSUMED)** — SOURCED: https://en.wikipedia.org/wiki/Kitchener_line, https://www.metrolinx.com/en/discover/first-phase-of-work-to-expand-kitchener-go-line-service-begins
 * **Guelph Central: 2 tracks, a platform on each (was 1 track)** — SOURCED: https://metrolinx.com/en/discover/key-progress-update-for-kitchener-go-line, https://www.metrolinx.com/en/projects-and-programs/kitchener-line-go-expansion/metrolinx-closer-to-two-way-all-day-service-on-kitchener-line
