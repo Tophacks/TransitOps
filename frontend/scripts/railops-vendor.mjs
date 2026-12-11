@@ -21,8 +21,8 @@ export const PIN = {
   // contained) and publishes the central asset registry (assets/manifest.json). Previous pin: 0266b58 on
   // claude/v0.1-engineering-foundation; the three previously vendored files that differ at this revision differ additively
   // (positioning `doors_status`, `station.best_fit`), see docs/railops-infrastructure.md.
-  branch: "claude/integration-v0.2",
-  commit: "2ff4ea967b090b29ed0dc0032cf80d42acfc88a5",
+  branch: "phase5/final-integration",
+  commit: "2a7c2db223b02c586e381148f5c831fd541647b9",
 };
 
 const lods = (stem, which = [0, 1, 2]) => which.map((n) => `${stem}.lod${n}.glb`);
@@ -105,6 +105,10 @@ export const INFRA_ALLOW = [
 export const NET_ALLOW = ["railnet/data/export/network.json", "railnet/data/section_speeds.json", "docs/RAILNET.md", "docs/YARDS.md", "HANDOFFS.md",
   ...["barrie-layover", "bathurst-north-yard", "bradford-layover", "don-yard", "georgetown-layover", "hamilton-go-centre-layover", "heritage-road-layover", "kitchener-park-street-layover", "kitchener-shirley-layover", "lakeshore-east-layover-planned", "lewis-road-layover", "milton-yard", "richmond-hill-storage-planned", "stouffville-yard", "whitby-layover-yard", "whitby-rmf", "willowbrook-rmf"].map((y) => `specifications/stations/yards/go.${y}.json`),
   "specifications/stations/yards/up.express-storage-track.json", "specifications/stations/yards/via.toronto-maintenance-centre.json"];
+// the geographic export (railwayassets.geo-export/1.1.0): real NRWN centrelines for Ottawa - Brockville, labelled non-track connectors beyond
+export const GEO_ALLOW = ["exports/geospatial/1.1.0/manifest.json", "docs/GEOSPATIAL.md",
+  ...["ottawa-smiths-falls", "smiths-falls-brockville", "brockville-belleville", "belleville-union", "union-georgetown", "georgetown-kitchener", "kitchener-london", "london-sarnia"].map((n) => `exports/geospatial/1.1.0/segments/${n}.json`)];
+NET_ALLOW.push(...GEO_ALLOW);
 INFRA_ALLOW.push(...NET_ALLOW);
 ALLOW.push(...INFRA_ALLOW.filter((p, i, a) => a.indexOf(p) === i && !ALLOW.includes(p)));
 

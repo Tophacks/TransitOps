@@ -20,7 +20,10 @@ test("graph: every export edge and switch is present, flipped consistently, and 
   const { N } = await netData(); const w = await makeNet({ trips: [] }), net = w.net;
   for (const e of N.edges) assert.ok(net.edges[e.id], `edge ${e.id}`);
   for (const s of N.switches) assert.ok(net.switches[s.node], `switch ${s.node}`);
-  assert.equal(N.switches.length, N.overlay ? 391 : 383); assert.equal(N.edges.length, N.overlay ? 1141 : 1122);     // the sourced Kitchener-line corrections add Guelph's second track and the third main Union - Malton
+  // rail-network/1.1.0: the 1.0.0 network (383 switches, 1122 edges) + 130 traversable yard edges + the split of BND.usrc-west-oakville (2 more edges) and 33
+  // yard-lead / ladder switches; the sourced Kitchener-line corrections add Guelph's second track and the third main Union - Malton on top (+8 switches, +19 edges)
+  assert.equal(N.edges.filter((e) => e.kind === "yard").length, 130);
+  assert.equal(N.switches.length, N.overlay ? 424 : 416); assert.equal(N.edges.length, N.overlay ? 1273 : 1254);
   const main = buildMainLine(net, w.order, w.cps); assert.ok(main.length > 700e3 && main.length < 760e3, `main line ${(main.length / 1000).toFixed(1)} km`);
   const r = net.route(["OTT.APP.8", -1], w.cps["SAR.sarnia"].doc.tracks["SAR.sarnia.T1"].edges.at(-1).edge, -1);
   assert.ok(r && r.length > 300, "Ottawa approach routes to a Sarnia platform");

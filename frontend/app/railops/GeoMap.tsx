@@ -30,16 +30,18 @@ export default function GeoMap({ st, geo, selected, onTrain, onPlace, onFailure 
         const { geo: G } = stRef.current, [a, b] = [G.lonlatAt(0), G.lonlatAt(1e9)];
         m = new ml.Map({ container: host.current, style: STYLE, bounds: [[Math.min(a[0], b[0]) - 0.2, Math.min(a[1], b[1]) - 0.2], [Math.max(a[0], b[0]) + 0.2, Math.max(a[1], b[1]) + 0.2]], fitBoundsOptions: { padding: 12 }, minZoom: 5, maxZoom: 18, attributionControl: false });
         map.current = m;
-        m.addControl(new ml.AttributionControl({ compact: true, customAttribution: "Line east of Brockville: straight chords between station coordinates (RailwayAssets railnet export)" }), "bottom-right");
+        m.addControl(new ml.AttributionControl({ compact: true, customAttribution: "Ottawa - Brockville: NRWN-fitted centreline (NRCan, OGL-Canada). Dashed: schematic connector, not railway track" }), "bottom-right");
         m.addControl(new ml.NavigationControl({ showCompass: false }), "top-right");
         m.on("error", (e: any) => { if (!ready.current && /style|tiles|fetch|Failed/i.test(String(e?.error?.message ?? e?.message ?? ""))) { setBase("down"); onFailure?.(); } });
         m.once("load", () => {
           if (dead) return; setBase("ok"); m!.resize(); fitAll(); host.current?.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
           const add = (id: string, data: any = empty) => m!.addSource(id, { type: "geojson", data });
           ["line", "occ", "journey", "places", "trains", "conf"].forEach((s) => add(s));
-          m!.getSource("line") && (m!.getSource("line") as GeoJSONSource).setData(fc([ln(G.path(3000))]));
+          m!.getSource("line") && (m!.getSource("line") as GeoJSONSource).setData(fc(G.paths(3000).map((p: any) => ln(p.coords, { cls: p.cls }))));
           m!.addLayer({ id: "line-case", type: "line", source: "line", paint: { "line-color": "#0b141c", "line-width": ["interpolate", ["linear"], ["zoom"], 5, 4, 12, 8] } });
-          m!.addLayer({ id: "line-main", type: "line", source: "line", paint: { "line-color": "#cbd5e1", "line-width": ["interpolate", ["linear"], ["zoom"], 5, 2, 12, 4] } });
+          m!.addLayer({ id: "line-main", type: "line", source: "line", filter: ["==", ["get", "cls"], "fitted"], paint: { "line-color": "#cbd5e1", "line-width": ["interpolate", ["linear"], ["zoom"], 5, 2, 12, 4] } });
+          // east of Brockville there is no mapped track: a dashed, dimmer schematic connector between station coordinates (never drawn as rail)
+          m!.addLayer({ id: "line-schematic", type: "line", source: "line", filter: ["==", ["get", "cls"], "schematic"], paint: { "line-color": "#7d8a99", "line-width": ["interpolate", ["linear"], ["zoom"], 5, 1.5, 12, 3], "line-dasharray": [1.5, 2] } });
           m!.addLayer({ id: "occ", type: "line", source: "occ", paint: { "line-color": ["case", ["get", "match"], "#ffe08a", "#5b6572"], "line-width": ["interpolate", ["linear"], ["zoom"], 5, 5, 12, 9] } });
           m!.addLayer({ id: "journey", type: "line", source: "journey", paint: { "line-color": "#7fd0ff", "line-width": 3, "line-dasharray": [2, 1.5] } });
           m!.addLayer({ id: "places", type: "circle", source: "places", paint: { "circle-radius": ["match", ["get", "kind"], "hub", 6, "yard", 4.5, 4], "circle-color": ["match", ["get", "kind"], "yard", "#c58a3e", "boundary", "#7a8794", "#e8eef5"], "circle-opacity": ["case", ["get", "match"], 1, 0.25], "circle-stroke-width": 2, "circle-stroke-color": ["case", [">=", ["get", "waiting"], 2], "#ff6b5e", ["==", ["get", "waiting"], 1], "#ffb23e", "#0b141c"] } });
@@ -63,8 +65,8 @@ export default function GeoMap({ st, geo, selected, onTrain, onPlace, onFailure 
   const push = () => {                                                                               // redraw from the current simulation state
     const m = map.current; if (!m || !ready.current) return; const { st: S, geo: G, selected: sel } = stRef.current; if (!S) return;
     const set = (id: string, d: any) => (m.getSource(id) as GeoJSONSource)?.setData(d);
-    set("trains", fc(S.trains.map((t: any) => pt(G.lonlatAt(t.s), { id: t.id, name: t.primary, color: t.waiting ? "#ff6b5e" : t.held ? "#ffb23e" : OP[t.operator] ?? "#9fb3c8", match: t.match, stopped: t.stopped, sel: t.id === sel }))));
-    set("places", fc(S.places.map((p: any) => pt(G.lonlatAt(p.s), { id: p.id, name: p.name.replace(" Station", ""), kind: p.kind, match: p.match, waiting: p.waiting ?? 0 }))));
+    set("trains", fc(S.trains.map((t: any) => pt(G.lonlatOf(t), { id: t.id, name: t.primary, color: t.waiting ? "#ff6b5e" : t.held ? "#ffb23e" : OP[t.operator] ?? "#9fb3c8", match: t.match, stopped: t.stopped, sel: t.id === sel }))));
+    set("places", fc(S.places.map((p: any) => pt(G.lonlatOf({ s: p.s, px: p.x, py: p.y }), { id: p.id, name: p.name.replace(" Station", ""), kind: p.kind, match: p.match, waiting: p.waiting ?? 0 }))));
     set("occ", fc(S.occupied.map((o: any) => ln(span(G, o.s0 - 150, o.s1 + 150), { match: o.match }))));
     set("journey", fc(S.journey ? [ln(span(G, S.journey.from, S.journey.to))] : []));
     set("conf", fc(S.conflicts.filter((c: any) => c.s != null).map((c: any) => pt(G.lonlatAt(c.s), {}))));
@@ -84,7 +86,7 @@ export default function GeoMap({ st, geo, selected, onTrain, onPlace, onFailure 
     <div className="roGeo" ref={host} role="application" aria-label="Geographic map of trains, stations and yards between Ottawa and Sarnia">
       {base === "loading" && <div className="roGeoMsg">Loading map…</div>}
       {base === "down" && <div className="roGeoMsg">Base map unavailable - showing the line and trains only. <small>Use the schematic view if this persists.</small></div>}
-      <div className="roGeoAcc" title={`${ACCURACY.fitted}. East of Brockville: ${ACCURACY.sourced}.`}>Alignment: fitted to Brockville, straight chords between stations beyond</div>
+      <div className="roGeoAcc" title={`${ACCURACY.fitted}. East of Brockville: ${ACCURACY.schematic}.`}>Solid: mapped track (Ottawa - Brockville). Dashed: schematic connector, not track (no mapped geometry yet)</div>
     </div>
   );
 }

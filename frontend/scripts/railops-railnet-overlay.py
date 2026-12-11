@@ -37,6 +37,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--ra", required=True); ap.add_argument("--check", action="store_true"); o = ap.parse_args()
     sys.path.insert(0, o.ra)
     from railnet import build as B, export as X
+    from railnet import yards as YD
     corr = json.loads(CORR.read_text()); base = json.loads((Path(o.ra) / corr["base"]["file"]).read_text())
     data, loops = apply(base, corr)
     orig = B._windows
@@ -47,7 +48,9 @@ def main():
         return W, xu
     B._windows = windows
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f: json.dump(data, f); tmp = Path(f.name)
-    doc = X.build_document(B.build(tmp))
+    rn = B.build(tmp)
+    YD.attach_yards(rn)        # rail-network/1.1.0: traversable yard ladders (the default generator path does this too)
+    doc = X.build_document(rn)
     doc["overlay"] = {"schema": corr["schema"], "base": corr["base"], "applied": [{"id": c["id"], "what": c["what"], "status": c["status"], "sources": c["sources"]} for c in corr["existing"]],
                       "planned_not_modelled": corr["planned_not_modelled"]}
     text = json.dumps(doc, separators=(",", ":"), sort_keys=False) + "\n"

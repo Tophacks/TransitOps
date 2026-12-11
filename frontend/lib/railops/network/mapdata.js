@@ -41,7 +41,7 @@ export function mapState(rt, g, { filter = {}, selected = null } = {}) {
     const lab = serviceLabel(tr.trip, { train: tr, trips: w.trips }), operator = tr.set?.service ?? tr.trip?.service ?? "via", mid = poses[Math.floor(poses.length / 2)];
     const pm = project(g, mid.x, mid.y), pa = project(g, a.x, a.y), pb = project(g, b.x, b.y), stopped = !tr.moving && Math.abs(tr.v ?? 0) < 0.3, late = Math.round((tr.lateS ?? 0) / 60);
     const waiting = WAITING.has(tr.stage) && stopped, line = tr.trip?.lineId ?? null;
-    const row = { id: tr.id, label: tr.label, primary: lab.primary, secondary: lab.secondary, color: lab.color ?? "#9fb3c8", operator, line, x: pm.x, y: pm.y, s: pm.s, off: pm.d, kmh: Math.round(tr.speedKmh?.() ?? 0), stage: tr.stage, status: tr.holdDep ? "Held" : stageText(tr.stage), late, stopped, waiting, held: !!tr.holdDep, revenue: !!lab.revenue };
+    const row = { id: tr.id, label: tr.label, primary: lab.primary, secondary: lab.secondary, color: lab.color ?? "#9fb3c8", operator, line, x: pm.x, y: pm.y, px: mid.x, py: mid.y, s: pm.s, off: pm.d, kmh: Math.round(tr.speedKmh?.() ?? 0), stage: tr.stage, status: tr.holdDep ? "Held" : stageText(tr.stage), late, stopped, waiting, held: !!tr.holdDep, revenue: !!lab.revenue };
     const hay = `${row.primary} ${row.secondary} ${row.label} ${operator} ${row.status}`.toLowerCase();
     row.match = (f.operator === "all" || f.operator === operator) && (f.line === "all" || f.line === line) && (!q || hay.includes(q));
     trains.push(row); occupied.push({ train: tr.id, s0: Math.min(pa.s, pb.s), s1: Math.max(pa.s, pb.s), x: pm.x, y: pm.y, match: row.match });

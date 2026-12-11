@@ -7,24 +7,36 @@
 //   s             metres along the Ottawa - Sarnia line polyline (network/mapdata.js lineGeometry).
 //   lon/lat       WGS84.
 //
-// ACCURACY. Ottawa - Brockville runs on the NRWN-fitted alignment, so plane <-> lon/lat is the exact inverse of the equirectangular
-// projection RailOps built it with (`planeToLonlat`). East of Brockville the export's axis is a schematic straight line ("Not real
-// geometry: use lon/lat for display"), so there position is DERIVED from chainage: linear between the export's station coordinates,
-// which are sourced (or estimated, per station). Every span carries an accuracy label and the map says so.
-export const KM_LON = 111320, KM_LAT = 110574;
-const R = Math.PI / 180;
-/** Forward: lon/lat -> plane metres about `o` = [lon, lat]. (Identical to the projection network/build.js uses for the Brockville link.) */
-export const lonlatToPlane = (lon, lat, o) => ({ x: (lon - o[0]) * KM_LON * Math.cos(o[1] * R), y: (lat - o[1]) * KM_LAT });
-/** Inverse of lonlatToPlane. */
-export const planeToLonlat = (x, y, o) => [o[0] + x / (KM_LON * Math.cos(o[1] * R)), o[1] + y / KM_LAT];
+// ACCURACY. Ottawa - Brockville runs on the NRWN-fitted alignment, so plane <-> lon/lat is the exact inverse of the projection the alignment was
+// built with: RailwayAssets' corridor.georef.LocalPlane (GRS80 metres per degree at the datum, below). East of Brockville the repository has NO
+// mapped track geometry (geo-export/1.1.0 marks those segments usable_as_track_geometry=false). The sim line there is a chainage axis, and the
+// map positions along it by linear interpolation between sourced / estimated STATION coordinates. That interpolation is a SCHEMATIC CONNECTOR: it is
+// drawn dashed and labelled, never presented or measured as railway track, and `isTrack(s)` is false on it. Station and train markers are still
+// placed (their along-line distance is the simulation's), but not claimed to sit on a rail.
+//
+// An earlier version of this file used 111 320 / 110 574 m per degree, which is not the plane the simulation uses (latitude is 0.5 % short, about
+// 200 m near Ottawa). It now uses LocalPlane's own constants, so the sim plane, the NRWN geo-export and this map agree (tests/railops/geo.test.mjs).
+const R = Math.PI / 180, A = 6378137.0, F = 1 / 298.257222101, E2 = F * (2 - F);
+const cache = new Map();
+/** LocalPlane constants about origin o = [lon0, lat0] (identical to corridor/georef.py LocalPlane). */
+function plane(o) {
+  const k = `${o[0]},${o[1]}`; let c = cache.get(k); if (c) return c;
+  const s = Math.sin(o[1] * R), w = Math.sqrt(1 - E2 * s * s);
+  c = { mLat: (A * (1 - E2)) / w ** 3 * R, mLon: (A / w) * Math.cos(o[1] * R) * R, c0: Math.cos(o[1] * R) }; cache.set(k, c); return c;
+}
+/** Forward: lon/lat -> plane metres about `o` (exactly LocalPlane.fwd). */
+export const lonlatToPlane = (lon, lat, o) => { const c = plane(o); return { x: (lon - o[0]) * (Math.cos(lat * R) / c.c0) * c.mLon, y: (lat - o[1]) * c.mLat }; };
+/** Inverse of lonlatToPlane (exactly LocalPlane.inv). */
+export const planeToLonlat = (x, y, o) => { const c = plane(o), lat = o[1] + y / c.mLat; return [o[0] + (x / c.mLon) * c.c0 / Math.cos(lat * R), lat]; };
 
-/** Metric distance (m) between two lon/lat points (local equirectangular; fine at corridor scale). */
-export const lonlatDist = (a, b) => { const m = Math.cos(((a[1] + b[1]) / 2) * R); return Math.hypot((a[0] - b[0]) * KM_LON * m, (a[1] - b[1]) * KM_LAT); };
+/** Metric distance (m) between two lon/lat points (local plane at their mean latitude; sub-metre at corridor scale). */
+export const lonlatDist = (a, b) => { const o = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], p = lonlatToPlane(a[0], a[1], o), q = lonlatToPlane(b[0], b[1], o); return Math.hypot(p.x - q.x, p.y - q.y); };
 
 export const ACCURACY = {
-  fitted: "Fitted alignment (NRWN) - positions within a few hundred metres",
-  sourced: "Straight chord between sourced station coordinates - not the surveyed alignment",
-  estimated: "Straight chord between estimated station coordinates - indicative only",
+  fitted: "Fitted alignment (NRWN, 10 m source accuracy) - a real mapped centreline",
+  schematic: "Schematic connector between station coordinates - NOT railway track (no mapped geometry for this stretch)",
+  sourced: "Sourced station coordinate (position only)",
+  estimated: "Estimated station coordinate (position only, indicative)",
 };
 
 /**
@@ -44,7 +56,7 @@ export function buildGeoLine(g, places, N) {
   for (const p of places) {
     if (!["station", "hub"].includes(p.kind)) continue;
     const e = st.get(p.id.split(".").pop()); if (!e?.lonlat_sourced || p.s < sOfBrk - 1) continue;
-    stationAnchors.push({ s: p.s, lonlat: e.lonlat_sourced, acc: e.x_status === "sourced" ? "sourced" : "estimated", id: p.id });
+    stationAnchors.push({ s: p.s, lonlat: e.lonlat_sourced, acc: "schematic", pos: e.x_status === "sourced" ? "sourced" : "estimated", id: p.id });
   }
   stationAnchors.sort((a, b) => a.s - b.s); anchors.push(...stationAnchors);
   if (anchors.at(-1).s < g.total) { const last = stationAnchors.at(-1); anchors.push({ s: g.total, lonlat: last.lonlat, acc: last.acc }); }     // Sarnia's last platform
@@ -53,25 +65,47 @@ export function buildGeoLine(g, places, N) {
     if (s <= anchors[0].s) return { lonlat: anchors[0].lonlat, acc: anchors[0].acc };
     let lo = 0, hi = anchors.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; (anchors[m].s <= s ? (lo = m) : (hi = m)); }
     const a = anchors[lo], b = anchors[hi], f = Math.min(1, Math.max(0, (s - a.s) / (b.s - a.s || 1)));
-    return { lonlat: [a.lonlat[0] + (b.lonlat[0] - a.lonlat[0]) * f, a.lonlat[1] + (b.lonlat[1] - a.lonlat[1]) * f], acc: a.acc === "fitted" && b.acc !== "fitted" ? "sourced" : a.acc === "estimated" || b.acc === "estimated" ? "estimated" : b.acc };
+    const q = lonlatToPlane(b.lonlat[0], b.lonlat[1], a.lonlat);          // interpolate in the metric plane about a (a chord is straight in metres, not in degrees)
+  return { lonlat: planeToLonlat(q.x * f, q.y * f, a.lonlat), acc: a.acc === "fitted" && b.acc === "fitted" ? "fitted" : "schematic", pos: a.pos === "estimated" || b.pos === "estimated" ? "estimated" : (b.pos ?? a.pos) };
   };
   return {
     anchors, origin: o,
     /** lon/lat of the line at distance s. */
     lonlatAt: (s) => at(s).lonlat,
-    /** accuracy class ("fitted" | "sourced" | "estimated") of the line at s. */
+    /** class of the line at s: "fitted" (mapped NRWN centreline) or "schematic" (a connector between station coordinates, NOT track). */
     accuracyAt: (s) => at(s).acc,
+    /** Last distance on the mapped (fitted / export link) alignment; beyond it the line is a schematic connector. */
+    fittedEndS: Math.max(...anchors.filter((a) => a.acc === "fitted").map((a) => a.s)),
+    /** Position of a simulation object: where the simulation holds a plane position on the fitted alignment (px, py) the result is its exact
+     *  inverse-projection (so the map, the plane and the 3D scene agree, even for a platform beyond the polyline's first point);
+     *  otherwise (schematic stretch) it is lonlatAt(s). */
+    lonlatOf(q) { return q.px != null && q.py != null && q.s <= this.fittedEndS + 1 ? planeToLonlat(q.px, q.py, o) : at(q.s).lonlat; },
+    /** true only where lonlatAt(s) lies on a mapped railway centreline. */
+    isTrack: (s) => at(s).acc === "fitted",
+    /** how the nearby station coordinate was obtained ("sourced" | "estimated"); undefined on the fitted alignment. */
+    positionStatusAt: (s) => at(s).pos,
     /** Inverse: nearest s on the mapped line to a lon/lat, with the off-line distance (m). */
     sAt(lon, lat) {
-      let best = { s: 0, d: Infinity }; const m = Math.cos(lat * R), kx = KM_LON * m;
+      let best = { s: 0, d: Infinity }; 
       for (let i = 0; i < anchors.length - 1; i++) {
-        const a = anchors[i], b = anchors[i + 1], vx = (b.lonlat[0] - a.lonlat[0]) * kx, vy = (b.lonlat[1] - a.lonlat[1]) * KM_LAT, wx = (lon - a.lonlat[0]) * kx, wy = (lat - a.lonlat[1]) * KM_LAT;
+        const a = anchors[i], b = anchors[i + 1], pb = lonlatToPlane(b.lonlat[0], b.lonlat[1], a.lonlat), w = lonlatToPlane(lon, lat, a.lonlat), vx = pb.x, vy = pb.y, wx = w.x, wy = w.y;
         const L2 = vx * vx + vy * vy, f = L2 ? Math.min(1, Math.max(0, (wx * vx + wy * vy) / L2)) : 0, d = Math.hypot(wx - vx * f, wy - vy * f);
         if (d < best.d) best = { s: a.s + (b.s - a.s) * f, d };
       }
       return best;
     },
-    /** The line as lon/lat coordinates (for drawing), thinned to at most `max` points. */
+    /** The whole mapped line as lon/lat (kept for fitting bounds), thinned to at most `max` points. NOT all of it is track: see paths(). */
     path(max = 2000) { const k = Math.max(1, Math.ceil(anchors.length / max)); return anchors.filter((_, i) => i % k === 0 || i === anchors.length - 1).map((a) => a.lonlat); },
+    /** The line split by class: [{ cls: "fitted" | "schematic", coords }]. Draw "fitted" as track and "schematic" dashed with its label. */
+    paths(max = 2000) {
+      const out = []; let cur = null;
+      for (let i = 0; i < anchors.length - 1; i++) {
+        const cls = anchors[i].acc === "fitted" && anchors[i + 1].acc === "fitted" ? "fitted" : "schematic";
+        if (!cur || cur.cls !== cls) { cur = { cls, coords: [anchors[i].lonlat] }; out.push(cur); }
+        cur.coords.push(anchors[i + 1].lonlat);
+      }
+      for (const p of out) if (p.coords.length > max) { const k = Math.ceil(p.coords.length / max); p.coords = p.coords.filter((_, i) => i % k === 0 || i === p.coords.length - 1); }
+      return out;
+    },
   };
 }
