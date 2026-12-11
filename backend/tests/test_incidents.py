@@ -20,7 +20,7 @@ SEED = 11      # draws two Route 7 breakdowns, a station delay and a surge at UW
 
 
 def simulate(**kw):
-    return main.simulate(main.SimulationRequest(**kw))
+    return main._simulate(main.SimulationRequest(**kw))
 
 
 class GeneratorTests(unittest.TestCase):

@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 from continuous import ContinuousRun, REPLAY_MINUTES
-from main import SimulationRequest, continuous_settings
+from main import SimulationRequest, _continuous_settings as continuous_settings
 
 
 class ContinuousRunTests(unittest.TestCase):
