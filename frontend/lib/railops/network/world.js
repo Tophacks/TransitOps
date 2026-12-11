@@ -8,6 +8,7 @@ import { PathTrack } from "../sim/network.js";
 import { buildNetNetwork } from "./build.js";
 import { addYards } from "./yards.js";
 import { buildStationEnv } from "./stations.js";
+import { Riders } from "./riders.js";
 import { STOPS, yardTrip } from "./services.js";
 import { addSecondMain } from "./doubletrack.js";
 import { yardOps } from "./yardops.js";
@@ -15,6 +16,7 @@ import { controlOps, deadhead } from "./control.js";
 import { lineOps } from "./lines.js";
 import { mobilizeOps } from "./mobilize.js";
 import { dispatchOps, FAIL_KINDS } from "./dispatch.js";
+import { Tms, tmsOps } from "./tms.js";
 import { buildOrder, buildCps } from "./cps.js";
 import { roster } from "../region/services.js";
 import { viaScenario, goScenario } from "./services.js";
@@ -24,6 +26,10 @@ import { NetFleet, yardCapacities } from "./fleet.js";
 import { Shunting } from "./shunting.js";
 import { shuntOps } from "./shuntops.js";
 import { opsOps } from "./opscmd.js";
+import { commandOps } from "./command.js";
+import { bookingOps } from "./bookings.js";
+import { radioOps } from "./radio.js";
+import { customOps } from "./custom.js";
 import { AssemblyPlanner } from "./assembly.js";
 let boot = null;
 
@@ -57,7 +63,7 @@ function prepare({ RA, D, N, S, Y }) {
 
 const TMC = "via.toronto-maintenance-centre", WRONG_WAY_M = 150000, LAYOVER_YARD_S = 75 * 60;
 export class NetWorld extends RegionWorld {
-  emit(kind, data) { const e = super.emit(kind, data); if (FAIL_KINDS.has(kind)) this._fail(e); return e; }
+  emit(kind, data) { const e = super.emit(kind, data); if (FAIL_KINDS.has(kind)) this._fail(e); this.tms?.onEvent(e); return e; }
   /** Current of traffic on multi-track sections: one track of the section between two control points carries one direction at a time, so two
    *  trains can never meet head-on on it (a train running on the wrong line used to meet one coming the right way between crossovers). */
   _trackRunKey(e) { const E = this.net.edges[e]; return E?.exported && E.section && E.trackNo ? `${E.section}#${E.trackNo}` : null; }
@@ -85,7 +91,7 @@ export class NetWorld extends RegionWorld {
     let self = null;
     boot = { fleet: new NetFleet({ yards: yardCapacities(N, Y, { "OTT.yard": { units: 8, kind: "via" }, "UNI.union": { units: 6, kind: "via", reserve: 2 } }), now: () => self?.t ?? 0 }), bind: (w) => { self = w; } };
     super({ RA, D: p.D, seed, auto, net: p.net, trips: trips ?? defaultTrips(), ...rest });
-    boot.bind(this); this.N = N; this.S = S; this.smartTurn = true; this.holdOnMain = true; this.preferDirTrack = false; this.holdForBusyStop = true; this.trainLengthBerth = true;
+    boot.bind(this); this.N = N; this.S = S; this.smartTurn = true; this.holdOnMain = true; this.riders = new Riders(this); this.tms = new Tms(this, { mode: rest.tmsMode ?? "autonomous", controller: rest.tmsController ?? "tms-1", scenario: { seed } }); this.preferDirTrack = false; this.holdForBusyStop = true; this.trainLengthBerth = true;
     this.downstreamRoom = true; this.layoverInYard = true;
   }
 
@@ -126,7 +132,9 @@ export class NetWorld extends RegionWorld {
   _layover(tr) {
     const pos = this._standing(tr), next = tr.trip, cp = tr.stopCp ?? pos.cp, track = tr.stopTrack ?? pos.track;
     if (!next || next.kind === "yard" || !cp || !track || next.origin !== cp) return;
-    const prev = tr.set?.trips[tr.set.trips.indexOf(next) - 1]; if (prev?.kind === "yard" || prev?.kind === "layover") return;     // just came out of a yard prepared for this departure
+    const prev = tr.set?.trips[tr.set.trips.indexOf(next) - 1]; const stale = prev?.id?.startsWith("L.") && prev.id !== `L.${next.id}` && next.dep - (prev.arr ?? 0) >= LAYOVER_YARD_S;
+    if ((prev?.kind === "yard" || prev?.kind === "layover") && !stale) return;     // just came out of a yard prepared for this departure
+    // (a layover made for a departure that a plan change has since replaced does not count: the set came out hours early and sat on the platform)
     const window = next.dep - this.t; if (window < LAYOVER_YARD_S) return;
     const svc = tr.set?.service ?? "via", y = this._mobYards?.(svc).find((q) => q.cp === cp && this._yardReach(q.id).has(track) && q.tracks.some((t) => t.role === "stabling" && !this._yardOccupant(t.id, tr.id)));
     if (!y) return;
@@ -178,6 +186,23 @@ export class NetWorld extends RegionWorld {
   }
   _planLeg(tr) {
     if (tr.parked && !tr.parkedDone && tr.want?.purpose === "park") return tr.want;
+    // held at its own destination (platforms were busy on arrival): that place is evaluated first. The forward search starts beyond the place the
+    // train stands at, so it used to skip the destination and run on (a GO set held at Kitchener drove on towards Stratford).
+    if (tr.stage === "line_hold" && tr.trip && tr.trip.kind !== "yard") {
+      let st; try { [, st] = this._frontEdge(tr); } catch { st = null; }
+      const cp = st && this.net.edges[st[0]]?.cp;
+      if (cp && cp === tr.trip.dest && this.cps[cp]) {
+        const info = this.cps[cp];
+        if (tr.want?.purpose === "hold" && tr.want.cp === cp && info.platformTracks?.includes(tr.want.track) && tr.phase === "standing") {
+          this._enterLineStop(tr, { ...tr.want, purpose: "stop" }); return null;                     // already standing at a platform of its destination: that is the terminal stop
+        }
+        const disp = this._disposition(tr, info, st[1]);
+        if (disp.kind === "hold" && tr.want?.purpose === "hold" && disp.want?.track === tr.want.track) {
+          tr.holdWhy = `waiting at ${info.name ?? cp} (its destination) for a platform track`; return null;    // keep waiting where it stands
+        }
+        if (disp.kind !== "pass" && disp.want) return disp.want;
+      }
+    }
     if (tr.trip?.kind === "yard" && tr.yv?.phase !== "out-done") return this._yardPlanLeg(tr);
     return super._planLeg(tr);
   }
@@ -223,7 +248,10 @@ export class NetWorld extends RegionWorld {
   /** Sections held by line trains AND by shunted cuts / moving rakes: a line train is never routed over stock the shunter is working. */
   occupiedExcluding(id) { const o = super.occupiedExcluding(id); if (this._shunting) for (const e of this._shunting.occupiedEdges()) o.add(e); return o; }
   _shuntTick() { const sh = this._shunting; if (this._assembly?.jobs.length) this._assembly.tick(); if (!sh?.moves.length) { this._st = this.t; return; } const dt = Math.max(0, Math.min(this.t - (this._st ?? this.t), 120)); this._st = this.t; if (dt) sh.tick(dt); }
-  dispatch() { this._yardTick(); this._mobTick?.(); this._shuntTick(); this._opsTick(); if (this.layoverInYard && Math.floor(this.t) % 30 === 0) this._layoverTick(); super.dispatch(); this._fleetTick(); const k = Math.floor(this.t / 15); if (k !== this._dl) { this._dl = k; this.detectDeadlocks(); } }
+  /** Station passengers move with the simulation clock (movement along fixed paths only; nothing here touches vehicle or passenger physics). */
+  substep() { super.substep(); this.riders?.tick(this.dt); }
+  _setDoors(tr, open, forced = false) { const ok = super._setDoors(tr, open, forced); if (!open && ok !== false) this.riders?.doorsClosed(tr); return ok; }
+  dispatch() { this._yardTick(); this._mobTick?.(); this._shuntTick(); this._opsTick(); this._bookTick(); this._customTick(); this._stageLog(); if (this.layoverInYard && Math.floor(this.t) % 30 === 0) this._layoverTick(); super.dispatch(); this._fleetTick(); this.tms?.tick(); const k = Math.floor(this.t / 15); if (k !== this._dl) { this._dl = k; this.detectDeadlocks(); } }
   placesFn() { return listNetPlaces(this); }
   _cpOfTrack(tid) { return tid.replace(/\.T\d+$/, ""); }
   _stretches() {
@@ -367,5 +395,5 @@ export class NetWorld extends RegionWorld {
     return tr;
   }
 }
-Object.assign(NetWorld.prototype, shuntOps, yardOps, controlOps, lineOps, dispatchOps, mobilizeOps);
-for (const k of Object.keys(Object.getOwnPropertyDescriptors(opsOps))) Object.defineProperty(NetWorld.prototype, k, Object.getOwnPropertyDescriptor(opsOps, k));   // keeps the `ops` getter a getter
+Object.assign(NetWorld.prototype, shuntOps, yardOps, controlOps, lineOps, dispatchOps, mobilizeOps, tmsOps);
+for (const mix of [opsOps, commandOps, bookingOps, radioOps, customOps]) for (const k of Object.keys(Object.getOwnPropertyDescriptors(mix))) Object.defineProperty(NetWorld.prototype, k, Object.getOwnPropertyDescriptor(mix, k));   // keeps the `ops` getter a getter

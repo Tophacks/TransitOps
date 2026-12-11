@@ -1,0 +1,35 @@
+{
+  "schema": "transitops.railnet-overlay/1.0.0",
+  "base": { "repo": "https://github.com/Tophacks/RailwayAssets", "branch": "claude/integration-v0.2", "commit": "2ff4ea967b090b29ed0dc0032cf80d42acfc88a5", "file": "railnet/data/lines.json" },
+  "purpose": "Kitchener line (toronto-sarnia, SAR) track configuration corrected to infrastructure Metrolinx reports as built. Applied to the pinned RailwayAssets data, then the unmodified RailwayAssets generator builds the export. These are corrections to propose upstream (RailwayAssets stays read-only here).",
+  "existing": [
+    {
+      "id": "sar-union-bramalea-three-mains",
+      "what": "Union - Bramalea: 3 main tracks (was 2 ASSUMED)",
+      "apply": { "line": "SAR", "main_tracks": [ { "from_x": 0, "to_x": 26000, "count": 3, "status": "sourced", "note": "Georgetown South project: corridor expanded to three tracks Union - Bramalea; the fourth track was deferred (Wikipedia, Kitchener line). Bramalea at x = 26 km: Metrolinx bought 26 km of corridor Toronto - Bramalea in 2009 (Wikipedia)." }, { "from_x": 26000, "to_x": 47000, "count": 2, "status": "assumed", "note": "Bramalea - Georgetown (Halton Subdivision, CN): double main ASSUMED; no track count in the sources found. Malton has 3 tracks, Brampton and Georgetown 2 (sourced)." }, { "from_x": 47000, "to_x": 290000, "count": 1, "status": "sourced", "note": "Georgetown - Kitchener: single active track shared with freight, with passing tracks (Metrolinx). West of Kitchener: single track with passing places ASSUMED." } ] },
+      "status": "sourced",
+      "sources": ["https://en.wikipedia.org/wiki/Kitchener_line", "https://www.metrolinx.com/en/discover/first-phase-of-work-to-expand-kitchener-go-line-service-begins"]
+    },
+    {
+      "id": "sar-guelph-second-track",
+      "what": "Guelph Central: 2 tracks, a platform on each (was 1 track)",
+      "apply": { "line": "SAR", "station": "guelph", "tracks": 2, "platforms": [ { "id": "P1", "kind": "side", "serves": [1] }, { "id": "P2", "kind": "side", "serves": [2], "note": "second (south) platform completed 2024 (Metrolinx)" } ] },
+      "status": "sourced",
+      "sources": ["https://metrolinx.com/en/discover/key-progress-update-for-kitchener-go-line", "https://www.metrolinx.com/en/projects-and-programs/kitchener-line-go-expansion/metrolinx-closer-to-two-way-all-day-service-on-kitchener-line"]
+    },
+    {
+      "id": "sar-breslau-passing-track",
+      "what": "Breslau: real 2.6 km passing track (was a HYPOTHETICAL 1.47 km siding)",
+      "apply": { "line": "SAR", "passing_place": "breslau", "status": "sourced", "loop_m": 2600, "note": "2.6 km passing track between Guelph and Kitchener, completed (Metrolinx, May 2024 / Oct 2025). Position: the sourced timetable location (mile 58.4); exact switch positions not sourced." },
+      "status": "sourced",
+      "sources": ["https://www.metrolinx.com/en/projects-and-programs/kitchener-line-go-expansion/what-were-building/kitchener-extension", "https://www.metrolinx.com/en/projects-and-programs/kitchener-line-go-expansion/metrolinx-closer-to-two-way-all-day-service-on-kitchener-line"]
+    }
+  ],
+  "planned_not_modelled": [
+    { "what": "Passing track at Acton GO", "status": "procurement / under contract (Metrolinx)", "sources": ["https://globalnews.ca/news/10486127/metrolinx-projects-kitchener-line-go-train-union-station"] },
+    { "what": "Extension of the Breslau second track east (Shantz Station Road bridge)", "status": "procurement (Metrolinx)", "sources": ["https://metrolinx.com/en/discover/key-progress-update-for-kitchener-go-line"] },
+    { "what": "Passing track at Guelph GO", "status": "listed as future work (Metrolinx)", "sources": ["https://metrolinx.com/en/discover/key-progress-update-for-kitchener-go-line"] },
+    { "what": "Fourth track Union - Bramalea (2.5 km Lansdowne - Dupont being installed)", "status": "under construction in part (Metrolinx)", "sources": ["https://www.metrolinx.com/en/projects-and-programs/kitchener-line-go-expansion/what-were-building/corridor-work"] },
+    { "what": "Halton Subdivision (Bramalea - Georgetown) expansion / third track", "status": "assessment (TRPAP), CN purchase agreement in principle", "sources": ["https://www.metrolinx.com/en/projects-and-programs/kitchener-line-go-expansion/major-portion-of-kitchener-line-moves-into-next-phase-of-planning"] }
+  ]
+}

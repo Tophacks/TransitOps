@@ -26,7 +26,7 @@ export const yardOps = {
     return (this._yr[yardId] = out);
   },
   /** A yard track a line train must not be given: a train stands on it, or shunted stock / a parked shunter does. */
-  _yardBlocked(trackId, exceptId) { return this._yardOccupant(trackId, exceptId) || (this._shunting?.tracks.get(trackId)?.cuts.length ? { id: "shunting" } : null); },
+  _yardBlocked(trackId, exceptId) { return this._yardOccupant(trackId, exceptId) || (this._bookedTrackSet?.has(trackId) ? { id: "reserved" } : null) || (this._shunting?.tracks.get(trackId)?.cuts.length ? { id: "shunting" } : null); },
   _yardOccupant(trackId, exceptId) {
     for (const o of this.trains.values()) {
       if (o.id === exceptId || o.phase === "gone") continue;

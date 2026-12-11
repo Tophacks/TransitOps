@@ -74,7 +74,7 @@ function viaDay({ through, density, k }) {
   const ot = dense ? [[5, 0], [7, 30], [10, 0], [12, 30], [15, 0], [17, 30]] : [[6, 0], [11, 30], [16, 30]];                       // Ottawa - Toronto departures (assumed)
   ot.forEach(([h, m], i) => { trips.push(makeTrip(id(++n), "ottawa", "union", hm(h, m) + sh, {})); trips.push(makeTrip(id(200 + i), "union", "ottawa", hm(h, m + 20) + sh, {})); });
   const us = dense ? [[6, 30], [11, 0], [16, 0], [19, 30]] : [[7, 30], [14, 0]];                                         // Toronto - Sarnia departures (assumed)
-  us.forEach(([h, m], i) => { trips.push(makeTrip(id(80 + i), "union", "sarnia", hm(h, m) + sh, {})); trips.push(makeTrip(id(280 + i), "sarnia", "union", hm(h, m + 15) + sh, {})); });
+  us.forEach(([h, m], i) => { trips.push(makeTrip(id(80 + i), "union", "sarnia", hm(h, m) + sh, {})); trips.push(makeTrip(id(280 + i), "sarnia", "union", (!dense && i === 0 ? hm(8, 40) : hm(h, m + 15)) + sh, {})); });   // VIA 84 leaves Sarnia 08:40 (real); other departures are assumed
   if (through) { trips.push(makeTrip(id(901), "ottawa", "sarnia", hm(6, 0) + sh, {})); trips.push(makeTrip(id(902), "sarnia", "ottawa", hm(21, 15) + sh, {})); }
   return trips;
 }
