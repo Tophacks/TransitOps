@@ -2,19 +2,24 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { Overview, YardCard } from "./ServiceCards";
+import RadioPanel from "./RadioPanel";
+import { BookingsPanel, StationCard } from "./ControlCards";
 import { serviceLabel, stageText, yardName, cpName } from "../../lib/railops/network/labels.js";
 import { applyScenario, exportScenario, validateLine, validateScenario } from "../../lib/railops/network/scenario.js";
 import { fmtHM } from "../../lib/railops/network/lines.js";
 
 const TABS: [string, string, string][] = [
-  ["stations", "🚉", "Stations"], ["trains", "🚆", "Trains"], ["lines", "🛤", "Lines"], ["dispatch", "🚦", "Dispatching"],
-  ["infra", "🏗", "Infrastructure"], ["yards", "🔧", "Maintenance & yards"], ["settings", "⚙", "Settings"], ["analytics", "📊", "Analytics"],
+  ["radio", "📻", "Radio"], ["lines", "🛤", "Lines"], ["trains", "🚆", "Trains"], ["stations", "🚉", "Stations"], ["yards", "🔧", "Yards"], ["control", "🧭", "Network Control"],
 ];
+const CONTROL_SUBS: [string, string][] = [["dispatch", "Dispatch"], ["tms", "Traffic management"], ["reserve", "Reservations"], ["infra", "Infrastructure"], ["analytics", "Analytics"], ["settings", "Settings"]];
 const VIEWS = ["free", "overhead", "platform", "cab"];
 
 /** Small retractable panels: an icon strip (always there) and one 280 px pane for the chosen tab. Everything here is a client of the one simulation. */
 export default function SidePanels({ world, rt, view, follow, setFollow, say, mute, setMute, auto, setAuto }: any) {
   const [tab, setTab] = useState<string | null>(null);
+  const [sub, setSub] = useState("dispatch");
+  const [channel, setChannel] = useState<string | null>(null);
+  const [stn, setStn] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [sel, setSel] = useState<string[]>([]);
   const [facility, setFacility] = useState("");
@@ -28,6 +33,8 @@ export default function SidePanels({ world, rt, view, follow, setFollow, say, mu
   const [saved, setSaved] = useState<{ name: string; at: string }[]>([]);
   const [scName, setScName] = useState("");
   const [scMsg, setScMsg] = useState("");
+  useEffect(() => { const on = (e: any) => { const ok = view.focusYard?.(e.detail ?? {}); if (!ok) say("Not visible yet — it appears once the shunter starts working"); else setFollow(null); }; window.addEventListener("railops:focusyard", on); return () => window.removeEventListener("railops:focusyard", on); }, [view, say, setFollow]);
+  useEffect(() => { const on = (e: any) => { setTab("radio"); setChannel(e.detail?.channel ?? null); }; window.addEventListener("railops:radio", on); return () => window.removeEventListener("railops:radio", on); }, []);
   useEffect(() => { try { setSaved(JSON.parse(localStorage.getItem("railops.scenarios.index") ?? "[]")); } catch { setSaved([]); } }, []);
   useEffect(() => { (async () => { setLib({ ctl: await import("../../lib/railops/network/control.js"), ln: await import("../../lib/railops/network/lines.js") }); })(); }, []);
   const places = rt.places as any[];
@@ -38,29 +45,40 @@ export default function SidePanels({ world, rt, view, follow, setFollow, say, mu
   const go = (p: any) => { rt.setFocus("place", p.id); view.goTo(p); setFollow(null); };
   const toggle = (id: string) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   const each = (fn: (id: string) => any, label: string) => { const r = sel.map((id) => ({ id, r: fn(id) })), bad = r.filter((x) => x.r && x.r.ok === false); setOut(bad.length ? bad.map((b) => `${world.trains.get(b.id)?.label}: ${b.r.reason}`).join(" · ") : `${label}: ${r.length} train${r.length === 1 ? "" : "s"}`); say(bad.length ? "Some commands were refused" : label); };
+  const cur = tab === "control" ? sub : tab;
   const trains = tab === "trains" || tab === "yards" ? world.trainDirectory() : [];
   const shownTrains = (() => {
     const q = tq.trim().toLowerCase(); if (!q) return trains;
     return trains.filter((t: any) => { const tr = world.trains.get(t.id); const l = serviceLabel(tr?.trip, { train: tr, trips: world.trips }); return `${l.primary} ${l.secondary} ${t.place ?? ""} ${t.next ?? ""} ${t.id} ${t.label}`.toLowerCase().includes(q); });
   })();
-  const analysis = tab === "lines" || tab === "analytics" ? lib.ln.analyseLines(lines ?? lib.ln.DEFAULT_LINES, { world }) : null;
-  const rep = tab === "dispatch" || tab === "analytics" ? world.operationalReport() : null;
+  const analysis = cur === "lines" || cur === "analytics" ? lib.ln.analyseLines(lines ?? lib.ln.DEFAULT_LINES, { world }) : null;
+  const rep = cur === "dispatch" || cur === "analytics" || tab === "control" ? world.operationalReport() : null;
+  const tms = cur === "tms" ? world.tmsReport() : null, svc = cur === "tms" ? world.tms.serviceLevels() : null;
+  const save = (name: string, mime: string, body: string) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([body], { type: mime })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
   const sc = (l: any) => lines!.map((x) => (x.id === l.id ? l : x));
 
   return (
     <div className="roSide" aria-label="RailOps panels">
       <nav className="roStrip" aria-label="Panels">
-        {TABS.map(([id, ic, name]) => <button key={id} className={tab === id ? "on" : ""} title={name} aria-label={name} aria-pressed={tab === id} onClick={() => setTab(tab === id ? null : id)}>{ic}{id === "dispatch" && rep?.total ? <span className="dot">{rep.total}</span> : null}</button>)}
+        {TABS.map(([id, ic, name]) => <button key={id} className={tab === id ? "on" : ""} title={name} aria-label={name} aria-pressed={tab === id} onClick={() => setTab(tab === id ? null : id)}>{ic}{id === "control" && rep?.total ? <span className="dot">{rep.total}</span> : null}{id === "radio" && world.radioUnreadTotal() > 0 ? <span className="dot">{world.radioUnreadTotal()}</span> : null}</button>)}
       </nav>
       {tab && (
         <section className="roPane" aria-label={TABS.find((t) => t[0] === tab)![2]}>
           <h3><span>{TABS.find((t) => t[0] === tab)![2]}</span><button className="roBtn sm" onClick={() => setTab(null)} aria-label="Retract panel">‹</button></h3>
 
-          {tab === "stations" && <>
+          {tab === "radio" && <RadioPanel world={world} view={view} channel={channel} setChannel={setChannel} setFollow={setFollow} places={places} />}
+          {tab === "control" && <div className="roChips" role="tablist" aria-label="Network Control sections">{CONTROL_SUBS.map(([k, n]) => <button key={k} role="tab" aria-selected={sub === k} className={`roBtn sm ${sub === k ? "primary" : ""}`} onClick={() => setSub(k)}>{n}</button>)}</div>}
+          {cur === "reserve" && <BookingsPanel world={world} say={say} />}
+
+          {tab === "stations" && !stn && <>
             <Overview world={world} onGo={(id: string) => { const p = places.find((x: any) => x.id === id || x.cp === id); if (p) go(p); }} onTrain={(id: string) => { view.follow(id); setFollow(id); rt.setFocus("train", id); }} />
             <input type="search" placeholder="Search stations…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search stations" />
             <div className="row"><button className="roBtn sm" onClick={() => { const cur = rt.focus?.id; const n = lib.ctl.neighbourStation(places, cur, -1); if (n) go(n); }}>◀ Previous</button><button className="roBtn sm" onClick={() => { const n = lib.ctl.neighbourStation(places, rt.focus?.id, 1); if (n) go(n); }}>Next ▶</button></div>
-            <ul>{stations.map((p: any) => <li key={p.id}><span className="grow"><b>{p.name}</b><small>{p.kind}{p.id === rt.focus?.id ? " · here" : ""}</small></span><button className="roBtn sm" onClick={() => go(p)}>Go</button></li>)}</ul>
+            <ul>{stations.map((p: any) => <li key={p.id}><span className="grow"><b>{p.name}</b><small>{p.kind}{p.id === rt.focus?.id ? " · here" : ""}</small></span><button className="roBtn sm" onClick={() => go(p)}>Go</button><button className="roBtn sm" onClick={() => { setStn(p.cp); go(p); }}>Control</button></li>)}</ul>
+          </>}
+          {tab === "stations" && stn && <>
+            <div className="row"><button className="roBtn sm" onClick={() => setStn(null)}>‹ All stations</button></div>
+            <StationCard world={world} cp={stn} say={say} onFollow={(id: string) => { view.follow(id); setFollow(id); rt.setFocus("train", id); }} />
           </>}
 
           {tab === "trains" && <>
@@ -104,7 +122,24 @@ export default function SidePanels({ world, rt, view, follow, setFollow, say, mu
             </>; })()}
           </>}
 
-          {tab === "dispatch" && rep && <>
+          {cur === "tms" && tms && <>
+            <div className="row">{["manual", "assisted", "autonomous"].map((m) => <button key={m} className={`roBtn sm ${tms.mode === m ? "primary" : ""}`} onClick={() => { world.tms.setMode(m); setOut(`Control mode: ${m}`); }}>{m}</button>)}</div>
+            <p className="note">Controller {tms.controller} v{tms.version} · forecast {tms.horizonMin} min · {tms.reservations} planning reservations (the interlocking still decides what is safe).</p>
+            <h4>Forecast</h4>
+            <ul><li><span className="grow"><b>{tms.predicted}</b> predicted conflicts · <b>{tms.avoided}</b> avoided · <b>{tms.resolved}</b> resolved</span></li>
+              {world.tms.forecast.conflicts.slice(0, 6).map((c: any) => <li key={c.id}><span className="grow"><b>{c.kind}</b> {c.resource}<small>{c.detail}</small></span></li>)}</ul>
+            {tms.pending.length > 0 && <><h4>Recommendations</h4><ul>{tms.pending.map((p: any) => <li key={p.id}><span className="grow"><b>{p.text}</b><small>{p.conflict}</small></span><button className="roBtn sm" onClick={() => world.tms.approve(p.id)}>Approve</button><button className="roBtn sm" onClick={() => world.tms.dismiss(p.id)}>Dismiss</button></li>)}</ul></>}
+            <h4>Service levels (requested / feasible / delivered)</h4>
+            <ul>{svc!.map((l: any) => <li key={l.line}><span className="grow"><b>{l.code}</b> {l.enabled ? "" : "(off) "}{l.requested} / {l.feasible} / {l.delivered}<small>{l.constraint ?? "no constraint identified"}</small></span></li>)}</ul>
+            <h4>Holds in force ({tms.holds.length})</h4>
+            <ul>{tms.holds.map((h: any) => <li key={h.train}><span className="grow"><b>{h.train}</b> until {h.until}<small>{h.conflict}</small></span></li>)}</ul>
+            <h4>Decisions</h4>
+            <ul>{tms.decisions.slice(0, 8).map((d: any) => <li key={d.id}><span className="grow"><b>{d.action}</b> {d.train ?? ""} · {d.status}<small>{d.explain}</small></span></li>)}</ul>
+            {tms.incidents.length > 0 && <><h4>Deadlock incidents</h4><ul>{tms.incidents.map((i: any) => <li key={i.id}><span className="grow"><b>{i.trains.join(" ⇄ ")}</b> · {i.status}<small>{i.selected ?? "escalated"}</small></span></li>)}</ul></>}
+            <div className="row"><button className="roBtn sm" onClick={() => save("railops-oplog.json", "application/json", JSON.stringify(world.tmsExport()))}>Export JSON</button><button className="roBtn sm" onClick={() => save("railops-decisions.csv", "text/csv", world.tmsExport("decisions"))}>Decisions CSV</button><button className="roBtn sm" onClick={() => save("railops-trajectories.csv", "text/csv", world.tmsExport("trajectory"))}>Trajectories CSV</button></div>
+          </>}
+
+          {cur === "dispatch" && rep && <>
             <dl className="kv"><dt>Operational failures</dt><dd className={rep.total ? "bad" : "ok"}>{rep.total}</dd><dt>Safety violations</dt><dd className={rep.violations ? "bad" : "ok"}>{rep.violations}</dd><dt>Holds for meets</dt><dd>{world.stats.holdsForMeet}</dd><dt>Average delay</dt><dd>{world.delayReport().avgDelayS} s</dd></dl>
             {Object.entries(rep.byKind).map(([k, n]: any) => <small key={k} className="bad" style={{ display: "block" }}>{k}: {n}</small>)}
             <details className="roAdv"><summary>Technical: reservations, meets, ledger</summary>
@@ -115,7 +150,7 @@ export default function SidePanels({ world, rt, view, follow, setFollow, say, mu
             </details>
           </>}
 
-          {tab === "infra" && <>
+          {cur === "infra" && <>
             <dl className="kv"><dt>Edges</dt><dd>{Object.keys(world.net.edges).length}</dd><dt>Turnouts</dt><dd>{Object.keys(world.net.switches).length}</dd><dt>Signals</dt><dd>{world.signals.length}</dd><dt>Stations (permanent)</dt><dd>{Object.keys(world.D.stationEnv.stations).length}</dd><dt>Passing places</dt><dd>{world.passing.length}</dd><dt>Single-track stretches</dt><dd>{world.stretchList.length}</dd><dt>Second main (upgrade)</dt><dd>{world.D.second.sections.length} sections</dd></dl>
             <small>Track configuration: sourced / assumed / intentional upgrade — see docs/railops-track-configuration.md. The second main Ottawa–Smiths Falls is an intentional simulation upgrade.</small>
             <h4>Go to</h4><div className="row">{["OTT", "SF", "UNI.union", "KGS.kingston", "SAR.kitchener", "SAR.sarnia"].map((id) => { const p = places.find((x) => x.id === id); return p ? <button key={id} className="roBtn sm" onClick={() => go(p)}>{p.name}</button> : null; })}</div>
@@ -130,7 +165,7 @@ export default function SidePanels({ world, rt, view, follow, setFollow, say, mu
             </>}
           </>}
 
-          {tab === "settings" && <>
+          {cur === "settings" && <>
             <h4>Time</h4><div className="row">{[1, 2, 4, 8].map((s) => <button key={s} className={`roBtn sm ${world.scale === s ? "primary" : ""}`} onClick={() => { world.scale = s; say(`Time ×${s}`); }}>×{s}</button>)}</div>
             <label><input type="checkbox" checked={auto} onChange={(e) => { setAuto(e.target.checked); world.setAuto(e.target.checked); }} /> Automated controller answers radio</label><br />
             <label><input type="checkbox" checked={mute} onChange={(e) => setMute(e.target.checked)} /> Mute radio</label>
@@ -152,7 +187,7 @@ export default function SidePanels({ world, rt, view, follow, setFollow, say, mu
             </details>
           </>}
 
-          {tab === "analytics" && analysis && rep && <>
+          {cur === "analytics" && analysis && rep && <>
             <dl className="kv"><dt>Arrivals</dt><dd>{world.stats.arrivals}</dd><dt>Departures</dt><dd>{world.stats.departures}</dd><dt>Yard moves</dt><dd>{world.stats.yardMoves ?? 0}</dd><dt>Failures</dt><dd className={rep.total ? "bad" : "ok"}>{rep.total}</dd>
               <dt>VIA utilisation</dt><dd>{Math.round(analysis.services.via.utilization * 100)}%</dd><dt>GO utilisation</dt><dd>{Math.round(analysis.services.go.utilization * 100)}%</dd>
               <dt>Fleet audit</dt><dd className={world.fleetReport().audit.ok === false ? "bad" : "ok"}>{world.fleetReport().audit.ok === false ? "problem" : "ok"}</dd></dl>

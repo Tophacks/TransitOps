@@ -61,3 +61,26 @@ integration decisions, test results, deployment status, remaining limitations.
 - Fix: a train held at its own destination (platforms busy on arrival) re-plans from the destination itself. It used to skip it and run on (a GO set held at Kitchener drove towards Stratford). Standing at a platform there is the terminal stop; otherwise it waits.
 - Fix: a layover made for a departure that a plan change replaced no longer stops the set from laying over again (a set had sat on Kitchener's only platform for 4.5 h).
 - Busy-day stress run: arrivals 172 → 203, stalls 19 → 17, deadlocks 1 → 0, 0 safety violations. Default day unchanged (135 arrivals, 0 failures).
+
+
+## Phase: network-wide operational control (radio, reservations, user-directed services)
+
+**Design — reuse, no duplicates.** One command front door (`world.command`, `network/command.js`) for the vehicle card, station/yard panels and the radio. It validates, records the request in the existing `ops.queue` ledger and calls what already existed (`scheduleCommand`, `requestYardOperation`, `assembly`, `shunting`, `_commission` of fleet mobilization). Stages (requested → accepted → queued → preparing → awaiting movement authority → executing → completed / refused / cancelled) are **derived from live state** every time they are read, so "completed" can only appear after the trip / shunting job really finished.
+
+| Module | What it adds | What it reuses |
+|---|---|---|
+| `network/radio.js` | directory of control, 2 dispatchers, every station, every yard/maintenance facility, every live crew; per-channel histories; deterministic text parser; `stationView` | `world.command`, `yardView`, platform occupancy (`_yardOccupant`), `serviceLabel` |
+| `network/bookings.js` | reservations of vehicles / consists / sets / yard tracks (max 8 h, max 24 active, never more than half a yard's loco/cab/coach stock, never the last free track), expiry, `bookingImpact` explanations | the exclusion sets autonomous planning already reads: `_mobHold`, `_yardBlocked`, assembly `_free` |
+| `network/custom.js` | `createService`: put a reserved consist or an idle set to work on a chosen line/time, optionally held until the user authorizes departure; plan preview with earliest possible departure | fleet mobilization `_commission`, `_spawnOnStabling`, `lines.js` stops/express patterns |
+| UI | Radio / Lines / Trains / Stations / Yards / Network Control sections; station board; reservations panel; service form; yard camera follow (`view.focusYard`) | existing panels and view |
+
+**Defects fixed on the way.** `Shunting.audit()` reported "on a track while in motion" for a consist that had already landed while the shunter was still returning; it now ignores cuts already on their track.
+
+**Validation.** `tests/railops/radio.test.mjs` (7) and `workflow.test.mjs` (2): request a GO consist from Willowbrook over the radio → assembled by the real shunter (audit clean each 5 min) → reserved → commissioned as the Kitchener express held for authorization → still held 15 min past its time → released over the radio → completes under signalling → turnaround accepted → reassigned to Lakeshore East → reservation returned to autonomy; fleet size constant, `violations = 0`, empty protection log, no >120 m jump between 5 s samples, autonomous trips kept completing. Stations outside Ottawa (Oshawa, Kitchener, Guelph, London, Sarnia) answer from live state and hold/release a staged train. Browser: `e2e/verify-radio-ui.mjs`, `verify-ops-ui.mjs`.
+
+**Not done yet (next):** platform-window reservations and explicit platform assignment requests (no engine hook exists for choosing a platform), "terminate the current service at a station", clicking a platform / yard vehicle in 3D to open its card, per-line reservations for stock transfer between facilities beyond maintenance/storage moves, voice (interface is text-only by design: `radioSend` takes recognised text).
+
+### Deployment: network-wide operational control (Agent 3)
+- Merged with Agent 1's traffic management v1 and the station-passenger work; TMS idle-train assignment and storage now skip trains under a user reservation. User equipment bookings (`bookings.js`) are distinct from TMS planning reservations.
+- Checks before push: `tsc` clean, `test:railops` 164/164, production build OK, browser: verify-radio-ui and verify-ops-ui passed (simulation never restarted).
+- Production: commit `e98065c` (`dpl_CfPee3LUkcyyYTqbKD7frRfy5s9T`). Rollback target: `dpl_CH3Wr1WCMGBYPRHWDc8oY2ZCbLR1` (`1481899`).

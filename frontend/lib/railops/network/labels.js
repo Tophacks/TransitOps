@@ -20,7 +20,7 @@ const GO_BY_LINE = { "go-kitchener": "KI", "go-lakeshore-east": "LE" };
 
 /** Station names as a rider reads them (the sim's own stop names are internal map labels). */
 export const PUBLIC_NAME = { union: "Union Station", ottawa: "Ottawa", guildwood: "Guildwood", oshawa: "Oshawa", malton: "Malton", brampton: "Brampton", georgetown: "Georgetown", guelph: "Guelph", kitchener: "Kitchener", "smiths-falls": "Smiths Falls", "st-marys": "St. Marys" };
-export const PUBLIC_YARD = { "via.toronto-maintenance-centre": "TMC", "go.whitby-rmf": "Whitby", "go.willowbrook": "Willowbrook", "go.don-yard": "Don Yard", "go.bathurst-north-yard": "Bathurst North" };
+export const PUBLIC_YARD = { "via.toronto-maintenance-centre": "TMC", "go.whitby-rmf": "Whitby", "go.willowbrook": "Willowbrook", "go.willowbrook-rmf": "Willowbrook", "go.whitby-layover-yard": "Whitby layover", "go.georgetown-layover": "Georgetown layover", "go.heritage-road-layover": "Heritage Road", "go.kitchener-park-street-layover": "Kitchener Park Street", "go.kitchener-shirley-layover": "Kitchener Shirley", "go.don-yard": "Don Yard", "go.bathurst-north-yard": "Bathurst North" };
 export const stopName = (key) => PUBLIC_NAME[key] ?? stopByKey[key]?.name ?? key;
 export const cpName = (cp) => (stopByCp[cp] ? stopName(stopByCp[cp].key) : String(cp ?? "").replace(/^[A-Z]+\./, "").replace(/-/g, " "));
 export const yardName = (yardId) => PUBLIC_YARD[yardId] ?? String(yardId ?? "").replace(/^(via|go)\./, "").replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());

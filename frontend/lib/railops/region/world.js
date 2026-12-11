@@ -6,6 +6,7 @@
 //   * timetable-driven service assignments (services.js): one set runs several trips in a row;
 //   * station stops with a persistent passenger ledger and staff per station.
 // Nothing about the view lives here: the simulation never learns which location the user is looking at.
+import { doorPlan, isRevenueTrip } from "../network/doorside.js";
 import { World } from "../sim/world.js";
 import { PathTrack, APP_PIECE } from "../sim/network.js";
 import { KMH } from "../sim/geo.js";
@@ -14,6 +15,7 @@ import { tripsFrom, roster, fmtClock, DAY_START } from "./services.js";
 
 const HOLD_TRIGGER_M = 3500;            // extend the movement authority when it is closer than this (ahead of the front)
 const MIN_DWELL = 45;                    // s at a line station
+const BOARD_GRACE_S = 30;                 // s after the passenger numbers are through that the doors wait for passengers still walking to them
 const FLOW_PAX_PER_S = 1.1;              // boarding / alighting rate at the doors of a whole train (assumed)
 const HOP_REACH = 8000;                  // m of authority granted at a time
 
@@ -359,17 +361,35 @@ export class RegionWorld extends World {
   }
   _enterLineStop(tr, goal) {
     const st = this.stations[goal.cp], trip = tr.trip, call = trip.stops.find((s) => s.cp === goal.cp);
-    tr.stage = "line_stop"; tr.stopT = this.t; tr.stopCp = goal.cp; tr.stopTrack = goal.track; tr.doorsOpened = false; tr.closed = false; tr.flow = null;
+    tr.stage = "line_stop"; tr.stopT = this.t; tr.stopCp = goal.cp; tr.stopTrack = goal.track; tr.doorsOpened = false; tr.closed = false; tr.flow = null; tr.flowDoneAt = null; tr.riders = null; tr.doorPlan = null;
     tr.terminal = trip.dest === goal.cp;
     this.stats.arrivals++;
     if (call?.arr != null) { tr.lateS = this.t - call.arr; this.stats.delaySum += Math.max(0, tr.lateS); }
     this.comms.say("operator", `${tr.label} (driver)`, `${tr.label} stopped at ${st?.name ?? goal.cp}${goal.track ? `, track ${goal.track.split(".T")[1]}` : ""}.`, { train: tr.label });
   }
+  /** Platform-side door plan at a line station (null where the station carries no platform geometry: legacy all-door behaviour). */
+  _doorPlanAt(tr) {
+    const env = this.D.stationEnv, rec = env?.stations?.[env?.byCp?.[tr.stopCp]];
+    if (!rec || typeof tr.stopTrack !== "string") return null;
+    return doorPlan({ F: this.net.frame, rec, trackKey: tr.stopTrack, poses: tr.carPoses(), cars: tr.cars });
+  }
+  _doorMaskFor(tr) {
+    if (typeof tr.stopTrack !== "string") return super._doorMaskFor(tr);
+    const plan = this._doorPlanAt(tr); tr.doorPlan = plan; return plan?.mask ?? null;
+  }
   _lineStop(tr) {
     const st = this.stations[tr.stopCp], trip = tr.trip, i = trip.stops.findIndex((s) => s.cp === tr.stopCp), call = trip.stops[i];
     const age = this.t - tr.stopT;
+    if (!isRevenueTrip(trip)) {                              // positioning / yard / staging: stops are not passenger stops, doors stay shut, nobody boards
+      if (!tr.flow) tr.flow = { alight: 0, board: 0, total: 0, done: 0, nonRevenue: true };
+      tr.doorsOpened = true; tr.closed = true;
+      const dep = call?.dep, ready = this.t >= (dep ?? 0) - 25 && !tr.holdDep && age >= MIN_DWELL - 5;
+      if (ready || tr.terminal) { tr.stage = "line_depart"; tr.closeAt = this.t; }
+      return;
+    }
     if (!tr.doorsOpened && age >= 5) {
-      tr.doorsOpened = true; tr.openedAt = this.t; this._setDoors(tr, true);
+      if (!this._setDoors(tr, true)) return;
+      tr.doorsOpened = true; tr.openedAt = this.t;
       const alight = Math.min(tr.pax, call.alight), board = Math.min(call.board, Math.max(st.waiting + call.board, 0));
       tr.flow = { alight, board, total: alight + board, done: 0 };
     }
@@ -379,7 +399,9 @@ export class RegionWorld extends World {
         const dn = want - tr.flow.done, a0 = Math.min(dn, Math.max(0, tr.flow.alight - Math.min(tr.flow.done, tr.flow.alight)));
         tr.pax = Math.max(0, tr.pax - a0); st.alighted += a0; const b = dn - a0; tr.pax += b; st.boarded += b; tr.flow.done = want;
       }
-      const flowDone = tr.flow.done >= tr.flow.total, dep = call.dep, minOpen = this.t - tr.openedAt >= MIN_DWELL - 5;
+      const flowNumbers = tr.flow.done >= tr.flow.total; if (flowNumbers) tr.flowDoneAt ??= this.t;
+      // boarding is complete when the numbers are through AND the passengers queued at the open doors have actually boarded (bounded: nobody holds a train for ever)
+      const flowDone = flowNumbers && (!this.riders || this.riders.settled(tr) || this.t - tr.flowDoneAt > BOARD_GRACE_S), dep = call.dep, minOpen = this.t - tr.openedAt >= MIN_DWELL - 5;
       if (flowDone && minOpen && !tr.terminal) {
         const ready = this.t >= (dep ?? 0) - 25 && !tr.holdDep;
         if (ready) { this._setDoors(tr, false); tr.stage = "line_depart"; tr.closeAt = this.t; st.trainsServed++; st.last = { train: tr.label, t: this.t, boarded: tr.flow.board, alighted: tr.flow.alight }; this._stationSay(tr, st, call); }
