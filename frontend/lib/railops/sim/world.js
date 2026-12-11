@@ -135,10 +135,39 @@ export class World {
     this.second += this.dt;
     if (this.second >= 1 - 1e-9) { this.second -= 1; this.dispatch(); }
   }
+  /** Door animation. Each car has two door sides (local +y / -y): a side opens only where the door plan allows it (beside the platform deck), never while the
+   *  train moves, never on a locked car. `doorP[i]` stays the car's largest leaf progress, so every existing "all doors closed" test keeps its meaning. */
   _doorAnim(tr) {
     const { stepDoor } = this.RA.modules.doors;
-    const meta = this.RA.data.coachMeta.doors;
-    for (let i = 0; i < tr.cars.length; i++) if (tr.cars[i].hasDoors) tr.doorP[i] = stepDoor(meta, tr.doorP[i], tr.lockedCars.has(i) ? 0 : tr.doorsTarget, this.dt);
+    const meta = this.RA.data.coachMeta.doors, still = !tr.moving && Math.abs(tr.v ?? 0) <= 0.05;
+    tr.doorPs ??= tr.cars.map(() => [0, 0]);
+    for (let i = 0; i < tr.cars.length; i++) {
+      if (!tr.cars[i].hasDoors) continue;
+      const want = tr.lockedCars.has(i) || !still ? 0 : tr.doorsTarget, m = tr.doorMask?.[i], ps = tr.doorPs[i];
+      for (let l = 0; l < 2; l++) ps[l] = stepDoor(meta, ps[l], want && (!m || m[l]) ? 1 : 0, this.dt);
+      tr.doorP[i] = Math.max(ps[0], ps[1]);
+    }
+  }
+  /** Which door sides of each car may open here: [[pos, neg], ...] or null (no side information: every door). Ottawa: platform faces of the stopped track. */
+  _doorMaskFor(tr) {
+    const n = tr.stopTrack; if (typeof n !== "number") return null;
+    const faces = this.geo.facesOf(n); if (!faces.length) return null;
+    const poses = tr.carPoses(), nav = this.RA.data.nav, all = [];
+    for (let i = 0; i < poses.length; i++) {
+      const car = tr.cars[i], p = poses[i]; if (!car.hasDoors) continue;
+      for (const lf of car.doors.leaves) {
+        const xm = (lf.x_range[0] + lf.x_range[1]) / 2, c = Math.cos(p.yaw), s = Math.sin(p.yaw);
+        const [u, v] = this.geo.worldToNav(p.x + c * xm - s * lf.y_surface, p.y + s * xm + c * lf.y_surface);
+        all.push({ i, l: lf.y_surface >= 0 ? 0 : 1, u, v });
+      }
+    }
+    if (!all.length) return null;
+    const mid = all.reduce((a, b) => a + b.v, 0) / all.length, mask = tr.cars.map(() => [false, false]), bad = tr.cars.map(() => [false, false]);
+    for (const a of all) {
+      const side = a.v >= mid ? 1 : -1, ok = faces.some((f) => (nav.platforms.find((q) => q.id === f.platform)?.faces.find((x) => x.track === n)?.side ?? 0) === side && a.u >= f.u0 - 0.5 && a.u <= f.u1 + 0.5);
+      mask[a.i][a.l] = true; if (!ok) bad[a.i][a.l] = true;
+    }
+    return mask.map((m, i) => m.map((x, l) => x && !bad[i][l]));
   }
 
   // ------------------------------------------------------------------ trains
@@ -592,9 +621,11 @@ export class World {
   /** Open or close the doors of a train (all doors; doors of locked cars stay shut). */
   _setDoors(tr, open, forced = false) {
     const v = this.visits.get(tr.id);
-    if (open) { tr.doorsTarget = 1; tr.doorsOpened = true; tr.openedAt = this.t; tr.closed = false; tr.readySaid = false; v?.openNow(); tr.stage = tr.stage === "wait_depart" ? "at_stop" : tr.stage; }
+    if (open && (tr.moving || Math.abs(tr.v ?? 0) > 0.05)) { this.emit("doors_refused", { train: tr.id, why: "moving" }); return false; }   // doors never open on a moving train
+    if (open) { tr.doorMask = this._doorMaskFor(tr); tr.doorsTarget = 1; tr.doorsOpened = true; tr.openedAt = this.t; tr.closed = false; tr.readySaid = false; v?.openNow(); tr.stage = tr.stage === "wait_depart" ? "at_stop" : tr.stage; }
     else { tr.doorsTarget = 0; tr.closed = true; v?.closeNow(); if (forced) { const st = v?.stats(); if (st && st.missed) this._staffSay(tr, "station", `${st.missed} passenger${st.missed > 1 ? "s" : ""} missed ${tr.label}; doors closed on time.`); } }
     this.emit(open ? "doors_open" : "doors_close", { train: tr.id });
+    return true;
   }
   _visitEvents(v, evs) {
     const tr = v.train;
