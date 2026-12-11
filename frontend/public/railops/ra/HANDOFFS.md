@@ -240,3 +240,9 @@ it ends up to ~350 m from the NRWN centreline; the `KGS.brockville` window frame
 (-75.6927755, 44.5920443). Nothing was changed. Needs a decision by the railnet owner: re-derive the link and the KGS frame origin from the geo-export NRWN
 Brockville end (it is exact there), or document the frame as schematic. Impact on RailOps: positions east of Brockville are chainage-based anyway; the 3D scene and the
 geographic map agree with each other (both use the simulation plane), the offset is against the real map.
+
+## H-054 integration -> railnet: split BND.usrc-west-oakville edges keep the unsplit x0/x1
+Status: OPEN
+In `rail-network/1.1.0` the edges `BND.usrc-west-oakville.a.a` (700 m), `.a.b` (700 m) and `.b` (600 m) all carry x0/x1 spanning 2000 m (the unsplit boundary). A consumer that places
+an edge by x0/x1 stretches it 2.9x and trains jump along it (TransitOps workflow test: G5 jumped up to 745 m per 5 s). TransitOps now positions such edges from `length_m`.
+Please set x0/x1 to the split extents (or null) in `railnet/export.py`. Nothing was changed here.

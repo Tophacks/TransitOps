@@ -15,7 +15,7 @@ const read = async (rel) => JSON.parse(await nodeIO.readText(rel));
 
 test("registry: 130 upstream assets; tiers keep approval and review separate; every vendored file exists", () => {
   assert.equal(reg.manifest.assets.length, 130);
-  assert.equal(reg.pin.commit, "2ff4ea967b090b29ed0dc0032cf80d42acfc88a5");
+  assert.equal(reg.pin.commit, "0bde2ba5828c07184f199fcba70a78cdcd1f6920");
   assert.equal(reg.tier("via-rail.siemens-scv42").tier, TIER.APPROVED);
   assert.equal(reg.tier("signal.generic-mast-3").tier, TIER.APPROVED);
   assert.equal(reg.tier("track.turnout-up-no15-136-141lb-lh").tier, TIER.APPROVED);

@@ -22,7 +22,7 @@ export const PIN = {
   // claude/v0.1-engineering-foundation; the three previously vendored files that differ at this revision differ additively
   // (positioning `doors_status`, `station.best_fit`), see docs/railops-infrastructure.md.
   branch: "phase5/final-integration",
-  commit: "2a7c2db223b02c586e381148f5c831fd541647b9",
+  commit: "0bde2ba5828c07184f199fcba70a78cdcd1f6920",
 };
 
 const lods = (stem, which = [0, 1, 2]) => which.map((n) => `${stem}.lod${n}.glb`);

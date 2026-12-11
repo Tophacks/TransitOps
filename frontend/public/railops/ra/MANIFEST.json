@@ -3,7 +3,7 @@
  "pin": {
   "repo": "https://github.com/Tophacks/RailwayAssets",
   "branch": "phase5/final-integration",
-  "commit": "2a7c2db223b02c586e381148f5c831fd541647b9"
+  "commit": "0bde2ba5828c07184f199fcba70a78cdcd1f6920"
  },
  "files": {
   "LICENSE": {
@@ -891,8 +891,8 @@
    "bytes": 7511
   },
   "HANDOFFS.md": {
-   "sha256": "eaf9ae6b98d88030f9ca68c7943be2395400c8f9ea8361bfae991fbcba08ac02",
-   "bytes": 22911
+   "sha256": "2fe18fb18256cbc969f442c88809e559c5eb38451849d9a6bb3f4e1dc83e3a93",
+   "bytes": 23469
   },
   "specifications/stations/yards/go.barrie-layover.json": {
    "sha256": "a9f6581bd5670d9f095e02b1ae757193698bcd92c376731ab2984c91a07c5674",
