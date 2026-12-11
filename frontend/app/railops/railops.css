@@ -224,3 +224,6 @@
 /* phones: the panel strip must stop above the bottom toolbar so every toolbar button stays tappable */
 @media (max-width:700px) { .roSide { bottom:60px; } .roSide .roPane { max-height:calc(100vh - 120px); } }
 @media (max-width:700px) { .roPanel { max-height:36vh; overflow-y:auto; } }
+
+.roGeo { position:absolute; inset:0; } .roGeoMsg { position:absolute; left:8px; top:8px; z-index:2; padding:4px 8px; border-radius:6px; background:rgba(8,16,24,.88); color:var(--muted); font-size:11px; } .roGeoAcc { position:absolute; left:8px; bottom:8px; z-index:2; padding:2px 6px; border-radius:4px; background:rgba(8,16,24,.78); color:var(--muted); font-size:10px; pointer-events:auto; } .roGeo .maplibregl-canvas { outline:none; }
+.roGeo .maplibregl-ctrl-attrib { background:rgba(8,16,24,.82); color:var(--muted); font-size:10px; } .roGeo .maplibregl-ctrl-attrib a { color:var(--muted); } .roGeo .maplibregl-ctrl-attrib.maplibregl-compact { min-height:20px; }

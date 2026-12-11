@@ -127,3 +127,21 @@ Full reference for players: [railops-controls.md](railops-controls.md).
 - Merged with Agent 1's traffic management v1 and the station-passenger work; TMS idle-train assignment and storage now skip trains under a user reservation. User equipment bookings (`bookings.js`) are distinct from TMS planning reservations.
 - Checks before push: `tsc` clean, `test:railops` 164/164, production build OK, browser: verify-radio-ui and verify-ops-ui passed (simulation never restarted).
 - Production: commit `e98065c` (`dpl_CfPee3LUkcyyYTqbKD7frRfy5s9T`). Rollback target: `dpl_CH3Wr1WCMGBYPRHWDc8oY2ZCbLR1` (`1481899`).
+
+
+## Phase 5.3 — geographic RailOps (branch `phase5/integration`, in progress)
+
+**Baseline (before any Phase 5.3 change, `origin/main` @ `dce6213`).**
+- `npm run test:railops`: 210/210 pass, 829 s (software CPU, no GPU needed).
+- Python scenario tests (`cd backend && python -m unittest discover -s tests -p "test_*.py"`): 200 run, **11 errors**, 3 skipped. All 11 were **pre-existing on main**, not Phase 5 regressions: the security-hardening commit (`d7e8bc0`) made `simulate` and `continuous_settings` `async` (rate/concurrency gate), and `test_continuous.py` / `test_incidents.py` still called them as plain functions, so they received coroutines. Fixed in the tests only (they now call the sync implementations `_simulate` / `_continuous_settings`); production code unchanged. After the fix: `test_continuous` + `test_incidents` 17/17 OK.
+- Frame rate and GPU memory: not re-measured; this sandbox has software WebGL (SwiftShader) only. Earlier phases' SwiftShader numbers stand and are not hardware numbers.
+
+**Source versions.** RailwayAssets pin unchanged: `claude/integration-v0.2` @ `2ff4ea9` (`railwayassets.rail-network/1.0.0`). No newer validated commit and no infrastructure-variant (existing / planned / hypothetical-capacity) export from Agent 2 exists in the repository or in RailwayAssets' remote branches, so **items 7 and 8 (variants, re-pin, overlay reconciliation) are blocked on that hand-off**, not skipped.
+
+**Delivered so far.**
+- `lib/railops/geo/contract.js` — the shared positioning contract: simulation plane (x, y) ⇄ distance along the line (s) ⇄ WGS84. Forward and inverse are exact to < 1 mm. Ottawa–Brockville is the NRWN-fitted alignment, so the plane inverts directly; east of Brockville the export's axis is schematic ("Not real geometry: use lon/lat for display"), so position is derived from chainage by linear interpolation between the export's station coordinates (exact at every sourced station, tested), and each span carries an accuracy label (`fitted` / `sourced` / `estimated`) shown on the map. Yards are placed at their station's chainage (≤ 360 m from the real facility).
+- `app/railops/GeoMap.tsx` — MapLibre geographic mode of the retractable network map (OpenFreeMap vector tiles, OpenMapTiles schema, ODbL © OpenStreetMap contributors; attribution shown). Trains, occupied track, selected-train journey, predicted conflicts, stations and yards are drawn from `mapState` — the same state the schematic map and the 3D scene read; nothing is animated or interpolated separately. Clicking a train calls the same `onTrain(id)` as the schematic map, so the selected train is the identical simulation train in 3D. The schematic canvas remains as the "Schematic" engineering view. If the base map cannot load, the line and trains still draw and a message says so.
+- `tests/railops/geo.test.mjs` (6 tests, added to `test:railops`): round-trip transforms, datum, Ottawa location, exact station anchors, s → lon/lat → s round trip along 733 km, accuracy labels, map trains are simulation trains.
+- Browser check (SwiftShader): basemap tiles load (HTTP 200), trains and the line render in geography, toggle works, no page errors.
+
+**Known limitations / not done.** Streamed 3D geography (terrain, building footprints, roads, waterways, vegetation), tile-failure handling and preloading for 3D tiles, infrastructure-variant scenarios, vendor re-pin and overlay reconciliation, checkpoint journaling for outstanding actions, real-GPU measurements, and deployment. The east-of-Brockville line is a chord between stations, not the surveyed alignment; the map says so.

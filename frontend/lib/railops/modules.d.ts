@@ -17,3 +17,4 @@ declare module "*/railops/network/presets.js";
 declare module "*/railops/network/session.js";
 declare module "*/railops/view/controls.js";
 declare module "*/railops/view/ctxmenu.js";
+declare module "*/railops/geo/contract.js";
