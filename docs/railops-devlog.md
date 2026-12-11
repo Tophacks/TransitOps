@@ -3,6 +3,44 @@
 One log for all three workstreams (traffic/fleet, physical infrastructure/shunting, UX/stability/integration). Newest first. Each entry: what was done,
 integration decisions, test results, deployment status, remaining limitations.
 
+## 2026-12-11 — Controls, navigation and user experience overhaul (brief 3)
+
+Full reference for players: [railops-controls.md](railops-controls.md).
+
+### Completed
+* **One input vocabulary** (`view/controls.js`): left click selects; double click / double tap focuses and follows; right click or touch long-press opens the operations menu;
+  right-drag pans; middle-drag and one-finger drag rotate; scroll / pinch zoom. Keys: WASD (+arrows) move, Q/E down/up, F follow, M map, Space pause, +/- speed, Esc, H hide UI, R reset.
+  Shortcuts never fire inside text fields, with Ctrl/Cmd/Alt, or when Space is activating a focused button. Legacy manual-driving controls (Take control, Drive panel, T/X/Z) are removed.
+* **Camera**: smooth glides between targets, stable follow, ground clamp and lift over car roofs, free / overhead / platform / cab / cinematic views, FOV slider, reset. Cab and platform need a train and say so.
+* **Direct interaction** (`view/ctxmenu.js`): context menu for cars, platforms, stations, yards, signals, switches, track and ground — follow, inspect, movement authority, contact crew/station/yard,
+  hold/release, reassign service, reposition, maintenance, shunting, turn around, storage. Everything goes through `world.command` after `previewCommand`; refusals show the world's own reason. Nothing bypasses interlocking.
+* **Network map** (`NetMap.tsx`, `network/mapdata.js`): retractable, whole corridor, live trains, stations/yards, occupancy, conflicts forecast by the traffic manager, selected train's remaining journey,
+  search, operator/service filter, click to navigate. Phone: bottom sheet.
+* **Time controls**: compact toolbar (clock, pause, 1/2/4/8/16/32/60×, camera, map, capture). Speed limiter lowers the maximum when the browser cannot keep up; unsupported speeds are disabled.
+  Simulation advancement is a fixed 0.1 s step independent of rendering; state, events and stats are identical at every speed and frame rate (test).
+* **Scenarios** (`network/presets.js`, `Scenarios.tsx`): normal morning, GO rush hour, Kitchener expansion, Union congestion, Willowbrook assembly/dispatch, VIA fleet shortage, single vs double track.
+  Each is labelled *typical* or *hypothetical*. Checkpoints (`network/session.js`) store the seed, preset, and a journal of player actions, restore by deterministic replay, and are refused unless the state digest matches;
+  a file cannot place trains. Save / restore / download / open / copy link.
+* **First-time UX**: skippable 7-step tutorial (auto-detects each action), controls reference (`?`), plain-language "why is this train stopped / what is it waiting for / what next" (`network/explain.js`).
+* **Capture**: hide UI, automated cinematic shot plan (chase, trackside, orbit, aerial), day/night lighting, screenshot, WebM recording.
+* Phone layout: toolbar fits 390 px, panel strip stops above the toolbar, cards dock instead of covering the tap point, map is a bottom sheet.
+
+### Integration decisions
+* RailwayAssets untouched. GRT and ION demos untouched. No vehicle or passenger physics changed; `network/world.js` only gained a `noSecondMain` option for the single-track preset.
+* The old view-side keyboard handler was replaced rather than extended, so there is one place that interprets keys.
+
+### Tests
+* New unit suites: session (5), speed (7), controls (9), mapdata (5), ctxmenu (6), all in `npm run test:railops`.
+* Browser, desktop (`e2e/verify-controls.mjs`): 50+ checks incl. selection, follow, right-click menu, pan/rotate/zoom, map, hide UI, scenarios, checkpoint save/restore/tamper refusal, tutorial, cinematic, lighting, screenshot, recording, no page errors.
+* Browser, phone 390x844 touch (`e2e/verify-controls-touch.mjs`): tap, long-press menu, drag, pinch, double tap, map sheet — all pass.
+* Note: browser runs use software WebGL, so frame times are not representative of real GPUs; the speed check measures simulated seconds per frame-second instead.
+
+### Limitations
+* No building collision for the camera (terrain and trains only). Night lighting has no lamps.
+* The map draws the corridor as one polyline; labels can overlap at full zoom-out.
+* Signal, switch, door and equipment actions are not journaled, so a checkpoint does not replay them.
+* Scenario service levels are simplified / assumed unless marked typical; none is a verified timetable.
+
 ## 2026-12-10 — UX, security and integration (workstream 3)
 
 ### Completed
