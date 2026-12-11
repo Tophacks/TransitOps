@@ -35,6 +35,11 @@ Full reference for players: [railops-controls.md](railops-controls.md).
 * Browser, phone 390x844 touch (`e2e/verify-controls-touch.mjs`): tap, long-press menu, drag, pinch, double tap, map sheet — all pass.
 * Note: browser runs use software WebGL, so frame times are not representative of real GPUs; the speed check measures simulated seconds per frame-second instead.
 
+### Deployment
+* Rollback target before this merge: production `dpl_81WMGYLVCNgVb4PkppNZsHmhqhDk` (`57e8084`, previous main). Merged by fast-forward after merging latest `origin/main` into the branch;
+  full `test:railops` (207 tests), `tsc`, `next build`, desktop + phone browser suites and `verify-ops-ui` passed on the merged tree. Preview of the branch commit `a4bcb53` was READY.
+* `e2e/verify-shunter-cab.mjs` (other workstream) clicks a tab named "Maintenance & yards" that does not exist on main; with the real tab label "Yards" every check passes against this build.
+
 ### Limitations
 * No building collision for the camera (terrain and trains only). Night lighting has no lamps.
 * The map draws the corridor as one polyline; labels can overlap at full zoom-out.
