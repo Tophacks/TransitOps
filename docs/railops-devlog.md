@@ -145,3 +145,16 @@ Full reference for players: [railops-controls.md](railops-controls.md).
 - Browser check (SwiftShader): basemap tiles load (HTTP 200), trains and the line render in geography, toggle works, no page errors.
 
 **Known limitations / not done.** Streamed 3D geography (terrain, building footprints, roads, waterways, vegetation), tile-failure handling and preloading for 3D tiles, infrastructure-variant scenarios, vendor re-pin and overlay reconciliation, checkpoint journaling for outstanding actions, real-GPU measurements, and deployment. The east-of-Brockville line is a chord between stations, not the surveyed alignment; the map says so.
+
+## Phase 5 final integration - deployment record
+
+Merged by pull request [Tophacks/TransitOps#30](https://github.com/Tophacks/TransitOps/pull/30) (all 7 CI checks green) as `1de1cfd`; no concurrent change to `main` (it was still `dce6213`).
+Production deployment `dpl_6rjq67k2QYTcpboG6JeDnS1EprNr` (`1de1cfd`): **READY**, aliased to the production domain.
+**Rollback target (retained): `dpl_jxaMGYohhbyBjC7fCE9ju8CnC5JC` (`dce6213`, READY); older: `dpl_81WMGYLVCNgVb4PkppNZsHmhqhDk` (`57e8084`).**
+
+Post-deployment smoke tests (server-side fetches through the Vercel tool; the sandbox cannot open the production hostnames in a browser, so the 3D scene and map were **not** rendered on production):
+`/railops` 200 (RailOps shell, loading state), `/transit` 200 (Waterloo scenario, UW and ION presets, controls present), `/railops/ra/exports/geospatial/1.1.0/manifest.json` 200 (`geo-export/1.1.0`), runtime errors in the first hour after deploy: none.
+
+Seven browser scripts do not complete in the sandbox (`verify-uw`, `-map`, `-yard`, `-rail`, `-fleet`, `-continuous`, `-railops`). Built from current `main` (`dce6213`) in a separate worktree and run the same way, they fail the same way (same timeouts, same step). They are **not** counted as passed; they are an environment limit, not a Phase 5 regression. A page probe of `/transit` (Waterloo scenario, UW controls, ION, page errors) is identical on `main` and on the branch.
+
+Outstanding, documented: GEO-D2 (Brockville link / `KGS.brockville` frame ~0.35-0.55 km from NRWN), routing trains through the upstream yard ladders, running infrastructure variants in the live world, railhead elevation, NRWN geometry for Brockville-Toronto and Toronto-Sarnia (NRCan hosts refused). Fallback chords are drawn as a labelled schematic connector, never as surveyed alignment.
