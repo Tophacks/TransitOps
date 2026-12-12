@@ -227,3 +227,10 @@
 
 .roGeo { position:absolute; inset:0; } .roGeoMsg { position:absolute; left:8px; top:8px; z-index:2; padding:4px 8px; border-radius:6px; background:rgba(8,16,24,.88); color:var(--muted); font-size:11px; } .roGeoAcc { position:absolute; left:8px; bottom:8px; z-index:2; padding:2px 6px; border-radius:4px; background:rgba(8,16,24,.78); color:var(--muted); font-size:10px; pointer-events:auto; } .roGeo .maplibregl-canvas { outline:none; }
 .roGeo .maplibregl-ctrl-attrib { background:rgba(8,16,24,.82); color:var(--muted); font-size:10px; } .roGeo .maplibregl-ctrl-attrib a { color:var(--muted); } .roGeo .maplibregl-ctrl-attrib.maplibregl-compact { min-height:20px; }
+
+/* Recording pill: always visible while a clip is counting down or recording, even with the interface hidden (not listed in the .roHide rule). */
+.roRec { position:fixed; left:50%; top:10px; transform:translateX(-50%); z-index:40; display:flex; align-items:center; gap:10px; padding:6px 8px 6px 12px; border-radius:999px; background:rgba(40,8,8,.92); border:1px solid rgba(240,142,142,.6); color:#fff; font-size:13px; font-variant-numeric:tabular-nums; box-shadow:0 6px 24px rgba(0,0,0,.5); }
+.roRecDot { width:10px; height:10px; border-radius:50%; background:#f04848; animation:roRecPulse 1.2s ease-in-out infinite; }
+.roRecCount { display:inline-grid; place-items:center; min-width:22px; height:22px; border-radius:50%; background:#f04848; font-weight:700; }
+@keyframes roRecPulse { 50% { opacity:.25; } }
+@media (prefers-reduced-motion: reduce) { .roRecDot { animation:none; } }

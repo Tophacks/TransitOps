@@ -13,6 +13,7 @@ import Tutorial, { TOUR_KEY } from "./Tutorial";
 import { callOperator } from "./ControlCards";
 import { menuFor } from "../../lib/railops/view/ctxmenu.js";
 import { CAMERA_VIEWS } from "../../lib/railops/view/controls.js";
+import { useCapture, RecPill } from "./Capture";
 import { presetById, BASIS_TEXT } from "../../lib/railops/network/presets.js";
 
 const STAGE: Record<string, string> = {
@@ -187,6 +188,7 @@ export default function RailOps() {
   };
 
   const world = worldRef.current, view = viewRef.current;
+  const cap = useCapture(view, say, () => ({ scenario: rtRef.current?.preset ?? "", simClock: rtRef.current ? fmtClock(rtRef.current.world.t) : "" }));
   const res = (r: any, ok?: string) => { if (r && r.ok === false) setNote(r.reason ?? "Not possible right now."); else { setNote(""); if (ok) say(ok); } };
   const unread = msgs.filter((m) => m.unread && !m.outgoing && m.status !== "answered").length;
   const openReq = msgs.filter((m) => m.status === "open").length;
@@ -346,6 +348,7 @@ export default function RailOps() {
   // ------------------------------------------------------------------ render
   return (
     <div className={`roStage ${hidden ? "roHide" : ""} ${mapOpen ? "mapOpen" : ""}`} role="application" aria-label="RailOps 3D railway environment">
+      <RecPill stats={cap.stats} onStop={cap.stop} />
       <div ref={host} style={{ position: "absolute", inset: 0 }} />
       <Link href="/" className="roBrand" aria-label="Back to TransitOps" title="Back to TransitOps">T</Link>
       {(status === "loading" || loadMsg) && !error && <div className="roLoad"><div><strong>RailOps</strong><span>{loadMsg ? loadMsg.text : "Loading the Ottawa – Toronto Union – Sarnia network…"}</span>{loadMsg && loadMsg.pct > 0 ? <span className="bar"><i style={{ width: `${Math.round(loadMsg.pct * 100)}%`, animation: "none" }} /></span> : <span className="bar"><i /></span>}</div></div>}
@@ -398,7 +401,7 @@ export default function RailOps() {
           {mapOpen && <NetMap rt={rtRef.current} view={view} tick={sel} selected={sel?.kind === "car" ? sel.train : follow} say={say} onClose={() => setMapOpen(false)}
             onTrain={(id: string) => { view.follow(id); setFollow(id); view.select({ kind: "car", train: id, car: 0 }); rtRef.current.setFocus("train", id); }}
             onPlace={(p: any) => { view.goTo(p, { dist: 100 }); rtRef.current.setFocus("place", p.id); setFollow(null); }} />}
-          {cinemaOpen && <CinemaPanel view={view} rt={rtRef.current} say={say} active={cinemaOn} setActive={setCinemaOn} onHideUi={setHidden} onClose={() => setCinemaOpen(false)} />}
+          {cinemaOpen && <CinemaPanel view={view} rt={rtRef.current} say={say} cap={cap} active={cinemaOn} setActive={setCinemaOn} onHideUi={setHidden} onClose={() => setCinemaOpen(false)} />}
           {menu && <ContextMenu menu={menu} api={{ view, say, callOperator, setFollow }} onClose={() => setMenu(null)} />}
           {helpOpen && <ControlsRef onClose={() => setHelpOpen(false)} onTour={() => { setHelpOpen(false); setTour(true); }} />}
           {scenOpen && <Scenarios rt={rtRef.current} shared={shared} say={say} onClose={() => setScenOpen(false)} onLaunch={(id: string) => launch({ preset: id })} onRestore={(cp: any) => launch({ checkpoint: cp })} />}

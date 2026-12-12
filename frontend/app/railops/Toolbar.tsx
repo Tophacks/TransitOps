@@ -4,6 +4,7 @@ import { useState } from "react";
 import { SPEEDS } from "../../lib/railops/region/runtime.js";
 import { CAMERA_VIEWS, VIEW_LABEL, KEYS, POINTER_HELP } from "../../lib/railops/view/controls.js";
 import { fmtClock } from "../../lib/railops/network/labels.js";
+import { QUALITY, DEFAULT_QUALITY, qualityById, COUNTDOWN, AUTO_STOP, estimateBytes, fmtBytes, fmtDuration } from "../../lib/railops/view/capture.js";
 
 /** Compact, retractable bar: clock, pause / resume, playback speed, camera views, and the three overlays. Everything here acts on the one simulation clock. */
 export default function Toolbar({ rt, view, mapOpen, onMap, onScenarios, onHelp, onCinema, say, viewMode, setViewMode }: any) {
@@ -55,16 +56,20 @@ export function ControlsRef({ onClose, onTour }: any) {
 
 const TODS: [string, string][] = [["day", "Day"], ["sim", "Follow the clock"], ["19", "Dusk"], ["23", "Night"]];
 /** Cinematic and recording: hides the interface, runs automatic shots, field of view, lighting, screenshots and clips. */
-export function CinemaPanel({ view, rt, say, onClose, onHideUi, active, setActive }: any) {
+export function CinemaPanel({ view, rt, say, onClose, onHideUi, active, setActive, cap }: any) {
   const [fov, setFov] = useState(Math.round(view.camera.fov));
   const [tod, setTod] = useState(String(view.tod));
-  const [rec, setRec] = useState(false);
+  const [q, setQ] = useState(DEFAULT_QUALITY); const [cd, setCd] = useState(3); const [auto, setAuto] = useState(180);
+  const qd = qualityById(q); const secs = auto > 0 ? auto : 60;
   const start = () => { const r = view.setViewMode("cinematic"); if (r?.ok === false) say(r.reason); else { setActive(true); onHideUi(true); say("Cinematic camera on. Move the mouse or press Esc to take over; H shows the interface."); } };
   const stop = () => { view.stopCinematic(); setActive(false); onHideUi(false); };
   const shot = () => { const url = view.screenshot(); if (!url) { say("The picture is not available right now"); return; } const a = document.createElement("a"); a.href = url; a.download = `railops-${fmtClock(rt.world.t).replace(":", "")}.png`; a.click(); say("Screenshot saved"); };
-  const toggleRec = async () => {
-    if (!rec) { const r = view.startRecording(); if (!r.ok) { say(r.reason); return; } setRec(true); say("Recording…"); return; }
-    setRec(false); const blob = await view.stopRecording(); if (!blob) return; const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `railops-${fmtClock(rt.world.t).replace(":", "")}.webm`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); say("Recording saved");
+  const toggleRec = () => {
+    if (cap.busy) { cap.stop(); return; }
+    const r: any = cap.begin({ quality: q, countdown: cd, maxSeconds: auto });
+    if (!r.ok) { say(r.reason); return; }
+    if (cd > 0) onHideUi(true);
+    say(cd > 0 ? "Recording starts after the countdown. The red pill always shows the recording; use its Stop button to finish." : "Recording. The red pill shows progress; use its Stop button to finish.");
   };
   return (
     <section className="roDrawer" aria-label="Cinematic and recording">
@@ -72,8 +77,14 @@ export function CinemaPanel({ view, rt, say, onClose, onHideUi, active, setActiv
       <div className="roRow">{!active ? <button className="roBtn primary" onClick={start}>Start automatic camera</button> : <button className="roBtn" onClick={stop}>Stop automatic camera</button>}<button className="roBtn" onClick={() => onHideUi(true)} title="Press H to bring it back">Hide interface</button></div>
       <label className="roField">Field of view <b>{fov}°</b><input type="range" min={25} max={85} value={fov} onChange={(e) => { setFov(+e.target.value); view.setFov(+e.target.value); }} /></label>
       <div className="roField">Lighting<div className="roSeg">{TODS.map(([k, n]) => <button key={k} className={`roBtn sm ${tod === k ? "primary" : ""}`} onClick={() => { setTod(k); view.setTimeOfDay(k === "day" || k === "sim" ? k : +k); }}>{n}</button>)}</div></div>
-      <div className="roRow"><button className="roBtn" onClick={shot}>Screenshot</button><button className={`roBtn ${rec ? "danger" : ""}`} onClick={toggleRec}>{rec ? "■ Stop recording" : "● Record clip"}</button></div>
-      <p className="sub">Shots follow moving trains, then visit stations and yards. Recording saves a WebM video of the 3D view (no interface).</p>
+      <div className="roRow"><button className="roBtn" onClick={shot}>Screenshot</button><button className={`roBtn ${cap.busy ? "danger" : ""}`} onClick={toggleRec}>{cap.busy ? "■ Stop recording" : "● Record clip"}</button></div>
+      <div className="roRow">
+        <label className="roField">Quality<select value={q} onChange={(e) => setQ(e.target.value)} disabled={cap.busy}>{QUALITY.map((x: any) => <option key={x.id} value={x.id}>{x.label}: {x.fps} fps, {x.note}</option>)}</select></label>
+        <label className="roField">Countdown<select value={cd} onChange={(e) => setCd(+e.target.value)} disabled={cap.busy}>{COUNTDOWN.map(([v, n]: any) => <option key={v} value={v}>{n}</option>)}</select></label>
+        <label className="roField">Stop after<select value={auto} onChange={(e) => setAuto(+e.target.value)} disabled={cap.busy}>{AUTO_STOP.map(([v, n]: any) => <option key={v} value={v}>{n}</option>)}</select></label>
+      </div>
+      <p className="sub">About {fmtBytes(estimateBytes(qd.bitsPerSecond, secs))} for {auto > 0 ? fmtDuration(auto) : "a minute"} at {qd.label}. Recordings never run past 30 minutes.</p>
+      <p className="sub">Shots follow moving trains, then visit stations and yards. Recording saves a video of the 3D view without the interface (WebM, or MP4 where the browser only supports that). While filming, a red pill stays on screen with a Stop button.</p>
     </section>
   );
 }

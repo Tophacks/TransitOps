@@ -16,6 +16,7 @@ import { ShunterLayer } from "./shunterview.js";
 import { SpatialIndex } from "../region/spatial.js";
 import { PLATFORM_CENTRE_U } from "../sim/geo.js";
 import { actionFor, isTypingTarget, moveVector, moveSpeed, clampHeight, pushOutOfBox, lightingFor, hourOfWorld, planShots } from "./controls.js";
+import { pickMime } from "./capture.js";
 
 const ACCENT = 0x2dd4a8;
 const HIT_MAT = new THREE.MeshBasicMaterial({ visible: false });
@@ -611,15 +612,20 @@ export class RegionView {
   }
   /** A PNG of the current picture (data URL), rendered now so the drawing buffer is valid. */
   screenshot() { if (this.health.gpuLost) return null; this.renderer.render(this.scene, this.camera); return this.renderer.domElement.toDataURL("image/png"); }
-  /** Start recording the canvas to a WebM clip; stopRecording() resolves to the Blob. Unsupported browsers get { ok: false }. */
+  /** Start recording the canvas (WebM, or MP4 where that is all the browser can do); stopRecording() resolves to the Blob.
+   *  Returns { ok, ext } or { ok: false, reason }. Bytes captured so far: recordingBytes(). */
   startRecording({ fps = 30, bitsPerSecond = 8e6 } = {}) {
     const cv = this.renderer.domElement; if (this.recording) return { ok: false, reason: "already recording" };
     if (typeof MediaRecorder === "undefined" || !cv.captureStream) return { ok: false, reason: "this browser cannot record video; use screenshots" };
-    const type = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"].find((t) => MediaRecorder.isTypeSupported(t)); if (!type) return { ok: false, reason: "no supported video format" };
-    const chunks = [], rec = new MediaRecorder(cv.captureStream(fps), { mimeType: type, videoBitsPerSecond: bitsPerSecond });
-    rec.ondataavailable = (e) => { if (e.data?.size) chunks.push(e.data); }; rec.start(1000); this.recording = { rec, chunks, type, t0: performance.now() }; return { ok: true };
+    const pick = pickMime((t) => MediaRecorder.isTypeSupported(t)); if (!pick) return { ok: false, reason: "no supported video format; use screenshots" };
+    let rec; try { rec = new MediaRecorder(cv.captureStream(fps), { mimeType: pick.type, videoBitsPerSecond: bitsPerSecond }); } catch (e) { return { ok: false, reason: `recording could not start (${String(e?.message ?? e).slice(0, 80)})` }; }
+    const r = (this.recording = { rec, chunks: [], bytes: 0, type: pick.type, ext: pick.ext, t0: performance.now() });
+    rec.ondataavailable = (e) => { if (e.data?.size) { r.chunks.push(e.data); r.bytes += e.data.size; } };
+    rec.onerror = () => { r.failed = true; };
+    rec.start(1000); return { ok: true, ext: pick.ext };
   }
-  stopRecording() { const r = this.recording; if (!r) return Promise.resolve(null); this.recording = null; return new Promise((res) => { r.rec.onstop = () => res(new Blob(r.chunks, { type: r.type })); r.rec.stop(); }); }
+  recordingBytes() { return this.recording?.bytes ?? 0; }
+  stopRecording() { const r = this.recording; if (!r) return Promise.resolve(null); this.recording = null; return new Promise((res) => { r.rec.onstop = () => res(r.failed ? null : new Blob(r.chunks, { type: r.type })); try { r.rec.stop(); } catch { res(null); } }); }
   perf() {
     const a = this.perfAcc, i = this.renderer.info, H = this.health, R = this.rt.health ?? {}; return { health: { ...H, sim: { ...R }, assets: { failed: assetHealth.failed.length, retried: assetHealth.retried, loaded: assetHealth.loaded } }, signalsBuilt: this.signals?.size ?? 0, switchesBuilt: this.switches?.size ?? 0, frames: a.frames, avgMs: a.frames ? a.ms / a.frames : 0, worstMs: a.worst, drawCalls: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures,
       tilesResident: this.tracks.tiles.size, tilesBuilt: this.tracks.stats.built, tilesEvicted: this.tracks.stats.evicted, tileBuildMs: this.tracks.stats.buildMs, nearTrains: this.actors.nearCount, farInstances: this.actors.far.count, rebases: this.F.rebases, fps: a.interval ? 1000 / a.interval : 0 };
