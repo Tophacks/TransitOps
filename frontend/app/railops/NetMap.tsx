@@ -1,7 +1,10 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { lineGeometry, mapState, stretch } from "../../lib/railops/network/mapdata.js";
+import dynamic from "next/dynamic";
+import { lineGeometry, mapState, stretch, project } from "../../lib/railops/network/mapdata.js";
+import { buildGeoLine } from "../../lib/railops/geo/contract.js";
+const GeoMap = dynamic(() => import("./GeoMap"), { ssr: false });
 
 const OP: Record<string, string> = { via: "#4aa3ff", go: "#43c07a" };
 type Cam = { cx: number; cy: number; k: number };
@@ -14,6 +17,9 @@ export default function NetMap({ rt, view, selected, onTrain, onPlace, onClose, 
   const cam = useRef<Cam | null>(null), drag = useRef<any>(null), last = useRef<any>(null);
   const [filter, setFilter] = useState({ operator: "all", line: "all", q: "" });
   const [big, setBig] = useState(false);
+  const [mode, setMode] = useState<"geo" | "schematic">("geo");
+  const geo = useMemo(() => { try { const ps = rt.places.filter((p: any) => p.x != null).map((p: any) => ({ ...p, s: project(g, p.x, p.y).s })); return g && rt.world.N ? buildGeoLine(g, ps, rt.world.N) : null; } catch { return null; } }, [rt, g]);
+  const geoOn = mode === "geo" && !!geo;
   const [list, setList] = useState<any[]>([]);
   const st = useMemo(() => (g ? mapState(rt, g, { filter, selected }) : null), [rt, g, filter, selected, tick]);   // eslint-disable-line react-hooks/exhaustive-deps
   last.current = st;
@@ -69,7 +75,7 @@ export default function NetMap({ rt, view, selected, onTrain, onPlace, onClose, 
     <section className={`roMap ${big ? "big" : ""}`} aria-label="Network map">
       <header>
         <strong>Network map</strong><small>{st.trains.length} trains{st.waitingCount ? ` · ${st.waitingCount} waiting` : ""}{st.conflicts.length ? ` · ${st.conflicts.length} conflicts predicted` : ""}</small>
-        <span className="grow" /><button className="roBtn sm" onClick={() => setBig(!big)} aria-label={big ? "Smaller map" : "Larger map"}>{big ? "▭" : "⛶"}</button><button className="roBtn sm" onClick={() => { fit(); setFilter({ operator: "all", line: "all", q: "" }); setList([]); }} title="Fit the whole corridor">Fit</button><button className="roBtn sm" onClick={onClose} aria-label="Close map">✕</button>
+        <span className="grow" /><div className="roSeg" role="group" aria-label="Map view"><button className={`roBtn sm ${geoOn ? "primary" : ""}`} aria-pressed={geoOn} onClick={() => setMode("geo")} disabled={!geo}>Geographic</button><button className={`roBtn sm ${!geoOn ? "primary" : ""}`} aria-pressed={!geoOn} onClick={() => setMode("schematic")}>Schematic</button></div><button className="roBtn sm" onClick={() => setBig(!big)} aria-label={big ? "Smaller map" : "Larger map"}>{big ? "▭" : "⛶"}</button><button className="roBtn sm" onClick={() => { fit(); window.dispatchEvent(new Event("railops-map-fit")); setFilter({ operator: "all", line: "all", q: "" }); setList([]); }} title="Fit the whole corridor">Fit</button><button className="roBtn sm" onClick={onClose} aria-label="Close map">✕</button>
       </header>
       <div className="roMapTools">
         <input type="search" placeholder="Find a train, station or yard…" value={filter.q} onChange={(e) => search(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && list[0]) pick(list[0]); }} aria-label="Search the map" />
@@ -78,7 +84,8 @@ export default function NetMap({ rt, view, selected, onTrain, onPlace, onClose, 
       </div>
       {list.length > 0 && <ul className="roMapRes">{list.map((r) => <li key={r.k + r.id}><button onClick={() => pick(r)}><b>{r.name}</b><small>{r.sub}</small></button></li>)}</ul>}
       <div ref={box} className="roMapBox">
-        <canvas ref={cv} role="img" aria-label="Map of trains, stations and yards between Ottawa and Sarnia"
+        {geoOn && <GeoMap st={st} geo={geo} selected={selected} onTrain={onTrain} onPlace={onPlace} onFailure={() => say?.("Base map unavailable - trains and line are still shown")} />}
+        <canvas ref={cv} hidden={geoOn} role="img" aria-label="Map of trains, stations and yards between Ottawa and Sarnia"
           onPointerDown={(e) => { (e.target as Element).setPointerCapture?.(e.pointerId); drag.current = { x: e.clientX, y: e.clientY, moved: false }; }}
           onPointerMove={(e) => { const d = drag.current; if (!d || !cam.current) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; if (Math.hypot(dx, dy) > 4) d.moved = true; if (d.moved) { cam.current.cx -= dx / cam.current.k; cam.current.cy += dy / cam.current.k; d.x = e.clientX; d.y = e.clientY; setList((l) => [...l]); } }}
           onPointerUp={() => { setTimeout(() => { drag.current = null; }, 0); }} onClick={onClick}

@@ -1,6 +1,6 @@
 {
   "schema": "transitops.railnet-overlay/1.0.0",
-  "base": { "repo": "https://github.com/Tophacks/RailwayAssets", "branch": "claude/integration-v0.2", "commit": "2ff4ea967b090b29ed0dc0032cf80d42acfc88a5", "file": "railnet/data/lines.json" },
+  "base": { "repo": "https://github.com/Tophacks/RailwayAssets", "branch": "phase5/final-integration", "commit": "0bde2ba5828c07184f199fcba70a78cdcd1f6920", "file": "railnet/data/lines.json" },
   "purpose": "Kitchener line (toronto-sarnia, SAR) track configuration corrected to infrastructure Metrolinx reports as built. Applied to the pinned RailwayAssets data, then the unmodified RailwayAssets generator builds the export. These are corrections to propose upstream (RailwayAssets stays read-only here).",
   "existing": [
     {

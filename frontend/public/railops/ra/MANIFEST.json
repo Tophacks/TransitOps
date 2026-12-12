@@ -2,8 +2,8 @@
  "schema": "transitops.railops-vendor/1",
  "pin": {
   "repo": "https://github.com/Tophacks/RailwayAssets",
-  "branch": "claude/integration-v0.2",
-  "commit": "2ff4ea967b090b29ed0dc0032cf80d42acfc88a5"
+  "branch": "phase5/final-integration",
+  "commit": "0bde2ba5828c07184f199fcba70a78cdcd1f6920"
  },
  "files": {
   "LICENSE": {
@@ -331,11 +331,11 @@
    "bytes": 72052
   },
   "assets/manifest.json": {
-   "sha256": "219cb614d3179c57485b13f0215928b9c0bd982dba3f5c61949906dee58419da",
+   "sha256": "e87a12e2121d74074aabcbb741302bb481d0a2d9229a3a791cf3a0f4092d479c",
    "bytes": 174277
   },
   "docs/INTERFACE.md": {
-   "sha256": "9bce16b8f2b27b4206c2b55848dae7f6014ec2dfb0311f039f92c779c3b77641",
+   "sha256": "d90b18a0c94af587a41a57885a96d9313f6804273cc34a8cbbe94d96cfd6819b",
    "bytes": 10892
   },
   "docs/DOWNSTREAM_GUIDE.md": {
@@ -343,8 +343,8 @@
    "bytes": 5515
   },
   "OPEN_ISSUES.md": {
-   "sha256": "e16cca3ce27f5514203940a315c8c9f81afb0ece708d7d779aea2ed8d632d5f4",
-   "bytes": 6253
+   "sha256": "f891b8da95648de9ce9eae832244a8dfce5246ac3f4281de8afb7007ebe91daa",
+   "bytes": 7157
   },
   "ASSET_REGISTRY.md": {
    "sha256": "0446f4ea022dd514d95fe8cffd466411ad897a884b5ae72a1c4e02d465b7728b",
@@ -875,8 +875,8 @@
    "bytes": 725
   },
   "railnet/data/export/network.json": {
-   "sha256": "040339b34d9f67fd9c665cfd4637b1416b76cbebcc98f53351eed5968610f9bd",
-   "bytes": 1172620
+   "sha256": "c557ddf4d1b0a20e3cb3c2a1164a64f70069d0e39f924ae3b1fe8fe7d4bdf2bb",
+   "bytes": 1265214
   },
   "railnet/data/section_speeds.json": {
    "sha256": "a27f35cf01421704fbb0ee4f5892964d44c109f7ba514b95f133034983f747e9",
@@ -891,8 +891,8 @@
    "bytes": 7511
   },
   "HANDOFFS.md": {
-   "sha256": "502fbdd4feea893ad1d358d9a3822326fa332d7eb2a5534e406f94e3b75ec4d8",
-   "bytes": 19706
+   "sha256": "2fe18fb18256cbc969f442c88809e559c5eb38451849d9a6bb3f4e1dc83e3a93",
+   "bytes": 23469
   },
   "specifications/stations/yards/go.barrie-layover.json": {
    "sha256": "a9f6581bd5670d9f095e02b1ae757193698bcd92c376731ab2984c91a07c5674",
@@ -937,6 +937,46 @@
   "specifications/stations/yards/go.stouffville-yard.json": {
    "sha256": "2395a83c14d70668843bcbee3aefbcdc4baf2c6af730ba7f0a3837e7db35f99e",
    "bytes": 5459
+  },
+  "exports/geospatial/1.1.0/manifest.json": {
+   "sha256": "740c3bf262e73fe3cbcc27ea8e3a16c84ef089f2c769c5b8bedf5581234d39c9",
+   "bytes": 15057
+  },
+  "docs/GEOSPATIAL.md": {
+   "sha256": "af09e5859378a19ba69b7aa108f8d640b2a2cc2e7dfd0d1e30edfdc339590432",
+   "bytes": 16332
+  },
+  "exports/geospatial/1.1.0/segments/ottawa-smiths-falls.json": {
+   "sha256": "563638d8c9131c9641fd40bea84ca7a8345baca88a1e65093a0468dd143caee7",
+   "bytes": 191168
+  },
+  "exports/geospatial/1.1.0/segments/smiths-falls-brockville.json": {
+   "sha256": "a7df7a07c344468423d684a4796bd99759f7e245327575392172c5dc854c5efd",
+   "bytes": 135746
+  },
+  "exports/geospatial/1.1.0/segments/brockville-belleville.json": {
+   "sha256": "86f2456990ac77a505cc258972342c2d53e0146896653927bac411b161c0441b",
+   "bytes": 50944
+  },
+  "exports/geospatial/1.1.0/segments/belleville-union.json": {
+   "sha256": "bf963b592c715d03303da7f313ad99455b2586b4fd0569cf09853dfcf558ac9d",
+   "bytes": 61080
+  },
+  "exports/geospatial/1.1.0/segments/union-georgetown.json": {
+   "sha256": "3a233bf682fc79848b61ec9711f2ac0b740ccd2699a612906a88ff8ba3ec028e",
+   "bytes": 17495
+  },
+  "exports/geospatial/1.1.0/segments/georgetown-kitchener.json": {
+   "sha256": "7124c5b73ea6213e1a284011096fe5c480d6496cd123315e5522d57a40da25bf",
+   "bytes": 19233
+  },
+  "exports/geospatial/1.1.0/segments/kitchener-london.json": {
+   "sha256": "98345f729b46663e9105c55d343c059457f38f784a137a7fe2f26d9afe360582",
+   "bytes": 32191
+  },
+  "exports/geospatial/1.1.0/segments/london-sarnia.json": {
+   "sha256": "2def8664bcc0f7c562737fcfeed4e43119f7c17a93e60ac9bbe680280af92b55",
+   "bytes": 33198
   }
  }
 }

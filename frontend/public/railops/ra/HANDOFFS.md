@@ -211,3 +211,38 @@ only as railnet windows (sourced coordinates and platform/track counts in railne
 Status: OPEN
 Passenger networks exist for the GTA stations; the new VIA stations above have none (they need station specs first, H-047).
 
+
+## H-049 phase 5.2 infrastructure -> integration / TransitOps
+Status: OPEN
+Network export is now 1.1.0 (see export `migration`: boundary BND.usrc-west-oakville is split into .a.a/.a.b/.b; YARD.* edges added). Benchmarks are simulated only. Missing upstream docs and Agent 1/2 branches are listed in docs/INFRASTRUCTURE_AUDIT.md section 5.
+
+## H-051 geospatial -> corridor/railnet/viewer consumers (Agents 2 and 3): geographic export schema proposal
+Status: OPEN (proposed; the other agents were not reachable from the session that wrote it, so nothing is agreed)
+`exports/geospatial/1.0.0/` (`railwayassets.geo-export/1.0.0`, docs/GEOSPATIAL.md section 6). Please review before any integration: sample layout `[s, lon, lat, x, y, heading, curvature]` + `z_terrain_m`;
+per-segment engineering frames (not one global frame); stable ids `geo.seg.<id>` / `geo.stn.<segment>.<name>`; `geometry_class` (`nrwn-centreline-fitted` vs `fallback-station-polyline`) must be honoured:
+fallback segments have null curvature and elevation and understate length by 3.8-5.7 %. No gradient is exported (terrain is not railhead). Requested: confirm field names, whether railnet wants `corridor/data`-style
+element lists in addition to samples, and which id scheme the viewer uses for stations.
+
+## H-052 geospatial -> corridor: GEO-D1 LocalPlane scale error
+Status: RESOLVED by chainage map (geo-export/1.1.0 `migration`); alignments unchanged by design
+`corridor.georef.LocalPlane` under-measures Smiths Falls - Ottawa by 56 m (0.085 %) but its positions agree with the geodesic frame to <= 1 m, so this is a length scale, not a displacement (`exports/geospatial/1.0.0/segments/*.json`
+`quality.vs_validated_alignment`). Nothing was changed. Decide whether to rebuild `corridor/data/*.alignment.json` in the new frame (affects window chainages, signal positions and fitted section caps).
+
+
+Note (phase 5 integration): the geospatial entries were H-049/H-050 and collided with phase 5.2's H-049; renumbered H-051/H-052. geo-export/1.1.0 is the
+consumer contract (fallback chords are `schematic_connector`, never track geometry); 1.0.0 stays published, with the GEO-D1 numbers corrected.
+
+## H-053 integration -> railnet / corridor: GEO-D2 Brockville link and KGS.brockville frame position
+Status: OPEN
+Found while reconciling TransitOps with geo-export/1.1.0 (phase 5). The simulation plane agrees with the NRWN centreline to <= 5 m along Ottawa - Brockville
+(Smiths Falls datum, `corridor.georef.LocalPlane`). The last ~1 km before Brockville is the 1.96 km `link` edge of the rail-network export (its own lon/lat polyline), and
+it ends up to ~350 m from the NRWN centreline; the `KGS.brockville` window frame places the station point ~0.55 km south-west of the NRWN Brockville station point
+(-75.6927755, 44.5920443). Nothing was changed. Needs a decision by the railnet owner: re-derive the link and the KGS frame origin from the geo-export NRWN
+Brockville end (it is exact there), or document the frame as schematic. Impact on RailOps: positions east of Brockville are chainage-based anyway; the 3D scene and the
+geographic map agree with each other (both use the simulation plane), the offset is against the real map.
+
+## H-054 integration -> railnet: split BND.usrc-west-oakville edges keep the unsplit x0/x1
+Status: OPEN
+In `rail-network/1.1.0` the edges `BND.usrc-west-oakville.a.a` (700 m), `.a.b` (700 m) and `.b` (600 m) all carry x0/x1 spanning 2000 m (the unsplit boundary). A consumer that places
+an edge by x0/x1 stretches it 2.9x and trains jump along it (TransitOps workflow test: G5 jumped up to 745 m per 5 s). TransitOps now positions such edges from `length_m`.
+Please set x0/x1 to the split extents (or null) in `railnet/export.py`. Nothing was changed here.

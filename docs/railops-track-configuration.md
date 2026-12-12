@@ -6,7 +6,7 @@ Public datasets named in the brief (Ontario Railway Network, National Railway Ne
 
 ## Sourced corrections applied (Kitchener line)
 
-The export used here is RailwayAssets' own generator run on its pinned data (2ff4ea9) with these corrections (`data/railnet-overlay/corrections.json`, `scripts/railops-railnet-overlay.py`); they are proposed upstream in `docs/railwayassets-upstream-corrections.md`.
+The export used here is RailwayAssets' own generator run on its pinned data (0bde2ba) with these corrections (`data/railnet-overlay/corrections.json`, `scripts/railops-railnet-overlay.py`); they are proposed upstream in `docs/railwayassets-upstream-corrections.md`.
 
 * **Union - Bramalea: 3 main tracks (was 2 ASSUMED)** — SOURCED: https://en.wikipedia.org/wiki/Kitchener_line, https://www.metrolinx.com/en/discover/first-phase-of-work-to-expand-kitchener-go-line-service-begins
 * **Guelph Central: 2 tracks, a platform on each (was 1 track)** — SOURCED: https://metrolinx.com/en/discover/key-progress-update-for-kitchener-go-line, https://www.metrolinx.com/en/projects-and-programs/kitchener-line-go-expansion/metrolinx-closer-to-two-way-all-day-service-on-kitchener-line
@@ -82,7 +82,7 @@ Planned or under construction, **not modelled as existing**:
 
 ## Graph totals
 
-* edges 1435 (corridor 200, export 950, yards 243, intentional second main 42)
-* switches 469 (yard 77, upgrade 1); crossover edges 196
-* signals 961 (export/corridor 903, second main 38, yard home 20)
+* edges 1567 (corridor 200, export 1082, yards 243, intentional second main 42)
+* switches 502 (yard 77, upgrade 1); crossover edges 196
+* signals 960 (export/corridor 902, second main 38, yard home 20)
 * occupancy detection: every edge is a detection section; movement authority is granted by the interlocking per route (`requestHop`).

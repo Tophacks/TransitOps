@@ -1,11 +1,11 @@
-# RailwayAssets downstream interface — version 1.1.0
+# RailwayAssets downstream interface — version 1.2.0
 
 RailwayAssets is the engineering foundation. **RailOps** and **TransitOps** are downstream applications: they read the
 files and call the Python/JavaScript functions listed here, and never need Blender. This document is the single
 index of what is stable. It **reuses** the existing contracts; it does not replace them, and each row points to the
 detailed contract document that already existed.
 
-* Interface version: `1.1.0` (`railwayassets.registry.INTERFACE_VERSION`; 1.1.0 adds section 9, the connected network). Pin a RailwayAssets commit and read this
+* Interface version: `1.2.0` (`railwayassets.registry.INTERFACE_VERSION`; 1.1.0 adds section 9, the connected network). Pin a RailwayAssets commit and read this
   version; see "Versioning" at the end.
 * Everything here is a **generic, illustrative model**. No item claims real-world accuracy, and no railway operating
   rule here is an operator's rule. Every asset is engineering **PROVISIONAL** and **NOT empirically validated**
@@ -117,7 +117,7 @@ Note: every corridor run declares the Venture consist (`corridor/export.py`); GO
 
 | what | where | schema / API |
 |---|---|---|
-| network export (nodes, edges with lon/lat and geometry status, switches, windows, stations and platforms, yards, signals, routes, blocks, control areas, boundaries, speeds, evidence) | `railnet/data/export/network.json` | `railwayassets.rail-network/1.0.0`; `docs/RAILNET.md` |
+| network export (nodes, edges with lon/lat and geometry status, switches, windows, stations and platforms, yards, signals, routes, blocks, control areas, boundaries, speeds, evidence) | `railnet/data/export/network.json` | `railwayassets.rail-network/1.1.0`; `docs/RAILNET.md` |
 | build in Python | `railnet/build.py` | `build()` -> `RailNet` (`net`, `il`, `ss`, `windows`, `sections`, `signals`, `stations`, `boundaries`) |
 | movement authority | `railnet/operation.py` | `plan_path`, `routes_on_path`, `set_routes`, `signals_on_path`, `movement_authority` |
 | automatic train operation / run times | `railnet/operation.py` | `run(rn, calls)`; regression runs in `railnet/data/runs/` |

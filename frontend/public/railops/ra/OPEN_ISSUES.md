@@ -26,4 +26,10 @@
 | OI-R3 | Section caps on the new lines are fitted to one train each (VIA 52, 2026; VIA 85, 2007): they absorb padding and unknown restrictions and are not limits. Toronto - Sarnia uses a 2007 timetable (current GTFS blocked). | corridor expansion | OPEN |
 | OI-R4 | Union modelled with 6 of 14-16 tracks; model track numbers are not Union's. Kingston Sub triple track modelled only Union - Guildwood (Pickering Jct position not found). | corridor expansion | OPEN |
 | OI-R5 | The corridor engine (meets, lineside dispatch, recorder) runs only on Ottawa - Brockville; railnet runs one train per run with routes set along its path (no multi-train dispatcher on the new lines). | corridor expansion | OPEN |
+| OI-G1 | Phase 5.1: NRWN for Brockville - Toronto and Toronto - Sarnia (six segments) still BLOCKED; those segments are fallback station polylines with null curvature/elevation (docs/GEOSPATIAL.md). Railhead elevation and structures unavailable. |
+| OI-G3 | Phase 5 GEO-D2: Brockville link / KGS.brockville frame is up to ~350-550 m from the NRWN Brockville end (HANDOFFS H-053); geo-export 1.1.0 NRWN segments are exact there. | integration | open |
+| OI-G2 | Phase 5.1 GEO-D1: `corridor.georef.LocalPlane` has a ~0.09 % length-scale difference, positions agree to <= 1 m; existing corridor alignments unchanged pending a decision by the corridor owner. |
 
+
+- P52-1: Bramalea/Bloor/Weston, Guelph Central, Smiths Falls-Brockville siding specifics, western loops: no sourced data (docs/INFRASTRUCTURE_AUDIT.md).
+- P52-2: NRWN curvature/gradient for the new lines blocked; yard graph has no interlocking.
