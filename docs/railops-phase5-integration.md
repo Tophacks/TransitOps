@@ -32,4 +32,16 @@ H-051 geo-export schema proposal (now 1.1.0), H-052 GEO-D1 (resolved by map), H-
 
 ## Validation record
 
-See the end of this file (filled in after the final runs).
+| Suite | Result |
+|---|---|
+| RailwayAssets `pytest` (all, incl. geospatial, railnet, geometry) | 919 passed, 20 skipped (before the docs-only commits) |
+| RailwayAssets `verify_geospatial.py 1.1.0 --rebuild` | 162 pass, 7 warn (expected fallback shortfalls), 0 fail; rebuild byte-identical |
+| TransitOps `npm run test:railops` | 220 / 220 (after fixing the boundary regression) |
+| TransitOps backend `pytest` | 197 passed, 3 skipped |
+| `tsc --noEmit`, `next build` | clean |
+| Browser: `verify-ops-ui` 19, `verify-controls` 50, `verify-controls-touch` 11, `verify-network-world` 10, `verify-infra` 51, `verify-region` 10, `verify-track-continuity` 6, `verify-live` 16 | all pass, 0 fail |
+| Browser: `verify-uw`, `verify-map`, `verify-yard`, `verify-rail`, `verify-fleet`, `verify-continuous`, `verify-railops` | **did not complete in this sandbox**: the page's map style never reports loaded under software GL (or the script needs the dev server / Python backend); `verify-live` on the same page passes. Not a failed assertion, but not evidence either. Waterloo, GRT, yard and continuous code is not touched by this change, and the backend tests covering UW station, yards, rail ops and continuous pass. |
+
+Test fixes made: `verify-controls-touch` (picks the visible canvas; the geographic map adds a second one), `verify-region` (the panel strip is a `nav`), the 1.1.0 edge/switch counts and the pin in the unit tests.
+
+Not deployed: merging this branch to `main` (which auto-deploys to production) is left for the owner. Rollback target if it is deployed: `dpl_jxaMGYohhbyBjC7fCE9ju8CnC5JC` (`dce6213`).
