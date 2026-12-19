@@ -227,3 +227,18 @@
 
 .roGeo { position:absolute; inset:0; } .roGeoMsg { position:absolute; left:8px; top:8px; z-index:2; padding:4px 8px; border-radius:6px; background:rgba(8,16,24,.88); color:var(--muted); font-size:11px; } .roGeoAcc { position:absolute; left:8px; bottom:8px; z-index:2; padding:2px 6px; border-radius:4px; background:rgba(8,16,24,.78); color:var(--muted); font-size:10px; pointer-events:auto; } .roGeo .maplibregl-canvas { outline:none; }
 .roGeo .maplibregl-ctrl-attrib { background:rgba(8,16,24,.82); color:var(--muted); font-size:10px; } .roGeo .maplibregl-ctrl-attrib a { color:var(--muted); } .roGeo .maplibregl-ctrl-attrib.maplibregl-compact { min-height:20px; }
+
+/* Optional photorealistic map: attribution stays unobscured at the bottom. */
+.roMapBox > canvas[hidden] { display:none; }
+.roMap.city header { flex-wrap:wrap; }
+.roMap.city.big { width:min(1100px, calc(100vw - 20px)); }
+.roMap.city.big .roMapBox { height:min(66vh, 650px); }
+.roCity,.roCityCanvas { position:absolute; inset:0; overflow:hidden; }
+.roCity .cesium-widget-credits { z-index:5; }
+.roCityNotice { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:min(320px,90%); padding:16px; background:#12202d; border-radius:10px; z-index:6; line-height:1.5; }
+.roCityNotice p { color:#aabaca; font-size:12px; }
+.roCityTools { position:absolute; top:8px; left:8px; right:8px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; pointer-events:none; }
+.roCityTools > * { pointer-events:auto; background:rgba(8,16,24,.9); color:#e8eef5; border-radius:5px; padding:5px; }
+.roCityTools select { color:#e8eef5; background:#142330; max-width:170px; }
+.roCityLegend { position:absolute; bottom:38px; left:8px; right:8px; width:fit-content; max-width:calc(100% - 16px); font-size:10px; padding:4px 7px; border-radius:5px; color:#e8eef5; background:rgba(8,16,24,.9); pointer-events:none; }
+@media (max-width:700px) { .roMap.city.big .roMapBox { height:50vh; } }

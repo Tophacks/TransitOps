@@ -39,7 +39,7 @@ jobs:
         run: npx tsc --noEmit
 
       - name: Fast regression tests
-        run: node --test tests/feed-limits.test.mjs tests/grt-feed.test.mjs tests/railops/labels.test.mjs
+        run: npm run test:fast
 
       - name: Build Next.js app
         run: npm run build
