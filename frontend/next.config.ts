@@ -5,7 +5,7 @@ const dev = process.env.NODE_ENV === "development";
 // Hosts the app legitimately talks to (map tiles / glyphs, the GRT open-data API is called server-side only).
 // The SUMO digital-twin WebSocket is configured at build time; allow exactly that origin, nothing broader.
 const sumo = (() => { try { const u = new URL(process.env.NEXT_PUBLIC_SUMO_WS_URL ?? ""); return `${u.protocol}//${u.host}`; } catch { return ""; } })();
-const connect = ["'self'", "https://tiles.openfreemap.org", "https://*.openstreetmap.org", sumo, dev ? "ws://localhost:*" : ""].filter(Boolean).join(" ");
+const connect = ["'self'", "https://tiles.openfreemap.org", "https://*.openstreetmap.org", "https://tile.googleapis.com", sumo, dev ? "ws://localhost:*" : ""].filter(Boolean).join(" ");
 
 /**
  * Content-Security-Policy. Three.js, Pyodide (WebAssembly) and the workers need: `wasm-unsafe-eval`, `worker-src blob:`, `img-src blob: data:`.
@@ -16,7 +16,7 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${dev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://*.openstreetmap.org https://tiles.openfreemap.org",
+  "img-src 'self' data: blob: https://*.openstreetmap.org https://tiles.openfreemap.org https://tile.googleapis.com https://assets.ion.cesium.com/google-credit.png",
   "font-src 'self' data: https://tiles.openfreemap.org",
   `connect-src ${connect}`,
   "worker-src 'self' blob:",

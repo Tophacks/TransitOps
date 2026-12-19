@@ -35,7 +35,7 @@ export default function RailOps() {
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [error, setError] = useState("");
   const [sel, setSel] = useState<any>(null);
-  const [, setTick] = useState(0);
+  const [tick, setTick] = useState(0);
   const [note, setNote] = useState("");
   const [toast, setToast] = useState("");
   const [follow, setFollow] = useState<string | null>(null);
@@ -395,7 +395,7 @@ export default function RailOps() {
           {hint && !sel && !tour && !welcome && <div className="roHint">Click a train · right-click for actions · scroll to zoom · F follows · ? shows all controls</div>}
           {preset && preset.basis === "hypothetical" && <div className="roBadge" title="This scenario is a what-if, not a service that operates.">{BASIS_TEXT.hypothetical}: {preset.name}</div>}
           <Toolbar rt={rtRef.current} view={view} mapOpen={mapOpen} onMap={() => setMapOpen((x) => !x)} onScenarios={() => setScenOpen(true)} onHelp={() => setHelpOpen(true)} onCinema={() => setCinemaOpen((x) => !x)} say={say} viewMode={viewMode} setViewMode={setViewMode} />
-          {mapOpen && <NetMap rt={rtRef.current} view={view} tick={sel} selected={sel?.kind === "car" ? sel.train : follow} say={say} onClose={() => setMapOpen(false)}
+          {mapOpen && <NetMap rt={rtRef.current} view={view} tick={tick} selected={sel?.kind === "car" ? sel.train : follow} say={say} onClose={() => setMapOpen(false)}
             onTrain={(id: string) => { view.follow(id); setFollow(id); view.select({ kind: "car", train: id, car: 0 }); rtRef.current.setFocus("train", id); }}
             onPlace={(p: any) => { view.goTo(p, { dist: 100 }); rtRef.current.setFocus("place", p.id); setFollow(null); }} />}
           {cinemaOpen && <CinemaPanel view={view} rt={rtRef.current} say={say} active={cinemaOn} setActive={setCinemaOn} onHideUi={setHidden} onClose={() => setCinemaOpen(false)} />}
